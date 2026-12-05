@@ -1,6 +1,7 @@
 #include "dsb/base/log.h"
 
 #include <cstdio>
+#include <ostream>
 #include <string>
 
 #include "dsb/base/strings.h"
@@ -36,7 +37,7 @@ std::optional<LogLevel> ParseLogLevel(std::string_view name) noexcept {
   return std::nullopt;
 }
 
-void StderrLogSink::Write(const LogRecord& record) {
+std::string FormatLogLine(const LogRecord& record) {
   std::string line = "[";
   line += LogLevelName(record.level);
   line += "] ";
@@ -46,8 +47,17 @@ void StderrLogSink::Write(const LogRecord& record) {
   }
   line += record.message;
   line += '\n';
+  return line;
+}
+
+void StderrLogSink::Write(const LogRecord& record) {
+  const std::string line = FormatLogLine(record);
   std::fwrite(line.data(), 1, line.size(), stderr);
   std::fflush(stderr);
+}
+
+void StreamLogSink::Write(const LogRecord& record) {
+  *out_ << FormatLogLine(record) << std::flush;
 }
 
 Logger& Logger::Global() {

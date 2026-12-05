@@ -2,9 +2,11 @@
 
 #include <atomic>
 #include <format>
+#include <iosfwd>
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -40,11 +42,27 @@ class LogSink {
   virtual void Write(const LogRecord& record) = 0;
 };
 
-/// Writes "[level] category: message" lines to stderr. stdout is reserved for command output
-/// and MCP protocol messages, so logging never goes there.
+/// "[level] category: message\n" ("[level] message\n" without a category): the line the text
+/// sinks write.
+[[nodiscard]] std::string FormatLogLine(const LogRecord& record);
+
+/// Writes FormatLogLine lines to stderr. stdout is reserved for command output and MCP protocol
+/// messages, so logging never goes there.
 class StderrLogSink final : public LogSink {
  public:
   void Write(const LogRecord& record) override;
+};
+
+/// Writes FormatLogLine lines to a stream, flushing each: for a front end that was given its
+/// error stream rather than owning stderr, as the command line is in tests. The stream must
+/// outlive the sink.
+class StreamLogSink final : public LogSink {
+ public:
+  explicit StreamLogSink(std::ostream& out) : out_(&out) {}
+  void Write(const LogRecord& record) override;
+
+ private:
+  std::ostream* out_;
 };
 
 /// Process-wide logger with a level threshold and a replaceable sink.

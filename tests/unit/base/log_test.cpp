@@ -1,6 +1,7 @@
 #include "dsb/base/log.h"
 
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -88,6 +89,22 @@ TEST(LogLevel, ParseAcceptsAliasesAndRejectsUnknownNames) {
   EXPECT_EQ(ParseLogLevel("WARNING"), LogLevel::kWarn);
   EXPECT_EQ(ParseLogLevel("Error"), LogLevel::kError);
   EXPECT_FALSE(ParseLogLevel("verbose").has_value());
+}
+
+TEST(LogLine, NamesTheLevelAndTheCategory) {
+  EXPECT_EQ(FormatLogLine({.level = LogLevel::kWarn, .category = "mcp", .message = "slow"}),
+            "[warn] mcp: slow\n");
+  EXPECT_EQ(FormatLogLine({.level = LogLevel::kError, .message = "broken"}), "[error] broken\n");
+}
+
+TEST_F(LoggerTest, WritesLinesToTheStreamOfAStreamSink) {
+  std::ostringstream out;
+  {
+    const ScopedLogSink scope(std::make_shared<StreamLogSink>(out));
+    LogInfo("cli", "first");
+    LogError("cli", "second {}", 2);
+  }
+  EXPECT_EQ(out.str(), "[info] cli: first\n[error] cli: second 2\n");
 }
 
 }  // namespace
