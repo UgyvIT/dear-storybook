@@ -1,0 +1,48 @@
+#pragma once
+
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace dsb {
+
+/// Splits `text` at every `separator`, keeping empty parts ("a,,b" -> {"a", "", "b"}).
+/// The returned views point into `text`.
+[[nodiscard]] std::vector<std::string_view> Split(std::string_view text, char separator);
+
+/// Removes leading and trailing ASCII whitespace.
+[[nodiscard]] std::string_view Trim(std::string_view text) noexcept;
+
+/// Concatenates `parts` with `separator` between consecutive elements.
+template <class Range>
+[[nodiscard]] std::string Join(const Range& parts, std::string_view separator) {
+  std::string joined;
+  bool first = true;
+  for (const auto& part : parts) {
+    if (!first) {
+      joined += separator;
+    }
+    joined += part;
+    first = false;
+  }
+  return joined;
+}
+
+/// Lower-cases ASCII letters; every other byte (including UTF-8 sequences) is kept as is.
+[[nodiscard]] std::string ToLowerAscii(std::string_view text);
+
+/// Case-insensitive comparison for ASCII letters; other bytes must match exactly.
+[[nodiscard]] bool EqualsIgnoreCaseAscii(std::string_view a, std::string_view b) noexcept;
+
+/// Replaces every occurrence of `from` (which must not be empty) with `to`.
+[[nodiscard]] std::string ReplaceAll(std::string_view text, std::string_view from,
+                                     std::string_view to);
+
+/// Parses the whole of `text` as a base-10 integer; nullopt on any extra character or overflow.
+[[nodiscard]] std::optional<long long> ParseInt(std::string_view text) noexcept;
+
+/// Parses the whole of `text` as a decimal floating-point number; nullopt otherwise.
+[[nodiscard]] std::optional<double> ParseDouble(std::string_view text) noexcept;
+
+}  // namespace dsb

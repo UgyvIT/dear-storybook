@@ -1,0 +1,79 @@
+#include "dsb/base/strings.h"
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+namespace dsb {
+namespace {
+
+TEST(Split, KeepsEmptyParts) {
+  const std::vector<std::string_view> parts = Split("a,,b,", ',');
+  ASSERT_EQ(parts.size(), 4U);
+  EXPECT_EQ(parts[0], "a");
+  EXPECT_EQ(parts[1], "");
+  EXPECT_EQ(parts[2], "b");
+  EXPECT_EQ(parts[3], "");
+}
+
+TEST(Split, ReturnsWholeTextWithoutSeparator) {
+  const std::vector<std::string_view> parts = Split("dark", ',');
+  ASSERT_EQ(parts.size(), 1U);
+  EXPECT_EQ(parts[0], "dark");
+}
+
+TEST(Split, EmptyInputYieldsOneEmptyPart) {
+  EXPECT_EQ(Split("", ',').size(), 1U);
+}
+
+TEST(Trim, RemovesAsciiWhitespaceOnBothEnds) {
+  EXPECT_EQ(Trim("  \t dark,light \n"), "dark,light");
+  EXPECT_EQ(Trim("   "), "");
+  EXPECT_EQ(Trim(""), "");
+  EXPECT_EQ(Trim("x"), "x");
+}
+
+TEST(Join, InsertsSeparatorBetweenElements) {
+  const std::vector<std::string> parts{"dark", "compact", "150"};
+  EXPECT_EQ(Join(parts, ","), "dark,compact,150");
+  EXPECT_EQ(Join(std::vector<std::string>{}, ","), "");
+  EXPECT_EQ(Join(std::vector<std::string_view>{"one"}, ", "), "one");
+}
+
+TEST(ToLowerAscii, LeavesNonAsciiBytesUntouched) {
+  EXPECT_EQ(ToLowerAscii("Kijelzők/ÁLLAPOT"), "kijelzők/Állapot");
+}
+
+TEST(EqualsIgnoreCaseAscii, ComparesLettersCaseInsensitively) {
+  EXPECT_TRUE(EqualsIgnoreCaseAscii("Dark", "dARK"));
+  EXPECT_FALSE(EqualsIgnoreCaseAscii("dark", "darker"));
+  EXPECT_FALSE(EqualsIgnoreCaseAscii("dark", "dork"));
+}
+
+TEST(ReplaceAll, ReplacesEveryOccurrence) {
+  EXPECT_EQ(ReplaceAll("a-b-c", "-", "--"), "a--b--c");
+  EXPECT_EQ(ReplaceAll("aaa", "aa", "b"), "ba");
+  EXPECT_EQ(ReplaceAll("none", "x", "y"), "none");
+  EXPECT_EQ(ReplaceAll("keep", "", "y"), "keep");
+}
+
+TEST(ParseInt, AcceptsOnlyCompleteIntegers) {
+  EXPECT_EQ(ParseInt("150"), 150);
+  EXPECT_EQ(ParseInt("-7"), -7);
+  EXPECT_FALSE(ParseInt("150%").has_value());
+  EXPECT_FALSE(ParseInt("").has_value());
+  EXPECT_FALSE(ParseInt(" 1").has_value());
+  EXPECT_FALSE(ParseInt("99999999999999999999999").has_value());
+}
+
+TEST(ParseDouble, AcceptsOnlyCompleteNumbers) {
+  EXPECT_EQ(ParseDouble("0.25"), std::optional<double>(0.25));
+  EXPECT_EQ(ParseDouble("-1e3"), std::optional<double>(-1000.0));
+  EXPECT_FALSE(ParseDouble("1.5px").has_value());
+  EXPECT_FALSE(ParseDouble("").has_value());
+}
+
+}  // namespace
+}  // namespace dsb

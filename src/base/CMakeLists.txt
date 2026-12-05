@@ -5,6 +5,12 @@ dsb_add_library(dsb_base
     HEADERS
         "${inc}/error.h"
         "${inc}/expected.h"
+        "${inc}/glob.h"
+        "${inc}/strings.h"
+        "${inc}/utf8.h"
     SOURCES
         error.cpp
-        expected.cpp)
+        expected.cpp
+        glob.cpp
+        strings.cpp
+        utf8.cpp)
