@@ -13,6 +13,7 @@
 #include "panels/canvas_panel.h"
 #include "panels/code_panel.h"
 #include "panels/controls_panel.h"
+#include "panels/docs_panel.h"
 #include "panels/logs_panel.h"
 #include "panels/sidebar.h"
 #include "settings.h"
@@ -76,6 +77,7 @@ class WorkbenchUi {
   int applied_ui_scale_ = kDefaultUiScale;  ///< The interface size tokens_ was made for.
   AppContext app_;
   CanvasPanel canvas_;
+  DocsPanel docs_;
   CodePanel code_{options_.program};
   ControlsPanel controls_;
   ActionsPanel actions_;

@@ -8,6 +8,7 @@
 #include "panels/canvas_panel.h"
 #include "panels/code_panel.h"
 #include "panels/controls_panel.h"
+#include "panels/docs_panel.h"
 #include "panels/logs_panel.h"
 #include "settings.h"
 #include "support/golden_image.h"
@@ -165,6 +166,9 @@ TEST_F(WorkbenchUiTest, ClickingTheStoryPathCopiesTheStoryId) {
 TEST_F(WorkbenchUiTest, NumberKeysBringTheTabsForward) {
   input_.Frames(3);
   input_.Press(ImGuiKey_2);
+  input_.Frames(2);
+  EXPECT_TRUE(Shows(DocsPanel()));
+  input_.Press(ImGuiKey_3);
   input_.Frames(2);
   EXPECT_TRUE(Shows(CodePanel("")));
   input_.Press(dsb::testing::WithAlt(ImGuiKey_3));

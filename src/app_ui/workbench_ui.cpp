@@ -160,8 +160,9 @@ float WorkbenchUi::DrawBanner() {
 }
 
 DefaultLayout WorkbenchUi::Layout() {
-  return {
-      .left = &sidebar_, .right = {&controls_, &actions_, &logs_}, .centre = {&canvas_, &code_}};
+  return {.left = &sidebar_,
+          .right = {&controls_, &actions_, &logs_},
+          .centre = {&canvas_, &docs_, &code_}};
 }
 
 void WorkbenchUi::DrawPanels(float banner) {
@@ -170,8 +171,8 @@ void WorkbenchUi::DrawPanels(float banner) {
   }
   EndDockHost();
   // In layout order: a dock node shows the window that joined it first.
-  for (Panel* panel :
-       std::initializer_list<Panel*>{&sidebar_, &canvas_, &code_, &controls_, &actions_, &logs_}) {
+  for (Panel* panel : std::initializer_list<Panel*>{&sidebar_, &canvas_, &docs_, &code_, &controls_,
+                                                    &actions_, &logs_}) {
     if (BeginPanel(*panel)) {
       panel->Draw(app_);
     }
