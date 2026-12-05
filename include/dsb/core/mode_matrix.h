@@ -19,6 +19,8 @@ struct ModeAxisLists {
   std::string locales{};
   std::string scales{};
   std::string viewports{};
+
+  bool operator==(const ModeAxisLists&) const = default;
 };
 
 /// The largest number of modes one matrix may expand to.

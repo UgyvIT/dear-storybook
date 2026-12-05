@@ -1,4 +1,5 @@
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -96,6 +97,70 @@ TEST(CliParse, PrintsTheHelpOfACommand) {
   EXPECT_NE(outcome.out.find("--components"), std::string::npos) << outcome.out;
 }
 
+TEST(CliParse, ReadsTestWithItsDefaults) {
+  EXPECT_EQ(Parsed({"test"}).command, Command(TestCommand{}));
+}
+
+TEST(CliParse, ReadsEveryTestOption) {
+  EXPECT_EQ(Parsed({"test",
+                    "--filter",
+                    "Display/*",
+                    "--modes",
+                    "dark,light",
+                    "--modes",
+                    "light,compact;dark,150",
+                    "--theme",
+                    "dark",
+                    "--accent",
+                    "teal",
+                    "--density",
+                    "compact,normal",
+                    "--locale",
+                    "hu",
+                    "--scale",
+                    "100,150",
+                    "--viewport",
+                    "phone",
+                    "--kinds",
+                    "snapshot",
+                    "--update-baselines",
+                    "--fail-fast",
+                    "--junit",
+                    "junit.xml",
+                    "--html",
+                    "report",
+                    "--out",
+                    "evidence",
+                    "--json"})
+                .command,
+            Command(TestCommand{.filter = "Display/*",
+                                .modes = {"dark,light", "light,compact;dark,150"},
+                                .axes = {.themes = "dark",
+                                         .accents = "teal",
+                                         .densities = "compact,normal",
+                                         .locales = "hu",
+                                         .scales = "100,150",
+                                         .viewports = "phone"},
+                                .kinds = {"snapshot"},
+                                .update_baselines = true,
+                                .fail_fast = true,
+                                .junit = "junit.xml",
+                                .html = "report",
+                                .out = "evidence",
+                                .json = true}));
+}
+
+TEST(CliParse, SplitsTheTestKindsAtCommas) {
+  EXPECT_EQ(std::get<TestCommand>(Parsed({"test", "--kinds", "smoke,snapshot"}).command).kinds,
+            (std::vector<std::string>{"smoke", "snapshot"}));
+}
+
+TEST(CliParse, AcceptsGlobalOptionsAfterTheTestCommand) {
+  const CommandLine line = Parsed({"test", "--snapshots", "baselines", "--kinds", "smoke"});
+  EXPECT_EQ(line.global.snapshots, "baselines");
+  EXPECT_EQ(std::get<TestCommand>(line.command).kinds, (std::vector<std::string>{"smoke"}));
+}
+
 class CliUsageError : public ::testing::TestWithParam<std::vector<std::string>> {};
 
 TEST_P(CliUsageError, ExitsWithTheUsageCode) {
@@ -107,12 +172,15 @@ TEST_P(CliUsageError, ExitsWithTheUsageCode) {
 
 INSTANTIATE_TEST_SUITE_P(
     CliParse, CliUsageError,
-    ::testing::Values(std::vector<std::string>{},                                 // no command
-                      std::vector<std::string>{"lsit"},                           // unknown command
-                      std::vector<std::string>{"list", "--colour"},               // unknown option
-                      std::vector<std::string>{"schema"},                         // missing id
-                      std::vector<std::string>{"list", "--filter"},               // missing value
-                      std::vector<std::string>{"--log-level", "loud", "list"}));  // bad level
+    ::testing::Values(std::vector<std::string>{},                               // no command
+                      std::vector<std::string>{"lsit"},                         // unknown command
+                      std::vector<std::string>{"list", "--colour"},             // unknown option
+                      std::vector<std::string>{"schema"},                       // missing id
+                      std::vector<std::string>{"list", "--filter"},             // missing value
+                      std::vector<std::string>{"--log-level", "loud", "list"},  // bad level
+                      std::vector<std::string>{"test", "--kinds", "pixels"},    // bad kind
+                      std::vector<std::string>{"test", "--modes", "dark", "light"},  // 2 values
+                      std::vector<std::string>{"test", "--modes"}));  // missing expression
 
 }  // namespace
 }  // namespace dsb::cli

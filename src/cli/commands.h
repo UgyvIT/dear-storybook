@@ -4,6 +4,9 @@
 
 #include <string>
 #include <variant>
+#include <vector>
+
+#include "dsb/core/mode_matrix.h"
 
 namespace dsb::cli {
 
@@ -56,7 +59,25 @@ struct ShotCommand {
   bool operator==(const ShotCommand&) const = default;
 };
 
-using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand>;
+/// `test [--filter GLOB] [--modes EXPR]... [--theme L] [--accent L] [--density L] [--locale L]
+/// [--scale L] [--viewport L] [--kinds smoke,snapshot] [--update-baselines] [--fail-fast]
+/// [--junit FILE] [--html DIR] [--out DIR] [--json]`
+struct TestCommand {
+  std::string filter{};
+  std::vector<std::string> modes{};  ///< Mode matrix expressions, one per --modes.
+  ModeAxisLists axes{};
+  std::vector<std::string> kinds{};  ///< "smoke", "snapshot"; empty: both.
+  bool update_baselines = false;
+  bool fail_fast = false;
+  std::string junit{};  ///< Empty: no JUnit report.
+  std::string html{};   ///< Empty: no HTML report.
+  std::string out{};    ///< Evidence images; empty: the config's outputDir.
+  bool json = false;    ///< Print the run as JSON instead of a line per case.
+
+  bool operator==(const TestCommand&) const = default;
+};
+
+using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand>;
 
 /// A parsed command line.
 struct CommandLine {

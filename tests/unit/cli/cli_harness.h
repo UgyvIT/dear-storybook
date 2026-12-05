@@ -24,16 +24,27 @@ class CliHarness {
  public:
   [[nodiscard]] CliRun Run(const std::vector<std::string>& args,
                            const StorybookInfo& info = {.name = "storybook"}) const {
-    std::ostringstream out;
-    std::ostringstream err;
-    const int code =
-        RunCli(args, stories_.Get(), info, {.out = &out, .err = &err, .working_dir = temp_.Path()});
-    return {.exit_code = code, .out = out.str(), .err = err.str()};
+    return RunWith(args, info, false);
+  }
+
+  /// Run() as if stdout were a colour terminal.
+  [[nodiscard]] CliRun RunInColour(const std::vector<std::string>& args) const {
+    return RunWith(args, {.name = "storybook"}, true);
   }
 
   [[nodiscard]] const std::filesystem::path& WorkingDir() const { return temp_.Path(); }
 
  private:
+  [[nodiscard]] CliRun RunWith(const std::vector<std::string>& args, const StorybookInfo& info,
+                               bool colour) const {
+    std::ostringstream out;
+    std::ostringstream err;
+    const int code =
+        RunCli(args, stories_.Get(), info,
+               {.out = &out, .err = &err, .working_dir = temp_.Path(), .colour = colour});
+    return {.exit_code = code, .out = out.str(), .err = err.str()};
+  }
+
   dsb::testing::FixtureStorybook stories_;
   dsb::testing::TempDir temp_;
 };

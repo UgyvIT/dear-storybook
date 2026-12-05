@@ -4,7 +4,10 @@ dsb_add_test(dsb_cli_tests
         cli_parse_test.cpp
         cli_run_test.cpp
         cli_shot_test.cpp
+        cli_test_command_test.cpp
         storybook_info_test.cpp
+        terminal_test.cpp
+        test_output_test.cpp
         text_table_test.cpp
     LIBRARIES
         dsb_cli_internals

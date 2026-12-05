@@ -13,6 +13,7 @@ struct CommandContext {
   std::ostream* out = nullptr;
   std::ostream* err = nullptr;
   std::filesystem::path working_dir{};  ///< Absolute.
+  bool colour = false;                  ///< See CliEnvironment::colour.
 };
 
 }  // namespace dsb::cli

@@ -7,6 +7,8 @@
 #include "dsb/core/registry.h"
 #include "dsb/main.h"
 
+#include "terminal.h"
+
 namespace dsb {
 
 int Main(int argc, char** argv) {
@@ -15,7 +17,9 @@ int Main(int argc, char** argv) {
   for (std::size_t i = 1; i < arguments.size(); ++i) {
     args.emplace_back(arguments[i]);
   }
-  return cli::RunCli(args, Registry::Global(), cli::CurrentStorybookInfo());
+  cli::CliEnvironment environment;
+  environment.colour = cli::StdoutWantsColour();
+  return cli::RunCli(args, Registry::Global(), cli::CurrentStorybookInfo(), environment);
 }
 
 }  // namespace dsb

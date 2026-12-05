@@ -32,6 +32,9 @@ struct CliEnvironment {
   std::ostream* out = &std::cout;       ///< Results: tables, JSON, generated text.
   std::ostream* err = &std::cerr;       ///< Diagnostics, so that results can be piped.
   std::filesystem::path working_dir{};  ///< Relative paths start here; empty: the current one.
+  /// Colour the results with ANSI escapes. Main sets it when stdout is a terminal that shows
+  /// colour and NO_COLOR is not set; tests leave it off, so their output is plain text.
+  bool colour = false;
 };
 
 /// Runs the dearstorybook command line on `registry`. `args` are the arguments after the

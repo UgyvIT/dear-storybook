@@ -38,6 +38,7 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   AddSchemaCommand(app, line);
   AddDocsCommand(app, line);
   AddShotCommand(app, line);
+  AddTestCommand(app, line);
 }
 
 }  // namespace

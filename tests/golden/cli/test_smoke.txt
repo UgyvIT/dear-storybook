@@ -1,0 +1,5 @@
+PASS     smoke     display-status-badge--default  dark,normal,100
+PASS     smoke     display-status-badge--warning  dark,normal,100
+FAIL     smoke     display-status-badge--long-text  dark,normal,100
+                   Logged 3 warnings; the first: story: text wraps
+FAILED: 3 cases, 2 passed, 1 failed in <time>

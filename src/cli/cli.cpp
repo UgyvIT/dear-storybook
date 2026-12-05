@@ -59,6 +59,7 @@ struct CommandRunner {
   int operator()(const SchemaCommand& command) const { return RunSchemaCommand(command, *context); }
   int operator()(const DocsCommand& command) const { return RunDocsCommand(command, *context); }
   int operator()(const ShotCommand& command) const { return RunShotCommand(command, *context); }
+  int operator()(const TestCommand& command) const { return RunTestCommand(command, *context); }
 };
 
 int Dispatch(const Command& command, const CommandContext& context) {
@@ -86,7 +87,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   }
   const std::filesystem::path working_dir = WorkingDirectory(environment);
   Expected<services::ProjectConfig> config = LoadConfig(line.global, info, working_dir);
-  CommandContext context{.out = &out, .err = &err, .working_dir = working_dir};
+  CommandContext context{
+      .out = &out, .err = &err, .working_dir = working_dir, .colour = environment.colour};
   if (!config) {
     return Fail(config.error(), context);
   }

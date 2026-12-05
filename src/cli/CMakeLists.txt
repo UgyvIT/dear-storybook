@@ -15,6 +15,7 @@ dsb_add_library(dsb_cli
         cmd_list.cpp
         cmd_schema.cpp
         cmd_shot.cpp
+        cmd_test.cpp
         common_options.cpp
         common_options.h
         command_context.h
@@ -22,6 +23,10 @@ dsb_add_library(dsb_cli
         commands.h
         main_entry.cpp
         storybook_info.cpp
+        terminal.cpp
+        terminal.h
+        test_output.cpp
+        test_output.h
         text_table.cpp
         text_table.h
     PUBLIC
