@@ -132,7 +132,7 @@ void OpenLink(const std::string& href) {
 bool LinkButton(const Tokens& tokens, const std::string& href, ImVec2 min, ImVec2 size, int id) {
   ImGui::SetCursorScreenPos(min);
   const IdScope scope(id);
-  if (ImGui::InvisibleButton("##link", size)) {
+  if (ImGui::InvisibleButton("##link", size, ImGuiButtonFlags_EnableNav)) {
     OpenLink(href);
   }
   ImGui::RenderNavCursor(ImRect(min, ImVec2(min.x + size.x, min.y + size.y)), ImGui::GetItemID());

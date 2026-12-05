@@ -73,10 +73,20 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/cpp_highlighter.h
         panels/cpp_lexemes.cpp
         panels/cpp_lexemes.h
+        panels/docs_model.cpp
+        panels/docs_model.h
+        panels/docs_panel.cpp
+        panels/docs_panel.h
+        panels/docs_sections.cpp
+        panels/docs_sections.h
         panels/feed.cpp
         panels/feed.h
         panels/logs_panel.cpp
         panels/logs_panel.h
+        panels/props_rows.cpp
+        panels/props_rows.h
+        panels/props_table.cpp
+        panels/props_table.h
         panels/save_story_dialog.cpp
         panels/save_story_dialog.h
         panels/sidebar.cpp
@@ -87,6 +97,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/sidebar_rows.h
         panels/sidebar_tree_model.cpp
         panels/sidebar_tree_model.h
+        panels/story_gallery.cpp
+        panels/story_gallery.h
+        panels/thumbnail_cache.cpp
+        panels/thumbnail_cache.h
         registration_banner.cpp
         registration_banner.h
         settings.cpp

@@ -17,6 +17,7 @@ dsb_add_test(dsb_app_ui_tests
         deep_link_test.cpp
         display_widgets_golden_test.cpp
         display_widgets_test.cpp
+        docs_panel_test.cpp
         feed_test.cpp
         fuzzy_match_test.cpp
         inline_layout_test.cpp
@@ -28,6 +29,7 @@ dsb_add_test(dsb_app_ui_tests
         palette_model_test.cpp
         panel_scene.h
         panel_test.cpp
+        props_rows_test.cpp
         registration_banner_test.cpp
         settings_directory_test.cpp
         settings_test.cpp
@@ -42,6 +44,7 @@ dsb_add_test(dsb_app_ui_tests
         story_host_test.cpp
         theme_golden_test.cpp
         theme_test.cpp
+        thumbnail_cache_test.cpp
         tokens_contrast_test.cpp
         ui_harness.cpp
         ui_harness.h
