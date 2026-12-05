@@ -3,6 +3,8 @@
 # headlessly in the UI snapshot tests (software renderer, deterministic floating point).
 dsb_add_library(dsb_app_ui DETERMINISTIC
     SOURCES
+        canvas_input.cpp
+        canvas_input.h
         canvas_texture.cpp
         canvas_texture.h
         theme/apply_colors.cpp
@@ -40,12 +42,12 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/tooltip.cpp
         widgets/tooltip.h
     PUBLIC
+        dsb_harness
         dsb_image
         dsb_imgui
     PRIVATE
         dsb_assets
-        dsb_base
-        dsb_harness)
+        dsb_base)
 
 # The private headers, for white-box tests.
 add_library(dsb_app_ui_internals INTERFACE)

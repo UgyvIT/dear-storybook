@@ -1,5 +1,6 @@
 dsb_add_test(dsb_app_ui_tests
     SOURCES
+        canvas_input_test.cpp
         canvas_texture_test.cpp
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
