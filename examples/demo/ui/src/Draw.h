@@ -4,6 +4,7 @@
 // custom drawing dims inside ImGui::BeginDisabled exactly like the stock widgets.
 
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 
@@ -45,6 +46,10 @@ struct FittedText {
 /// `text` as it fits `max_width` in the current font: whole, or cut at a character boundary
 /// and followed by an ellipsis. Trailing spaces before the ellipsis are dropped.
 [[nodiscard]] FittedText FitText(std::string_view text, float max_width);
+
+/// The lines `text` wraps into at `width` in the current font, broken after spaces where it
+/// can, and at explicit line breaks.
+[[nodiscard]] std::vector<std::string_view> WrapLines(std::string_view text, float width);
 
 /// Draws `text` with its top-left corner at `position` in the current font.
 void DrawText(ImDrawList& list, ImVec2 position, ImU32 color, const FittedText& text);

@@ -3,14 +3,18 @@
 # `Layering.DemoUiHasNoDearStorybookIncludes` test checks. Fonts come from the host application
 # through demo::ui::ThemeFonts.
 add_library(demo_ui STATIC
+    src/Alert.cpp
+    src/Avatar.cpp
     src/Button.cpp
     src/Checkbox.cpp
     src/Color.cpp
     src/Color.h
     src/Draw.cpp
     src/Draw.h
+    src/EmptyState.cpp
     src/Field.cpp
     src/Field.h
+    src/ProgressBar.cpp
     src/RadioGroup.cpp
     src/Schemes.cpp
     src/Schemes.h
@@ -25,17 +29,23 @@ add_library(demo_ui STATIC
     src/ThemePalette.cpp
     src/ThemeStyle.cpp
     src/Toggle.cpp
-    src/Toggle.h)
+    src/Toggle.h
+    src/ToneIcon.cpp
+    src/ToneIcon.h)
 add_library(Demo::ui ALIAS demo_ui)
 target_sources(demo_ui PUBLIC
     FILE_SET HEADERS
     BASE_DIRS include
     FILES
+        include/demo/ui/Alert.h
+        include/demo/ui/Avatar.h
         include/demo/ui/Button.h
         include/demo/ui/Checkbox.h
         include/demo/ui/Density.h
+        include/demo/ui/EmptyState.h
         include/demo/ui/Metrics.h
         include/demo/ui/Palette.h
+        include/demo/ui/ProgressBar.h
         include/demo/ui/RadioGroup.h
         include/demo/ui/Select.h
         include/demo/ui/Size.h

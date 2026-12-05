@@ -35,6 +35,10 @@ struct ButtonResult {
 /// button is a square around its icon. Keyboard focus shows the theme's focus ring.
 ButtonResult Button(const char* id, const ButtonProps& props = {});
 
+/// The width Button takes for `props` without fullWidth, for layouts that place a button before
+/// drawing it: centred, or aligned to the right.
+[[nodiscard]] float ButtonWidth(const ButtonProps& props);
+
 template <class V>
 void Describe(ButtonProps& p, V& v) {
   v.field("label", p.label).doc("The action as a verb: 'Save changes', not 'OK'.");

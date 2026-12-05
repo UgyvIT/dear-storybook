@@ -55,6 +55,12 @@ inline constexpr float kFieldHelperGap = 4.0F;  ///< Between a field and the hel
 inline constexpr float kSliderTrack = 4.0F;     ///< The height of a slider's track.
 inline constexpr float kSliderThumb = 16.0F;    ///< The diameter of a slider's thumb.
 
+// Icons and feedback.
+inline constexpr float kIconSize = 16.0F;          ///< Icons inline with body text.
+inline constexpr float kEmptyIconSize = 48.0F;     ///< The icon disc of an empty state.
+inline constexpr float kEmptyIconCompact = 32.0F;  ///< The same in a compact empty state.
+inline constexpr float kEmptyTextWidth = 360.0F;   ///< The widest an empty state's message wraps.
+
 // Density: compact and spacious move control heights by one 4 px step and scale paddings.
 inline constexpr float kDensityHeightStep = 4.0F;
 inline constexpr float kCompactPaddingFactor = 0.75F;

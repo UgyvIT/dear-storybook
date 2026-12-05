@@ -114,6 +114,14 @@ bool DrawContent(const ButtonProps& props, const Content& content, ImVec2 min, I
 
 }  // namespace
 
+float ButtonWidth(const ButtonProps& props) {
+  const Theme& theme = CurrentTheme();
+  const ControlMetrics& metrics = theme.metrics.ForSize(props.size);
+  const detail::ScopedFont font(theme.fonts.semibold, metrics.fontSize);
+  return props.label.empty() ? metrics.height
+                             : Measure(props, metrics).Width() + (2.0F * metrics.paddingX);
+}
+
 ButtonResult Button(const char* id, const ButtonProps& props) {
   const Theme& theme = CurrentTheme();
   const ControlMetrics& metrics = theme.metrics.ForSize(props.size);

@@ -96,6 +96,16 @@ TEST_P(EveryPalette, MakesToneTextReadableOnTheSurfaceAndItsTint) {
   }
 }
 
+// Alerts write their title and message in the neutral text colours on the tone's tint.
+TEST_P(EveryPalette, MakesNeutralTextReadableOnToneTints) {
+  const Palette c = Colors();
+  for (const Tone tone : kTones) {
+    EXPECT_GE(Contrast(c.text, c.ForTone(tone).soft), kTextContrast) << static_cast<int>(tone);
+    EXPECT_GE(Contrast(c.textSecondary, c.ForTone(tone).soft), kTextContrast)
+        << static_cast<int>(tone);
+  }
+}
+
 TEST_P(EveryPalette, MakesToneIndicatorsStandOut) {
   const Palette c = Colors();
   for (const Tone tone : kTones) {

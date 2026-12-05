@@ -2,9 +2,13 @@
 # behave in a real Dear ImGui context. How they look is covered by the demo storybook.
 dsb_add_test(demo_ui_tests
     SOURCES
+        alert_test.cpp
+        avatar_test.cpp
         button_test.cpp
         checkbox_test.cpp
         component_harness.h
+        empty_state_test.cpp
+        progress_bar_test.cpp
         radio_group_test.cpp
         select_test.cpp
         slider_test.cpp

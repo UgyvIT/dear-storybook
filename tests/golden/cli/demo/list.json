@@ -55,6 +55,30 @@
       "hasPlay": false
     },
     {
+      "id": "display-avatar--default",
+      "component": "display-avatar",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "display-avatar--sizes",
+      "component": "display-avatar",
+      "name": "Sizes",
+      "hasPlay": false
+    },
+    {
+      "id": "display-avatar--square",
+      "component": "display-avatar",
+      "name": "Square",
+      "hasPlay": false
+    },
+    {
+      "id": "display-avatar--with-status",
+      "component": "display-avatar",
+      "name": "With status",
+      "hasPlay": false
+    },
+    {
       "id": "display-status-badge--default",
       "component": "display-status-badge",
       "name": "Default",
@@ -82,6 +106,90 @@
       "id": "display-status-badge--outline",
       "component": "display-status-badge",
       "name": "Outline",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--info",
+      "component": "feedback-alert",
+      "name": "Info",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--success",
+      "component": "feedback-alert",
+      "name": "Success",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--warning",
+      "component": "feedback-alert",
+      "name": "Warning",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--danger",
+      "component": "feedback-alert",
+      "name": "Danger",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--dismissible-with-action",
+      "component": "feedback-alert",
+      "name": "Dismissible with action",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-alert--long-message-wraps",
+      "component": "feedback-alert",
+      "name": "Long message wraps",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-empty-state--default",
+      "component": "feedback-empty-state",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-empty-state--with-action",
+      "component": "feedback-empty-state",
+      "name": "With action",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-empty-state--compact",
+      "component": "feedback-empty-state",
+      "name": "Compact",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-progress-bar--empty",
+      "component": "feedback-progress-bar",
+      "name": "Empty",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-progress-bar--half",
+      "component": "feedback-progress-bar",
+      "name": "Half",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-progress-bar--complete",
+      "component": "feedback-progress-bar",
+      "name": "Complete",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-progress-bar--indeterminate",
+      "component": "feedback-progress-bar",
+      "name": "Indeterminate",
+      "hasPlay": false
+    },
+    {
+      "id": "feedback-progress-bar--danger",
+      "component": "feedback-progress-bar",
+      "name": "Danger",
       "hasPlay": false
     },
     {

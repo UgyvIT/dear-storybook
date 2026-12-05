@@ -91,7 +91,11 @@ Metrics MakeMetrics(Density density, float scale, ColorScheme scheme) noexcept {
                   .field = {.labelGap = Px(t::kFieldLabelGap, scale),
                             .helperGap = Px(t::kFieldHelperGap, scale),
                             .sliderTrack = Px(t::kSliderTrack, scale),
-                            .sliderThumb = Px(t::kSliderThumb, scale)}};
+                            .sliderThumb = Px(t::kSliderThumb, scale)},
+                  .feedback = {.icon = Px(t::kIconSize, scale),
+                               .emptyIcon = Px(t::kEmptyIconSize, scale),
+                               .emptyIconCompact = Px(t::kEmptyIconCompact, scale),
+                               .emptyTextWidth = Px(t::kEmptyTextWidth, scale)}};
   for (std::size_t size = 0; size < kSizeCount; ++size) {
     const ControlTokens& base = kControls[size];
     metrics.controls[size] = {.height = Px(base.height + height_step, scale),

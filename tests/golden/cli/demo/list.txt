@@ -8,11 +8,29 @@ actions-button--loading                    Actions/Button/Loading
 actions-button--disabled                   Actions/Button/Disabled
 actions-button--all-variants               Actions/Button/All variants
 actions-button--long-label                 Actions/Button/Long label
+display-avatar--default                    Display/Avatar/Default
+display-avatar--sizes                      Display/Avatar/Sizes
+display-avatar--square                     Display/Avatar/Square
+display-avatar--with-status                Display/Avatar/With status
 display-status-badge--default              Display/Status badge/Default
 display-status-badge--warning              Display/Status badge/Warning
 display-status-badge--truncated-long-text  Display/Status badge/Truncated long text
 display-status-badge--all-tones            Display/Status badge/All tones
 display-status-badge--outline              Display/Status badge/Outline
+feedback-alert--info                       Feedback/Alert/Info
+feedback-alert--success                    Feedback/Alert/Success
+feedback-alert--warning                    Feedback/Alert/Warning
+feedback-alert--danger                     Feedback/Alert/Danger
+feedback-alert--dismissible-with-action    Feedback/Alert/Dismissible with action
+feedback-alert--long-message-wraps         Feedback/Alert/Long message wraps
+feedback-empty-state--default              Feedback/Empty state/Default
+feedback-empty-state--with-action          Feedback/Empty state/With action
+feedback-empty-state--compact              Feedback/Empty state/Compact
+feedback-progress-bar--empty               Feedback/Progress bar/Empty
+feedback-progress-bar--half                Feedback/Progress bar/Half
+feedback-progress-bar--complete            Feedback/Progress bar/Complete
+feedback-progress-bar--indeterminate       Feedback/Progress bar/Indeterminate
+feedback-progress-bar--danger              Feedback/Progress bar/Danger
 inputs-checkbox--unchecked                 Inputs/Checkbox/Unchecked
 inputs-checkbox--checked                   Inputs/Checkbox/Checked
 inputs-checkbox--indeterminate             Inputs/Checkbox/Indeterminate
@@ -40,4 +58,4 @@ inputs-text-field--with-helper             Inputs/Text field/With helper
 inputs-text-field--error                   Inputs/Text field/Error
 inputs-text-field--disabled                Inputs/Text field/Disabled
 inputs-text-field--password                Inputs/Text field/Password
-41 stories
+59 stories

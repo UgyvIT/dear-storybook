@@ -3,8 +3,12 @@
 # repository's dearstorybook.json.
 dsb_add_storybook(demo_storybook
     STORIES
+        stories/Alert.stories.cpp
+        stories/Avatar.stories.cpp
         stories/Button.stories.cpp
         stories/Checkbox.stories.cpp
+        stories/EmptyState.stories.cpp
+        stories/ProgressBar.stories.cpp
         stories/RadioGroup.stories.cpp
         stories/Select.stories.cpp
         stories/Slider.stories.cpp

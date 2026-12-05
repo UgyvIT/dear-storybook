@@ -60,6 +60,14 @@ struct FieldMetrics {
   float sliderThumb = 0.0F;  ///< The diameter of a slider's thumb.
 };
 
+/// The measurements of alerts and empty states.
+struct FeedbackMetrics {
+  float icon = 0.0F;              ///< Icons inline with body text, such as an alert's.
+  float emptyIcon = 0.0F;         ///< The icon disc of an empty state.
+  float emptyIconCompact = 0.0F;  ///< The same in a compact empty state.
+  float emptyTextWidth = 0.0F;    ///< The widest an empty state's message wraps, for reading.
+};
+
 /// Every size of a theme at its density and scale.
 struct Metrics {
   float spacing = 0.0F;      ///< Between neighbouring components.
@@ -70,6 +78,7 @@ struct Metrics {
   TypeScale type{};
   ToggleMetrics toggle{};
   FieldMetrics field{};
+  FeedbackMetrics feedback{};
 
   [[nodiscard]] const ControlMetrics& ForSize(Size size) const noexcept {
     return controls[static_cast<std::size_t>(size)];
