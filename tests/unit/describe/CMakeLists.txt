@@ -15,6 +15,7 @@ dsb_add_test(dsb_describe_tests
         reflector_composite_test.cpp
         reflector_container_test.cpp
         reflector_test.cpp
+        saved_story_code_test.cpp
         schema_test.cpp
         type_traits_test.cpp
     LIBRARIES

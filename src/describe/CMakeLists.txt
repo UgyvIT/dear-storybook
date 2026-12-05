@@ -24,6 +24,7 @@ dsb_add_library(dsb_describe
         "${inc}/field_value.h"
         "${inc}/json_codec.h"
         "${inc}/reflector.h"
+        "${inc}/saved_story_code.h"
         "${inc}/schema.h"
         "${inc}/type_traits.h"
     SOURCES
@@ -33,6 +34,8 @@ dsb_add_library(dsb_describe
         cpp_initializer.cpp
         cpp_literal.cpp
         cpp_literal.h
+        cpp_scope.cpp
+        cpp_scope.h
         cpp_snippet.cpp
         docs_table.cpp
         enum_traits.cpp
@@ -43,6 +46,7 @@ dsb_add_library(dsb_describe
         json_decode.cpp
         json_decode.h
         json_encode.cpp
+        saved_story_code.cpp
         schema.cpp
     PUBLIC
         dsb_base
