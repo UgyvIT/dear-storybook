@@ -3,6 +3,7 @@ dsb_add_test(dsb_app_ui_tests
         app_state_test.cpp
         canvas_input_test.cpp
         canvas_texture_test.cpp
+        commands_test.cpp
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
         controls_panel_test.cpp
@@ -11,6 +12,7 @@ dsb_add_test(dsb_app_ui_tests
         fuzzy_match_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        shortcuts_test.cpp
         sidebar_tree_model_test.cpp
         story_host_test.cpp
         theme_golden_test.cpp
