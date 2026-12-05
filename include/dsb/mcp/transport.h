@@ -34,7 +34,8 @@ struct ReadResult {
   std::size_t limit = 0;
 };
 
-/// A bidirectional channel of protocol lines. Implementations are used from one thread.
+/// A bidirectional channel of protocol lines. Read is called from one thread; Write may be
+/// called from another, one call at a time, as the Supervisor does.
 class Transport {
  public:
   Transport() = default;

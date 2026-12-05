@@ -1,0 +1,163 @@
+#pragma once
+
+// A client for supervisor tests: a transport that the test feeds while the supervisor runs on
+// its own thread, and that waits for the replies to arrive.
+
+#include <chrono>
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <thread>
+#include <utility>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/base/json.h"
+#include "dsb/base/log.h"
+#include "dsb/mcp/supervisor.h"
+#include "dsb/mcp/transport.h"
+
+namespace dsb::mcp::testing {
+
+class QueueTransport final : public Transport {
+ public:
+  void Send(std::string line) {
+    {
+      const std::scoped_lock lock(mutex_);
+      inbox_.push_back(std::move(line));
+    }
+    changed_.notify_all();
+  }
+
+  void Close() {
+    {
+      const std::scoped_lock lock(mutex_);
+      closed_ = true;
+    }
+    changed_.notify_all();
+  }
+
+  [[nodiscard]] ReadResult Read() override {
+    std::unique_lock lock(mutex_);
+    changed_.wait(lock, [this] { return !inbox_.empty() || closed_; });
+    if (inbox_.empty()) {
+      return ReadResult{};
+    }
+    ReadResult read{.status = ReadStatus::kLine, .line = std::move(inbox_.front())};
+    inbox_.pop_front();
+    return read;
+  }
+
+  [[nodiscard]] Expected<void> Write(std::string_view line) override {
+    {
+      const std::scoped_lock lock(mutex_);
+      written_.emplace_back(line);
+    }
+    changed_.notify_all();
+    return {};
+  }
+
+  /// The reply to request `id`, waiting for it up to 20 s; null if none came.
+  [[nodiscard]] Json ReplyTo(const Json& id) {
+    std::unique_lock lock(mutex_);
+    Json found;
+    changed_.wait_for(lock, std::chrono::seconds(20), [&] {
+      for (const std::string& line : written_) {
+        Json message = Json::parse(line, nullptr, /*allow_exceptions=*/false);
+        if (message.is_object() && message.value("id", Json()) == id) {
+          found = std::move(message);
+          return true;
+        }
+      }
+      return false;
+    });
+    return found;
+  }
+
+  [[nodiscard]] std::vector<std::string> Written() {
+    const std::scoped_lock lock(mutex_);
+    return written_;
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable changed_;
+  std::deque<std::string> inbox_;
+  bool closed_ = false;
+  std::vector<std::string> written_;
+};
+
+/// A supervisor serving a QueueTransport on a thread, until the client closes it.
+class RunningSupervisor {
+ public:
+  explicit RunningSupervisor(Supervisor& supervisor)
+      : thread_([this, &supervisor] { served_ = supervisor.Run(client_); }) {}
+  RunningSupervisor(const RunningSupervisor&) = delete;
+  RunningSupervisor& operator=(const RunningSupervisor&) = delete;
+  RunningSupervisor(RunningSupervisor&&) = delete;
+  RunningSupervisor& operator=(RunningSupervisor&&) = delete;
+  ~RunningSupervisor() { Stop(); }
+
+  /// Sends request `id` and waits for its reply.
+  Json Request(int id, std::string_view method, Json params = Json::object()) {
+    client_.Send(
+        Json{{"jsonrpc", "2.0"}, {"id", id}, {"method", method}, {"params", params}}.dump());
+    return client_.ReplyTo(id);
+  }
+
+  Json Call(int id, std::string_view tool) {
+    return Request(id, "tools/call", {{"name", tool}, {"arguments", Json::object()}});
+  }
+
+  /// Ends the client's input and waits until the supervisor has stopped.
+  void Stop() {
+    client_.Close();
+    if (thread_.joinable()) {
+      thread_.join();
+    }
+  }
+
+  [[nodiscard]] QueueTransport& Client() { return client_; }
+  [[nodiscard]] const Expected<void>& Served() const { return served_; }
+
+ private:
+  QueueTransport client_;
+  Expected<void> served_;
+  std::thread thread_;  // last: it uses the members above
+};
+
+/// Collects log records while it lives.
+class LogCapture {
+ public:
+  struct Record {
+    LogLevel level;
+    std::string category;
+    std::string message;
+  };
+
+  LogCapture() : sink_(std::make_shared<Sink>()), scope_(sink_) {}
+
+  [[nodiscard]] std::vector<Record> Records() const {
+    const std::scoped_lock lock(sink_->mutex);
+    return sink_->records;
+  }
+
+ private:
+  struct Sink final : LogSink {
+    void Write(const LogRecord& record) override {
+      const std::scoped_lock lock(mutex);
+      records.push_back({record.level, std::string(record.category), std::string(record.message)});
+    }
+    mutable std::mutex mutex;
+    std::vector<Record> records;
+  };
+
+  std::shared_ptr<Sink> sink_;
+  ScopedLogSink scope_;
+};
+
+}  // namespace dsb::mcp::testing

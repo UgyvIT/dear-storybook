@@ -15,6 +15,7 @@
 #include "params.h"
 #include "prompts_handler.h"
 #include "resources_handler.h"
+#include "rpc_errors.h"
 #include "skill_registry.h"
 #include "tools_handler.h"
 
@@ -22,14 +23,6 @@ namespace dsb::mcp {
 namespace {
 
 constexpr std::string_view kLogCategory = "mcp";
-
-std::string OversizedReply(std::size_t limit) {
-  LogWarn(kLogCategory, "Discarded an incoming line over {} bytes", limit);
-  return Serialize(ErrorResponse(
-      std::nullopt,
-      {.code = kInvalidRequest,
-       .message = std::format("Message exceeds the limit of {} bytes and was discarded", limit)}));
-}
 
 }  // namespace
 
@@ -237,7 +230,7 @@ Expected<void> Server::Run(Transport& transport) {
       return {};
     }
     if (read.status == ReadStatus::kOversized) {
-      reply = OversizedReply(read.limit);
+      reply = OversizedLineReply(read.limit);
     } else {
       reply = HandleLine(read.line);
     }

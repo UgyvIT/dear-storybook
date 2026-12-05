@@ -12,6 +12,9 @@ dsb_add_test(dsb_mcp_tests
         server_messages_test.cpp
         server_skills_test.cpp
         stdio_transport_test.cpp
+        supervisor_replies_test.cpp
+        supervisor_test.cpp
+        supervisor_test_client.h
         tool_registry_test.cpp
         tools_handler_test.cpp
         uri_template_test.cpp
@@ -22,3 +25,10 @@ dsb_add_test(dsb_mcp_tests
         unit
         mcp)
 
+# The supervisor tests run a stand-in worker.
+add_executable(dsb_mcp_fake_worker fake_worker.cpp)
+target_link_libraries(dsb_mcp_fake_worker PRIVATE nlohmann_json::nlohmann_json)
+dsb_target_defaults(dsb_mcp_fake_worker FOLDER tests)
+add_dependencies(dsb_mcp_tests dsb_mcp_fake_worker)
+target_compile_definitions(dsb_mcp_tests PRIVATE
+    DSB_MCP_FAKE_WORKER="$<TARGET_FILE:dsb_mcp_fake_worker>")

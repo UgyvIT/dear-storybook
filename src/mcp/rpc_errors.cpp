@@ -3,6 +3,7 @@
 #include <format>
 #include <utility>
 
+#include "dsb/base/log.h"
 #include "dsb/base/suggest.h"
 
 namespace dsb::mcp {
@@ -40,6 +41,14 @@ RpcError MethodNotFound(std::string_view method, std::span<const std::string_vie
     message += std::format("; did you mean '{}'?", *suggestion);
   }
   return RpcError{.code = kMethodNotFound, .message = std::move(message)};
+}
+
+std::string OversizedLineReply(std::size_t limit) {
+  LogWarn("mcp", "Discarded an incoming line over {} bytes", limit);
+  return Serialize(ErrorResponse(
+      std::nullopt,
+      {.code = kInvalidRequest,
+       .message = std::format("Message exceeds the limit of {} bytes and was discarded", limit)}));
 }
 
 }  // namespace dsb::mcp

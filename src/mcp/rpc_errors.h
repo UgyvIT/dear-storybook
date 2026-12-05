@@ -3,6 +3,7 @@
 // Constructors for the JSON-RPC errors the server answers with, so that every handler phrases
 // them the same way.
 
+#include <cstddef>
 #include <span>
 #include <string>
 #include <string_view>
@@ -27,5 +28,9 @@ namespace dsb::mcp {
 /// kMethodNotFound for `method`, suggesting the closest of `available` if one is close.
 [[nodiscard]] RpcError MethodNotFound(std::string_view method,
                                       std::span<const std::string_view> available);
+
+/// The reply to a line over the transport's limit, serialized: kInvalidRequest without an id,
+/// since the line was discarded unread. Logs a warning.
+[[nodiscard]] std::string OversizedLineReply(std::size_t limit);
 
 }  // namespace dsb::mcp

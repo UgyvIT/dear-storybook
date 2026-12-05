@@ -15,6 +15,7 @@ dsb_add_library(dsb_mcp
         "${inc}/resource.h"
         "${inc}/server.h"
         "${inc}/skill.h"
+        "${inc}/supervisor.h"
         "${inc}/tool.h"
         "${inc}/transport.h"
     SOURCES
@@ -46,11 +47,16 @@ dsb_add_library(dsb_mcp
         skill_registry.h
         server.cpp
         stdio_transport.cpp
+        supervisor.cpp
+        supervisor_replies.cpp
+        supervisor_replies.h
         tool.cpp
         tools_handler.cpp
         tools_handler.h
         wire_json.cpp
         wire_json.h
+        worker_link.cpp
+        worker_link.h
     PUBLIC
         dsb_base)
 
