@@ -1,0 +1,14 @@
+# Tests of the demo component library: the theme's contrast and metrics, and how the components
+# behave in a real Dear ImGui context. How they look is covered by the demo storybook.
+dsb_add_test(demo_ui_tests
+    SOURCES
+        button_test.cpp
+        component_harness.h
+        status_badge_test.cpp
+        theme_metrics_test.cpp
+        theme_palette_test.cpp
+        theme_style_test.cpp
+        wcag.h
+    LIBRARIES
+        demo_ui
+        dsb_test_render_support)

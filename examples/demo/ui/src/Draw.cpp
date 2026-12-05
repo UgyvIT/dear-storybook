@@ -1,0 +1,88 @@
+#include "Draw.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+namespace demo::ui::detail {
+namespace {
+
+// U+2026 HORIZONTAL ELLIPSIS in UTF-8.
+constexpr std::string_view kEllipsis = "\xE2\x80\xA6";
+
+constexpr float kSpinnerSweep = 1.5F * std::numbers::pi_v<float>;  // three quarters
+constexpr double kSpinnerTurnsPerSecond = 1.0;
+constexpr float kSpinnerTrackOpacity = 0.25F;
+
+bool Visible(ImU32 color) {
+  return ((color >> IM_COL32_A_SHIFT) & 0xFFU) != 0U;
+}
+
+float TextWidth(std::string_view text) {
+  return ImGui::CalcTextSize(text.data(), text.data() + text.size()).x;
+}
+
+}  // namespace
+
+ImU32 Faded(ImU32 color, float opacity) {
+  return ImGui::GetColorU32(color, opacity);
+}
+
+void DrawBox(ImDrawList& list, ImVec2 min, ImVec2 max, const BoxStyle& style) {
+  if (Visible(style.fill)) {
+    list.AddRectFilled(min, max, Faded(style.fill), style.rounding);
+  }
+  if (Visible(style.border) && style.borderWidth > 0.0F) {
+    // ImGui strokes along the path, so inset by half the width to keep the outline inside.
+    const float inset = style.borderWidth * 0.5F;
+    list.AddRect(ImVec2(min.x + inset, min.y + inset), ImVec2(max.x - inset, max.y - inset),
+                 Faded(style.border), std::max(0.0F, style.rounding - inset), style.borderWidth);
+  }
+}
+
+FittedText FitText(std::string_view text, float max_width) {
+  const float width = TextWidth(text);
+  if (width <= max_width) {
+    return {.shown = text, .truncated = false, .width = width};
+  }
+  const float ellipsis_width = TextWidth(kEllipsis);
+  const char* const begin = text.data();
+  const char* remaining = begin;
+  ImFont* font = ImGui::GetFont();
+  // Stops before the first character that would cross the width, on a character boundary.
+  font->CalcTextSizeA(ImGui::GetFontSize(), std::max(0.0F, max_width - ellipsis_width), 0.0F, begin,
+                      begin + text.size(), &remaining);
+  std::string_view shown(begin, static_cast<std::size_t>(remaining - begin));
+  while (!shown.empty() && shown.back() == ' ') {
+    shown.remove_suffix(1);
+  }
+  return {.shown = shown, .truncated = true, .width = TextWidth(shown) + ellipsis_width};
+}
+
+void DrawText(ImDrawList& list, ImVec2 position, ImU32 color, const FittedText& text) {
+  ImFont* font = ImGui::GetFont();
+  const float size = ImGui::GetFontSize();
+  const ImU32 faded = Faded(color);
+  const std::string_view shown = text.shown;
+  list.AddText(font, size, position, faded, shown.data(), shown.data() + shown.size());
+  if (text.truncated) {
+    const ImVec2 after(position.x + TextWidth(shown), position.y);
+    list.AddText(font, size, after, faded, kEllipsis.data(), kEllipsis.data() + kEllipsis.size());
+  }
+}
+
+void DrawSpinner(ImDrawList& list, ImVec2 centre, float radius, ImU32 color, bool still) {
+  const double turns = still ? 0.0 : std::fmod(ImGui::GetTime() * kSpinnerTurnsPerSecond, 1.0);
+  const float start = static_cast<float>(turns) * 2.0F * std::numbers::pi_v<float>;
+  const float thickness = std::max(1.5F, std::round(radius * 0.3F));
+  const float path_radius = radius - (thickness * 0.5F);
+  list.AddCircle(centre, path_radius, Faded(color, kSpinnerTrackOpacity), 0, thickness);
+  list.PathArcTo(centre, path_radius, start, start + kSpinnerSweep);
+  list.PathStroke(Faded(color), thickness);
+}
+
+float CentredTextTop(float top, float height) {
+  return std::floor(top + ((height - ImGui::GetFontSize()) * 0.5F));
+}
+
+}  // namespace demo::ui::detail

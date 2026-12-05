@@ -1,0 +1,143 @@
+#include <algorithm>
+#include <array>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+
+#include "demo/ui/Theme.h"
+#include "wcag.h"
+
+namespace demo::ui {
+namespace {
+
+using testing::Contrast;
+using testing::kGraphicContrast;
+using testing::kTextContrast;
+
+constexpr std::array kSchemes{ColorScheme::Dark, ColorScheme::Light, ColorScheme::HighContrast};
+constexpr std::array kAccents{Accent::Blue, Accent::Teal, Accent::Violet};
+constexpr std::array kTones{Tone::Neutral, Tone::Info, Tone::Success, Tone::Warning, Tone::Danger};
+
+struct PaletteCase {
+  ColorScheme scheme;
+  Accent accent;
+};
+
+std::vector<PaletteCase> AllPaletteCases() {
+  std::vector<PaletteCase> cases;
+  cases.reserve(kSchemes.size() * kAccents.size());
+  for (const ColorScheme scheme : kSchemes) {
+    for (const Accent accent : kAccents) {
+      cases.push_back({scheme, accent});
+    }
+  }
+  return cases;
+}
+
+std::string PaletteCaseName(const ::testing::TestParamInfo<PaletteCase>& info) {
+  constexpr std::array<const char*, 3> kSchemeNames{"Dark", "Light", "HighContrast"};
+  constexpr std::array<const char*, 3> kAccentNames{"Blue", "Teal", "Violet"};
+  return std::string(kSchemeNames.at(static_cast<std::size_t>(info.param.scheme)))
+         + kAccentNames.at(static_cast<std::size_t>(info.param.accent));
+}
+
+class EveryPalette : public ::testing::TestWithParam<PaletteCase> {
+ protected:
+  [[nodiscard]] static Palette Colors() {
+    return MakeTheme({.scheme = GetParam().scheme, .accent = GetParam().accent}).colors;
+  }
+};
+
+TEST_P(EveryPalette, MakesTextReadableOnEveryBackground) {
+  const Palette c = Colors();
+  for (const ImU32 background : {c.surface, c.raised, c.sunken, c.control, c.controlHovered,
+                                 c.controlActive, c.subtleHovered, c.subtleActive}) {
+    EXPECT_GE(Contrast(c.text, background), kTextContrast);
+    EXPECT_GE(Contrast(c.textSecondary, background), kTextContrast);
+  }
+  EXPECT_GE(Contrast(c.textMuted, c.surface), kGraphicContrast);
+}
+
+TEST_P(EveryPalette, MakesAccentTextReadable) {
+  const AccentColors& a = Colors().accent;
+  for (const ImU32 fill : {a.fill, a.fillHovered, a.fillActive}) {
+    EXPECT_GE(Contrast(a.onFill, fill), kTextContrast);
+  }
+  const Palette c = Colors();
+  for (const ImU32 background : {c.surface, c.subtleHovered, c.subtleActive}) {
+    EXPECT_GE(Contrast(a.text, background), kTextContrast);
+  }
+}
+
+TEST_P(EveryPalette, MakesTheFocusRingStandOut) {
+  const Palette c = Colors();
+  EXPECT_GE(Contrast(c.accent.focusRing, c.surface), kGraphicContrast);
+}
+
+TEST_P(EveryPalette, MakesToneTextReadableOnTheSurfaceAndItsTint) {
+  const Palette c = Colors();
+  for (const Tone tone : kTones) {
+    const ToneColors& t = c.ForTone(tone);
+    EXPECT_GE(Contrast(t.text, c.surface), kTextContrast) << static_cast<int>(tone);
+    EXPECT_GE(Contrast(t.text, t.soft), kTextContrast) << static_cast<int>(tone);
+    for (const ImU32 solid : {t.solid, t.solidHovered, t.solidActive}) {
+      EXPECT_GE(Contrast(t.onSolid, solid), kTextContrast) << static_cast<int>(tone);
+    }
+  }
+}
+
+TEST_P(EveryPalette, MakesToneIndicatorsStandOut) {
+  const Palette c = Colors();
+  for (const Tone tone : kTones) {
+    const ToneColors& t = c.ForTone(tone);
+    EXPECT_GE(Contrast(t.indicator, c.surface), kGraphicContrast) << static_cast<int>(tone);
+    EXPECT_GE(Contrast(t.indicator, t.soft), kGraphicContrast) << static_cast<int>(tone);
+  }
+}
+
+TEST_P(EveryPalette, UsesOnlyOpaqueColours) {
+  const Palette c = Colors();
+  std::vector<ImU32> colors{c.surface,   c.raised,      c.border,          c.borderStrong,
+                            c.textMuted, c.accent.fill, c.accent.focusRing};
+  for (const ToneColors& t : c.tones) {
+    colors.insert(colors.end(), {t.indicator, t.text, t.soft, t.border, t.solid, t.onSolid});
+  }
+  for (const ImU32 color : colors) {
+    EXPECT_EQ((color >> IM_COL32_A_SHIFT) & 0xFFU, 0xFFU);
+  }
+}
+
+INSTANTIATE_TEST_SUITE_P(Theme, EveryPalette, ::testing::ValuesIn(AllPaletteCases()),
+                         PaletteCaseName);
+
+TEST(ThemePalette, OutlinesControlsAtThreeToOneInHighContrast) {
+  const Palette c = MakeTheme({.scheme = ColorScheme::HighContrast}).colors;
+  EXPECT_GE(Contrast(c.borderStrong, c.surface), kGraphicContrast);
+  for (const Tone tone : kTones) {
+    EXPECT_GE(Contrast(c.ForTone(tone).border, c.surface), kGraphicContrast);
+  }
+}
+
+TEST(ThemePalette, GivesEveryAccentItsOwnColour) {
+  for (const ColorScheme scheme : kSchemes) {
+    std::vector<ImU32> fills;
+    fills.reserve(kAccents.size());
+    for (const Accent accent : kAccents) {
+      fills.push_back(MakeTheme({.scheme = scheme, .accent = accent}).colors.accent.fill);
+    }
+    std::ranges::sort(fills);
+    EXPECT_EQ(std::ranges::adjacent_find(fills), fills.end()) << static_cast<int>(scheme);
+  }
+}
+
+TEST(ThemePalette, TintsToneBackgroundsTowardsTheTone) {
+  const Palette c = MakeTheme({.scheme = ColorScheme::Light}).colors;
+  const ToneColors& danger = c.ForTone(Tone::Danger);
+  EXPECT_NE(danger.soft, c.surface);
+  EXPECT_LT(Contrast(danger.soft, c.surface), Contrast(danger.indicator, c.surface));
+}
+
+}  // namespace
+}  // namespace demo::ui

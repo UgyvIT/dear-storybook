@@ -1,0 +1,37 @@
+# demo_ui: the demo component library, written the way an application's own UI library would
+# be. It depends on Dear ImGui alone: no DearStorybook header may appear here, which the
+# `Layering.DemoUiHasNoDearStorybookIncludes` test checks. Fonts come from the host application
+# through demo::ui::ThemeFonts.
+add_library(demo_ui STATIC
+    src/Button.cpp
+    src/Color.cpp
+    src/Color.h
+    src/Draw.cpp
+    src/Draw.h
+    src/Schemes.cpp
+    src/Schemes.h
+    src/StatusBadge.cpp
+    src/Theme.cpp
+    src/ThemeBuilders.h
+    src/ThemeMetrics.cpp
+    src/ThemePalette.cpp
+    src/ThemeStyle.cpp)
+add_library(Demo::ui ALIAS demo_ui)
+target_sources(demo_ui PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS include
+    FILES
+        include/demo/ui/Button.h
+        include/demo/ui/Density.h
+        include/demo/ui/Metrics.h
+        include/demo/ui/Palette.h
+        include/demo/ui/Size.h
+        include/demo/ui/StatusBadge.h
+        include/demo/ui/Theme.h
+        include/demo/ui/Tokens.h
+        include/demo/ui/Tone.h)
+target_include_directories(demo_ui PRIVATE src)
+target_link_libraries(demo_ui PUBLIC DearStorybook::imgui)
+dsb_target_defaults(demo_ui FOLDER demo)
+# Components draw geometry that ends up in snapshots, which must match on every machine.
+dsb_target_deterministic_fp(demo_ui)

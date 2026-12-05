@@ -1,0 +1,10 @@
+# The demo is written the way an application's own UI library would be, so two naming rules
+# differ from DearStorybook's own code: public members are camelCase and enumerators are plain
+# names (Tone::Warning). Props members and enumerators are the story API: their names appear in
+# JSON args, in the controls panel and in generated code. Everything else follows the root
+# configuration.
+InheritParentConfig: true
+HeaderFilterRegex: '.*/(include/dsb|src|tests/support|third_party/imgui_config|examples/demo)/.*'
+CheckOptions:
+  - { key: readability-identifier-naming.MemberCase,         value: camelBack }
+  - { key: readability-identifier-naming.EnumConstantPrefix, value: '' }

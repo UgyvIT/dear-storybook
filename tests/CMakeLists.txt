@@ -6,3 +6,4 @@ include(DsbTesting)
 
 add_subdirectory(support)
 add_subdirectory(unit)
+add_subdirectory(layering)

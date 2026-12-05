@@ -34,6 +34,14 @@ add_subdirectory(src)
 
 if(DSB_BUILD_TESTS)
     enable_testing()
+endif()
+
+# Before tests/, which tests the demo too.
+if(DSB_BUILD_DEMO)
+    add_subdirectory(examples/demo)
+endif()
+
+if(DSB_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
