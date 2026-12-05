@@ -36,6 +36,16 @@ void RegisterZoomCommands(CommandRegistry& registry, const CommandTargets& targe
                 .shortcut = shortcut::kZoomActualSize,
                 .enabled = has_story,
                 .run = [state] { CanvasPanel::ActualSize(*state); }});
+  registry.Add({.id = "canvas.toggle-grid",
+                .title = "Toggle grid",
+                .icon = icons::kGrid3X3,
+                .shortcut = shortcut::kToggleGrid,
+                .run = [state] { state->canvas.grid = !state->canvas.grid; }});
+  registry.Add({.id = "canvas.toggle-rulers",
+                .title = "Toggle rulers",
+                .icon = icons::kRuler,
+                .shortcut = shortcut::kToggleRulers,
+                .run = [state] { state->canvas.rulers = !state->canvas.rulers; }});
   registry.Add({.id = "canvas.fit",
                 .title = "Fit to canvas",
                 .icon = icons::kMaximize,

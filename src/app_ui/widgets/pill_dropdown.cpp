@@ -65,6 +65,14 @@ bool DrawValues(const Tokens& tokens, std::span<const std::string> values, int& 
 
 }  // namespace
 
+float PillButtonWidth(const Tokens& tokens, std::string_view label, std::string_view value) {
+  const std::string chevron = assets::IconUtf8(icons::kChevronDown);
+  const float padding = tokens.Px(kPadding);
+  const float gap = tokens.Px(kGap);
+  const float label_width = label.empty() ? 0.0F : Measure(label).x + gap;
+  return std::round(padding + label_width + Measure(value).x + gap + Measure(chevron).x + padding);
+}
+
 bool PillButton(const Tokens& tokens, const char* id, std::string_view label,
                 std::string_view value, bool open) {
   const Palette& p = *tokens.colors;
@@ -72,8 +80,7 @@ bool PillButton(const Tokens& tokens, const char* id, std::string_view label,
   const float padding = tokens.Px(kPadding);
   const float gap = tokens.Px(kGap);
   const float label_width = label.empty() ? 0.0F : Measure(label).x + gap;
-  const float width =
-      std::round(padding + label_width + Measure(value).x + gap + Measure(chevron).x + padding);
+  const float width = PillButtonWidth(tokens, label, value);
   const float height = std::round(ImGui::GetFrameHeight());
 
   const ImVec2 min = ImGui::GetCursorScreenPos();

@@ -2,6 +2,7 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "dsb/assets/icons_lucide.h"
 #include "dsb/harness/frame_input.h"
@@ -41,13 +42,18 @@ class CanvasPanel final : public Panel {
   static void Fit(AppState& state);
 
  private:
-  void DrawToolbar(const AppContext& app) const;
+  void DrawToolbar(const AppContext& app);
+  void DrawZoomControls(const AppContext& app) const;
+  static void DrawViewToggles(const AppContext& app);
+  /// The background and forced-state pills, when they fit before the screen x `right`.
+  void DrawStoryControls(const AppContext& app, float right);
   void DrawStory(AppContext& app, const CanvasArea& area);
   void Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout);
 
   CanvasInput input_;
   harness::FrameInput pending_{};
   float shown_zoom_ = 1.0F;
+  std::vector<std::string> backgrounds_{};  ///< The mode space's, read once.
 };
 
 /// The caption above the story: "390 x 844 · Phone", "800 x 600" or "auto · 212 x 48".

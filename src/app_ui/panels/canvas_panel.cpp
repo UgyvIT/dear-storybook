@@ -7,6 +7,7 @@
 #include <imgui.h>
 
 #include "panels/canvas_messages.h"
+#include "panels/canvas_overlays.h"
 #include "panels/canvas_paint.h"
 
 namespace dsb::app_ui {
@@ -66,9 +67,12 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
     return;
   }
   const ImVec2 picture = app.story->PictureSize();
-  const CanvasLayout layout = LayoutCanvas(area, picture, app.state->canvas, tokens.Px(kFitMargin));
+  const bool rulers = app.state->canvas.rulers;
+  const CanvasArea inside = rulers ? InsideRulers(area, tokens) : area;
+  const CanvasLayout layout =
+      LayoutCanvas(inside, picture, app.state->canvas, tokens.Px(kFitMargin));
   shown_zoom_ = layout.transform.zoom;
-  Interact(app, area, layout);
+  Interact(app, inside, layout);
 
   ImDrawList& list = *ImGui::GetWindowDrawList();
   list.PushClipRect(area.min, area.max, true);
@@ -77,8 +81,14 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
              {.focused = focused,
               .frame = app.state->canvas.frame,
               .checkerboard = app.story->Params().background == "transparent"});
+  if (app.state->canvas.grid) {
+    PaintGrid(list, tokens, layout);
+  }
   PaintCaption(list, tokens, layout,
                CanvasCaption(app.story->Session()->CurrentMode().viewport, picture), focused);
+  if (rulers) {
+    PaintRulers(list, tokens, area, layout);
+  }
   list.PopClipRect();
   if (app.story->Failure()) {
     DrawFailure(app, area);

@@ -27,10 +27,13 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panel.h
         panels/canvas_messages.cpp
         panels/canvas_messages.h
+        panels/canvas_overlays.cpp
+        panels/canvas_overlays.h
         panels/canvas_paint.cpp
         panels/canvas_paint.h
         panels/canvas_panel.cpp
         panels/canvas_panel.h
+        panels/canvas_story_controls.cpp
         panels/canvas_toolbar.cpp
         panels/controls_panel.cpp
         panels/controls_panel.h
