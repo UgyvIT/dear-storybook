@@ -48,7 +48,12 @@ void StoryHost::Tick(const harness::FrameInput& input) {
     return;
   }
   metrics_ = *metrics;
-  texture_.Update(session_->Capture());
+  const Image& capture = session_->Capture();
+  if (!capture.Empty()) {  // an empty capture keeps the last picture, and its size
+    const Rect content = session_->ContentRect();
+    picture_size_ = ImVec2(static_cast<float>(content.width), static_cast<float>(content.height));
+  }
+  texture_.Update(capture);
 }
 
 void StoryHost::Restart() {

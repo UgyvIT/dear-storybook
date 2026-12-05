@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "dsb/harness/frame_input.h"
+
 namespace dsb::app_ui {
 
 float FitZoom(ImVec2 area, ImVec2 image, float margin) noexcept {
@@ -23,6 +25,15 @@ CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image, const CanvasOpti
   const ImVec2 origin(std::round(centre.x + pan.x - (size.x * 0.5F)),
                       std::round(centre.y + pan.y - (size.y * 0.5F)));
   return {.transform = {.origin = origin, .zoom = zoom}, .size = size};
+}
+
+float StoryPixelDensity(float zoom, float framebuffer_scale, ImVec2 picture) noexcept {
+  float density = std::clamp(zoom * framebuffer_scale, 1.0F, harness::kMaxPixelDensity);
+  const float pixels = picture.x * picture.y;
+  if (pixels > 0.0F) {
+    density = std::min(density, std::sqrt(kMaxStoryPixels / pixels));
+  }
+  return std::max(density, 1.0F);
 }
 
 void ZoomAt(CanvasOptions& options, const CanvasArea& area, const CanvasLayout& layout,

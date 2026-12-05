@@ -46,10 +46,15 @@ void PaintCheckerboard(ImDrawList& list, const Tokens& tokens, ImVec2 min, ImVec
   list.PopClipRect();
 }
 
+// Each texel covers `magnification` screen pixels. Up to 1 linear sampling is exact or a
+// clean downscale; beyond it (zoomed past the densest rendering) nearest-neighbour keeps
+// every texel a crisp square, for inspecting pixels.
 void PaintImage(ImDrawList& list, const CanvasTexture& texture, ImVec2 min, ImVec2 max,
-                float zoom) {
+                float magnification) {
   const ImGuiPlatformIO& platform = ImGui::GetPlatformIO();
-  const bool nearest = zoom > 1.0F && platform.DrawCallback_SetSamplerNearest != nullptr;
+  constexpr float kTolerance = 1.01F;
+  const bool nearest =
+      magnification > kTolerance && platform.DrawCallback_SetSamplerNearest != nullptr;
   if (nearest) {
     list.AddCallback(platform.DrawCallback_SetSamplerNearest, nullptr);
   }
@@ -75,7 +80,7 @@ void PaintStory(ImDrawList& list, const Tokens& tokens, const CanvasTexture& tex
   if (look.checkerboard) {
     PaintCheckerboard(list, tokens, min, max);
   }
-  PaintImage(list, texture, min, max, layout.transform.zoom);
+  PaintImage(list, texture, min, max, layout.size.x / texture.Size().x);
   if (look.frame || look.focused) {
     const float line = tokens.Px(1.0F);
     const ImVec4& color = look.focused ? tokens.colors->accent : tokens.colors->border_strong;

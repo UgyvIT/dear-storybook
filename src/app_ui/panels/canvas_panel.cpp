@@ -65,8 +65,8 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
     }
     return;
   }
-  const CanvasLayout layout =
-      LayoutCanvas(area, texture.Size(), app.state->canvas, tokens.Px(kFitMargin));
+  const ImVec2 picture = app.story->PictureSize();
+  const CanvasLayout layout = LayoutCanvas(area, picture, app.state->canvas, tokens.Px(kFitMargin));
   shown_zoom_ = layout.transform.zoom;
   Interact(app, area, layout);
 
@@ -78,8 +78,7 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
               .frame = app.state->canvas.frame,
               .checkerboard = app.story->Params().background == "transparent"});
   PaintCaption(list, tokens, layout,
-               CanvasCaption(app.story->Session()->CurrentMode().viewport, texture.Size()),
-               focused);
+               CanvasCaption(app.story->Session()->CurrentMode().viewport, picture), focused);
   list.PopClipRect();
   if (app.story->Failure()) {
     DrawFailure(app, area);
@@ -115,6 +114,9 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
     ZoomAt(options, area, layout, io.MousePos, zoom);
   }
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
+  // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
+  pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
+                                             app.story->PictureSize());
 }
 
 harness::FrameInput CanvasPanel::TakeInput() {

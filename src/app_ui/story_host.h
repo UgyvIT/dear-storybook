@@ -50,6 +50,9 @@ class StoryHost {
   /// What was last opened (or reconfigured), also when opening failed.
   [[nodiscard]] const services::SessionParams& Params() const noexcept { return params_; }
   [[nodiscard]] const CanvasTexture& Texture() const noexcept { return texture_; }
+  /// The texture's picture in canvas pixels: the texture's size divided by the pixel density
+  /// it was drawn at. Zero before the first picture.
+  [[nodiscard]] ImVec2 PictureSize() const noexcept { return picture_size_; }
   /// Why the story could not be opened or why its last frame failed.
   [[nodiscard]] const std::optional<Error>& Failure() const noexcept { return failure_; }
   /// The last successful frame's metrics.
@@ -63,6 +66,7 @@ class StoryHost {
   services::SessionParams params_;
   std::unique_ptr<harness::StorySession> session_;
   CanvasTexture texture_;
+  ImVec2 picture_size_{};
   std::optional<Error> failure_;
   harness::FrameMetrics metrics_;
 };

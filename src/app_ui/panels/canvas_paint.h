@@ -18,8 +18,9 @@ struct FrameLook {
 /// The surround the story floats on.
 void PaintSurround(ImDrawList& list, const Tokens& tokens, const CanvasArea& area);
 
-/// The story image at its layout, with a soft shadow, an outline and, when zoomed in,
-/// nearest-neighbour sampling so every story pixel stays a crisp square.
+/// The story image at its layout, with a soft shadow and an outline. The texture is drawn at
+/// the density the zoom asks for, so it maps 1:1 to the screen; zoomed in past the densest
+/// rendering it is sampled nearest-neighbour, every texel a crisp square.
 void PaintStory(ImDrawList& list, const Tokens& tokens, const CanvasTexture& texture,
                 const CanvasLayout& layout, const FrameLook& look);
 

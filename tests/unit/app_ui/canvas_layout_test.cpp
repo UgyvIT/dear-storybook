@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/harness/frame_input.h"
+
 namespace dsb::app_ui {
 namespace {
 
@@ -46,6 +48,21 @@ TEST(ZoomAt, KeepsThePixelUnderTheCursorInPlace) {
   const ImVec2 moved = after.transform.ToScreen(story);
   EXPECT_NEAR(moved.x, cursor.x, 1.0F);
   EXPECT_NEAR(moved.y, cursor.y, 1.0F);
+}
+
+TEST(StoryPixelDensity, FollowsTheZoomWithinItsLimits) {
+  const ImVec2 badge(124.0F, 46.0F);
+  EXPECT_FLOAT_EQ(StoryPixelDensity(0.5F, 1.0F, badge), 1.0F);  // never below 1
+  EXPECT_FLOAT_EQ(StoryPixelDensity(3.0F, 1.0F, badge), 3.0F);
+  EXPECT_FLOAT_EQ(StoryPixelDensity(2.0F, 2.0F, badge), 4.0F);  // a HiDPI screen counts too
+  EXPECT_FLOAT_EQ(StoryPixelDensity(8.0F, 1.0F, badge), harness::kMaxPixelDensity);
+}
+
+TEST(StoryPixelDensity, StaysWithinThePixelBudget) {
+  const ImVec2 desktop(1920.0F, 1080.0F);
+  const float density = StoryPixelDensity(4.0F, 1.0F, desktop);
+  EXPECT_LT(density, 2.0F);
+  EXPECT_LE(desktop.x * desktop.y * density * density, kMaxStoryPixels * 1.001F);
 }
 
 }  // namespace

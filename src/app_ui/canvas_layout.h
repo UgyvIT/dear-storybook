@@ -45,6 +45,15 @@ inline constexpr float kFitMargin = 40.0F;
 [[nodiscard]] CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image,
                                         const CanvasOptions& options, float margin);
 
+/// The most pixels a story is rendered with: zooming a large viewport in stops sharpening
+/// before the software renderer would spend a frame's budget on it.
+inline constexpr float kMaxStoryPixels = 8'000'000.0F;
+
+/// The pixel density to render a `picture` (in canvas pixels) at, so that it stays sharp at
+/// `zoom` on a display with `framebuffer_scale`: one image pixel per screen pixel, between 1
+/// and harness::kMaxPixelDensity, and within kMaxStoryPixels.
+[[nodiscard]] float StoryPixelDensity(float zoom, float framebuffer_scale, ImVec2 picture) noexcept;
+
 /// Zooms to `zoom` keeping the story pixel under `cursor` where it is, as a pointer zoom
 /// should: updates `options` (zoom and pan; fit off) from the current `layout`.
 void ZoomAt(CanvasOptions& options, const CanvasArea& area, const CanvasLayout& layout,

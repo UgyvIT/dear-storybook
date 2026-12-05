@@ -92,6 +92,16 @@ TEST_F(CanvasPanelTest, ZoomsFromWhatIsShown) {
   EXPECT_TRUE(state_.canvas.fit);
 }
 
+TEST_F(CanvasPanelTest, RendersTheStorySharpWhenZoomedIn) {
+  Open({.story = "display-status-badge--warning"});
+  state_.canvas = CanvasOptions{.zoom = 3.0F, .fit = false};
+  input_.Frames(3);  // the density follows the zoom one frame later
+  const ImVec2 picture = host_.PictureSize();
+  EXPECT_FLOAT_EQ(host_.Texture().Size().x, 3.0F * picture.x);
+  EXPECT_FLOAT_EQ(host_.Texture().Size().y, 3.0F * picture.y);
+  EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/canvas_zoomed_dark.png", ui_.Render()));
+}
+
 TEST_F(CanvasPanelTest, AFailedStoryCanBeRestarted) {
   Open({.story = "layout-card--default", .mode = Mode{.scale_percent = 200}});
   ASSERT_TRUE(host_.Failure().has_value());
