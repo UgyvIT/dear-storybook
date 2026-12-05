@@ -8,6 +8,7 @@ that stdout carries protocol lines only. Standard library only, so it runs where
 """
 
 import base64
+import hashlib
 import json
 import os
 import struct
@@ -20,6 +21,7 @@ STORYBOOK = ""
 LEGACY_VERSION = "2025-06-18"
 STATELESS_VERSION = "2026-07-28"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+SKILLS_EXTENSION = "io.modelcontextprotocol/skills"
 
 
 class Session:
@@ -103,7 +105,8 @@ class McpStdioTest(unittest.TestCase):
         hello = session.initialize()
         self.assertEqual(hello["protocolVersion"], LEGACY_VERSION)
         self.assertEqual(hello["serverInfo"]["name"], "dearstorybook")
-        self.assertEqual(set(hello["capabilities"]), {"tools", "resources", "prompts"})
+        self.assertEqual(set(hello["capabilities"]), {"tools", "resources", "prompts", "extensions"})
+        self.assertEqual(hello["capabilities"]["extensions"], {SKILLS_EXTENSION: {}})
         self.assertIn("dsb://conventions", hello["instructions"])
         tools = [tool["name"] for tool in session.result("tools/list")["tools"]]
         self.assertIn("render", tools)
@@ -132,6 +135,27 @@ class McpStdioTest(unittest.TestCase):
         self.assertIn("Project conventions", text)
         prompts = [prompt["name"] for prompt in session.result("prompts/list")["prompts"]]
         self.assertEqual(prompts, ["new_component", "review_component", "describe_visual_change"])
+        self.assertClosedCleanly(session)
+
+    def test_skills_as_a_filesystem_client_reads_them(self):
+        # As mcpfs does: list from a null cursor, then read every manifest entry and check it
+        # against the size and digest the manifest promised.
+        session = Session()
+        session.initialize()
+        skills = session.result("skills/list", {"cursor": None})["skills"]
+        self.assertEqual([skill["name"] for skill in skills], ["demo-storybook"])
+        skill = skills[0]
+        self.assertEqual(skill["uri"], "skill://demo-storybook/SKILL.md")
+        self.assertEqual(skill["frontmatter"]["name"], "demo-storybook")
+        uris = [entry["uri"] for entry in skill["resources"]]
+        self.assertIn(skill["uri"], uris)
+        for entry in skill["resources"]:
+            contents = session.result("resources/read", {"uri": entry["uri"]})["contents"]
+            self.assertEqual(len(contents), 1, entry["uri"])
+            data = contents[0]["text"].encode()
+            self.assertEqual(len(data), entry["size"], entry["uri"])
+            self.assertEqual("sha256:" + hashlib.sha256(data).hexdigest(), entry["digest"],
+                             entry["uri"])
         self.assertClosedCleanly(session)
 
     def test_stateless_requests_need_no_handshake(self):

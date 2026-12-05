@@ -4,6 +4,7 @@
 // that they can be read and reviewed as text.
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace dsb::mcp_tools {
@@ -34,6 +35,12 @@ struct VisualChangeFacts {
   bool write_allowed = false;
   std::string program{};  ///< The storybook's command.
 };
+
+/// What to do about the snapshot tests of new stories, which have no baselines yet.
+[[nodiscard]] std::string NewBaselineAdvice(bool write_allowed, std::string_view program);
+/// What to do about changed baselines: accept them only once the user confirms, or leave them
+/// to the user.
+[[nodiscard]] std::string ChangedBaselineAdvice(bool write_allowed, std::string_view program);
 
 [[nodiscard]] std::string NewComponentText(const NewComponentFacts& facts);
 [[nodiscard]] std::string ReviewComponentText(const ReviewFacts& facts);

@@ -5,6 +5,7 @@
 
 #include "prompts.h"
 #include "resources.h"
+#include "skill.h"
 #include "tools.h"
 
 namespace dsb::mcp_tools {
@@ -45,7 +46,7 @@ Expected<void> RegisterWorkbench(mcp::Server& server, const services::WorkbenchS
     }
   }
   server.SetResourceProvider(WorkbenchResources(service));
-  return {};
+  return server.AddSkill(WorkbenchSkill(service, options));
 }
 
 }  // namespace dsb::mcp_tools

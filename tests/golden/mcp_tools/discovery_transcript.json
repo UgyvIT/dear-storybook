@@ -23,7 +23,10 @@
             "listChanged": false
           },
           "resources": {},
-          "prompts": {}
+          "prompts": {},
+          "extensions": {
+            "io.modelcontextprotocol/skills": {}
+          }
         },
         "serverInfo": {
           "name": "test-server",

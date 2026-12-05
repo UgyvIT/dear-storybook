@@ -27,6 +27,8 @@ std::string NeighbourAdvice(const NewComponentFacts& facts) {
   return "It is the storybook's first component.";
 }
 
+}  // namespace
+
 std::string NewBaselineAdvice(bool write_allowed, std::string_view program) {
   if (write_allowed) {
     return "New stories have no baselines yet. When the images look right, record them with "
@@ -49,8 +51,6 @@ std::string ChangedBaselineAdvice(bool write_allowed, std::string_view program) 
       "--update-baselines`.",
       program);
 }
-
-}  // namespace
 
 std::string NewComponentText(const NewComponentFacts& facts) {
   // The conventions name the props, result and story file after the component.

@@ -1,6 +1,6 @@
-# dsb_mcp_tools: the storybook's MCP tools, resources and prompts on top of dsb_mcp. Each tool
-# reads its arguments, calls one WorkbenchService method and shapes the result; the logic lives
-# in dsb_services, shared with the CLI and the GUI.
+# dsb_mcp_tools: the storybook's MCP tools, resources, prompts and skill on top of dsb_mcp. Each
+# tool reads its arguments, calls one WorkbenchService method and shapes the result; the logic
+# lives in dsb_services, shared with the CLI and the GUI.
 dsb_add_library(dsb_mcp_tools
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/mcp_tools/workbench_tools.h"
@@ -25,6 +25,10 @@ dsb_add_library(dsb_mcp_tools
         schemas_render.cpp
         schemas_test.cpp
         schemas_write.cpp
+        skill.cpp
+        skill.h
+        skill_texts.cpp
+        skill_texts.h
         test_arguments.h
         test_images.cpp
         test_images.h
