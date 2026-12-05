@@ -132,7 +132,7 @@ void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
   const Palette& p = *tokens.colors;
   const FontScope mono(tokens.fonts.mono, type_size::kMono);
   const ImVec2 padding(tokens.Px(kPadding.x), tokens.Px(kPadding.y));
-  const float width = ImGui::GetContentRegionAvail().x;
+  const float width = options.width > 0.0F ? options.width : ImGui::GetContentRegionAvail().x;
   const Layout layout = Measure(tokens, text, options.wrap && spans.empty(), options.line_numbers,
                                 width - (2.0F * padding.x));
   const float height = layout.content.y + (2.0F * padding.y)

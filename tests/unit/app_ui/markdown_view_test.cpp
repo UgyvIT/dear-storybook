@@ -1,0 +1,112 @@
+#include "markdown/markdown_view.h"
+
+#include <string>
+#include <string_view>
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "support/golden_image.h"
+#include "support/scripted_input.h"
+#include "ui_harness.h"
+
+namespace dsb::app_ui {
+namespace {
+
+using testing::UiHarness;
+
+// One of every block and inline style a component's docs are likely to hold.
+std::string_view SampleDocs() {
+  return "# Status badge\n"
+         "\n"
+         "Shows the **state** of an *order* at a glance. Pair the `tone` with a short `text`, "
+         "and never rely on colour alone. The [design notes](https://example.com/badges) have "
+         "the ~~old~~ current guidance.\n"
+         "\n"
+         "## When to use\n"
+         "\n"
+         "- Order and delivery states in tables\n"
+         "- Counts next to navigation items\n"
+         "  - at most two digits\n"
+         "- Not for actions: use a **button**\n"
+         "\n"
+         "### Steps\n"
+         "\n"
+         "1. Pick a `Tone` that matches the meaning\n"
+         "2. Keep the text to one or two words\n"
+         "3. Set `maxWidth` when space is tight\n"
+         "\n"
+         "> Colour is a hint; the text is the message.\n"
+         "\n"
+         "```cpp\n"
+         "StatusBadge(\"##id\", {.text = \"Waiting\", .tone = Tone::Warning});\n"
+         "```\n"
+         "\n"
+         "---\n"
+         "\n"
+         "| Tone | Use for |\n"
+         "| --- | --- |\n"
+         "| `Info` | Neutral progress |\n"
+         "| `Warning` | Needs attention soon |\n";
+}
+
+TEST(MarkdownView, ParsesOnlyWhenTheTextChanges) {
+  MarkdownView view;
+  EXPECT_TRUE(view.Empty());
+  view.SetSource("# Title\n\nBody");
+  ASSERT_EQ(view.Document().blocks.size(), 2U);
+  const MdBlock* parsed = view.Document().blocks.data();
+  view.SetSource("# Title\n\nBody");
+  EXPECT_EQ(view.Document().blocks.data(), parsed) << "the same text is not parsed again";
+  view.SetSource("Other");
+  EXPECT_EQ(view.Document().blocks.size(), 1U);
+  EXPECT_EQ(view.Source(), "Other");
+}
+
+TEST(MarkdownView, ColoursCppFencesByTheirUsualNames) {
+  for (const std::string_view name : {"cpp", "C++", "cxx", "c", "h", "hpp"}) {
+    EXPECT_TRUE(IsCppLanguage(name)) << name;
+  }
+  for (const std::string_view name : {"", "json", "python", "cppx"}) {
+    EXPECT_FALSE(IsCppLanguage(name)) << name;
+  }
+}
+
+TEST(MarkdownView, ShowsALinksTargetWhenTheMouseIsOverIt) {
+  UiHarness ui(ChromeTheme::kDark, 320, 120);
+  MarkdownView view;
+  view.SetSource("[Design notes](https://example.com/badges)");
+  dsb::testing::ScriptedInput input(ui.Fixture(), UiHarness::InPanel([&] {
+                                      view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x);
+                                    }));
+  input.Frames(2);
+  // The link is the first line of the panel, inside its 12 px padding.
+  input.MoveMouse(ImVec2(30.0F, 22.0F));
+  input.Frames(60);  // past the tooltip delay
+  EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
+  const ImGuiWindow* tooltip = ImGui::FindWindowByName("##Tooltip_00");
+  ASSERT_NE(tooltip, nullptr);
+  EXPECT_TRUE(tooltip->Active);
+}
+
+class MarkdownViewGolden : public ::testing::TestWithParam<ChromeTheme> {};
+
+TEST_P(MarkdownViewGolden, DrawsASampleDocument) {
+  UiHarness ui(GetParam(), 600, 660);
+  MarkdownView view;
+  view.SetSource(SampleDocs());
+  ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
+  EXPECT_TRUE(dsb::testing::MatchesGoldenImage(
+      "app_ui/markdown_view_" + std::string(ChromeThemeName(GetParam())) + ".png", ui.Render()));
+}
+
+std::string ThemeTestName(const ::testing::TestParamInfo<ChromeTheme>& theme) {
+  return std::string(ChromeThemeName(theme.param));
+}
+
+INSTANTIATE_TEST_SUITE_P(Themes, MarkdownViewGolden,
+                         ::testing::Values(ChromeTheme::kDark, ChromeTheme::kLight), ThemeTestName);
+
+}  // namespace
+}  // namespace dsb::app_ui

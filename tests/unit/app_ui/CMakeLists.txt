@@ -19,9 +19,11 @@ dsb_add_test(dsb_app_ui_tests
         display_widgets_test.cpp
         feed_test.cpp
         fuzzy_match_test.cpp
+        inline_layout_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
         logs_panel_test.cpp
+        markdown_view_test.cpp
         md_renderer_test.cpp
         palette_model_test.cpp
         panel_scene.h
