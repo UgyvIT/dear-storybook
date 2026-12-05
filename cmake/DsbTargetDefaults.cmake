@@ -1,12 +1,13 @@
 # dsb_target_defaults(<target> [FOLDER <ide-folder>])
 #
 # The single entry point that applies every DearStorybook build policy to one of our own targets:
-# language level, warnings, coverage instrumentation and IDE folder. Libraries, tests and tools all
+# language level, warnings, coverage instrumentation, clang-tidy and IDE folder. Libraries, tests and tools all
 # go through it so that policies change in exactly one place.
 include_guard(GLOBAL)
 
 include(DsbCompilerWarnings)
 include(DsbCoverage)
+include(DsbStaticAnalysis)
 
 function(dsb_target_defaults target)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "FOLDER" "")
@@ -19,4 +20,5 @@ function(dsb_target_defaults target)
 
     dsb_target_warnings(${target})
     dsb_target_coverage(${target})
+    dsb_target_clang_tidy(${target})
 endfunction()

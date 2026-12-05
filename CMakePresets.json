@@ -68,6 +68,17 @@
       }
     },
     {
+      "name": "tidy",
+      "displayName": "clang-tidy",
+      "description": "Headless debug build that runs clang-tidy on every DearStorybook source",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DSB_BUILD_GUI": "OFF",
+        "DSB_ENABLE_CLANG_TIDY": "ON"
+      }
+    },
+    {
       "name": "ci-base",
       "hidden": true,
       "inherits": "base",
@@ -154,6 +165,11 @@
     {
       "name": "coverage",
       "configurePreset": "coverage",
+      "jobs": 8
+    },
+    {
+      "name": "tidy",
+      "configurePreset": "tidy",
       "jobs": 8
     },
     {

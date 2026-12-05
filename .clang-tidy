@@ -31,6 +31,7 @@ Checks: >
   -modernize-use-designated-initializers,
   performance-*,
   portability-*,
+  -portability-avoid-pragma-once,
   readability-*,
   -readability-identifier-length,
   -readability-magic-numbers,

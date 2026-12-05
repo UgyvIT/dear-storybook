@@ -39,5 +39,9 @@ endif()
 dsb_add_coverage_report_target()
 
 if(PROJECT_IS_TOP_LEVEL)
+    dsb_add_lint_targets()
+endif()
+
+if(PROJECT_IS_TOP_LEVEL)
     feature_summary(WHAT ENABLED_FEATURES DISABLED_FEATURES)
 endif()
