@@ -13,10 +13,12 @@ target_compile_definitions(dsb_test_support PRIVATE
 target_include_directories(dsb_test_support PUBLIC "${PROJECT_SOURCE_DIR}/tests")
 dsb_target_defaults(dsb_test_support FOLDER tests)
 
-# Rendering test infrastructure: pixel-exact golden PNG comparison. Separate so that tests
-# without images do not link the image library.
+# Rendering test infrastructure: pixel-exact golden PNG comparison and a private ImGui context
+# drawn by the software renderer. Separate so that tests without images or ImGui do not link it.
 add_library(dsb_test_render_support STATIC
     golden_image.cpp
-    golden_image.h)
-target_link_libraries(dsb_test_render_support PUBLIC dsb_test_support dsb_image)
+    golden_image.h
+    imgui_fixture.cpp
+    imgui_fixture.h)
+target_link_libraries(dsb_test_render_support PUBLIC dsb_test_support dsb_render dsb_imgui dsb_image)
 dsb_target_defaults(dsb_test_render_support FOLDER tests)

@@ -1,0 +1,61 @@
+#include "support/imgui_fixture.h"
+
+#include <stdexcept>
+
+namespace dsb::testing {
+
+ImGuiFixture::ImGuiFixture(int width, int height)
+    : previous_(ImGui::GetCurrentContext()),
+      context_(ImGui::CreateContext()),
+      width_(width),
+      height_(height) {
+  ImGui::SetCurrentContext(context_);
+  ImGuiIO& io = ImGui::GetIO();
+  io.IniFilename = nullptr;
+  io.LogFilename = nullptr;
+  io.DisplaySize = ImVec2(static_cast<float>(width), static_cast<float>(height));
+  io.DeltaTime = 1.0F / 60.0F;
+  io.ConfigInputTextCursorBlink = false;
+  renderer_.SetupBackend(io, ImGui::GetPlatformIO());
+}
+
+ImGuiFixture::~ImGuiFixture() {
+  ImGui::SetCurrentContext(context_);
+  renderer_.Shutdown(ImGui::GetIO(), ImGui::GetPlatformIO());
+  ImGui::DestroyContext(context_);
+  ImGui::SetCurrentContext(previous_);
+}
+
+void ImGuiFixture::Frames(const std::function<void()>& draw, int frames) {
+  ImGui::SetCurrentContext(context_);
+  for (int frame = 0; frame < frames; ++frame) {
+    ImGui::NewFrame();
+    draw();
+    ImGui::Render();
+    // Acknowledge textures as a real backend does every frame; the image is discarded.
+    Image scratch;
+    renderer_.Render(*ImGui::GetDrawData(), scratch);
+  }
+}
+
+Image ImGuiFixture::Render(Rgba8 background, render::RenderStats* stats) {
+  Image image(width_, height_, background);
+  renderer_.Render(DrawData(), image, stats);
+  return image;
+}
+
+ImDrawData& ImGuiFixture::DrawData() const {
+  ImGui::SetCurrentContext(context_);
+  ImDrawData* draw_data = ImGui::GetDrawData();
+  if (draw_data == nullptr) {
+    throw std::logic_error("ImGuiFixture: no frame has been rendered yet");
+  }
+  return *draw_data;
+}
+
+ImGuiIO& ImGuiFixture::IO() const {
+  ImGui::SetCurrentContext(context_);
+  return ImGui::GetIO();
+}
+
+}  // namespace dsb::testing

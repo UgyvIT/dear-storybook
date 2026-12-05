@@ -4,6 +4,10 @@ dsb_add_test(dsb_render_tests
         edge_function_test.cpp
         sampler_test.cpp
         scissor_test.cpp
+        software_renderer_golden_test.cpp
+        software_renderer_test.cpp
+        texture_registry_test.cpp
         triangle_raster_test.cpp
     LIBRARIES
-        dsb_render_internals)
+        dsb_render_internals
+        dsb_test_render_support)
