@@ -24,8 +24,10 @@ std::string SkillName(std::string_view program) {
 
 mcp::Skill WorkbenchSkill(const services::WorkbenchService& service,
                           const WorkbenchToolOptions& options) {
-  const SkillFacts facts{
-      .program = options.program, .write_allowed = options.allow_write, .modes = service.Modes()};
+  const SkillFacts facts{.program = options.program,
+                         .write_allowed = options.allow_write,
+                         .gui_available = options.gui.has_value(),
+                         .modes = service.Modes()};
   return mcp::Skill{
       .name = SkillName(options.program),
       .description = SkillDescription(facts),

@@ -50,13 +50,21 @@ std::string ViewportWords(const ModeSpace& modes) {
   return Join(words, ", ");
 }
 
-std::string_view WriteToolLines(const SkillFacts& facts) {
-  if (!facts.write_allowed) {
-    return "";
+// The tools only some servers offer.
+std::string OptionalToolLines(const SkillFacts& facts) {
+  std::string lines;
+  if (facts.gui_available) {
+    lines +=
+        "- **open_in_gui** opens a story in the workbench window on the user's screen, for "
+        "the user to look at and try; to look yourself, use render.\n";
   }
-  return "- **accept_baseline** records an inspected image as the new baseline, and "
-         "**save_story** keeps changed args as a new story. Both write project files: ask the "
-         "user first.\n";
+  if (facts.write_allowed) {
+    lines +=
+        "- **accept_baseline** records an inspected image as the new baseline, and "
+        "**save_story** keeps changed args as a new story. Both write project files: ask "
+        "the user first.\n";
+  }
+  return lines;
 }
 
 }  // namespace
@@ -103,7 +111,7 @@ std::string SkillOverview(const SkillFacts& facts) {
 - [Review a component](workflows/review-component.md)
 - [Describe how the images changed](workflows/visual-change.md)
 )",
-      facts.program, WriteToolLines(facts),
+      facts.program, OptionalToolLines(facts),
       ChangedBaselineAdvice(facts.write_allowed, facts.program));
 }
 

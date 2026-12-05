@@ -14,6 +14,7 @@ namespace dsb::mcp_tools {
 struct SkillFacts {
   std::string program{};       ///< The storybook's command, e.g. "demo_storybook".
   bool write_allowed = false;  ///< accept_baseline and save_story are offered.
+  bool gui_available = false;  ///< open_in_gui is offered.
   ModeSpace modes{};           ///< The values of each mode axis.
 };
 

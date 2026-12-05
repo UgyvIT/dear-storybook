@@ -20,6 +20,12 @@ std::string WritingAdvice(const WorkbenchToolOptions& options) {
       options.program);
 }
 
+// The window, where the build has one.
+std::string_view GuiAdvice(const WorkbenchToolOptions& options) {
+  return options.gui ? " To show the user a story, open_in_gui opens it in the workbench window."
+                     : "";
+}
+
 }  // namespace
 
 std::string WorkbenchInstructions(const WorkbenchToolOptions& options) {
@@ -31,9 +37,9 @@ std::string WorkbenchInstructions(const WorkbenchToolOptions& options) {
       "args. Look with render, and compare themes, densities and scales with render_matrix. "
       "Check changes with run_tests and diff. Before writing or reviewing a component, read "
       "dsb://conventions; dsb://components/{{id}} holds a component's docs. When a tool "
-      "misbehaves, get_logs shows what the server logged.\n\n"
+      "misbehaves, get_logs shows what the server logged.{}\n\n"
       "{}",
-      options.program, WritingAdvice(options));
+      options.program, GuiAdvice(options), WritingAdvice(options));
 }
 
 }  // namespace dsb::mcp_tools

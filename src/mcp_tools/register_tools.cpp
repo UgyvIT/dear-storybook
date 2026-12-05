@@ -12,7 +12,7 @@ namespace dsb::mcp_tools {
 namespace {
 
 // The tools in the order clients list them, as a model works: explore, draw, test, diagnose,
-// then the write tools when they are allowed.
+// show the user, then the write tools when they are allowed.
 std::vector<mcp::Tool> Tools(const services::WorkbenchService& service,
                              const WorkbenchToolOptions& options) {
   std::vector<mcp::Tool> tools;
@@ -24,6 +24,9 @@ std::vector<mcp::Tool> Tools(const services::WorkbenchService& service,
   tools.push_back(RunTestsTool(service, options));
   tools.push_back(DiffTool(service));
   tools.push_back(GetLogsTool(service));
+  if (options.gui) {
+    tools.push_back(OpenInGuiTool(service, *options.gui));
+  }
   if (options.allow_write) {
     tools.push_back(AcceptBaselineTool(service));
     tools.push_back(SaveStoryTool(service));

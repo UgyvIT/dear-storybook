@@ -19,6 +19,9 @@ namespace dsb::mcp_tools {
                                      const WorkbenchToolOptions& options);
 [[nodiscard]] mcp::Tool DiffTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool GetLogsTool(const services::WorkbenchService& service);
+/// Starts the window through `launcher`, which the tool keeps a copy of.
+[[nodiscard]] mcp::Tool OpenInGuiTool(const services::WorkbenchService& service,
+                                      GuiLauncher launcher);
 [[nodiscard]] mcp::Tool AcceptBaselineTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool SaveStoryTool(const services::WorkbenchService& service);
 

@@ -1,12 +1,24 @@
 #pragma once
 
+#include <filesystem>
+#include <functional>
+#include <optional>
 #include <string>
 
 #include "dsb/base/expected.h"
+#include "dsb/base/process.h"
 #include "dsb/mcp/server.h"
 #include "dsb/services/workbench_service.h"
 
 namespace dsb::mcp_tools {
+
+/// How open_in_gui starts the workbench window.
+struct GuiLauncher {
+  /// The storybook program, which has the gui command.
+  std::filesystem::path executable;
+  /// Starts it detached and returns its process id: SpawnDetached, unless a test watches.
+  std::function<Expected<int>(const ProcessSpec&)> spawn = SpawnDetached;
+};
 
 /// What the workbench offers an MCP client.
 struct WorkbenchToolOptions {
@@ -15,6 +27,9 @@ struct WorkbenchToolOptions {
   bool allow_write = false;
   /// The storybook's command, e.g. "demo_storybook", for texts that tell the user what to run.
   std::string program = "dearstorybook";
+  /// Offer open_in_gui, which shows a story in the workbench window for the user. Set only by
+  /// builds that have the window; without it the tool is not listed.
+  std::optional<GuiLauncher> gui{};
 };
 
 /// What initialize tells the model about the server: what it is for, where to start, and

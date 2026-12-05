@@ -90,4 +90,20 @@ Json MatrixOutput() {
                          {"sheet", ImageSize("The attached contact sheet")}});
 }
 
+Json OpenInGuiInput() {
+  return schema::Object(
+      {{"story", StoryId("The story to show first; the window lists the others too")},
+       {"args", Args(), kOptional},
+       {"mode", schema::String("e.g. \"light,compact,150\"; any axis left out keeps its default"),
+        kOptional}});
+}
+
+Json OpenInGuiOutput() {
+  return schema::Object(
+      {{"pid", schema::IntegerFrom(1, "The window's process id")},
+       {"story", schema::String()},
+       {"mode", schema::String("The canonical mode it opens in")},
+       {"args", schema::AnyObject("The args it opens with; empty: the story's")}});
+}
+
 }  // namespace dsb::mcp_tools::schemas

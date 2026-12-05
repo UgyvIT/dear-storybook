@@ -1,6 +1,7 @@
 dsb_add_test(dsb_mcp_tools_tests
     SOURCES
         discovery_tools_test.cpp
+        open_in_gui_test.cpp
         prompts_test.cpp
         render_tools_test.cpp
         resources_test.cpp

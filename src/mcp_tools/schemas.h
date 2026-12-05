@@ -47,6 +47,10 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json LogsInput();
 [[nodiscard]] Json LogsOutput();
 
+// The window, offered only by builds that have it.
+[[nodiscard]] Json OpenInGuiInput();
+[[nodiscard]] Json OpenInGuiOutput();
+
 // Writing, offered only with --allow-write.
 [[nodiscard]] Json AcceptBaselineInput();
 [[nodiscard]] Json AcceptBaselineOutput();
