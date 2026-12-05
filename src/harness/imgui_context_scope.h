@@ -1,0 +1,50 @@
+#pragma once
+
+#include <imgui.h>
+
+#include "dsb/harness/log_capture.h"
+
+namespace dsb::harness {
+
+/// Makes an ImGui context current until destroyed, then restores the one that was current.
+class CurrentContextGuard {
+ public:
+  explicit CurrentContextGuard(ImGuiContext* context) noexcept;
+  CurrentContextGuard(const CurrentContextGuard&) = delete;
+  CurrentContextGuard& operator=(const CurrentContextGuard&) = delete;
+  CurrentContextGuard(CurrentContextGuard&&) = delete;
+  CurrentContextGuard& operator=(CurrentContextGuard&&) = delete;
+  ~CurrentContextGuard();
+
+ private:
+  ImGuiContext* previous_;
+};
+
+/// The private Dear ImGui context of one story session, set up for reproducible, headless use:
+/// its own font atlas; no settings or log files; no cursor blinking or software cursor; and
+/// recoverable usage errors (IM_ASSERT_USER_ERROR) reported to a LogCapture as warnings
+/// instead of asserting or opening error tooltips.
+///
+/// The context is not current outside Activate(), so a story can be driven in the middle of
+/// another context's frame (the GUI hosts stories inside its own).
+class ImGuiContextScope {
+ public:
+  /// `logs` must outlive the scope.
+  explicit ImGuiContextScope(LogCapture& logs);
+  ImGuiContextScope(const ImGuiContextScope&) = delete;
+  ImGuiContextScope& operator=(const ImGuiContextScope&) = delete;
+  ImGuiContextScope(ImGuiContextScope&&) = delete;
+  ImGuiContextScope& operator=(ImGuiContextScope&&) = delete;
+  ~ImGuiContextScope();
+
+  /// Makes the context current until the guard ends.
+  [[nodiscard]] CurrentContextGuard Activate() const noexcept {
+    return CurrentContextGuard(context_);
+  }
+  [[nodiscard]] ImGuiContext* Get() const noexcept { return context_; }
+
+ private:
+  ImGuiContext* context_;
+};
+
+}  // namespace dsb::harness

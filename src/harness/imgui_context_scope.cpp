@@ -1,0 +1,59 @@
+#include "imgui_context_scope.h"
+
+#include <string>
+
+#include <imgui_internal.h>
+
+namespace dsb::harness {
+namespace {
+
+void ReportRecoverableError(ImGuiContext* /*context*/, void* user_data, const char* message) {
+  static_cast<LogCapture*>(user_data)->Add(LogLevel::kWarn, LogSource::kImGuiError,
+                                           std::string(message));
+}
+
+void Configure(ImGuiIO& io) {
+  io.IniFilename = nullptr;
+  io.LogFilename = nullptr;
+  io.ConfigInputTextCursorBlink = false;
+  io.MouseDrawCursor = false;
+  io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+  // Recover from usage errors and report them through the callback only: an assert would end
+  // the session, a tooltip would appear in the snapshot, and the debug log only grows.
+  io.ConfigErrorRecovery = true;
+  io.ConfigErrorRecoveryEnableAssert = false;
+  io.ConfigErrorRecoveryEnableTooltip = false;
+  io.ConfigErrorRecoveryEnableDebugLog = false;
+}
+
+// A new context with its own font atlas, configured; the current context is left unchanged
+// (ImGui::CreateContext would make the new one current if there was none).
+ImGuiContext* CreateConfiguredContext(LogCapture& logs) {
+  ImGuiContext* const previous = ImGui::GetCurrentContext();
+  ImGuiContext* const context = ImGui::CreateContext();
+  ImGui::SetCurrentContext(context);
+  Configure(ImGui::GetIO());
+  context->ErrorCallback = &ReportRecoverableError;
+  context->ErrorCallbackUserData = &logs;
+  ImGui::SetCurrentContext(previous);
+  return context;
+}
+
+}  // namespace
+
+CurrentContextGuard::CurrentContextGuard(ImGuiContext* context) noexcept
+    : previous_(ImGui::GetCurrentContext()) {
+  ImGui::SetCurrentContext(context);
+}
+
+CurrentContextGuard::~CurrentContextGuard() {
+  ImGui::SetCurrentContext(previous_);
+}
+
+ImGuiContextScope::ImGuiContextScope(LogCapture& logs) : context_(CreateConfiguredContext(logs)) {}
+
+ImGuiContextScope::~ImGuiContextScope() {
+  ImGui::DestroyContext(context_);  // restores the current context unless it was this one
+}
+
+}  // namespace dsb::harness
