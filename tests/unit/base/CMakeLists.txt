@@ -8,9 +8,11 @@ dsb_add_test(dsb_base_tests
         json_object_reader_test.cpp
         json_test.cpp
         log_test.cpp
+        random_test.cpp
         slug_test.cpp
         strings_test.cpp
         suggest_test.cpp
+        type_name_test.cpp
         utf8_test.cpp
         version_test.cpp
     LIBRARIES

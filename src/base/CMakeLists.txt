@@ -10,9 +10,11 @@ dsb_add_library(dsb_base
         "${inc}/glob.h"
         "${inc}/json.h"
         "${inc}/log.h"
+        "${inc}/random.h"
         "${inc}/slug.h"
         "${inc}/strings.h"
         "${inc}/suggest.h"
+        "${inc}/type_name.h"
         "${inc}/utf8.h"
     SOURCES
         base64.cpp
@@ -23,6 +25,7 @@ dsb_add_library(dsb_base
         json.cpp
         json_object_reader.cpp
         log.cpp
+        random.cpp
         slug.cpp
         strings.cpp
         suggest.cpp
