@@ -1,0 +1,6 @@
+# Story files define their components as static objects that register themselves when the
+# program starts (see dsb/core/component.h), and the adapter registers itself the same way. An
+# exception there ends the storybook at startup, which is the right outcome for a broken
+# registration, so the check against throwing static initializers does not apply here.
+InheritParentConfig: true
+Checks: -bugprone-throwing-static-initialization

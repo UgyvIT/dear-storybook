@@ -37,7 +37,8 @@ if(DSB_BUILD_TESTS)
     enable_testing()
 endif()
 
-# Before tests/, which tests the demo too.
+# After enable_testing(), because the demo registers tests of its own, and before tests/, which
+# tests the demo too.
 if(DSB_BUILD_DEMO)
     add_subdirectory(examples/demo)
 endif()

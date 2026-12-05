@@ -1,0 +1,18 @@
+{
+  "snapshotDir": "examples/demo/storybook/__snapshots__",
+  "outputDir": "dsb-out",
+  "conventionsFile": "examples/demo/storybook/conventions.md",
+  "storiesDir": "examples/demo/storybook/stories",
+  "defaultModes": [
+    "dark",
+    "light",
+    "high-contrast",
+    "dark,compact",
+    "dark,spacious",
+    "dark,150",
+    "dark,200"
+  ],
+  "build": {
+    "command": ["cmake", "--build", "--preset", "dev-headless", "--target", "demo_storybook"]
+  }
+}

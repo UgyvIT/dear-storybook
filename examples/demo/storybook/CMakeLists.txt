@@ -1,0 +1,18 @@
+# demo_storybook: documents and tests the demo component library. It is built with
+# dsb_add_storybook, exactly as an application builds its own storybook, and reads the
+# repository's dearstorybook.json.
+dsb_add_storybook(demo_storybook
+    STORIES
+        stories/Button.stories.cpp
+        stories/StatusBadge.stories.cpp
+    ADAPTER
+        DemoAdapter.cpp
+        DemoFonts.cpp
+        DemoFonts.h
+        DemoModes.cpp
+        DemoModes.h
+    LINK
+        demo_ui
+        DearStorybook::assets
+    CONFIG "${PROJECT_SOURCE_DIR}/dearstorybook.json")
+dsb_target_defaults(demo_storybook_stories FOLDER demo)
