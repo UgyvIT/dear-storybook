@@ -3,6 +3,7 @@ dsb_add_test(dsb_test_support_tests
         golden_image_test.cpp
         golden_test.cpp
         image_matchers_test.cpp
+        json_schema_check_test.cpp
     LIBRARIES
         dsb_image
         dsb_test_render_support)

@@ -3,6 +3,8 @@ add_library(dsb_test_support STATIC
     golden.cpp
     golden.h
     image_matchers.h
+    json_schema_check.cpp
+    json_schema_check.h
     temp_dir.cpp
     temp_dir.h
     test_main.cpp)
@@ -31,3 +33,10 @@ add_library(dsb_test_storybook STATIC
     fixture_storybook.h)
 target_link_libraries(dsb_test_storybook PUBLIC dsb_test_support dsb_core PRIVATE dsb_imgui)
 dsb_target_defaults(dsb_test_storybook FOLDER tests)
+
+# An in-test MCP client for the tests of the MCP server and of the storybook's tools.
+add_library(dsb_test_mcp_client STATIC
+    mcp_client.cpp
+    mcp_client.h)
+target_link_libraries(dsb_test_mcp_client PUBLIC dsb_test_support dsb_mcp)
+dsb_target_defaults(dsb_test_mcp_client FOLDER tests)

@@ -17,7 +17,7 @@
 #include "dsb/mcp/server.h"
 #include "dsb/mcp/tool.h"
 
-#include "mcp_client.h"
+#include "support/mcp_client.h"
 
 namespace dsb::mcp {
 namespace {
