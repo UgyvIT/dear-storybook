@@ -6,6 +6,7 @@
 #include <type_traits>
 
 #include "dsb/base/type_name.h"
+#include "dsb/describe/detail/container_traits.h"
 
 namespace dsb::describe {
 
@@ -62,9 +63,10 @@ class Reflector;
 template <class T>
 concept HasDescribe = requires(T& value, Reflector& visitor) { Describe(value, visitor); };
 
-/// The spelling used in documentation tables for a field type.
+/// The spelling used in documentation tables and messages for a field type: "float", "Tone",
+/// "std::string_view", "std::vector<Column>", "std::optional<float>".
 template <class T>
-[[nodiscard]] constexpr std::string_view CppTypeName() noexcept {
+[[nodiscard]] std::string_view CppTypeName() {
   if constexpr (std::same_as<T, std::string>) {
     return "std::string";
   } else if constexpr (std::same_as<T, std::string_view>) {
@@ -73,6 +75,17 @@ template <class T>
     return "const char*";
   } else if constexpr (Enumeration<T> || HasDescribe<T> || Vec4Like<T> || Vec2Like<T>) {
     return UnqualifiedName(TypeName<T>());
+  } else if constexpr (OptionalType<T>) {
+    static const std::string kName =
+        "std::optional<" + std::string(CppTypeName<typename detail::OptionalTraits<T>::Value>())
+        + ">";
+    return kName;
+  } else if constexpr (ListType<T>) {
+    using Traits = detail::ListTraits<T>;
+    static const std::string kName = std::string(Traits::kIsSpan ? "std::span<" : "std::vector<")
+                                     + (Traits::kHasConstElements ? "const " : "")
+                                     + std::string(CppTypeName<typename Traits::Element>()) + ">";
+    return kName;
   } else {
     return TypeName<T>();
   }

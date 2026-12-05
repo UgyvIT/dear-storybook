@@ -49,6 +49,17 @@ TEST(ReflectOptional, EngagingAndResettingChangesTheMember) {
   EXPECT_FALSE(props.highlight.has_value());
 }
 
+TEST(ReflectContainers, SpellsContainerTypesReadably) {
+  TableProps props;
+  const FieldTree tree = Reflect(props);
+  EXPECT_EQ(tree.Find("/columns")->cpp_type, "std::span<const Column>");
+  EXPECT_EQ(tree.Find("/tags")->cpp_type, "std::span<const std::string_view>");
+  EXPECT_EQ(tree.Find("/weights")->cpp_type, "std::vector<float>");
+  EXPECT_EQ(tree.Find("/rows")->cpp_type, "std::vector<std::string>");
+  EXPECT_EQ(tree.Find("/highlight")->cpp_type, "std::optional<float>");
+  EXPECT_EQ(tree.Find("/footer")->cpp_type, "std::optional<CardFooter>");
+}
+
 TEST(ReflectList, ReflectsVectorElementsWithIndexPaths) {
   TableProps props;
   const FieldTree tree = Reflect(props);
