@@ -54,6 +54,17 @@ void Tooltip(const LabelProps& props, Ctx& /*ctx*/) {
   ImGui::EndTooltip();
 }
 
+void Marked(const LabelProps& props, Ctx& ctx) {
+  ImGui::Button("First");
+  ctx.MarkTarget();
+  ImGui::Button(props.text.c_str());
+}
+
+void Hint(const LabelProps& props, Ctx& /*ctx*/) {
+  ImGui::Button(props.text.c_str());
+  ImGui::SetItemTooltip("More about it");
+}
+
 void RegisterStories() {
   const Component<LabelProps> label{
       .title = "Test/Label",
@@ -84,6 +95,14 @@ void RegisterStories() {
                  DrawLines(props);
                }},
           {.name = "Tooltip", .render = Tooltip},
+          {.name = "Marked", .render = Marked},
+          {.name = "Hint", .render = Hint},
+          {.name = "Forced",
+           .render =
+               [](LabelProps& /*props*/, Ctx& ctx) {
+                 ctx.Action("forced", FormatForcedState(ctx.Forced()));
+                 ImGui::TextUnformatted("Forced");
+               }},
       }};
   const Component<LabelProps> card{
       .title = "Test/Card",

@@ -70,6 +70,9 @@ TEST_F(ImGuiContextScopeTest, ConfiguresReproducibleHeadlessUse) {
   EXPECT_EQ(io.MousePos.x, -FLT_MAX);
   EXPECT_FALSE(io.ConfigErrorRecoveryEnableAssert);
   EXPECT_FALSE(io.ConfigErrorRecoveryEnableTooltip);
+  EXPECT_NE(static_cast<unsigned>(io.ConfigFlags)
+                & static_cast<unsigned>(ImGuiConfigFlags_NavEnableKeyboard),
+            0U);
 }
 
 TEST_F(ImGuiContextScopeTest, GivesEveryContextItsOwnFontAtlas) {

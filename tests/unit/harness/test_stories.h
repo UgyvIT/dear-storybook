@@ -22,6 +22,9 @@ namespace dsb::testing {
 /// - test-label--throwing: throws std::runtime_error("bad text") when `text` is "throw".
 /// - test-label--unbalanced: leaves an ID pushed.
 /// - test-label--tooltip: opens a tooltip at canvas position (300, 200).
+/// - test-label--marked: a "First" button marked as the target, then a button labelled `text`.
+/// - test-label--hint: a button labelled `text` with a tooltip.
+/// - test-label--forced: reports the forced states it sees as a "forced" action.
 /// - test-card--default: the text in a component decorated with a 240 px container and the
 ///   "sunken" background.
 class TestStories {

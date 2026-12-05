@@ -9,6 +9,7 @@
 #include "dsb/harness/metrics.h"
 
 #include "canvas_layout.h"
+#include "forced_states.h"
 
 namespace dsb::harness {
 
@@ -20,10 +21,12 @@ struct FrameJob {
   Ctx* ctx = nullptr;
   LogCapture* logs = nullptr;
   const FrameInput* input = nullptr;
+  ForcedStates* forced = nullptr;
 };
 
-/// Runs one frame on the current context: queues the input, sizes the display to the canvas,
-/// lets the adapter prepare, and draws the story in its window between NewFrame and Render.
+/// Runs one frame on the current context: queues the input (with the forced states' mouse),
+/// sizes the display to the canvas, lets the adapter prepare, and draws the story in its
+/// window, inside the forced states, between NewFrame and Render.
 ///
 /// ImGui stacks the story leaves unbalanced are repaired right after it returns (each repair
 /// is logged as a warning), so its window still ends cleanly. An exception thrown by the story

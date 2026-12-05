@@ -88,14 +88,19 @@ Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   io.DeltaTime = delta_time;
   io.DisplaySize =
       ImVec2(static_cast<float>(job.layout->width), static_cast<float>(job.layout->height));
-  QueueInput(*job.input, io);
+  FrameInput input = *job.input;
+  job.forced->BeforeFrame(input, io);
+  QueueInput(input, io);
   job.adapter->BeginFrame(delta_time);
 
   ImGui::NewFrame();
   BeginStoryWindow(*job.layout);
+  job.forced->BeginStory();
   StoryOutcome outcome = RunStory(*job.args, *job.ctx);
+  job.forced->EndStory();
   EndStoryWindow();
   ImGui::Render();
+  job.forced->AfterFrame();
 
   if (outcome.error) {
     job.logs->Add(LogLevel::kError, LogSource::kStory, outcome.error->message);

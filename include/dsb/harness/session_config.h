@@ -41,8 +41,9 @@ struct SessionConfig {
 struct RenderOptions {
   /// Frames to run; at least 2, because an auto-sized window measures itself in its first.
   int warmup_frames = 3;
-  /// Runs the frame before the last with a 10 s time step, so time-based animations reach
-  /// their end state and delayed tooltips appear.
+  /// Runs the third frame from the end with a 10 s time step, so time-based animations reach
+  /// their end state and a tooltip whose delay it unlocks has the two frames ImGui needs to
+  /// open one (a new tooltip measures itself hidden).
   bool settle_animations = true;
   float delta_time = 1.0F / 60.0F;
 };

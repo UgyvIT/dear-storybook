@@ -21,7 +21,8 @@ class CurrentContextGuard {
 };
 
 /// The private Dear ImGui context of one story session, set up for reproducible, headless use:
-/// its own font atlas; no settings or log files; no cursor blinking or software cursor; and
+/// its own font atlas; no settings or log files; no cursor blinking or software cursor;
+/// keyboard navigation on; and
 /// recoverable usage errors (IM_ASSERT_USER_ERROR) reported to a LogCapture as warnings
 /// instead of asserting or opening error tooltips.
 ///

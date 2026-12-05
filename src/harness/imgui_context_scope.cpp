@@ -18,6 +18,9 @@ void Configure(ImGuiIO& io) {
   io.ConfigInputTextCursorBlink = false;
   io.MouseDrawCursor = false;
   io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+  // Keyboard navigation as in a typical application: Tab moves focus, and focus rings can show.
+  io.ConfigFlags = static_cast<ImGuiConfigFlags>(static_cast<unsigned>(io.ConfigFlags)
+                                                 | ImGuiConfigFlags_NavEnableKeyboard);
   // Recover from usage errors and report them through the callback only: an assert would end
   // the session, a tooltip would appear in the snapshot, and the debug log only grows.
   io.ConfigErrorRecovery = true;

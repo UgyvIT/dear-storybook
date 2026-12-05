@@ -26,6 +26,8 @@ dsb_add_library(dsb_harness DETERMINISTIC
         default_palette.h
         default_theme.cpp
         default_theme.h
+        forced_states.cpp
+        forced_states.h
         frame_driver.cpp
         frame_driver.h
         imgui_assert_trap.cpp

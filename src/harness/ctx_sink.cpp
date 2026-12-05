@@ -16,8 +16,7 @@ void SessionSink::OnLog(LogLevel level, std::string_view text) {
 }
 
 void SessionSink::OnMarkTarget() {
-  marked_ = MarkedItem{
-      .id = ImGui::GetItemID(), .min = ImGui::GetItemRectMin(), .max = ImGui::GetItemRectMax()};
+  forced_->MarkTarget();
 }
 
 }  // namespace dsb::harness

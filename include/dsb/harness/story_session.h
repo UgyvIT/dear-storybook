@@ -54,7 +54,8 @@ class StorySession {
   void Restart();
   /// Runs one frame with `input`.
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input = {});
-  /// Runs the frames of `options` without input and returns the last frame's metrics.
+  /// Runs the frames of `options` without input (more with forced hover or press, see
+  /// ForcedState) and returns the last frame's metrics.
   [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options = {});
 
   /// The last frame as an image (see the class comment for its extent). Rasterized on first

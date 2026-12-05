@@ -5,6 +5,8 @@ dsb_add_test(dsb_harness_tests
         default_host_adapter_test.cpp
         default_theme_golden_test.cpp
         default_theme_test.cpp
+        forced_state_golden_test.cpp
+        forced_state_test.cpp
         imgui_assert_trap_test.cpp
         imgui_context_scope_test.cpp
         log_capture_test.cpp

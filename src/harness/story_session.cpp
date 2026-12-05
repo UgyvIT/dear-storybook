@@ -52,6 +52,7 @@ class StorySession::Impl {
     context_.reset();
     state_ = CtxState{.mode = config_.mode, .forced = config_.forced};
     rng_ = Random(config_.seed);
+    forced_.Reset();
     logs_.Clear();
     actions_.Clear();
     DropFrame();
@@ -60,11 +61,11 @@ class StorySession::Impl {
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
 
   [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options) {
-    const int frames = std::max(options.warmup_frames, 1);
+    const int frames = std::max(options.warmup_frames, 1) + forced_.ExtraSettleFrames();
     Expected<FrameMetrics> last = FrameMetrics{};
     for (int i = 0; i < frames; ++i) {
       FrameInput input;
-      const bool settling = options.settle_animations && i == frames - 2;
+      const bool settling = options.settle_animations && i == std::max(frames - 3, 0);
       input.delta_time = settling ? kSettleDeltaTime : options.delta_time;
       last = Frame(input);
       if (!last) {
@@ -107,7 +108,8 @@ class StorySession::Impl {
   ActionLog actions_;
   CtxState state_;
   Random rng_;
-  SessionSink sink_{actions_, logs_, state_};
+  ForcedStates forced_{config_.forced};
+  SessionSink sink_{actions_, logs_, forced_, state_};
   std::unique_ptr<StoryContext> context_;  // made by the next frame after a (re)start or failure
   bool has_frame_ = false;
   Rect content_{};
@@ -118,7 +120,6 @@ class StorySession::Impl {
 Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
   DropFrame();
   logs_.SetFrame(state_.frame);
-  sink_.ClearMarkedTarget();
   const std::size_t warnings_before = logs_.CountAtLeast(LogLevel::kWarn);
   Expected<FrameMetrics> metrics = FrameMetrics{};
   const Expected<void> trapped = RunTrappingAsserts(logs_, [&] {
@@ -132,12 +133,14 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
                           .args = args_.get(),
                           .ctx = &ctx,
                           .logs = &logs_,
-                          .input = &input});
+                          .input = &input,
+                          .forced = &forced_});
     content_ = CaptureRegion(layout_);
     context_->Renderer().Render(*ImGui::GetDrawData(), no_target_);
   });
   if (!trapped) {
     context_.reset();  // the assert left it in an undefined state
+    forced_.Reset();
     return Unexpected(trapped.error());
   }
   has_frame_ = true;
