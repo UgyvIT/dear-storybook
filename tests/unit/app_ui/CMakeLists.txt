@@ -22,6 +22,7 @@ dsb_add_test(dsb_app_ui_tests
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
         logs_panel_test.cpp
+        md_renderer_test.cpp
         palette_model_test.cpp
         panel_scene.h
         panel_test.cpp

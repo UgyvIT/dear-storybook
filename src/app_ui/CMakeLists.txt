@@ -24,6 +24,13 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         fuzzy_match.cpp
         fuzzy_match.h
         imgui_flags.h
+        markdown/md_builder.cpp
+        markdown/md_builder.h
+        markdown/md_document.h
+        markdown/md_entities.cpp
+        markdown/md_entities.h
+        markdown/md_parser.cpp
+        markdown/md_parser.h
         overlays/command_palette.cpp
         overlays/command_palette.h
         overlays/overlay_window.cpp
