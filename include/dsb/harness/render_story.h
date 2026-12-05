@@ -21,7 +21,7 @@ struct RenderRequest {
   SessionConfig config{};
   RenderOptions options{};
   /// Overrides some of the story's args ({"label": "Save"}); null or {} keeps them.
-  Json args;
+  Json args{};
 };
 
 /// The image of a story with what it reported while being drawn.

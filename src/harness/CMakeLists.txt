@@ -3,6 +3,7 @@
 dsb_add_library(dsb_harness DETERMINISTIC
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/action_log.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/harness/contact_sheet.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/default_host_adapter.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/frame_input.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/log_capture.h"
@@ -18,6 +19,9 @@ dsb_add_library(dsb_harness DETERMINISTIC
         canvas_layout.h
         capture_region.cpp
         capture_region.h
+        contact_sheet.cpp
+        contact_sheet_layout.cpp
+        contact_sheet_layout.h
         ctx_sink.cpp
         ctx_sink.h
         default_fonts.cpp
