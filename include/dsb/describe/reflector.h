@@ -113,8 +113,8 @@ void detail::RefreshChildren(Field& field, ArgBuffers* buffers) {
 }
 
 template <class T>
-const Field& detail::ElementPrototype() {
-  static ContainerElement<T> instance{};  // value-initialized, like a newly added element
+const Field& detail::TypePrototype() {
+  static T instance{};  // value-initialized: what an omitted designator or a new element gets
   static const Field kPrototype = Reflector::MakeFieldAt("", "", instance, nullptr);
   return kPrototype;
 }

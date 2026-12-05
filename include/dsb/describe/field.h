@@ -37,6 +37,9 @@ struct FieldOps {
   /// controls know the element type even when the container is empty. It points at shared
   /// static storage: read it, never write through it.
   const Field& (*element_prototype)() = nullptr;
+  /// kGroup: a field describing a value-initialized instance of the struct, i.e. the values its
+  /// members take when a designated initializer omits them. Same storage rules as above.
+  const Field& (*type_prototype)() = nullptr;
 };
 
 /// One reflected props field: its description and a typed handle to the live member.

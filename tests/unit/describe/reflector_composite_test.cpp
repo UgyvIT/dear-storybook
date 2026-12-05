@@ -62,6 +62,16 @@ TEST(ReflectComposite, WritesGroupMembersThroughTheirOwnFields) {
   EXPECT_EQ(props.footer.primaryLabel, "Publish");
 }
 
+TEST(ReflectComposite, GroupsKnowTheirTypesDefaults) {
+  CardProps props;
+  props.footer.primaryLabel = "Publish";
+  const FieldTree tree = Reflect(props);
+  const Field& prototype = tree.Find("/footer")->ops->type_prototype();
+  EXPECT_EQ(prototype.kind, FieldKind::kGroup);
+  ASSERT_EQ(prototype.children.size(), 2U);
+  EXPECT_EQ(std::get<std::string>(prototype.children[0].Get()), "Save");
+}
+
 TEST(ReflectComposite, GroupsHaveNoScalarValue) {
   CardProps props;
   ArgBuffers buffers;
