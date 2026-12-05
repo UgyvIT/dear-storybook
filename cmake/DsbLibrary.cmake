@@ -6,7 +6,7 @@
 #     [DETERMINISTIC])                # compile with strict IEEE floating point
 #
 # Defines one DearStorybook library module as a static library with the alias
-# DearStorybook::<name without the dsb_ prefix>. Public headers form a HEADERS file set rooted at
+# DearStorybook::<name without the dsb_ prefix>, which is also its name when installed. Public headers form a HEADERS file set rooted at
 # include/, and the module's own source directory is available for private headers.
 include_guard(GLOBAL)
 
@@ -22,6 +22,8 @@ function(dsb_add_library name)
     add_library(${name} STATIC)
     string(REGEX REPLACE "^dsb_" "" alias "${name}")
     add_library(DearStorybook::${alias} ALIAS ${name})
+    set_target_properties(${name} PROPERTIES EXPORT_NAME ${alias})
+    set_property(GLOBAL APPEND PROPERTY DSB_LIBRARIES ${name})  # for dsb_install()
 
     target_sources(${name} PRIVATE ${arg_SOURCES})
     if(arg_HEADERS)

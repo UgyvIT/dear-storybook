@@ -7,6 +7,7 @@ include(DsbFetch)
 dsb_declare_dependency(magic_enum
     URL "https://github.com/Neargye/magic_enum/archive/refs/tags/v0.10.0.tar.gz"
     SHA256 "931ff9bc24e6e0712d524692dc95943b2679048be7e1732b9637134f6f2a58c1"
+    INSTALLED
     FIND_PACKAGE_ARGS 0.10)
 
 block()

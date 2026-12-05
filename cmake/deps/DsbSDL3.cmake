@@ -138,7 +138,8 @@ endif()
 
 dsb_declare_dependency(SDL3
     URL "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz"
-    SHA256 "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427")
+    SHA256 "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427"
+    INSTALLED)
 
 block()
     set(SDL_SHARED OFF)
@@ -146,7 +147,7 @@ block()
     set(SDL_TEST_LIBRARY OFF)
     set(SDL_TESTS OFF)
     set(SDL_EXAMPLES OFF)
-    set(SDL_INSTALL OFF)
+    set(SDL_INSTALL ${DSB_INSTALL})  # the installed package links it
     set(SDL_UNINSTALL OFF)
     foreach(subsystem IN ITEMS AUDIO CAMERA GPU RENDER JOYSTICK HAPTIC HIDAPI POWER SENSOR
                                DIALOG TRAY)

@@ -10,11 +10,16 @@ configure_file(
 # Project-wide compile requirements and generated headers. Every DearStorybook library links it.
 add_library(dsb_config INTERFACE)
 add_library(DearStorybook::config ALIAS dsb_config)
+set_target_properties(dsb_config PROPERTIES EXPORT_NAME config)
 target_compile_features(dsb_config INTERFACE cxx_std_20)
 target_include_directories(dsb_config INTERFACE
     "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
-    "$<BUILD_INTERFACE:${DSB_GENERATED_INCLUDE_DIR}>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+# The generated headers, installed with the other public headers.
+target_sources(dsb_config INTERFACE
+    FILE_SET HEADERS
+    BASE_DIRS "${DSB_GENERATED_INCLUDE_DIR}"
+    FILES "${DSB_GENERATED_INCLUDE_DIR}/dsb/version.h")
 
 include(DsbLibrary)
 include(DsbJson)

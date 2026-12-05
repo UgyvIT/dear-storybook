@@ -43,7 +43,9 @@ add_library(dsb_imgui STATIC
 add_library(DearStorybook::imgui ALIAS dsb_imgui)
 target_include_directories(dsb_imgui SYSTEM PUBLIC
     "$<BUILD_INTERFACE:${imgui_SOURCE_DIR}>"
-    "$<BUILD_INTERFACE:${imgui_SOURCE_DIR}/misc/cpp>")
+    "$<BUILD_INTERFACE:${imgui_SOURCE_DIR}/misc/cpp>"
+    "$<INSTALL_INTERFACE:${DSB_INSTALL_IMGUI_INCLUDEDIR}>")
+set_target_properties(dsb_imgui PROPERTIES EXPORT_NAME imgui)
 target_compile_features(dsb_imgui PUBLIC cxx_std_20)
 set_target_properties(dsb_imgui PROPERTIES FOLDER third_party)
 dsb_target_deterministic_fp(dsb_imgui)

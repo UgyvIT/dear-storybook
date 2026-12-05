@@ -1,0 +1,26 @@
+# The CMake package of DearStorybook @PROJECT_VERSION@.
+#
+#     find_package(DearStorybook 0.1 CONFIG REQUIRED)
+#     find_package(DearStorybook 0.1 CONFIG REQUIRED COMPONENTS GUI)   # needs the workbench window
+#
+# Defines the DearStorybook::* targets and dsb_add_storybook(). The component GUI is found when
+# the package was built with the graphical workbench (DSB_BUILD_GUI); without it, storybooks
+# still have the whole command line and the MCP server.
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# Fetched dependencies were installed into this prefix; installed ones are found as usual.
+find_dependency(nlohmann_json 3.12 CONFIG HINTS "${PACKAGE_PREFIX_DIR}")
+find_dependency(magic_enum CONFIG HINTS "${PACKAGE_PREFIX_DIR}")
+
+set(DearStorybook_GUI_FOUND @DSB_PACKAGE_GUI@)
+if(DearStorybook_GUI_FOUND)
+    find_dependency(SDL3 3.2 CONFIG HINTS "${PACKAGE_PREFIX_DIR}")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/DearStorybookTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/DsbStorybook.cmake")
+
+check_required_components(DearStorybook)

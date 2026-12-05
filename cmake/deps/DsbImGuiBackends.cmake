@@ -30,4 +30,4 @@ target_link_libraries(dsb_imgui_backends
     PUBLIC dsb_imgui
     PRIVATE SDL3::SDL3 ${CMAKE_DL_LIBS})
 target_compile_features(dsb_imgui_backends PUBLIC cxx_std_20)
-set_target_properties(dsb_imgui_backends PROPERTIES FOLDER third_party)
+set_target_properties(dsb_imgui_backends PROPERTIES FOLDER third_party EXPORT_NAME imgui_backends)

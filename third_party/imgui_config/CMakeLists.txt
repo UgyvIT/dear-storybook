@@ -8,6 +8,7 @@ add_library(dsb_imgui_config STATIC
     dsb_det_trig.cpp
     dsb_imgui_support.cpp)
 add_library(DearStorybook::imgui_config ALIAS dsb_imgui_config)
+set_target_properties(dsb_imgui_config PROPERTIES EXPORT_NAME imgui_config)
 target_sources(dsb_imgui_config PUBLIC
     FILE_SET HEADERS
     BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}"

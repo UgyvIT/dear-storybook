@@ -20,6 +20,7 @@ include(DsbDeterminism)
 include(DsbTargetDefaults)
 include(DsbEmbed)
 include(DsbStorybook)
+include(DsbInstall)
 include(FeatureSummary)
 include(GNUInstallDirs)
 
@@ -45,6 +46,10 @@ endif()
 
 if(DSB_BUILD_TESTS)
     add_subdirectory(tests)
+endif()
+
+if(DSB_INSTALL)
+    dsb_install()
 endif()
 
 dsb_add_coverage_report_target()
