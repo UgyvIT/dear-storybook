@@ -21,6 +21,9 @@ namespace dsb::testing {
 /// The directory holding the golden files (tests/golden in the source tree).
 [[nodiscard]] std::filesystem::path GoldenDirectory();
 
+/// Where mismatching actual outputs are written (golden-actual/ in the build tree).
+[[nodiscard]] std::filesystem::path GoldenActualDirectory();
+
 /// True when DSB_UPDATE_GOLDEN=1 is set.
 [[nodiscard]] bool UpdatingGoldens();
 

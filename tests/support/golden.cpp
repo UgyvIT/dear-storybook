@@ -14,10 +14,6 @@
 namespace dsb::testing {
 namespace {
 
-std::filesystem::path ActualDirectory() {
-  return DSB_GOLDEN_ACTUAL_DIR;
-}
-
 // The lines of a text; a final newline ends the last line rather than starting an empty one.
 std::vector<std::string_view> Lines(std::string_view text) {
   std::vector<std::string_view> lines = Split(text, '\n');
@@ -49,6 +45,10 @@ std::filesystem::path GoldenDirectory() {
   return DSB_GOLDEN_DIR;
 }
 
+std::filesystem::path GoldenActualDirectory() {
+  return DSB_GOLDEN_ACTUAL_DIR;
+}
+
 bool UpdatingGoldens() {
   const char* value = std::getenv("DSB_UPDATE_GOLDEN");  // NOLINT(concurrency-mt-unsafe)
   return value != nullptr && std::string_view(value) == "1";
@@ -73,7 +73,7 @@ bool UpdatingGoldens() {
     return ::testing::AssertionSuccess();
   }
 
-  const std::filesystem::path actual_path = ActualDirectory() / relative_path;
+  const std::filesystem::path actual_path = GoldenActualDirectory() / relative_path;
   const Expected<void> saved = WriteFileAtomic(actual_path, actual);
   return ::testing::AssertionFailure()
          << "Golden mismatch: " << golden.string() << "\n"

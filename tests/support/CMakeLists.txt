@@ -12,3 +12,11 @@ target_compile_definitions(dsb_test_support PRIVATE
     DSB_GOLDEN_ACTUAL_DIR="${PROJECT_BINARY_DIR}/golden-actual")
 target_include_directories(dsb_test_support PUBLIC "${PROJECT_SOURCE_DIR}/tests")
 dsb_target_defaults(dsb_test_support FOLDER tests)
+
+# Rendering test infrastructure: pixel-exact golden PNG comparison. Separate so that tests
+# without images do not link the image library.
+add_library(dsb_test_render_support STATIC
+    golden_image.cpp
+    golden_image.h)
+target_link_libraries(dsb_test_render_support PUBLIC dsb_test_support dsb_image)
+dsb_target_defaults(dsb_test_render_support FOLDER tests)
