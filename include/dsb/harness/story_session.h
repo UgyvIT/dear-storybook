@@ -65,7 +65,8 @@ class StorySession {
   [[nodiscard]] const Image& Capture();
   /// What the software renderer counted while rasterizing the current capture.
   [[nodiscard]] const render::RenderStats& CaptureStats() const;
-  /// The part of the canvas Capture() covers, in canvas pixels.
+  /// The part of the canvas Capture() covers, in canvas pixels. Capture() has this size times
+  /// the frame's FrameInput::pixel_density.
   [[nodiscard]] Rect ContentRect() const;
   /// The canvas size in pixels: the viewport, or the largest auto canvas, times the scale.
   [[nodiscard]] Rect Canvas() const;

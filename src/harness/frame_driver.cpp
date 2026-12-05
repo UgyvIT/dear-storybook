@@ -1,5 +1,6 @@
 #include "frame_driver.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <chrono>
 #include <cstddef>
@@ -88,6 +89,9 @@ Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   io.DeltaTime = delta_time;
   io.DisplaySize =
       ImVec2(static_cast<float>(job.layout->width), static_cast<float>(job.layout->height));
+  // The viewport takes this as its framebuffer scale, which sets the fonts' rasteriser density.
+  const float density = std::clamp(job.input->pixel_density, 1.0F, kMaxPixelDensity);
+  io.DisplayFramebufferScale = ImVec2(density, density);
   FrameInput input = *job.input;
   job.forced->BeforeFrame(input, io);
   QueueInput(input, io);

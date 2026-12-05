@@ -1,6 +1,7 @@
 #include "dsb/harness/story_session.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <memory>
@@ -173,7 +174,10 @@ Image StorySession::Impl::Rasterize() {
   view.DisplayPos = ImVec2(static_cast<float>(content_.x), static_cast<float>(content_.y));
   view.DisplaySize =
       ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
-  Image image(content_.width, content_.height,
+  // The frame's pixel density: the renderer maps positions through FramebufferScale.
+  const float density = view.FramebufferScale.x;
+  Image image(static_cast<int>(std::lround(static_cast<float>(content_.width) * density)),
+              static_cast<int>(std::lround(static_cast<float>(content_.height) * density)),
               BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle()));
   context_->Renderer().Render(view, image, &capture_stats_);
   if (IsTransparentZone(layout_.background)) {

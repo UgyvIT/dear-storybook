@@ -88,6 +88,28 @@ TEST_F(StorySessionTest, ScalesTheCanvas) {
   EXPECT_EQ(session->Capture().Height(), 200);
 }
 
+TEST_F(StorySessionTest, DrawsDenserWithoutChangingTheLayout) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Rect layout = session->ContentRect();
+  const Expected<FrameMetrics> plain = session->Frame();
+  ASSERT_TRUE(plain);
+  const Expected<FrameMetrics> dense = session->Frame({.pixel_density = 2.0F});
+  ASSERT_TRUE(dense);
+  EXPECT_EQ(session->ContentRect(), layout);
+  EXPECT_EQ(dense->vertices, plain->vertices);
+  EXPECT_EQ(session->Capture().Width(), 2 * layout.width);
+  EXPECT_EQ(session->Capture().Height(), 2 * layout.height);
+}
+
+TEST_F(StorySessionTest, LimitsThePixelDensity) {
+  const std::unique_ptr<StorySession> session =
+      Settled("test-label--default", FixedViewport(200, 100));
+  ASSERT_TRUE(session->Frame({.pixel_density = 16.0F}));
+  EXPECT_EQ(session->Capture().Width(), static_cast<int>(200 * kMaxPixelDensity));
+  ASSERT_TRUE(session->Frame({.pixel_density = 0.25F}));
+  EXPECT_EQ(session->Capture().Width(), 200);
+}
+
 TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
   const std::unique_ptr<StorySession> session = Settled("test-label--tooltip");
   const Rect content = session->ContentRect();
