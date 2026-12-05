@@ -23,6 +23,7 @@ include(DsbStb)
 include(DsbImGui)
 
 add_subdirectory(base)
+add_subdirectory(assets)
 add_subdirectory(describe)
 add_subdirectory(core)
 add_subdirectory(image)

@@ -1,0 +1,9 @@
+dsb_add_test(dsb_assets_tests
+    SOURCES
+        fonts_test.cpp
+        icons_test.cpp
+        truetype.cpp
+        truetype.h
+    LIBRARIES
+        dsb_assets
+        dsb_stb)

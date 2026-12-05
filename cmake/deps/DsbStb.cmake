@@ -1,6 +1,6 @@
-# stb: PNG decoding (stb_image.h) and encoding (stb_image_write.h) for snapshots. Only those two
-# headers are used, implemented once in src/image/stb_impl.cpp. stb has no releases, so a commit
-# is pinned. The target is linked privately and through $<BUILD_INTERFACE:...>, so it never
+# stb: PNG decoding (stb_image.h) and encoding (stb_image_write.h) for snapshots, implemented once
+# in src/image/stb_impl.cpp; the font tests also read the embedded fonts with stb_truetype.h.
+# stb has no releases, so a commit is pinned. The target is linked privately and through $<BUILD_INTERFACE:...>, so it never
 # appears in the installed export set.
 include_guard(GLOBAL)
 
