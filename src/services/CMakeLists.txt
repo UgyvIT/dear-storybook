@@ -2,6 +2,7 @@
 # ends only parse, print and transport.
 dsb_add_library(dsb_services
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/build_runner.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/conventions.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/docs_markdown.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto.h"
@@ -18,6 +19,7 @@ dsb_add_library(dsb_services
     SOURCES
         baseline_service.cpp
         baseline_service.h
+        build_runner.cpp
         config_locator.cpp
         config_locator.h
         config_sections.cpp
@@ -26,6 +28,7 @@ dsb_add_library(dsb_services
         confinement.h
         conventions.cpp
         conventions_text.h
+        diagnostic_parser.cpp
         diff_service.cpp
         diff_service.h
         docs_markdown.cpp

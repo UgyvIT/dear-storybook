@@ -1,9 +1,11 @@
 dsb_add_test(dsb_services_tests
     SOURCES
+        build_runner_test.cpp
         config_parse_test.cpp
         config_test_files.h
         confinement_test.cpp
         conventions_test.cpp
+        diagnostic_parser_test.cpp
         docs_markdown_test.cpp
         dto_json_test.cpp
         log_store_test.cpp
@@ -24,3 +26,6 @@ dsb_add_test(dsb_services_tests
     LIBRARIES
         dsb_services_internals
         dsb_test_storybook)
+
+# The build runner tests run CMake's command mode as their build.
+target_compile_definitions(dsb_services_tests PRIVATE DSB_CMAKE_COMMAND="${CMAKE_COMMAND}")

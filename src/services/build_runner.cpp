@@ -1,0 +1,65 @@
+// RunBuild: the configured build command, run where and as long as the project says.
+
+#include "dsb/services/build_runner.h"
+
+#include <chrono>
+#include <format>
+#include <string>
+#include <string_view>
+#include <utility>
+
+#include "dsb/base/log.h"
+#include "dsb/base/process.h"
+
+namespace dsb::services {
+namespace {
+
+// The last `limit` bytes of `text`, starting at a line when one begins in them.
+std::string Tail(std::string_view text, std::size_t limit) {
+  if (text.size() <= limit) {
+    return std::string(text);
+  }
+  std::string_view tail = text.substr(text.size() - limit);
+  const std::size_t line_end = tail.find('\n');
+  if (line_end != std::string_view::npos && line_end + 1 < tail.size()) {
+    tail.remove_prefix(line_end + 1);
+  }
+  return std::string(tail);
+}
+
+}  // namespace
+
+Expected<BuildResult> RunBuild(const BuildConfig& build) {
+  if (build.command.empty()) {
+    return Unexpected(Error{.code = ErrorCode::kFailedPrecondition,
+                            .message = "The project has no build command; set build.command in "
+                                       "dearstorybook.json to let reload rebuild the storybook",
+                            .context = "/build/command"});
+  }
+  const ProcessSpec spec{.program = build.command.front(),
+                         .args = {build.command.begin() + 1, build.command.end()},
+                         .working_dir = build.cwd};
+  LogInfo("build", "Running {} in {}", build.command.front(), build.cwd.string());
+  const auto start = std::chrono::steady_clock::now();
+  const Expected<ProcessResult> run = RunProcess(spec, {}, std::chrono::seconds(build.timeout_sec));
+  if (!run) {
+    return Unexpected(run.error());
+  }
+  BuildResult result{.built = !run->timed_out && run->exit_code == 0,
+                     .exit_code = run->exit_code,
+                     .timed_out = run->timed_out,
+                     .duration = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::steady_clock::now() - start)};
+  std::string output = run->out;
+  if (!output.empty() && output.back() != '\n' && !run->err.empty()) {
+    output += '\n';
+  }
+  output += run->err;
+  result.diagnostics = ParseDiagnostics(output);
+  result.output_tail = Tail(output, kBuildOutputTailBytes);
+  LogInfo("build", "{} after {} ms with exit code {}{}", result.built ? "Built" : "Failed",
+          result.duration.count(), result.exit_code, result.timed_out ? " (timed out)" : "");
+  return result;
+}
+
+}  // namespace dsb::services
