@@ -1,5 +1,6 @@
 dsb_add_test(dsb_app_ui_tests
     SOURCES
+        actions_panel_test.cpp
         app_state_test.cpp
         canvas_input_test.cpp
         canvas_layout_test.cpp
@@ -14,10 +15,13 @@ dsb_add_test(dsb_app_ui_tests
         deep_link_test.cpp
         display_widgets_golden_test.cpp
         display_widgets_test.cpp
+        feed_test.cpp
         fuzzy_match_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        logs_panel_test.cpp
         palette_model_test.cpp
+        panel_scene.h
         panel_test.cpp
         registration_banner_test.cpp
         settings_directory_test.cpp

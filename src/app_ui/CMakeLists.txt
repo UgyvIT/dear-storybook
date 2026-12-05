@@ -35,6 +35,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         palette_model.h
         panel.cpp
         panel.h
+        panels/actions_panel.cpp
+        panels/actions_panel.h
         panels/canvas_messages.cpp
         panels/canvas_messages.h
         panels/canvas_overlays.cpp
@@ -47,6 +49,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/canvas_toolbar.cpp
         panels/controls_panel.cpp
         panels/controls_panel.h
+        panels/feed.cpp
+        panels/feed.h
+        panels/logs_panel.cpp
+        panels/logs_panel.h
         panels/save_story_dialog.cpp
         panels/save_story_dialog.h
         panels/sidebar.cpp
