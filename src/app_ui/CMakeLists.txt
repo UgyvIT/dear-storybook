@@ -16,9 +16,17 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         theme/tokens.h
         widgets/badge.cpp
         widgets/badge.h
+        widgets/button.cpp
+        widgets/button.h
+        widgets/icon_button.cpp
+        widgets/icon_button.h
         widgets/key_hint.cpp
         widgets/key_hint.h
+        widgets/pill_dropdown.cpp
+        widgets/pill_dropdown.h
         widgets/scopes.h
+        widgets/segmented.cpp
+        widgets/segmented.h
         widgets/text.cpp
         widgets/text.h
         widgets/tooltip.cpp
@@ -26,6 +34,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
     PUBLIC
         dsb_imgui
     PRIVATE
+        dsb_assets
         dsb_base
         dsb_harness)
 

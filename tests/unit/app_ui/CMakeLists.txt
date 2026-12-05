@@ -1,5 +1,7 @@
 dsb_add_test(dsb_app_ui_tests
     SOURCES
+        control_widgets_golden_test.cpp
+        control_widgets_test.cpp
         display_widgets_golden_test.cpp
         display_widgets_test.cpp
         theme_golden_test.cpp
