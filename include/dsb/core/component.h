@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -67,6 +68,10 @@ struct Component {
   std::function<void(Props&, Ctx&)> render{};
   std::vector<Story<Props>> stories{};
   Decorators decorators{};
+  /// Where the component is declared. Never set it: as a default member initializer it is
+  /// evaluated at the aggregate initialization, so it names the story file, which is where
+  /// saved stories are appended.
+  std::source_location source = std::source_location::current();
   detail::Registration<Props> registration{*this};  ///< Must stay the last member.
 };
 
@@ -90,6 +95,7 @@ template <class Props>
   entry.function = component.function.empty() ? describe::DefaultFunctionName(entry.props_type)
                                               : std::string(component.function);
   entry.has_render = static_cast<bool>(component.render);
+  entry.source_file = component.source.file_name();
   for (std::size_t i = 0; i < model->stories.size(); ++i) {
     const Story<Props>& story = model->stories[i];
     StoryEntry& added = entry.stories.emplace_back();

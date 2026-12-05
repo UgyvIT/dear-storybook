@@ -47,6 +47,9 @@ struct ComponentEntry {
   std::string doc{};       ///< Markdown.
   std::string props_type{};
   bool has_render = false;  ///< The component has a render function for its stories.
+  /// The file declaring the component, as the compiler spelled it (usually absolute); empty
+  /// when unknown, as for hand-built entries.
+  std::string source_file{};
   std::vector<StoryEntry> stories{};
 };
 

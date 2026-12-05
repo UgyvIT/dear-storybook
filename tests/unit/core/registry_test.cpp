@@ -1,5 +1,6 @@
 #include "dsb/core/registry.h"
 
+#include <source_location>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,18 @@ TEST_F(RegistryTest, RegistersComponentsThroughTheAggregate) {
   EXPECT_EQ(badge.stories[1].id, "display-status-badge--long-text");
   EXPECT_EQ(badge.stories[1].component, &badge);
   EXPECT_EQ(badge.stories[1].Path(), "Display/Status badge/Long text");
+}
+
+TEST_F(RegistryTest, RecordsTheFileDeclaringTheComponent) {
+  const Component<BadgeProps> badge{.title = "Badge", .render = DrawNothing};
+  const std::source_location here = std::source_location::current();
+  // The default member initializer must report the aggregate initialization, not component.h:
+  // saved stories are appended to this file.
+  EXPECT_STREQ(badge.source.file_name(), here.file_name());
+  EXPECT_EQ(badge.source.line(), here.line() - 1);
+  const ComponentEntry* entry = registry_.FindComponent("badge");
+  ASSERT_NE(entry, nullptr);
+  EXPECT_EQ(entry->source_file, here.file_name());
 }
 
 TEST_F(RegistryTest, DoesNotTouchTheGlobalRegistry) {
