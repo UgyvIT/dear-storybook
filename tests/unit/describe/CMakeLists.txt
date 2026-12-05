@@ -1,7 +1,9 @@
 dsb_add_test(dsb_describe_tests
     SOURCES
+        arg_buffers_test.cpp
         enum_traits_test.cpp
         field_builder_test.cpp
         field_test.cpp
+        reflector_test.cpp
     LIBRARIES
         dsb_describe)

@@ -1,0 +1,117 @@
+#pragma once
+
+#include <cstdint>
+#include <format>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <variant>
+
+#include "dsb/base/expected.h"
+#include "dsb/describe/arg_buffers.h"
+#include "dsb/describe/field.h"
+#include "dsb/describe/type_traits.h"
+
+namespace dsb::describe::detail {
+
+/// The live member a field points at.
+template <class T>
+[[nodiscard]] T& Member(const Field& field) noexcept {
+  return *static_cast<T*>(field.data);
+}
+
+[[nodiscard]] inline Unexpected<Error> WrongAlternative(const Field& field) {
+  return MakeError(
+      ErrorCode::kInvalidArgument,
+      std::format("Expected a {} value for '{}'", FieldKindName(field.kind), field.name),
+      field.path);
+}
+
+template <class Target, class Source>
+[[nodiscard]] Expected<void> AssignInteger(const Field& field, Target& target, Source value) {
+  if (!std::in_range<Target>(value)) {
+    return MakeError(
+        ErrorCode::kInvalidArgument,
+        std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
+        field.path);
+  }
+  target = static_cast<Target>(value);
+  return {};
+}
+
+/// FieldOps::get for bool, integers, floating point, enums and strings.
+template <class T>
+[[nodiscard]] FieldValue GetScalar(const Field& field) {
+  const T& value = Member<T>(field);
+  if constexpr (Boolean<T>) {
+    return value;
+  } else if constexpr (SignedInteger<T>) {
+    return static_cast<std::int64_t>(value);
+  } else if constexpr (UnsignedInteger<T>) {
+    return static_cast<std::uint64_t>(value);
+  } else if constexpr (Floating<T>) {
+    return static_cast<double>(value);
+  } else if constexpr (Enumeration<T>) {
+    return static_cast<std::int64_t>(static_cast<std::underlying_type_t<T>>(value));
+  } else if constexpr (std::same_as<T, const char*>) {
+    return std::string(value == nullptr ? "" : value);
+  } else {
+    static_assert(StringLike<T>);
+    return std::string(value);
+  }
+}
+
+/// Calls `assign` with the value's `Alternative`, or reports that the value has the wrong type.
+template <class Alternative, class Assign>
+[[nodiscard]] Expected<void> WithAlternative(const Field& field, const FieldValue& value,
+                                             const Assign& assign) {
+  if (const Alternative* alternative = std::get_if<Alternative>(&value)) {
+    return assign(*alternative);
+  }
+  return WrongAlternative(field);
+}
+
+/// FieldOps::set for the same types. The value must hold the alternative matching the kind.
+template <class T>
+[[nodiscard]] Expected<void> SetScalar(const Field& field, const FieldValue& value,
+                                       ArgBuffers& buffers) {
+  T& target = Member<T>(field);
+  const auto store = [&target](auto&& v) -> Expected<void> {
+    target = std::forward<decltype(v)>(v);
+    return {};
+  };
+  if constexpr (Boolean<T>) {
+    return WithAlternative<bool>(field, value, store);
+  } else if constexpr (SignedInteger<T>) {
+    return WithAlternative<std::int64_t>(
+        field, value, [&](std::int64_t v) { return AssignInteger(field, target, v); });
+  } else if constexpr (UnsignedInteger<T>) {
+    return WithAlternative<std::uint64_t>(
+        field, value, [&](std::uint64_t v) { return AssignInteger(field, target, v); });
+  } else if constexpr (Floating<T>) {
+    return WithAlternative<double>(field, value,
+                                   [&](double v) { return store(static_cast<T>(v)); });
+  } else if constexpr (Enumeration<T>) {
+    return WithAlternative<std::int64_t>(field, value, [&](std::int64_t v) -> Expected<void> {
+      std::underlying_type_t<T> raw{};
+      if (auto assigned = AssignInteger(field, raw, v); !assigned) {
+        return assigned;
+      }
+      target = static_cast<T>(raw);
+      return {};
+    });
+  } else if constexpr (std::same_as<T, std::string>) {
+    return WithAlternative<std::string>(field, value, store);
+  } else if constexpr (std::same_as<T, std::string_view>) {
+    return WithAlternative<std::string>(field, value, [&](const std::string& v) {
+      return store(buffers.StoreString(field.data, v));
+    });
+  } else {
+    static_assert(std::same_as<T, const char*>);
+    return WithAlternative<std::string>(field, value, [&](const std::string& v) {
+      return store(buffers.StoreCString(field.data, v));
+    });
+  }
+}
+
+}  // namespace dsb::describe::detail

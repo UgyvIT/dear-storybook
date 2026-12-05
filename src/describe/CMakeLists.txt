@@ -4,13 +4,19 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/describe")
 
 dsb_add_library(dsb_describe
     HEADERS
+        "${inc}/arg_buffers.h"
+        "${inc}/detail/scalar_ops.h"
         "${inc}/enum_traits.h"
         "${inc}/field.h"
         "${inc}/field_builder.h"
         "${inc}/field_kind.h"
         "${inc}/field_meta.h"
+        "${inc}/field_ops.h"
         "${inc}/field_value.h"
+        "${inc}/reflector.h"
+        "${inc}/type_traits.h"
     SOURCES
+        arg_buffers.cpp
         enum_traits.cpp
         field.cpp
         field_builder.cpp
