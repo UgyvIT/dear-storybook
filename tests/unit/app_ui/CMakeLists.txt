@@ -6,8 +6,10 @@ dsb_add_test(dsb_app_ui_tests
         control_widgets_test.cpp
         display_widgets_golden_test.cpp
         display_widgets_test.cpp
+        fuzzy_match_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        sidebar_tree_model_test.cpp
         story_host_test.cpp
         theme_golden_test.cpp
         theme_test.cpp

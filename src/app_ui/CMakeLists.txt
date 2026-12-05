@@ -7,6 +7,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         canvas_input.h
         canvas_texture.cpp
         canvas_texture.h
+        fuzzy_match.cpp
+        fuzzy_match.h
+        panels/sidebar_tree_model.cpp
+        panels/sidebar_tree_model.h
         story_host.cpp
         story_host.h
         theme/apply_colors.cpp
