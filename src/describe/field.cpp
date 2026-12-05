@@ -58,6 +58,27 @@ void MarkReadOnly(Field& field) {
   }
 }
 
+void PropagateValueConstraints(Field& field) {
+  if (field.kind != FieldKind::kList && field.kind != FieldKind::kOptional) {
+    return;
+  }
+  for (Field& child : field.children) {
+    if (field.meta.read_only) {
+      MarkReadOnly(child);
+    }
+    if (child.kind == FieldKind::kGroup) {
+      continue;
+    }
+    child.meta.min = field.meta.min;
+    child.meta.max = field.meta.max;
+    child.meta.step = field.meta.step;
+    child.meta.unit = field.meta.unit;
+    child.meta.options = field.meta.options;
+    child.meta.multiline = field.meta.multiline;
+    PropagateValueConstraints(child);
+  }
+}
+
 const Field* FieldTree::Find(std::string_view path) const {
   return FindIn(fields, path);
 }

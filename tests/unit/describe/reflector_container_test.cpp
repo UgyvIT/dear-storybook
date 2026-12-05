@@ -117,5 +117,28 @@ TEST(ReflectList, ResizesSpansThroughOwnedStorage) {
   EXPECT_EQ(props.tags[2], "");
 }
 
+TEST(RefreshChildren, RebuildsElementsAfterAResizeWithConstraints) {
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  Field& weights = *tree.Find("/weights");
+  weights.ops->resize(weights, 4, buffers);
+  weights.ops->refresh_children(weights, &buffers);
+  ASSERT_EQ(weights.children.size(), 4U);
+  EXPECT_EQ(weights.children[3].path, "/weights/3");
+  EXPECT_EQ(weights.children[3].meta.max, 1.0);
+}
+
+TEST(RefreshChildren, FollowsAnOptionalBeingEngaged) {
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  Field& highlight = *tree.Find("/highlight");
+  highlight.ops->set_engaged(highlight, true);
+  highlight.ops->refresh_children(highlight, &buffers);
+  ASSERT_EQ(highlight.children.size(), 1U);
+  EXPECT_EQ(highlight.children[0].meta.unit, "%");
+}
+
 }  // namespace
 }  // namespace dsb::describe

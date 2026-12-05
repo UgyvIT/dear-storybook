@@ -38,10 +38,11 @@ class Reflector {
   template <class T>
   static Field MakeFieldAt(std::string_view name, std::string path, T& member, ArgBuffers* buffers);
 
- private:
+  /// (Re)builds the children of `field`, which describes `member`.
   template <class T>
   static void ReflectChildren(Field& field, T& member, ArgBuffers* buffers);
 
+ private:
   template <class T>
   static void ReflectElements(Field& field, T& list, ArgBuffers* buffers);
 
@@ -102,6 +103,13 @@ void Reflector::ReflectElements(Field& field, T& list, ArgBuffers* buffers) {
     }
     field.children.push_back(std::move(child));
   }
+}
+
+template <class T>
+void detail::RefreshChildren(Field& field, ArgBuffers* buffers) {
+  field.children.clear();
+  Reflector::ReflectChildren(field, Member<T>(field), buffers);
+  PropagateValueConstraints(field);
 }
 
 /// Reflects a props instance. The tree is valid while `props` lives and its structure (list

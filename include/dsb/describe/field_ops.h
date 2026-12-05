@@ -9,6 +9,12 @@
 
 namespace dsb::describe {
 
+namespace detail {
+/// Re-reflects the children of a container field; defined in reflector.h.
+template <class T>
+void RefreshChildren(Field& field, ArgBuffers* buffers);
+}  // namespace detail
+
 /// Types held in a single editable value.
 template <class T>
 concept ReflectableScalar = Boolean<T> || SignedInteger<T> || UnsignedInteger<T> || Floating<T>
@@ -60,6 +66,7 @@ template <class T>
     static constexpr FieldOps kOps{
         .get = &detail::GetNothing,
         .set = &detail::SetNotScalar,
+        .refresh_children = &detail::RefreshChildren<T>,
     };
     return kOps;
   } else if constexpr (OptionalType<T>) {
@@ -68,6 +75,7 @@ template <class T>
         .set = &detail::SetNotScalar,
         .is_engaged = &detail::IsEngaged<T>,
         .set_engaged = &detail::SetEngaged<T>,
+        .refresh_children = &detail::RefreshChildren<T>,
     };
     return kOps;
   } else if constexpr (ListType<T>) {
@@ -76,6 +84,7 @@ template <class T>
         .set = &detail::SetNotScalar,
         .size = &detail::ListSize<T>,
         .resize = &detail::ResizeList<T>,
+        .refresh_children = &detail::RefreshChildren<T>,
     };
     return kOps;
   } else if constexpr (Vec4Like<T> || Vec2Like<T>) {

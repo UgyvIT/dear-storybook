@@ -30,6 +30,9 @@ struct FieldOps {
   /// kList: element count and resizing (new elements are value-initialized).
   std::size_t (*size)(const Field& field) = nullptr;
   void (*resize)(const Field& field, std::size_t size, ArgBuffers& buffers) = nullptr;
+  /// Containers: rebuilds `field.children` after a structural change (resize, engage), with
+  /// the field's value constraints propagated to the new elements.
+  void (*refresh_children)(Field& field, ArgBuffers* buffers) = nullptr;
 };
 
 /// One reflected props field: its description and a typed handle to the live member.
@@ -60,6 +63,11 @@ struct Field {
 
 /// Marks a field and all of its descendants read-only.
 void MarkReadOnly(Field& field);
+
+/// Copies the field's value constraints (range, step, unit, options, multiline) to the elements
+/// it wraps (list elements and optional values that are not groups), recursively. A read-only
+/// container makes all of its descendants read-only.
+void PropagateValueConstraints(Field& field);
 
 /// The reflected fields of one props instance.
 struct FieldTree {

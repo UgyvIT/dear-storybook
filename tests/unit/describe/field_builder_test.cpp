@@ -65,6 +65,20 @@ TEST(FieldBuilder, ValueConstraintsReachListAndOptionalElements) {
   EXPECT_FALSE(fields[0].children[2].children[0].meta.max.has_value());
 }
 
+TEST(FieldBuilder, ReadOnlyCoversEveryDescendantIncludingGroupMembers) {
+  Field list = MakeField("columns", FieldKind::kList);
+  Field element = MakeField("0", FieldKind::kGroup);
+  element.children = {MakeField("title", FieldKind::kString)};
+  list.children = {element};
+  std::vector<Field> fields{list};
+
+  FieldBuilder(fields, 0).readonly();
+
+  EXPECT_TRUE(fields[0].meta.read_only);
+  EXPECT_TRUE(fields[0].children[0].meta.read_only);
+  EXPECT_TRUE(fields[0].children[0].children[0].meta.read_only);
+}
+
 TEST(FieldBuilder, AddressesFieldsByIndexSoLaterInsertionsAreSafe) {
   std::vector<Field> fields{MakeField("a", FieldKind::kBool)};
   FieldBuilder builder(fields, 0);

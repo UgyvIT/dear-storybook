@@ -65,7 +65,12 @@ FieldBuilder& FieldBuilder::options(std::initializer_list<std::string_view> valu
 }
 
 FieldBuilder& FieldBuilder::readonly(bool on) {
-  return Constrain([on](FieldMeta& meta) { meta.read_only = on; });
+  if (on) {
+    MarkReadOnly(Target());  // a read-only group or list cannot change any of its members
+  } else {
+    Target().meta.read_only = false;
+  }
+  return *this;
 }
 
 }  // namespace dsb::describe
