@@ -15,6 +15,12 @@ namespace dsb::testing {
                                     | static_cast<unsigned>(key));
 }
 
+/// `key` with Shift held.
+[[nodiscard]] constexpr ImGuiKeyChord WithShift(ImGuiKey key) noexcept {
+  return static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Shift)
+                                    | static_cast<unsigned>(key));
+}
+
 /// A screen rectangle of an item.
 struct ItemRect {
   ImVec2 min;

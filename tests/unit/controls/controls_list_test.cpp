@@ -1,0 +1,94 @@
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+
+#include "controls_harness.h"
+
+namespace dsb::controls {
+namespace {
+
+using testing::ControlsHarness;
+
+struct ListProps {
+  std::vector<std::string> rows{"A-1", "B-2"};
+};
+
+template <class V>
+void Describe(ListProps& p, V& v) {
+  v.field("rows", p.rows);
+}
+
+// Tab order: the header, its add button, then per element: handle, text, remove.
+constexpr int kHeader = 1;
+constexpr int kAdd = 2;
+constexpr int kFirstHandle = 3;
+constexpr int kFirstRemove = 5;
+constexpr int kStopsPerElement = 3;
+
+class ListControlsTest : public ::testing::Test {
+ protected:
+  void SetUp() override { panel_.Input().Frames(2); }
+
+  [[nodiscard]] const std::vector<std::string>& Rows() { return panel_.Value().rows; }
+
+  ControlsHarness<ListProps> panel_;
+};
+
+TEST_F(ListControlsTest, AddsAnElementWithTheDefaultValue) {
+  panel_.Input().Tab(kAdd);
+  panel_.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"A-1", "B-2", ""}));
+  EXPECT_EQ(panel_.StructuralEdits(), 1);
+}
+
+TEST_F(ListControlsTest, RemovesAnElement) {
+  panel_.Input().Tab(kFirstRemove);
+  panel_.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"B-2"}));
+}
+
+TEST_F(ListControlsTest, MovesAnElementWithTheKeyboard) {
+  panel_.Input().Tab(kFirstHandle);
+  panel_.Input().Press(dsb::testing::WithCtrl(ImGuiKey_DownArrow));
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"B-2", "A-1"}));
+}
+
+TEST_F(ListControlsTest, MovesAnElementByDraggingItsHandle) {
+  panel_.Input().Tab(kFirstHandle);
+  const ImVec2 first = panel_.Input().FocusedRect().Centre();
+  panel_.Input().Tab(kStopsPerElement);
+  const ImVec2 second = panel_.Input().FocusedRect().Centre();
+  panel_.Input().Press(ImGuiKey_Escape);
+  panel_.Input().Drag(first, second);
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"B-2", "A-1"}));
+}
+
+TEST_F(ListControlsTest, EditsAnElementInPlace) {
+  panel_.Input().Tab(kFirstHandle + 1);
+  panel_.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  panel_.Input().Type("C-3");
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"C-3", "B-2"}));
+  EXPECT_EQ(panel_.StructuralEdits(), 0);  // a value edit, not a structural one
+}
+
+TEST_F(ListControlsTest, CollapsesTheList) {
+  const float open = panel_.ContentHeight();
+  panel_.Input().Tab(kHeader);
+  panel_.Input().Press(ImGuiKey_LeftArrow);
+  EXPECT_LT(panel_.ContentHeight(), open);
+}
+
+TEST_F(ListControlsTest, ResetsTheWholeListToItsDefault) {
+  panel_.Input().Tab(kFirstRemove);
+  panel_.Input().Press(ImGuiKey_Space);
+  ASSERT_EQ(Rows().size(), 1U);
+  // On from the remove button: "Reset all" (enabled now), the header, then its reset button.
+  panel_.Input().Tab(3);
+  panel_.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(Rows(), (std::vector<std::string>{"A-1", "B-2"}));
+}
+
+}  // namespace
+}  // namespace dsb::controls

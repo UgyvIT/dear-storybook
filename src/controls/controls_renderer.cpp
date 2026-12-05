@@ -1,19 +1,15 @@
 #include <imgui.h>
 
-#include "dsb/controls/controls.h"
-#include "dsb/describe/control_hint.h"
-#include "dsb/describe/field_kind.h"
+#include <nlohmann/json.hpp>
 
-#include "control_enum.h"
-#include "control_row.h"
-#include "control_scalar.h"
-#include "control_text.h"
+#include "dsb/controls/controls.h"
+#include "dsb/describe/json_codec.h"
+
+#include "control_context.h"
+#include "field_rows.h"
 
 namespace dsb::controls {
 namespace {
-
-using describe::ControlHint;
-using describe::Field;
 
 constexpr float kLabelShare = 0.4F;
 
@@ -28,48 +24,17 @@ float LabelWidth(const ControlsOptions& options) {
   return ImGui::GetContentRegionAvail().x * kLabelShare;
 }
 
-// The value editor of one field, at the cell's full width.
-bool DrawEditor(const Field& field, describe::ArgBuffers& buffers) {
-  ImGui::SetNextItemWidth(-FLT_MIN);
-  const ControlHint hint = describe::ChooseControl(field);
-  switch (hint) {
-    case ControlHint::kCheckbox:
-      return DrawCheckbox(field, buffers);
-    case ControlHint::kSlider:
-    case ControlHint::kDrag:
-      return DrawNumber(field, buffers);
-    case ControlHint::kVec2:
-      return DrawVec2(field, buffers);
-    case ControlHint::kCombo:
-      return DrawEnum(field, buffers);
-    case ControlHint::kText:
-    case ControlHint::kMultiline:
-    case ControlHint::kSuggest:
-      return DrawText(field, buffers, hint);
-    default: {
-      const std::string_view kind = describe::FieldKindName(field.kind);
-      ImGui::AlignTextToFramePadding();
-      ImGui::TextDisabled("%.*s", static_cast<int>(kind.size()), kind.data());
-      return false;
-    }
-  }
-}
-
-bool DrawRow(const Field& field, const describe::FieldTree& defaults, describe::ArgBuffers& buffers,
-             const ControlsOptions& options) {
-  if (field.meta.hidden && !options.show_hidden) {
-    return false;
-  }
-  ImGui::PushID(field.path.c_str());
-  ImGui::TableNextRow();
-  ImGui::TableSetColumnIndex(0);
-  DrawLabelCell(field, IsModified(field, defaults.Find(field.path)), options);
-  ImGui::TableSetColumnIndex(1);
-  ImGui::BeginDisabled(field.meta.read_only);
-  const bool changed = DrawEditor(field, buffers);
+// "Reset all" as a ghost button: no fill until hovered, enabled once anything differs.
+bool DrawResetAll(const describe::FieldTree& current, const describe::FieldTree& defaults) {
+  const bool modified = !describe::ToJsonDiff(current, defaults).empty();
+  ImGui::Spacing();
+  ImGui::BeginDisabled(!modified);
+  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0F, 0.0F, 0.0F, 0.0F));
+  const bool pressed = ImGui::Button("Reset all");
+  ImGui::PopStyleColor();
+  ImGui::SetItemTooltip("Restore every field to the story's value");
   ImGui::EndDisabled();
-  ImGui::PopID();
-  return changed;
+  return pressed;
 }
 
 }  // namespace
@@ -77,16 +42,21 @@ bool DrawRow(const Field& field, const describe::FieldTree& defaults, describe::
 ControlsResult DrawControls(const describe::FieldTree& current, const describe::FieldTree& defaults,
                             describe::ArgBuffers& buffers, const ControlsOptions& options) {
   ControlsResult result;
+  const DrawContext ctx{.tree = &current,
+                        .defaults = &defaults,
+                        .buffers = &buffers,
+                        .options = &options,
+                        .result = &result};
   const float label_width = LabelWidth(options);
-  if (!ImGui::BeginTable("##dsb_controls", 2, kTableFlags)) {
-    return result;
+  if (ImGui::BeginTable("##dsb_controls", 2, kTableFlags)) {
+    ImGui::TableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, label_width);
+    ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
+    for (const describe::Field& field : current.fields) {
+      DrawFieldRows(field, ctx);
+    }
+    ImGui::EndTable();
   }
-  ImGui::TableSetupColumn("label", ImGuiTableColumnFlags_WidthFixed, label_width);
-  ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
-  for (const Field& field : current.fields) {
-    result.changed = DrawRow(field, defaults, buffers, options) || result.changed;
-  }
-  ImGui::EndTable();
+  result.reset_all = DrawResetAll(current, defaults);
   return result;
 }
 

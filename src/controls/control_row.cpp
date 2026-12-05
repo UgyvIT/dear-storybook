@@ -10,30 +10,36 @@
 
 #include "dsb/describe/json_codec.h"
 
+#include "control_element.h"
+#include "control_icons.h"
+#include "structural_edit.h"
+
 namespace dsb::controls {
 namespace {
 
 constexpr float kDotRadius = 3.0F;
-constexpr float kDotZone = 14.0F;  // left of the label, holds the modified dot
+constexpr float kDotZone = 14.0F;  // at the start of the label cell, holds the modified dot
 constexpr float kTooltipWidthInEms = 24.0F;
 
-void DrawModifiedDot(ImVec2 row_start) {
-  const ImVec2 centre(row_start.x + kDotRadius + 1.0F,
-                      row_start.y + (ImGui::GetFrameHeight() * 0.5F));
-  ImGui::GetWindowDrawList()->AddCircleFilled(centre, kDotRadius,
-                                              ImGui::GetColorU32(ImGuiCol_CheckMark));
+constexpr auto kHeaderFlags =
+    static_cast<ImGuiTreeNodeFlags>(static_cast<unsigned>(ImGuiTreeNodeFlags_DefaultOpen)
+                                    | static_cast<unsigned>(ImGuiTreeNodeFlags_FramePadding)
+                                    | static_cast<unsigned>(ImGuiTreeNodeFlags_SpanLabelWidth)
+                                    | static_cast<unsigned>(ImGuiTreeNodeFlags_NoTreePushOnOpen));
+
+void DrawDotZone(bool modified) {
+  const ImVec2 start = ImGui::GetCursorScreenPos();
+  ImGui::Dummy(ImVec2(kDotZone, ImGui::GetFrameHeight()));
+  if (modified) {
+    const ImVec2 centre(start.x + kDotRadius + 1.0F, start.y + (ImGui::GetFrameHeight() * 0.5F));
+    ImGui::GetWindowDrawList()->AddCircleFilled(centre, kDotRadius,
+                                                ImGui::GetColorU32(ImGuiCol_CheckMark));
+  }
 }
 
-void DrawEllipsisLabel(std::string_view label, ImVec2 start, float width) {
-  const float top = start.y + ImGui::GetStyle().FramePadding.y;
-  const ImVec2 min(start.x, top);
-  const ImVec2 max(start.x + width, top + ImGui::GetTextLineHeight());
-  ImGui::RenderTextEllipsis(ImGui::GetWindowDrawList(), min, max, max.x, label.data(),
-                            label.data() + label.size(), nullptr);
-}
-
-void DrawDocTooltip(const describe::Field& field) {
-  if (field.meta.doc.empty() || !ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) {
+void DrawDocTooltip(const describe::Field& field, const ControlsOptions& options) {
+  if (!options.show_docs_tooltips || field.meta.doc.empty()
+      || !ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) {
     return;
   }
   if (!ImGui::BeginTooltip()) {
@@ -44,6 +50,35 @@ void DrawDocTooltip(const describe::Field& field) {
   ImGui::PopTextWrapPos();
   ImGui::TextDisabled("%.*s", static_cast<int>(field.cpp_type.size()), field.cpp_type.data());
   ImGui::EndTooltip();
+}
+
+// The label up to `right` (screen x), cut with an ellipsis; one frame-height item.
+void DrawLabelText(const describe::Field& field, float right) {
+  const ImVec2 start = ImGui::GetCursorScreenPos();
+  const float width = std::max(right - start.x, 1.0F);
+  ImGui::Dummy(ImVec2(width, ImGui::GetFrameHeight()));
+  const std::string_view label = field.DisplayLabel();
+  const float top = start.y + ImGui::GetStyle().FramePadding.y;
+  const ImVec2 max(start.x + width, top + ImGui::GetTextLineHeight());
+  ImGui::RenderTextEllipsis(ImGui::GetWindowDrawList(), ImVec2(start.x, top), max, max.x,
+                            label.data(), label.data() + label.size(), nullptr);
+}
+
+bool DrawHeaderText(const describe::Field& field) {
+  const std::string_view label = field.DisplayLabel();
+  return ImGui::TreeNodeEx("##header", kHeaderFlags, "%.*s", static_cast<int>(label.size()),
+                           label.data());
+}
+
+void Reset(const describe::Field& field, const describe::Field& default_field,
+           const DrawContext& ctx) {
+  if (describe::IsScalarKind(field.kind)) {
+    if (ApplyValue(field, default_field.Get(), *ctx.buffers)) {
+      ctx.result->changed = true;
+    }
+    return;
+  }
+  ctx.Edit(WithValueAt(*ctx.tree, field.path, describe::FieldToJson(default_field)));
 }
 
 }  // namespace
@@ -63,21 +98,53 @@ bool ApplyValue(const describe::Field& field, const describe::FieldValue& value,
   return field.Set(value, buffers).has_value();
 }
 
-void DrawLabelCell(const describe::Field& field, bool modified, const ControlsOptions& options) {
-  const ImVec2 start = ImGui::GetCursorScreenPos();
-  const float width = std::max(ImGui::GetContentRegionAvail().x, 1.0F);
-  ImGui::Dummy(ImVec2(width, ImGui::GetFrameHeight()));
-  if (modified) {
-    DrawModifiedDot(start);
+void BeginRow(const describe::Field& field) {
+  ImGui::PushID(field.path.c_str());
+  ImGui::TableNextRow();
+}
+
+void EndRow() {
+  ImGui::PopID();
+}
+
+bool DrawLabelCell(const describe::Field& field, const DrawContext& ctx, const ElementSlot* slot,
+                   bool header) {
+  ImGui::TableSetColumnIndex(0);
+  const ImVec2 cell = ImGui::GetCursorScreenPos();
+  const float cell_right = cell.x + ImGui::GetContentRegionAvail().x;
+  const describe::Field* default_field = ctx.DefaultOf(field);
+  const bool modified = IsModified(field, default_field);
+  const bool resettable = modified && !field.meta.read_only;
+  const float reset_x = cell_right - (resettable ? IconButtonSize() : 0.0F);
+
+  DrawDotZone(modified);
+  if (slot != nullptr) {
+    ImGui::SameLine(0.0F, 0.0F);
+    DrawHandle(*slot, ctx);
   }
-  const ImGuiCol text = field.meta.read_only ? ImGuiCol_TextDisabled : ImGuiCol_Text;
-  ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(text));
-  DrawEllipsisLabel(field.DisplayLabel(), ImVec2(start.x + kDotZone, start.y),
-                    std::max(width - kDotZone, 1.0F));
+  ImGui::SameLine(0.0F, slot != nullptr ? kHandleGap : 0.0F);
+  ImGui::PushStyleColor(
+      ImGuiCol_Text,
+      ImGui::GetStyleColorVec4(field.meta.read_only ? ImGuiCol_TextDisabled : ImGuiCol_Text));
+  bool open = true;
+  if (header) {
+    open = DrawHeaderText(field);
+  } else {
+    DrawLabelText(field, reset_x);
+  }
   ImGui::PopStyleColor();
-  if (options.show_docs_tooltips) {
-    DrawDocTooltip(field);
+  DrawDocTooltip(field, *ctx.options);
+  if (slot != nullptr) {
+    AcceptElementDrop(*slot, ctx);  // the whole label is a drop target, not just the handle
   }
+  if (resettable) {
+    ImGui::SameLine(0.0F, 0.0F);
+    ImGui::SetCursorScreenPos(ImVec2(reset_x, cell.y));
+    if (IconButton("##reset", Icon::kReset, "Reset to default")) {
+      Reset(field, *default_field, ctx);
+    }
+  }
+  return open;
 }
 
 }  // namespace dsb::controls

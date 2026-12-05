@@ -126,13 +126,15 @@ TEST(ControlsVisibility, SkipsHiddenFieldsUnlessAsked) {
 }
 
 TEST(ControlsVisibility, LeavesReadOnlyFieldsOutOfTheTabOrder) {
-  // columns (slider), opacity (drag), then version, read-only; the rest are not editable yet.
+  // columns, opacity, then version (read-only), skipped for accent's checkbox two rows down.
   ControlsHarness<sample::SettingsProps> panel;
   panel.Input().Frames(2);
   panel.Input().Tab();
-  const float first = panel.Input().FocusedRect().min.y;
-  panel.Input().Tab(2);
-  EXPECT_EQ(panel.Input().FocusedRect().min.y, first);
+  const float columns = panel.Input().FocusedRect().min.y;
+  panel.Input().Tab();
+  const float opacity = panel.Input().FocusedRect().min.y;
+  panel.Input().Tab();
+  EXPECT_FLOAT_EQ(panel.Input().FocusedRect().min.y - opacity, 2.0F * (opacity - columns));
 }
 
 }  // namespace

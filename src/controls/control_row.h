@@ -1,9 +1,10 @@
 #pragma once
 
-#include "dsb/controls/controls.h"
 #include "dsb/describe/arg_buffers.h"
 #include "dsb/describe/field.h"
 #include "dsb/describe/field_value.h"
+
+#include "control_context.h"
 
 namespace dsb::controls {
 
@@ -11,7 +12,7 @@ namespace dsb::controls {
 inline constexpr const char* kValueId = "##value";
 
 /// Whether `field` differs from `default_field` (the same path in the defaults tree): by value
-/// for scalars, by JSON for containers. False without a default to compare with.
+/// for scalars, by JSON for containers. False without a default of the same kind.
 [[nodiscard]] bool IsModified(const describe::Field& field, const describe::Field* default_field);
 
 /// Writes `value` into the field; true when it was accepted. A value the C++ type cannot hold
@@ -19,8 +20,16 @@ inline constexpr const char* kValueId = "##value";
 bool ApplyValue(const describe::Field& field, const describe::FieldValue& value,
                 describe::ArgBuffers& buffers);
 
-/// The label cell of a row: room for the modified dot, the label (cut with an ellipsis when
-/// too long, muted when read-only) and the doc as its tooltip. One frame-height item.
-void DrawLabelCell(const describe::Field& field, bool modified, const ControlsOptions& options);
+/// Starts the row of `field`: an ID scope for its path and a new table row.
+void BeginRow(const describe::Field& field);
+void EndRow();
+
+/// The label cell of a row, left to right: the modified dot, the drag handle of a list
+/// element, the label (a collapsible header for containers, default open) with the doc as its
+/// tooltip, and the reset button of a modified, editable field. Returns whether the header is
+/// open (always true for a plain label). Pressing reset restores the default: directly for a
+/// scalar, through a structural edit for a container.
+bool DrawLabelCell(const describe::Field& field, const DrawContext& ctx, const ElementSlot* slot,
+                   bool header);
 
 }  // namespace dsb::controls

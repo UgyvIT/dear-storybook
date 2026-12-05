@@ -1,10 +1,16 @@
 dsb_add_test(dsb_controls_tests
     SOURCES
         control_row_test.cpp
+        controls_composite_test.cpp
+        controls_golden_test.cpp
         controls_harness.h
+        controls_list_test.cpp
+        controls_reset_test.cpp
         controls_scalar_test.cpp
         controls_text_test.cpp
         number_format_test.cpp
+        structural_edit_test.cpp
     LIBRARIES
         dsb_controls_internals
+        dsb_harness
         dsb_test_render_support)
