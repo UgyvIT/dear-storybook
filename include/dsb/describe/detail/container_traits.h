@@ -26,7 +26,7 @@ struct ListTraits<std::vector<U, Allocator>> : std::true_type {
   static constexpr bool kIsSpan = false;
   static constexpr bool kHasConstElements = false;
   static_assert(!std::is_same_v<U, bool>,
-                "std::vector<bool> has no addressable elements; use std::vector<char> or a span");
+                "std::vector<bool> has no addressable elements; use std::span<const bool>");
 };
 template <class U>
 struct ListTraits<std::span<U, std::dynamic_extent>> : std::true_type {

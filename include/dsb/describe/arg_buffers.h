@@ -6,6 +6,8 @@
 #include <string_view>
 #include <vector>
 
+#include "dsb/describe/detail/bool_array.h"
+
 namespace dsb::describe {
 
 /// Storage owned by the workbench for props members that only view their data:
@@ -31,15 +33,17 @@ class ArgBuffers {
   /// Like StoreString, returning a null-terminated pointer for `const char*` members.
   const char* StoreCString(const void* member_address, std::string text);
 
-  /// A vector owned for the span member at `member_address`, created empty on first use.
+  /// The elements owned for the span member at `member_address`, created empty on first use:
+  /// a std::vector<T>, or for bool a detail::BoolArray, whose elements are addressable.
   template <class T>
-  std::vector<T>& VectorFor(const void* member_address) {
+  detail::OwnedElements<T>& VectorFor(const void* member_address) {
+    using Storage = detail::OwnedElements<T>;
     VectorSlot& slot = vectors_[member_address];
     if (slot.type_tag != &kTypeTag<T> || !slot.storage) {
-      slot.storage = std::make_shared<std::vector<T>>();
+      slot.storage = std::make_shared<Storage>();
       slot.type_tag = &kTypeTag<T>;
     }
-    return *static_cast<std::vector<T>*>(slot.storage.get());
+    return *static_cast<Storage*>(slot.storage.get());
   }
 
   /// True if a vector is owned for the member at `member_address`.
@@ -58,7 +62,7 @@ class ArgBuffers {
 
   struct VectorSlot {
     const void* type_tag = nullptr;
-    std::shared_ptr<void> storage;  // std::vector<T>, deleted with its real type
+    std::shared_ptr<void> storage;  // detail::OwnedElements<T>, deleted with its real type
   };
 
   std::map<const void*, std::unique_ptr<std::string>> strings_;

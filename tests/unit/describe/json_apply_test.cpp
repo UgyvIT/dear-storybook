@@ -1,3 +1,5 @@
+#include <array>
+#include <span>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -20,6 +22,18 @@ using sample::Tone;
 
 Json Parse(std::string_view text) {
   return ParseJson(text).value();
+}
+
+// A viewed list of bool, which ArgBuffers cannot keep in a std::vector<bool>.
+constexpr std::array kDefaultDays{true, false};
+
+struct DaysProps {
+  std::span<const bool> days = kDefaultDays;
+};
+
+template <class V>
+void Describe(DaysProps& p, V& v) {
+  v.field("days", p.days);
 }
 
 TEST(ApplyJson, OverridesOnlyTheNamedMembers) {
@@ -115,6 +129,18 @@ TEST(ApplyJson, ListsTheFieldsWhenNothingIsClose) {
   ASSERT_FALSE(result);
   EXPECT_EQ(result.error().message, "Unknown field 'zzz' (fields: primaryLabel, secondaryLabel)");
   EXPECT_EQ(result.error().context, "/footer/zzz");
+}
+
+TEST(ApplyJson, WritesAViewedListOfBool) {
+  DaysProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  EXPECT_EQ(ToJson(tree), Parse(R"({"days":[true,false]})"));
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"days":[false,true,true]})"), buffers));
+  EXPECT_EQ(ToJson(tree), Parse(R"({"days":[false,true,true]})"));
+  ASSERT_EQ(props.days.size(), 3U);
+  EXPECT_TRUE(props.days[2]);
+  EXPECT_TRUE(kDefaultDays[0]);  // static defaults untouched
 }
 
 TEST(ApplyJson, ReportsUnknownEnumeratorsWithTheChoices) {

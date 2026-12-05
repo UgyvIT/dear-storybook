@@ -9,6 +9,7 @@ dsb_add_library(dsb_describe
         "${inc}/control_hint.h"
         "${inc}/cpp_initializer.h"
         "${inc}/cpp_snippet.h"
+        "${inc}/detail/bool_array.h"
         "${inc}/detail/composite_ops.h"
         "${inc}/detail/container_ops.h"
         "${inc}/detail/container_traits.h"

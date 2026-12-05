@@ -69,7 +69,7 @@ CheckOptions:
   - { key: readability-identifier-naming.TypeAliasIgnoredRegexp,     value: '^(value_type|error_type|element_type|size_type|iterator|const_iterator)$' }
   - { key: readability-identifier-naming.FunctionCase,               value: CamelCase }
   - { key: readability-identifier-naming.MethodCase,                 value: CamelCase }
-  - { key: readability-identifier-naming.MethodIgnoredRegexp,        value: '^(field|doc|range|step|unit|multiline|options|hidden|label|readonly|has_value|value|value_or|error|begin|end|size|empty|data|operator.*)$' }
+  - { key: readability-identifier-naming.MethodIgnoredRegexp,        value: '^(field|doc|range|step|unit|multiline|options|hidden|label|readonly|has_value|value|value_or|error|begin|end|size|empty|data|assign|resize|operator.*)$' }
   - { key: readability-identifier-naming.FunctionIgnoredRegexp,      value: '^(to_json|from_json|operator.*)$' }
   - { key: readability-identifier-naming.VariableCase,               value: lower_case }
   - { key: readability-identifier-naming.ParameterCase,              value: lower_case }

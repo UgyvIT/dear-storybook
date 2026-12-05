@@ -1,5 +1,7 @@
 #include "dsb/describe/arg_buffers.h"
 
+#include <array>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -63,6 +65,21 @@ TEST(ArgBuffers, AVectorOfAnotherTypeReplacesTheSlot) {
   const int member = 0;
   buffers.VectorFor<int>(&member).push_back(1);
   EXPECT_TRUE(buffers.VectorFor<std::string>(&member).empty());
+}
+
+TEST(ArgBuffers, OwnsBoolsAsAddressableElements) {
+  ArgBuffers buffers;
+  const int member = 0;
+  detail::BoolArray& owned = buffers.VectorFor<bool>(&member);
+  const std::array values{true, false, true};
+  owned.assign(values.begin(), values.end());
+  owned.resize(4);
+  const std::span<const bool> view(owned);
+  EXPECT_EQ(std::vector<bool>(view.begin(), view.end()),
+            (std::vector<bool>{true, false, true, false}));  // new elements are false
+  owned.resize(1);
+  ASSERT_EQ(owned.size(), 1U);
+  EXPECT_TRUE(*owned.begin());
 }
 
 TEST(ArgBuffers, ClearDropsEverything) {
