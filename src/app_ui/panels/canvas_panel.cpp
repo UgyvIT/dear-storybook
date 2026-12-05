@@ -1,7 +1,9 @@
 #include "panels/canvas_panel.h"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
+#include <optional>
 #include <utility>
 
 #include <imgui.h>
@@ -24,6 +26,26 @@ std::string Capitalized(std::string_view word) {
   return text;
 }
 
+// The story pixel under `point` and its colour in the picture the canvas shows.
+std::optional<CanvasProbe> Probe(StoryHost& story, const CanvasLayout& layout, ImVec2 point) {
+  const ImVec2 picture = story.PictureSize();
+  const std::optional<StoryPixel> pixel = StoryPixelAt(layout, picture, point);
+  if (!pixel || story.Session() == nullptr) {
+    return std::nullopt;
+  }
+  const Image& capture = story.Session()->Capture();
+  // The capture may be denser than the picture (see StoryPixelDensity).
+  const float density = static_cast<float>(capture.Width()) / picture.x;
+  const int x =
+      std::min(static_cast<int>(static_cast<float>(pixel->x) * density), capture.Width() - 1);
+  const int y =
+      std::min(static_cast<int>(static_cast<float>(pixel->y) * density), capture.Height() - 1);
+  if (capture.Empty() || x < 0 || y < 0) {
+    return std::nullopt;
+  }
+  return CanvasProbe{.x = pixel->x, .y = pixel->y, .color = capture.At(x, y)};
+}
+
 }  // namespace
 
 std::string CanvasCaption(const Viewport& viewport, ImVec2 image) {
@@ -41,6 +63,7 @@ std::string CanvasCaption(const Viewport& viewport, ImVec2 image) {
 
 void CanvasPanel::Draw(AppContext& app) {
   pending_ = {};
+  app.state->probe.reset();  // set again while the pointer is over the story
   DrawToolbar(app);
   const ImVec2 min = ImGui::GetCursorScreenPos();
   const ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -123,6 +146,7 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
         io.MouseWheel > 0.0F ? app_ui::ZoomIn(shown_zoom_) : app_ui::ZoomOut(shown_zoom_);
     ZoomAt(options, area, layout, io.MousePos, zoom);
   }
+  app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,

@@ -1,3 +1,4 @@
+#include <optional>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -136,6 +137,30 @@ TEST_F(WorkbenchUiSettingsTest, RemembersTheStoryThemeAndFavourites) {
 
 // Whether the panel's window is the showing tab of its dock node.
 bool Shows(const Panel& panel);
+
+// In the 1280 x 800 default layout the Warning story (124 x 46) fits at 100% with its corner
+// at (558, 423) (see workbench_dark.png); the status bar's story path starts at (12, 788).
+constexpr ImVec2 kWarningCorner(558.0F, 423.0F);
+constexpr ImVec2 kStoryPath(40.0F, 788.0F);
+
+TEST_F(WorkbenchUiTest, TheStatusBarReadsThePixelUnderThePointer) {
+  workbench_.State().selected_story_id = "display-status-badge--warning";
+  input_.Frames(4);
+  input_.MoveMouse(ImVec2(kWarningCorner.x + 62.5F, kWarningCorner.y + 3.5F));
+  input_.Frames(2);
+  const std::optional<CanvasProbe> probe = workbench_.State().probe;
+  EXPECT_EQ(probe.value_or(CanvasProbe{.x = -1}).x, 62);
+  EXPECT_EQ(probe.value_or(CanvasProbe{.y = -1}).y, 3);
+  input_.MoveMouse(ImVec2(20.0F, 400.0F));
+  input_.Frames(1);
+  EXPECT_FALSE(workbench_.State().probe.has_value());
+}
+
+TEST_F(WorkbenchUiTest, ClickingTheStoryPathCopiesTheStoryId) {
+  input_.Frames(3);
+  input_.Click(kStoryPath);
+  EXPECT_STREQ(ImGui::GetClipboardText(), "display-status-badge--default");
+}
 
 TEST_F(WorkbenchUiTest, NumberKeysBringTheTabsForward) {
   input_.Frames(3);

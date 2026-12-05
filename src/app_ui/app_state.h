@@ -5,6 +5,7 @@
 // those happen without a window or a running story.
 
 #include <cstddef>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -15,6 +16,7 @@
 #include "dsb/core/forced_state.h"
 #include "dsb/core/mode.h"
 #include "dsb/core/registry.h"
+#include "dsb/image/image.h"
 
 #include "theme/tokens.h"
 
@@ -38,6 +40,14 @@ struct CanvasOptions {
 /// The most recently opened stories remembered; older ones fall off the end.
 inline constexpr std::size_t kMaxRecents = 10;
 
+/// A story pixel and its colour, as the canvas found it under the pointer.
+struct CanvasProbe {
+  int x = 0;  ///< In story pixels from the image's top-left corner.
+  int y = 0;
+  Rgba8 color{};
+  bool operator==(const CanvasProbe&) const = default;
+};
+
 /// The state of the workbench shared by its panels.
 struct AppState {
   std::string selected_story_id{};
@@ -51,6 +61,9 @@ struct AppState {
   /// The canvas forwards keyboard and mouse to the story, so workbench shortcuts that would
   /// steal the story's keys stay quiet.
   bool canvas_has_input = false;
+  /// The story pixel under the pointer while it is over the story, for the status bar; not
+  /// saved.
+  std::optional<CanvasProbe> probe{};
 };
 
 /// Moves `story_id` to the front of the recents, dropping an older entry for it and the

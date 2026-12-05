@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include <imgui.h>
 
 #include "app_state.h"
@@ -44,6 +46,18 @@ inline constexpr float kFitMargin = 40.0F;
 /// either way, the origin on a whole pixel so 100% stays sharp.
 [[nodiscard]] CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image,
                                         const CanvasOptions& options, float margin);
+
+/// A pixel of the story's picture.
+struct StoryPixel {
+  int x = 0;
+  int y = 0;
+  bool operator==(const StoryPixel&) const = default;
+};
+
+/// The pixel of a `picture` (in canvas pixels) laid out as `layout` under the screen `point`;
+/// none outside the picture.
+[[nodiscard]] std::optional<StoryPixel> StoryPixelAt(const CanvasLayout& layout, ImVec2 picture,
+                                                     ImVec2 point) noexcept;
 
 /// The most pixels a story is rendered with: zooming a large viewport in stops sharpening
 /// before the software renderer would spend a frame's budget on it.

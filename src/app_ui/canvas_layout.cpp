@@ -27,6 +27,18 @@ CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image, const CanvasOpti
   return {.transform = {.origin = origin, .zoom = zoom}, .size = size};
 }
 
+std::optional<StoryPixel> StoryPixelAt(const CanvasLayout& layout, ImVec2 picture,
+                                       ImVec2 point) noexcept {
+  if (!layout.Contains(point) || picture.x < 1.0F || picture.y < 1.0F) {
+    return std::nullopt;
+  }
+  const ImVec2 story = layout.transform.ToStory(point);
+  // The far edge rounds into the last pixel rather than past it.
+  return StoryPixel{
+      .x = std::clamp(static_cast<int>(std::floor(story.x)), 0, static_cast<int>(picture.x) - 1),
+      .y = std::clamp(static_cast<int>(std::floor(story.y)), 0, static_cast<int>(picture.y) - 1)};
+}
+
 float StoryPixelDensity(float zoom, float framebuffer_scale, ImVec2 picture) noexcept {
   float density = std::clamp(zoom * framebuffer_scale, 1.0F, harness::kMaxPixelDensity);
   const float pixels = picture.x * picture.y;

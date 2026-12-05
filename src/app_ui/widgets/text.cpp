@@ -1,10 +1,15 @@
 #include "widgets/text.h"
 
+#include <cmath>
 #include <string>
+
+#include <imgui.h>
 
 #include "dsb/base/strings.h"
 
+#include "theme/color.h"
 #include "widgets/scopes.h"
+#include "widgets/tooltip.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -52,6 +57,27 @@ void WrappedText(const Tokens& tokens, std::string_view text, TextTone tone) {
   ImGui::PushTextWrapPos(0.0F);
   Unformatted(text);
   ImGui::PopTextWrapPos();
+}
+
+bool ClickableText(const Tokens& tokens, std::string_view text, TextTone tone,
+                   std::string_view tooltip) {
+  const IdScope id(text);
+  const ImVec2 min = ImGui::GetCursorScreenPos();
+  const ImVec2 size = ImGui::CalcTextSize(text.data(), text.data() + text.size());
+  const bool clicked = ImGui::InvisibleButton("##link", size);
+  const bool hovered = ImGui::IsItemHovered();
+  const ImU32 color =
+      ToU32(hovered ? tokens.colors->text_primary : ToneColor(*tokens.colors, tone));
+  ImDrawList& list = *ImGui::GetWindowDrawList();
+  list.AddText(min, color, text.data(), text.data() + text.size());
+  if (hovered) {
+    const float y = std::floor(min.y + size.y) - 0.5F;
+    list.AddLine(ImVec2(min.x, y), ImVec2(min.x + size.x, y), color);
+  }
+  if (!tooltip.empty()) {
+    static_cast<void>(ItemTooltip(tokens, tooltip));
+  }
+  return clicked;
 }
 
 void MonoText(const Tokens& tokens, std::string_view text, TextTone tone) {

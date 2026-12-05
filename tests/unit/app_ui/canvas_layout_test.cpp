@@ -50,6 +50,17 @@ TEST(ZoomAt, KeepsThePixelUnderTheCursorInPlace) {
   EXPECT_NEAR(moved.y, cursor.y, 1.0F);
 }
 
+TEST(StoryPixelAt, MapsTheScreenToStoryPixels) {
+  const CanvasLayout layout{.transform = {.origin = ImVec2(100.0F, 50.0F), .zoom = 2.0F},
+                            .size = ImVec2(20.0F, 10.0F)};
+  const ImVec2 picture(10.0F, 5.0F);
+  EXPECT_EQ(StoryPixelAt(layout, picture, ImVec2(100.0F, 50.0F)), (StoryPixel{.x = 0, .y = 0}));
+  EXPECT_EQ(StoryPixelAt(layout, picture, ImVec2(105.5F, 53.9F)), (StoryPixel{.x = 2, .y = 1}));
+  EXPECT_EQ(StoryPixelAt(layout, picture, ImVec2(119.9F, 59.9F)), (StoryPixel{.x = 9, .y = 4}));
+  EXPECT_EQ(StoryPixelAt(layout, picture, ImVec2(120.0F, 55.0F)), std::nullopt);
+  EXPECT_EQ(StoryPixelAt(layout, picture, ImVec2(99.0F, 55.0F)), std::nullopt);
+}
+
 TEST(StoryPixelDensity, FollowsTheZoomWithinItsLimits) {
   const ImVec2 badge(124.0F, 46.0F);
   EXPECT_FLOAT_EQ(StoryPixelDensity(0.5F, 1.0F, badge), 1.0F);  // never below 1

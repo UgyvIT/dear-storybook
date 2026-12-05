@@ -20,6 +20,11 @@ void Text(const Tokens& tokens, std::string_view text, TextTone tone = TextTone:
 void WrappedText(const Tokens& tokens, std::string_view text, TextTone tone = TextTone::kSecondary);
 
 /// Code, identifiers and numbers, in the monospace face.
+/// `text` that acts as a link: the primary tone and an underline while hovered, `tooltip`
+/// on hover. Returns whether it was clicked.
+bool ClickableText(const Tokens& tokens, std::string_view text, TextTone tone,
+                   std::string_view tooltip = {});
+
 void MonoText(const Tokens& tokens, std::string_view text, TextTone tone = TextTone::kPrimary);
 
 /// A section label: upper case, 12 px SemiBold, muted ("DISPLAY").
