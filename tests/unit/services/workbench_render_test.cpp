@@ -6,7 +6,7 @@
 
 #include "dsb/services/workbench_service.h"
 
-#include "service_stories.h"
+#include "support/fixture_storybook.h"
 
 namespace dsb::services {
 namespace {
@@ -35,7 +35,7 @@ class WorkbenchRenderTest : public ::testing::Test {
     return result.error();
   }
 
-  testing::ServiceStories stories_;
+  dsb::testing::FixtureStorybook stories_;
   WorkbenchService service_;
 };
 

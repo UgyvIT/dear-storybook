@@ -24,3 +24,10 @@ add_library(dsb_test_render_support STATIC
     scripted_input.h)
 target_link_libraries(dsb_test_render_support PUBLIC dsb_test_support dsb_render dsb_imgui dsb_image)
 dsb_target_defaults(dsb_test_render_support FOLDER tests)
+
+# A registry of fixture stories for the tests of the services and the front ends.
+add_library(dsb_test_storybook STATIC
+    fixture_storybook.cpp
+    fixture_storybook.h)
+target_link_libraries(dsb_test_storybook PUBLIC dsb_test_support dsb_core PRIVATE dsb_imgui)
+dsb_target_defaults(dsb_test_storybook FOLDER tests)

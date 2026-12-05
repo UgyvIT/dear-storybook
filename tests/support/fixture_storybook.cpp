@@ -1,4 +1,4 @@
-#include "service_stories.h"
+#include "support/fixture_storybook.h"
 
 #include <stdexcept>
 #include <string>
@@ -9,7 +9,7 @@
 
 #include "support/sample_components.h"
 
-namespace dsb::services::testing {
+namespace dsb::testing {
 namespace {
 
 void DrawBadge(const sample::BadgeProps& props) {
@@ -75,7 +75,7 @@ void RegisterStories() {
 
 }  // namespace
 
-ServiceStories::ServiceStories() {
+FixtureStorybook::FixtureStorybook() {
   const ScopedRegistrationTarget target(registry_);
   RegisterStories();
   if (!registry_.RegistrationErrors().empty()) {
@@ -83,4 +83,4 @@ ServiceStories::ServiceStories() {
   }
 }
 
-}  // namespace dsb::services::testing
+}  // namespace dsb::testing

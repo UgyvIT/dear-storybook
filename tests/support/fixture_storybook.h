@@ -2,9 +2,10 @@
 
 #include "dsb/core/registry.h"
 
-namespace dsb::services::testing {
+namespace dsb::testing {
 
-/// A private registry for the service tests, built from the sample props:
+/// A private registry of fixture stories for tests of the services and the front ends, built
+/// from the sample props:
 ///
 /// - Display/Status badge (sample::BadgeProps), doc "Shows the state of an order.", drawn by
 ///   the function StatusBadge:
@@ -17,9 +18,9 @@ namespace dsb::services::testing {
 ///     "text wraps" and reports the action "measured" with the count, every frame.
 /// - Layout/Card (sample::CardProps), doc "A framed group.", with the implicit Default story:
 ///   the title and a button; it throws at scale 200, to test failing renders.
-class ServiceStories {
+class FixtureStorybook {
  public:
-  ServiceStories();
+  FixtureStorybook();
 
   [[nodiscard]] const Registry& Get() const noexcept { return registry_; }
 
@@ -27,4 +28,4 @@ class ServiceStories {
   Registry registry_;
 };
 
-}  // namespace dsb::services::testing
+}  // namespace dsb::testing

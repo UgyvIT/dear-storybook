@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "service_stories.h"
+#include "support/fixture_storybook.h"
 #include "support/golden.h"
 
 namespace dsb::services {
@@ -29,7 +29,7 @@ class DocsMarkdownTest : public ::testing::Test {
     return std::move(docs).value();
   }
 
-  testing::ServiceStories stories_;
+  dsb::testing::FixtureStorybook stories_;
 };
 
 TEST_F(DocsMarkdownTest, DocumentsAComponentWithSeveralStories) {

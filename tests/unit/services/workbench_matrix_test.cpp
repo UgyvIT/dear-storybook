@@ -7,7 +7,7 @@
 
 #include "dsb/services/workbench_service.h"
 
-#include "service_stories.h"
+#include "support/fixture_storybook.h"
 
 namespace dsb::services {
 namespace {
@@ -41,7 +41,7 @@ class WorkbenchMatrixTest : public ::testing::Test {
     return std::move(result).value();
   }
 
-  testing::ServiceStories stories_;
+  dsb::testing::FixtureStorybook stories_;
   WorkbenchService service_;
 };
 
