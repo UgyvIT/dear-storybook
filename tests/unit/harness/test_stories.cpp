@@ -65,6 +65,9 @@ void Hint(const LabelProps& props, Ctx& /*ctx*/) {
   ImGui::SetItemTooltip("More about it");
 }
 
+// A custom draw callback: the software renderer cannot run it and counts it as skipped.
+void CustomDraw(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
+
 void RegisterStories() {
   const Component<LabelProps> label{
       .title = "Test/Label",
@@ -97,6 +100,12 @@ void RegisterStories() {
           {.name = "Tooltip", .render = Tooltip},
           {.name = "Marked", .render = Marked},
           {.name = "Hint", .render = Hint},
+          {.name = "Callback",
+           .render =
+               [](LabelProps& props, Ctx& /*ctx*/) {
+                 DrawLines(props);
+                 ImGui::GetWindowDrawList()->AddCallback(&CustomDraw, nullptr);
+               }},
           {.name = "Forced",
            .render =
                [](LabelProps& /*props*/, Ctx& ctx) {

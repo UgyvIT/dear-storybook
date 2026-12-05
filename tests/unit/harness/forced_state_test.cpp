@@ -1,9 +1,11 @@
 #include "dsb/core/forced_state.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -95,9 +97,10 @@ TEST_F(ForcedStateTest, SettlesLongerForHoverAndPress) {
   SessionConfig config;
   config.forced.hover = true;
   const std::unique_ptr<StorySession> session = stories_.Session("test-label--button", config);
-  const Expected<FrameMetrics> last = session->Settle();
-  ASSERT_TRUE(last);
-  EXPECT_EQ(last->frame, RenderOptions{}.warmup_frames + 2);  // three more, counted from 0
+  const Expected<std::vector<FrameMetrics>> frames = session->Settle();
+  ASSERT_TRUE(frames);
+  EXPECT_EQ(frames->size(), static_cast<std::size_t>(RenderOptions{}.warmup_frames + 3));
+  EXPECT_EQ(frames->back().frame, RenderOptions{}.warmup_frames + 2);
 }
 
 TEST_F(ForcedStateTest, PassesEveryForcedStateToTheStory) {

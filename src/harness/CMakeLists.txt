@@ -7,6 +7,7 @@ dsb_add_library(dsb_harness DETERMINISTIC
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/frame_input.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/log_capture.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/metrics.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/harness/render_story.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/session_config.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/story_session.h"
     SOURCES
@@ -35,8 +36,11 @@ dsb_add_library(dsb_harness DETERMINISTIC
         imgui_context_scope.cpp
         imgui_context_scope.h
         log_capture.cpp
+        render_story.cpp
         story_context.cpp
         story_context.h
+        story_metrics.cpp
+        story_metrics.h
         story_session.cpp
         story_window.cpp
         story_window.h
@@ -44,10 +48,10 @@ dsb_add_library(dsb_harness DETERMINISTIC
         dsb_core
         dsb_image
         dsb_imgui
+        dsb_render
     PRIVATE
         dsb_assets
-        dsb_imgui_config
-        dsb_render)
+        dsb_imgui_config)
 
 # White-box access to the harness internals for their unit tests; no library links this.
 add_library(dsb_harness_internals INTERFACE)

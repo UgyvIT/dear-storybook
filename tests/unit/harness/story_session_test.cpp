@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -29,7 +30,7 @@ class StorySessionTest : public ::testing::Test {
   // A settled session of `id`; fails the test if settling fails.
   std::unique_ptr<StorySession> Settled(std::string_view id, const SessionConfig& config = {}) {
     std::unique_ptr<StorySession> session = stories_.Session(id, config);
-    const Expected<FrameMetrics> settled = session->Settle();
+    const Expected<std::vector<FrameMetrics>> settled = session->Settle();
     EXPECT_TRUE(settled) << (settled ? "" : settled.error().message);
     return session;
   }

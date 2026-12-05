@@ -6,6 +6,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <vector>
 
 #include <imgui.h>
 
@@ -60,19 +61,21 @@ class StorySession::Impl {
 
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
 
-  [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options) {
+  [[nodiscard]] Expected<std::vector<FrameMetrics>> Settle(const RenderOptions& options) {
     const int frames = std::max(options.warmup_frames, 1) + forced_.ExtraSettleFrames();
-    Expected<FrameMetrics> last = FrameMetrics{};
+    std::vector<FrameMetrics> metrics;
+    metrics.reserve(static_cast<std::size_t>(frames));
     for (int i = 0; i < frames; ++i) {
       FrameInput input;
       const bool settling = options.settle_animations && i == std::max(frames - 3, 0);
       input.delta_time = settling ? kSettleDeltaTime : options.delta_time;
-      last = Frame(input);
-      if (!last) {
-        break;
+      Expected<FrameMetrics> frame = Frame(input);
+      if (!frame) {
+        return Unexpected(std::move(frame).error());
       }
+      metrics.push_back(*frame);
     }
-    return last;
+    return metrics;
   }
 
   [[nodiscard]] const Image& Capture() {
@@ -82,6 +85,7 @@ class StorySession::Impl {
     return *capture_;
   }
 
+  [[nodiscard]] const render::RenderStats& CaptureStats() const noexcept { return capture_stats_; }
   [[nodiscard]] Rect ContentRect() const noexcept { return content_; }
   [[nodiscard]] Rect Canvas() const noexcept {
     return {.x = 0, .y = 0, .width = layout_.width, .height = layout_.height};
@@ -95,6 +99,7 @@ class StorySession::Impl {
     has_frame_ = false;
     content_ = {};
     capture_.reset();
+    capture_stats_ = {};
   }
 
   [[nodiscard]] Image Rasterize();
@@ -114,6 +119,7 @@ class StorySession::Impl {
   bool has_frame_ = false;
   Rect content_{};
   std::optional<Image> capture_;
+  render::RenderStats capture_stats_;
   Image no_target_;  // an empty image: rendering into it only acknowledges texture requests
 };
 
@@ -169,7 +175,7 @@ Image StorySession::Impl::Rasterize() {
       ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
   Image image(content_.width, content_.height,
               BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle()));
-  context_->Renderer().Render(view, image);
+  context_->Renderer().Render(view, image, &capture_stats_);
   if (IsTransparentZone(layout_.background)) {
     Unpremultiply(image);  // blending onto transparent black leaves premultiplied colour
   }
@@ -219,11 +225,14 @@ void StorySession::Restart() {
 Expected<FrameMetrics> StorySession::Frame(const FrameInput& input) {
   return impl_->Frame(input);
 }
-Expected<FrameMetrics> StorySession::Settle(const RenderOptions& options) {
+Expected<std::vector<FrameMetrics>> StorySession::Settle(const RenderOptions& options) {
   return impl_->Settle(options);
 }
 const Image& StorySession::Capture() {
   return impl_->Capture();
+}
+const render::RenderStats& StorySession::CaptureStats() const {
+  return impl_->CaptureStats();
 }
 Rect StorySession::ContentRect() const {
   return impl_->ContentRect();

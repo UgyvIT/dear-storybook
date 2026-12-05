@@ -1,4 +1,5 @@
 #include <memory>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -14,7 +15,7 @@ class StorySessionGoldenTest : public ::testing::Test {
  protected:
   [[nodiscard]] Image Capture(std::string_view id, const SessionConfig& config = {}) const {
     const std::unique_ptr<StorySession> session = stories_.Session(id, config);
-    const Expected<FrameMetrics> settled = session->Settle();
+    const Expected<std::vector<FrameMetrics>> settled = session->Settle();
     EXPECT_TRUE(settled);
     return session->Capture();
   }

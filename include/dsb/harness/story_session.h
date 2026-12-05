@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "dsb/base/expected.h"
 #include "dsb/base/json.h"
@@ -13,6 +14,7 @@
 #include "dsb/harness/metrics.h"
 #include "dsb/harness/session_config.h"
 #include "dsb/image/image.h"
+#include "dsb/render/software_renderer.h"
 
 namespace dsb::harness {
 
@@ -55,12 +57,14 @@ class StorySession {
   /// Runs one frame with `input`.
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input = {});
   /// Runs the frames of `options` without input (more with forced hover or press, see
-  /// ForcedState) and returns the last frame's metrics.
-  [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options = {});
+  /// ForcedState) and returns the metrics of each, in order; stops at the first failure.
+  [[nodiscard]] Expected<std::vector<FrameMetrics>> Settle(const RenderOptions& options = {});
 
   /// The last frame as an image (see the class comment for its extent). Rasterized on first
   /// use and kept until the next frame; empty before the first successful frame.
   [[nodiscard]] const Image& Capture();
+  /// What the software renderer counted while rasterizing the current capture.
+  [[nodiscard]] const render::RenderStats& CaptureStats() const;
   /// The part of the canvas Capture() covers, in canvas pixels.
   [[nodiscard]] Rect ContentRect() const;
   /// The canvas size in pixels: the viewport, or the largest auto canvas, times the scale.
