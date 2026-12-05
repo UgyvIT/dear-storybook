@@ -2,10 +2,7 @@
 
 #include <string>
 
-#include <nlohmann/json.hpp>
-
-#include "dsb/base/json.h"
-#include "dsb/core/mode.h"
+#include "dsb/app_ui/workbench.h"
 #include "dsb/services/workbench_service.h"
 
 #include "app_state.h"
@@ -16,17 +13,6 @@
 #include "theme/tokens.h"
 
 namespace dsb::app_ui {
-
-/// How the workbench starts.
-struct WorkbenchOptions {
-  std::string program{};  ///< The storybook's command, shown beside the product name.
-  std::string story{};    ///< The story opened first; empty: the first registered story.
-  Mode mode{};
-  Json args = Json::object();  ///< Props for the first story, as `shot --args` takes them.
-  /// Leaves out wall-clock measurements (render time, frame rate), for screenshots of the
-  /// workbench that must compare equal from run to run.
-  bool deterministic = false;
-};
 
 /// The whole workbench window: the toolbar, the docked panels, the status bar, and the live
 /// story they share. It draws into the current ImGui context and knows nothing of the

@@ -94,3 +94,22 @@ function(cli_case_UpdateWritesMissingBaselines)
         message(FATAL_ERROR "Expected the baselines ${expected}, got ${written}")
     endif()
 endfunction()
+
+function(cli_case_GuiRejectsAnUnknownStory)
+    run_cli(run gui --story actions-button--defualt --quit-after-frames 1)
+    expect_exit(run 3)
+    expect_match("stderr" "${run_ERR}"
+                 "Unknown story 'actions-button--defualt'; did you mean 'actions-button--default'")
+endfunction()
+
+# The window opens on SDL's offscreen driver (set for every Cli test, so no window ever reaches
+# the desktop), draws a few frames of the workbench and closes by itself. A build without the
+# GUI, or a machine without an offscreen OpenGL context, says why and the case is skipped.
+function(cli_case_GuiOpensAndCloses)
+    run_cli(run gui --story ${badge} --quit-after-frames 3)
+    if("${run_EXIT}" STREQUAL "0")
+        return()
+    endif()
+    expect_match("stderr" "${run_ERR}" "built without the GUI|Could not")
+    message("SKIP: ${run_ERR}")
+endfunction()

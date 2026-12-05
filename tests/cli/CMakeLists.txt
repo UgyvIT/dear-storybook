@@ -5,6 +5,8 @@ set(cases
     ListsTheStories
     ListsTheStoriesAsJson
     PrintsTheSchema
+    GuiOpensAndCloses
+    GuiRejectsAnUnknownStory
     ShotMatchesTheBaseline
     RejectsAnUnknownStory
     RejectsAnUnknownOption
@@ -21,5 +23,9 @@ foreach(case IN LISTS cases)
             "-DGOLDEN_DIR=${PROJECT_SOURCE_DIR}/tests/golden/cli/demo"
             "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/work/${case}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/RunCli.cmake")
-    set_tests_properties(Cli.${case} PROPERTIES LABELS cli)
+    # The offscreen driver keeps the gui cases from ever opening a window on the desktop.
+    set_tests_properties(Cli.${case} PROPERTIES
+        LABELS cli
+        ENVIRONMENT "SDL_VIDEO_DRIVER=offscreen"
+        SKIP_REGULAR_EXPRESSION "SKIP: ")
 endforeach()

@@ -40,6 +40,7 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   AddShotCommand(app, line);
   AddTestCommand(app, line);
   AddMcpCommand(app, line);
+  AddGuiCommand(app, line);
 }
 
 }  // namespace

@@ -2,6 +2,8 @@
 # It draws into whatever ImGui context is current, so the same code runs in the SDL3 window and
 # headlessly in the UI snapshot tests (software renderer, deterministic floating point).
 dsb_add_library(dsb_app_ui DETERMINISTIC
+    HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/workbench.h"
     SOURCES
         app_context.h
         app_state.cpp
@@ -78,6 +80,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/text.h
         widgets/tooltip.cpp
         widgets/tooltip.h
+        workbench.cpp
         workbench_bars.cpp
         workbench_bars.h
         workbench_commands.cpp

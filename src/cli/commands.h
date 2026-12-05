@@ -84,8 +84,18 @@ struct McpCommand {
   bool operator==(const McpCommand&) const = default;
 };
 
-using Command =
-    std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand, McpCommand>;
+/// `gui [--story STORY] [--mode M] [--args JSON|@file]`, plus the hidden
+/// `--quit-after-frames N` for smoke tests.
+struct GuiCommand {
+  std::string story{};  ///< Empty: the first story.
+  std::string mode{};
+  std::string args{};  ///< JSON text, or @file; read when the command runs.
+  int quit_after_frames = 0;
+  bool operator==(const GuiCommand&) const = default;
+};
+
+using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand,
+                             McpCommand, GuiCommand>;
 
 /// A parsed command line.
 struct CommandLine {
