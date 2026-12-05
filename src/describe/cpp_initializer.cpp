@@ -1,0 +1,120 @@
+#include "dsb/describe/cpp_initializer.h"
+
+#include <cctype>
+#include <cstddef>
+#include <format>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/base/strings.h"
+#include "dsb/describe/json_codec.h"
+
+#include "cpp_literal.h"
+
+namespace dsb::describe {
+namespace {
+
+// "/columns/0/tags" -> "kColumns0Tags": a name for the static array behind a span.
+std::string ArrayName(std::string_view path) {
+  const std::string name = PascalCaseName(path);
+  return name.empty() ? "kValues" : "k" + name;
+}
+
+/// Builds initializer text for fields, collecting the declarations spans need.
+class InitializerWriter {
+ public:
+  // ".name = value" for each member of `current` that differs from `reference`.
+  std::vector<std::string> Designators(std::span<const Field> current,
+                                       std::span<const Field> reference) {
+    std::vector<std::string> designators;
+    for (std::size_t i = 0; i < current.size() && i < reference.size(); ++i) {
+      if (FieldToJson(current[i]) != FieldToJson(reference[i])) {
+        designators.push_back(std::format(".{} = {}", current[i].name, Value(current[i])));
+      }
+    }
+    return designators;
+  }
+
+  [[nodiscard]] std::vector<std::string> TakeDeclarations() { return std::move(declarations_); }
+
+ private:
+  std::string Value(const Field& field) {
+    switch (field.kind) {
+      case FieldKind::kGroup:
+        return GroupValue(field);
+      case FieldKind::kOptional:
+        return OptionalValue(field);
+      case FieldKind::kList:
+        return ListValue(field);
+      default:
+        return detail::CppScalarLiteral(field);
+    }
+  }
+
+  // Omitted members take the struct's own defaults, so compare against its prototype.
+  std::string GroupValue(const Field& group) {
+    const Field& prototype = group.ops->type_prototype();
+    return "{" + Join(Designators(group.children, prototype.children), ", ") + "}";
+  }
+
+  std::string OptionalValue(const Field& optional) {
+    if (optional.children.empty()) {
+      return "std::nullopt";
+    }
+    const Field& value = optional.children.front();
+    // A designated list cannot deduce the optional's value type, so name it.
+    return value.kind == FieldKind::kGroup ? std::string(value.cpp_type) + GroupValue(value)
+                                           : Value(value);
+  }
+
+  std::string ListValue(const Field& list) {
+    std::vector<std::string> elements;
+    elements.reserve(list.children.size());
+    for (const Field& element : list.children) {
+      elements.push_back(Value(element));
+    }
+    std::string braced = "{" + Join(elements, ", ") + "}";
+    if (!list.cpp_type.starts_with("std::span<") || elements.empty()) {
+      return braced;
+    }
+    // std::span has no initializer-list constructor before C++26: point it at an array.
+    const bool const_elements = list.cpp_type.starts_with("std::span<const ");
+    const std::string name = ArrayName(list.path);
+    declarations_.push_back(std::format("static {}{} {}[] = {};", const_elements ? "const " : "",
+                                        ElementPrototypeOf(list).cpp_type, name, braced));
+    return name;
+  }
+
+  std::vector<std::string> declarations_;
+};
+
+}  // namespace
+
+CppInitializer BuildCppInitializer(const FieldTree& current, const FieldTree& defaults) {
+  InitializerWriter writer;
+  CppInitializer initializer;
+  initializer.designators = writer.Designators(current.fields, defaults.fields);
+  initializer.declarations = writer.TakeDeclarations();
+  return initializer;
+}
+
+std::string PascalCaseName(std::string_view text) {
+  std::string name;
+  bool start_of_word = true;
+  for (const char c : text) {
+    if (std::isalnum(static_cast<unsigned char>(c)) == 0) {
+      start_of_word = true;
+      continue;
+    }
+    name += start_of_word ? static_cast<char>(std::toupper(static_cast<unsigned char>(c))) : c;
+    start_of_word = false;
+  }
+  return name;
+}
+
+}  // namespace dsb::describe
