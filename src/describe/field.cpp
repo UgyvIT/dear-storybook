@@ -51,6 +51,13 @@ std::string_view FieldKindName(FieldKind kind) noexcept {
   return "bool";
 }
 
+void MarkReadOnly(Field& field) {
+  field.meta.read_only = true;
+  for (Field& child : field.children) {
+    MarkReadOnly(child);
+  }
+}
+
 const Field* FieldTree::Find(std::string_view path) const {
   return FindIn(fields, path);
 }

@@ -4,8 +4,12 @@
 // names, a Describe template that does not depend on DearStorybook). Shared by the describe,
 // core, harness and controls tests.
 
+#include <array>
+#include <optional>
+#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 // NOLINTBEGIN(readability-identifier-naming,misc-non-private-member-variables-in-classes)
 namespace sample {
@@ -76,6 +80,44 @@ void Describe(CardProps& p, V& v) {
   v.field("accent", p.accent).doc("Highlight colour.");
   v.field("padding", p.padding).range(0, 32).unit("px");
   v.field("footer", p.footer).doc("Action buttons.");
+}
+
+/// A list element with its own Describe.
+struct Column {
+  std::string_view title = "Column";
+  float width = 0.0F;
+  bool sortable = true;
+};
+
+template <class V>
+void Describe(Column& c, V& v) {
+  v.field("title", c.title);
+  v.field("width", c.width).range(0, 600).unit("px");
+  v.field("sortable", c.sortable);
+}
+
+inline constexpr std::array<Column, 2> kDefaultColumns{
+    {{"Order", 120.0F, true}, {"Status", 0.0F, false}}};
+inline constexpr std::array<std::string_view, 2> kDefaultTags{"urgent", "export"};
+
+/// Optionals and lists: owning vectors and viewing spans.
+struct TableProps {
+  std::span<const Column> columns = kDefaultColumns;
+  std::span<const std::string_view> tags = kDefaultTags;
+  std::vector<float> weights{0.25F, 0.75F};
+  std::vector<std::string> rows{"A-1", "B-2"};
+  std::optional<float> highlight;
+  std::optional<CardFooter> footer = CardFooter{};
+};
+
+template <class V>
+void Describe(TableProps& p, V& v) {
+  v.field("columns", p.columns).doc("Column definitions.");
+  v.field("tags", p.tags);
+  v.field("weights", p.weights).range(0, 1);
+  v.field("rows", p.rows);
+  v.field("highlight", p.highlight).range(0, 100).unit("%");
+  v.field("footer", p.footer);
 }
 
 }  // namespace sample

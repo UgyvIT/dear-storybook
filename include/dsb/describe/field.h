@@ -58,6 +58,9 @@ struct Field {
   }
 };
 
+/// Marks a field and all of its descendants read-only.
+void MarkReadOnly(Field& field);
+
 /// The reflected fields of one props instance.
 struct FieldTree {
   std::string_view type_name;  ///< Qualified props type name, e.g. "demo::ui::StatusBadgeProps".

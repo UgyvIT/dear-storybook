@@ -6,6 +6,8 @@ dsb_add_library(dsb_describe
     HEADERS
         "${inc}/arg_buffers.h"
         "${inc}/detail/composite_ops.h"
+        "${inc}/detail/container_ops.h"
+        "${inc}/detail/container_traits.h"
         "${inc}/detail/scalar_ops.h"
         "${inc}/enum_traits.h"
         "${inc}/field.h"

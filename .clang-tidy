@@ -39,6 +39,7 @@ Checks: >
   -readability-magic-numbers,
   -readability-uppercase-literal-suffix,
   -readability-redundant-member-init,
+  -readability-redundant-typename,
   -readability-math-missing-parentheses,
   -readability-trailing-comma
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "dsb/describe/detail/composite_ops.h"
+#include "dsb/describe/detail/container_ops.h"
+#include "dsb/describe/detail/container_traits.h"
 #include "dsb/describe/detail/scalar_ops.h"
 #include "dsb/describe/field.h"
 #include "dsb/describe/type_traits.h"
@@ -14,7 +16,7 @@ concept ReflectableScalar = Boolean<T> || SignedInteger<T> || UnsignedInteger<T>
 
 /// True for every C++ type the reflector can describe.
 template <class T>
-concept Reflectable = ReflectableScalar<T> || HasDescribe<T>;
+concept Reflectable = ReflectableScalar<T> || HasDescribe<T> || OptionalType<T> || ListType<T>;
 
 /// The FieldKind a C++ member type maps to.
 template <class T>
@@ -35,13 +37,18 @@ template <class T>
     return FieldKind::kColor;
   } else if constexpr (Vec2Like<T>) {
     return FieldKind::kVec2;
+  } else if constexpr (OptionalType<T>) {
+    return FieldKind::kOptional;
+  } else if constexpr (ListType<T>) {
+    return FieldKind::kList;
   } else if constexpr (HasDescribe<T>) {
     return FieldKind::kGroup;
   } else {
     static_assert(Reflectable<T>,
                   "DearStorybook cannot describe this member type. Supported: bool, integers, "
                   "floating point, enums, std::string, std::string_view, const char*, colours "
-                  "(x, y, z, w floats), 2D vectors (x, y floats) and structs with Describe().");
+                  "(x, y, z, w floats), 2D vectors (x, y floats), structs with Describe(), "
+                  "std::optional, std::vector and std::span of those.");
     return FieldKind::kBool;
   }
 }
@@ -53,6 +60,22 @@ template <class T>
     static constexpr FieldOps kOps{
         .get = &detail::GetNothing,
         .set = &detail::SetNotScalar,
+    };
+    return kOps;
+  } else if constexpr (OptionalType<T>) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetNothing,
+        .set = &detail::SetNotScalar,
+        .is_engaged = &detail::IsEngaged<T>,
+        .set_engaged = &detail::SetEngaged<T>,
+    };
+    return kOps;
+  } else if constexpr (ListType<T>) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetNothing,
+        .set = &detail::SetNotScalar,
+        .size = &detail::ListSize<T>,
+        .resize = &detail::ResizeList<T>,
     };
     return kOps;
   } else if constexpr (Vec4Like<T> || Vec2Like<T>) {

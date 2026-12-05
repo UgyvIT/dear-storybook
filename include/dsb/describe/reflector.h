@@ -1,11 +1,15 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "dsb/base/json.h"
 #include "dsb/base/type_name.h"
+#include "dsb/describe/arg_buffers.h"
+#include "dsb/describe/detail/container_ops.h"
 #include "dsb/describe/enum_traits.h"
 #include "dsb/describe/field.h"
 #include "dsb/describe/field_builder.h"
@@ -19,32 +23,36 @@ namespace dsb::describe {
 /// snippets, docs) is plain runtime code over that tree.
 class Reflector {
  public:
-  Reflector(std::vector<Field>& out, std::string base_path)
-      : fields_(&out), base_path_(std::move(base_path)) {}
+  /// `buffers` may be null: then elements of viewing spans are reflected read-only.
+  Reflector(std::vector<Field>& out, std::string base_path, ArgBuffers* buffers = nullptr)
+      : fields_(&out), base_path_(std::move(base_path)), buffers_(buffers) {}
 
   /// Called by Describe: v.field("maxWidth", p.maxWidth).range(0, 400);
   template <class T>
   FieldBuilder field(std::string_view name, T& member) {
-    fields_->push_back(MakeField(name, member));
+    fields_->push_back(MakeFieldAt(name, JsonPointerAppend(base_path_, name), member, buffers_));
     return {*fields_, fields_->size() - 1};
   }
 
-  /// Builds the field for `member` at `path` (also used for list elements and optional values).
+  /// Builds the field for `member` at `path`, including its children.
   template <class T>
-  static Field MakeFieldAt(std::string_view name, std::string path, T& member);
+  static Field MakeFieldAt(std::string_view name, std::string path, T& member, ArgBuffers* buffers);
 
  private:
   template <class T>
-  Field MakeField(std::string_view name, T& member) {
-    return MakeFieldAt(name, JsonPointerAppend(base_path_, name), member);
-  }
+  static void ReflectChildren(Field& field, T& member, ArgBuffers* buffers);
+
+  template <class T>
+  static void ReflectElements(Field& field, T& list, ArgBuffers* buffers);
 
   std::vector<Field>* fields_;
   std::string base_path_;
+  ArgBuffers* buffers_;
 };
 
 template <class T>
-Field Reflector::MakeFieldAt(std::string_view name, std::string path, T& member) {
+Field Reflector::MakeFieldAt(std::string_view name, std::string path, T& member,
+                             ArgBuffers* buffers) {
   Field field;
   field.name = std::string(name);
   field.path = std::move(path);
@@ -52,22 +60,68 @@ Field Reflector::MakeFieldAt(std::string_view name, std::string path, T& member)
   field.kind = FieldKindOf<T>();
   field.cpp_type = CppTypeName<T>();
   field.ops = &OpsFor<T>();
-  if constexpr (Enumeration<T>) {
-    field.enum_info = &EnumInfoOf<T>();
-  } else if constexpr (FieldKindOf<T>() == FieldKind::kGroup) {
-    Reflector nested(field.children, field.path);
-    Describe(member, nested);
-  }
+  ReflectChildren(field, member, buffers);
   return field;
 }
 
+template <class T>
+void Reflector::ReflectChildren(Field& field, T& member, ArgBuffers* buffers) {
+  if constexpr (Enumeration<T>) {
+    field.enum_info = &EnumInfoOf<T>();
+  } else if constexpr (OptionalType<T>) {
+    if (member.has_value()) {
+      field.children.push_back(MakeFieldAt(field.name, field.path, *member, buffers));
+    }
+  } else if constexpr (ListType<T>) {
+    ReflectElements(field, member, buffers);
+  } else if constexpr (FieldKindOf<T>() == FieldKind::kGroup) {
+    Reflector nested(field.children, field.path, buffers);
+    Describe(member, nested);
+  }
+}
+
+template <class T>
+void Reflector::ReflectElements(Field& field, T& list, ArgBuffers* buffers) {
+  using Element = typename detail::ListTraits<T>::Element;
+  bool writable = true;
+  if constexpr (detail::ListTraits<T>::kHasConstElements) {
+    if (buffers != nullptr) {
+      detail::MaterializeSpan(list, *buffers);  // elements now live in owned, mutable storage
+    } else {
+      writable = false;
+    }
+  }
+  field.children.reserve(list.size());
+  for (std::size_t i = 0; i < list.size(); ++i) {
+    // Safe: either the storage is owned and mutable, or the element is marked read-only.
+    auto& element = const_cast<Element&>(list[i]);  // NOLINT(cppcoreguidelines-pro-type-const-cast)
+    const std::string index = std::to_string(i);
+    Field child = MakeFieldAt(index, JsonPointerAppend(field.path, index), element, buffers);
+    if (!writable) {
+      MarkReadOnly(child);
+    }
+    field.children.push_back(std::move(child));
+  }
+}
+
 /// Reflects a props instance. The tree is valid while `props` lives and its structure (list
-/// sizes, engaged optionals) does not change.
+/// sizes, engaged optionals) does not change. Elements of viewing spans are read-only.
 template <HasDescribe Props>
 [[nodiscard]] FieldTree Reflect(Props& props) {
   FieldTree tree;
   tree.type_name = TypeName<Props>();
   Reflector reflector(tree.fields, "");
+  Describe(props, reflector);
+  return tree;
+}
+
+/// Reflects a props instance whose view-typed members may be written: spans are re-pointed at
+/// storage owned by `buffers` so their elements become editable.
+template <HasDescribe Props>
+[[nodiscard]] FieldTree Reflect(Props& props, ArgBuffers& buffers) {
+  FieldTree tree;
+  tree.type_name = TypeName<Props>();
+  Reflector reflector(tree.fields, "", &buffers);
   Describe(props, reflector);
   return tree;
 }
