@@ -20,6 +20,13 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         fuzzy_match.h
         panel.cpp
         panel.h
+        panels/canvas_messages.cpp
+        panels/canvas_messages.h
+        panels/canvas_paint.cpp
+        panels/canvas_paint.h
+        panels/canvas_panel.cpp
+        panels/canvas_panel.h
+        panels/canvas_toolbar.cpp
         panels/controls_panel.cpp
         panels/controls_panel.h
         panels/save_story_dialog.cpp

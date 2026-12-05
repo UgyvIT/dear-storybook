@@ -3,6 +3,8 @@
 #include <string>
 #include <string_view>
 
+#include <imgui.h>
+
 #include "app_context.h"
 
 namespace dsb::app_ui {
@@ -25,6 +27,12 @@ class Panel {
   [[nodiscard]] virtual std::string_view Title() const = 0;
   /// The tab's Lucide icon.
   [[nodiscard]] virtual char32_t Icon() const = 0;
+  /// Extra flags for the panel's window, such as no scrolling for the canvas, which uses the
+  /// wheel itself.
+  [[nodiscard]] virtual ImGuiWindowFlags WindowFlags() const { return ImGuiWindowFlags_None; }
+  /// Whether the panel draws to its window's edges, without the usual padding: the canvas
+  /// paints its surround wall to wall.
+  [[nodiscard]] virtual bool Edgeless() const { return false; }
   /// Draws the body; called between the window's Begin and End.
   virtual void Draw(AppContext& app) = 0;
 };

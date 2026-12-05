@@ -1,0 +1,59 @@
+#pragma once
+
+#include <string>
+#include <string_view>
+
+#include "dsb/assets/icons_lucide.h"
+#include "dsb/harness/frame_input.h"
+
+#include "canvas_input.h"
+#include "canvas_layout.h"
+#include "panel.h"
+
+namespace dsb::app_ui {
+
+/// The Canvas panel: the live story on its surround, with a zoom toolbar. A click on the story
+/// gives it the keyboard and mouse (Esc or a click beside it takes them back), the middle
+/// button pans, Ctrl+wheel zooms at the cursor. A story that fails shows an error card with
+/// "Restart story" over its last good picture.
+///
+/// The panel only collects the story's input while it draws; the workbench steps the story
+/// with TakeInput() after all panels have drawn, so a hidden canvas tab still runs the story.
+class CanvasPanel final : public Panel {
+ public:
+  [[nodiscard]] std::string_view Id() const override { return "canvas"; }
+  [[nodiscard]] std::string_view Title() const override { return "Canvas"; }
+  [[nodiscard]] char32_t Icon() const override { return icons::kFrame; }
+  [[nodiscard]] ImGuiWindowFlags WindowFlags() const override {
+    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+  }
+  [[nodiscard]] bool Edgeless() const override { return true; }
+  void Draw(AppContext& app) override;
+
+  /// The story's input for this frame (none when the canvas was not drawn), then forgets it.
+  [[nodiscard]] harness::FrameInput TakeInput();
+
+  /// The zoom actions of the toolbar, the shortcuts and the palette. They start from the zoom
+  /// last shown, so zooming in from "fit" continues from what the user sees.
+  void ZoomIn(AppState& state) const;
+  void ZoomOut(AppState& state) const;
+  static void ActualSize(AppState& state);
+  static void Fit(AppState& state);
+
+ private:
+  void DrawToolbar(const AppContext& app) const;
+  void DrawStory(AppContext& app, const CanvasArea& area);
+  void Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout);
+
+  CanvasInput input_;
+  harness::FrameInput pending_{};
+  float shown_zoom_ = 1.0F;
+};
+
+/// The caption above the story: "390 x 844 · Phone", "800 x 600" or "auto · 212 x 48".
+[[nodiscard]] std::string CanvasCaption(const Viewport& viewport, ImVec2 image);
+
+/// The toolbar's zoom text: "Fit · 50%" while fitting, "125%" otherwise.
+[[nodiscard]] std::string ZoomLabel(bool fit, float zoom);
+
+}  // namespace dsb::app_ui
