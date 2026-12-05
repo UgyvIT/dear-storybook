@@ -36,4 +36,32 @@ bool ClickedOutsideWindow() {
   return !ImGui::IsMouseHoveringRect(min, ImVec2(min.x + size.x, min.y + size.y), false);
 }
 
+void OverlayGate::Toggle() noexcept {
+  request_ = HasKeyboard() ? Request::kClose : Request::kOpen;
+}
+
+bool OverlayGate::Begin(const char* id) {
+  opened_now_ = request_ == Request::kOpen;
+  close_asked_ = request_ == Request::kClose;
+  request_ = Request::kNone;
+  if (opened_now_) {
+    ImGui::OpenPopup(id);
+  }
+  open_ = ImGui::BeginPopupModal(id, nullptr, kOverlayFlags);
+  return open_;
+}
+
+bool OverlayGate::ShouldClose() const {
+  return close_asked_ || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
+         || ImGui::IsKeyChordPressed(chord_) || (!opened_now_ && ClickedOutsideWindow());
+}
+
+void OverlayGate::End(bool close) {
+  if (close) {
+    ImGui::CloseCurrentPopup();
+    open_ = false;
+  }
+  ImGui::EndPopup();
+}
+
 }  // namespace dsb::app_ui

@@ -84,10 +84,6 @@ void DrawFooter(const Tokens& tokens) {
 
 }  // namespace
 
-void CommandPalette::Toggle() noexcept {
-  request_ = HasKeyboard() ? Request::kClose : Request::kOpen;
-}
-
 void CommandPalette::Start(const AppContext& app) {
   items_ = CollectPaletteItems(app.commands->All(), app.service->Stories());
   query_.clear();
@@ -96,37 +92,24 @@ void CommandPalette::Start(const AppContext& app) {
   selected_ = 0;
   focus_field_ = true;
   reveal_selected_ = true;
-  ImGui::OpenPopup(kPopupId);
 }
 
 void CommandPalette::Draw(const AppContext& app) {
-  const bool opening = request_ == Request::kOpen;
-  if (opening) {
+  if (gate_.Opening()) {
     Start(app);
   }
-  const bool close_requested = request_ == Request::kClose;
-  request_ = Request::kNone;
   const Tokens& tokens = *app.tokens;
   PlaceOverlay(tokens, kWidth, kTop);
   const OverlayLook look(tokens);
-  if (!ImGui::BeginPopupModal(kPopupId, nullptr, kOverlayFlags)) {
-    open_ = false;
+  if (!gate_.Begin(kPopupId)) {
     return;
   }
-  open_ = true;
   std::optional<std::size_t> chosen = DrawContents(tokens);
-  // The click that opened the palette from the toolbar is not a click beside it.
-  const bool close = close_requested || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
-                     || ImGui::IsKeyChordPressed(shortcut::kCommandPalette)
-                     || (!opening && ClickedOutsideWindow());
+  const bool close = gate_.ShouldClose();
   if (close) {
     chosen.reset();
   }
-  if (close || chosen) {
-    ImGui::CloseCurrentPopup();
-    open_ = false;
-  }
-  ImGui::EndPopup();
+  gate_.End(close || chosen.has_value());
   if (chosen) {
     Run(app, items_.at(*chosen));
   }

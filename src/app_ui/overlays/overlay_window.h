@@ -3,6 +3,8 @@
 // What the workbench's overlays (the command palette, the shortcut sheet) share: a modal
 // window centred over the workbench, raised above it, that closes when clicked beside.
 
+#include <cstdint>
+
 #include <imgui.h>
 
 #include "imgui_flags.h"
@@ -35,5 +37,46 @@ class OverlayLook {
 
 /// Whether the left button was clicked outside the current window this frame.
 [[nodiscard]] bool ClickedOutsideWindow();
+
+/// When an overlay opens and closes. Toggle asks; the overlay's Draw then calls Begin and, when
+/// it returns true, End:
+///
+///     if (gate_.Opening()) { Reset(); }
+///     if (gate_.Begin(id)) { DrawContents(); gate_.End(gate_.ShouldClose()); }
+class OverlayGate {
+ public:
+  /// `chord` is the shortcut that opens the overlay and also closes it.
+  explicit OverlayGate(ImGuiKeyChord chord) noexcept : chord_(chord) {}
+
+  /// Opens the overlay on the next Draw, or closes it when it is open.
+  void Toggle() noexcept;
+
+  /// Whether the overlay has the keyboard: open, or opening on the next Draw. The workbench's
+  /// shortcuts stay off meanwhile, since an overlay answers its own keys.
+  [[nodiscard]] bool HasKeyboard() const noexcept { return open_ || request_ == Request::kOpen; }
+
+  /// Whether this Draw opens the overlay: the time to reset what it shows. Before Begin.
+  [[nodiscard]] bool Opening() const noexcept { return request_ == Request::kOpen; }
+
+  /// Opens the modal window `id` when asked to, and begins it while it is open. False: draw
+  /// nothing and do not call End.
+  [[nodiscard]] bool Begin(const char* id);
+
+  /// Whether the overlay should close this frame: Toggle asked, Escape or the overlay's chord
+  /// was pressed, or the mouse clicked beside it (except the click that opened it).
+  [[nodiscard]] bool ShouldClose() const;
+
+  /// Closes the overlay when `close`, and ends its window.
+  void End(bool close);
+
+ private:
+  enum class Request : std::uint8_t { kNone, kOpen, kClose };
+
+  ImGuiKeyChord chord_;
+  Request request_ = Request::kNone;
+  bool open_ = false;
+  bool opened_now_ = false;
+  bool close_asked_ = false;
+};
 
 }  // namespace dsb::app_ui
