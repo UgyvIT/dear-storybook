@@ -10,6 +10,7 @@
 #include "panels/canvas_panel.h"
 #include "panels/controls_panel.h"
 #include "panels/sidebar.h"
+#include "settings.h"
 #include "story_host.h"
 #include "theme/tokens.h"
 
@@ -29,6 +30,11 @@ class WorkbenchUi {
   void Frame();
   /// Stories animate, so a running one needs every frame; a failed or missing one does not.
   [[nodiscard]] bool WantsContinuousFrames() const;
+  /// Saves the settings and the dock layout when the options name a settings directory.
+  void Shutdown();
+  [[nodiscard]] WindowSize SavedWindowSize() const noexcept {
+    return {.width = saved_.window_width, .height = saved_.window_height};
+  }
 
   [[nodiscard]] AppState& State() noexcept { return state_; }
   [[nodiscard]] const StoryHost& Story() const noexcept { return story_; }
@@ -42,6 +48,7 @@ class WorkbenchUi {
     bool operator==(const SessionLook&) const = default;
   };
 
+  void Restore();
   void ApplyChromeTheme();
   void DrawBars();
   void DrawPanels();
@@ -50,6 +57,7 @@ class WorkbenchUi {
 
   WorkbenchOptions options_;
   ModeSpace space_;
+  Settings saved_{};
   AppState state_;
   StoryHost story_;
   CommandRegistry commands_;

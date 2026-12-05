@@ -1,8 +1,13 @@
 #include "workbench_ui.h"
 
+#include <cmath>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include <imgui.h>
+
+#include "dsb/base/log.h"
 
 #include "imgui_flags.h"
 #include "shortcuts.h"
@@ -37,10 +42,31 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
            .story = &story_,
            .commands = &commands_,
            .tokens = &tokens_} {
-  state_.mode = options_.mode;
-  state_.selected_story_id =
-      options_.story.empty() ? FirstStory(service.Stories()) : options_.story;
+  Restore();
   RegisterWorkbenchCommands(commands_, {.app = &app_, .canvas = &canvas_, .sidebar = &sidebar_});
+}
+
+// The saved settings first, then what the command line asks for over them.
+void WorkbenchUi::Restore() {
+  const Registry& registry = app_.service->Stories();
+  if (!options_.settings_dir.empty()) {
+    std::vector<std::string> warnings;
+    saved_ = LoadSettings(options_.settings_dir, &warnings);
+    ApplySettings(saved_, space_, state_, &warnings);
+    ForgetMissingStories(state_, registry);
+    for (const std::string& warning : warnings) {
+      LogWarn("settings", "{}", warning);
+    }
+  }
+  if (options_.mode) {
+    state_.mode = *options_.mode;
+  }
+  if (!options_.story.empty()) {
+    state_.selected_story_id = options_.story;
+  }
+  if (state_.selected_story_id.empty()) {
+    state_.selected_story_id = FirstStory(registry);
+  }
 }
 
 void WorkbenchUi::Setup(float content_scale) {
@@ -51,6 +77,25 @@ void WorkbenchUi::Setup(float content_scale) {
   tokens_.scale = content_scale;
   tokens_.theme = state_.chrome_theme;
   ApplyChromeTheme();
+  if (!saved_.layout_ini.empty()) {
+    ImGui::LoadIniSettingsFromMemory(saved_.layout_ini.data(), saved_.layout_ini.size());
+  }
+}
+
+void WorkbenchUi::Shutdown() {
+  if (options_.settings_dir.empty()) {
+    return;
+  }
+  Settings settings = CaptureSettings(state_, space_);
+  settings.layout_ini = ImGui::SaveIniSettingsToMemory();
+  const ImVec2 size = ImGui::GetMainViewport()->Size;
+  settings.window_width = static_cast<int>(std::lround(size.x / tokens_.scale));
+  settings.window_height = static_cast<int>(std::lround(size.y / tokens_.scale));
+  if (Expected<void> saved = SaveSettings(options_.settings_dir, settings); !saved) {
+    LogWarn("settings", "Could not save the workbench settings: {}", saved.error().ToString());
+    return;
+  }
+  saved_ = std::move(settings);
 }
 
 void WorkbenchUi::ApplyChromeTheme() {

@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "settings.h"
 #include "workbench_ui.h"
 
 namespace dsb::app_ui {
@@ -23,6 +24,18 @@ void Workbench::Frame() {
 
 bool Workbench::WantsContinuousFrames() const {
   return ui_->WantsContinuousFrames();
+}
+
+void Workbench::Shutdown() {
+  ui_->Shutdown();
+}
+
+WindowSize Workbench::SavedWindowSize() const {
+  return ui_->SavedWindowSize();
+}
+
+std::filesystem::path Workbench::DefaultSettingsDirectory(std::string_view program) {
+  return SettingsDirectory(program);
 }
 
 }  // namespace dsb::app_ui

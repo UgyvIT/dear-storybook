@@ -20,6 +20,7 @@ class WorkbenchClient final : public app_platform::PlatformClient {
   [[nodiscard]] bool WantsContinuousFrames() const override {
     return workbench_->WantsContinuousFrames();
   }
+  void Shutdown() override { workbench_->Shutdown(); }
 
  private:
   app_ui::Workbench* workbench_;
@@ -34,8 +35,12 @@ Expected<int> LaunchWorkbench(const services::WorkbenchService& service,
                                 : std::format("{} — DearStorybook", options.program);
   app_ui::Workbench workbench(service, options);
   WorkbenchClient client(workbench);
-  return app_platform::RunPlatformApp(client,
-                                      {.title = title, .quit_after_frames = quit_after_frames});
+  app_platform::WindowOptions window{.title = title, .quit_after_frames = quit_after_frames};
+  if (const app_ui::WindowSize saved = workbench.SavedWindowSize(); saved.width > 0) {
+    window.width = saved.width;
+    window.height = saved.height;
+  }
+  return app_platform::RunPlatformApp(client, window);
 }
 
 }  // namespace dsb::cli

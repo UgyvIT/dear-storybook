@@ -1,6 +1,7 @@
 // `gui`: opens the workbench window.
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -24,9 +25,13 @@ Expected<app_ui::WorkbenchOptions> ResolveOptions(const GuiCommand& command,
       return Unexpected(std::move(story).error());
     }
   }
-  Expected<Mode> mode = ParseMode(command.mode, context.service->Modes());
-  if (!mode) {
-    return Unexpected(std::move(mode).error());
+  std::optional<Mode> mode;
+  if (!command.mode.empty()) {
+    Expected<Mode> parsed = ParseMode(command.mode, context.service->Modes());
+    if (!parsed) {
+      return Unexpected(std::move(parsed).error());
+    }
+    mode = std::move(parsed).value();
   }
   Expected<Json> args = ReadArgsOption(command.args, context);
   if (!args) {
@@ -35,8 +40,9 @@ Expected<app_ui::WorkbenchOptions> ResolveOptions(const GuiCommand& command,
   return app_ui::WorkbenchOptions{
       .program = std::string(context.program),
       .story = command.story,
-      .mode = std::move(mode).value(),
-      .args = args->is_null() ? Json::object() : std::move(args).value()};
+      .mode = std::move(mode),
+      .args = args->is_null() ? Json::object() : std::move(args).value(),
+      .settings_dir = app_ui::Workbench::DefaultSettingsDirectory(context.program)};
 }
 
 }  // namespace

@@ -23,9 +23,13 @@ foreach(case IN LISTS cases)
             "-DGOLDEN_DIR=${PROJECT_SOURCE_DIR}/tests/golden/cli/demo"
             "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/work/${case}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/RunCli.cmake")
-    # The offscreen driver keeps the gui cases from ever opening a window on the desktop.
+    # The offscreen driver keeps the gui cases from ever opening a window on the desktop, and
+    # their own XDG_CONFIG_HOME from saving workbench settings into the developer's home.
+    set(environment
+        "SDL_VIDEO_DRIVER=offscreen"
+        "XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/work/${case}/config")
     set_tests_properties(Cli.${case} PROPERTIES
         LABELS cli
-        ENVIRONMENT "SDL_VIDEO_DRIVER=offscreen"
+        ENVIRONMENT "${environment}"
         SKIP_REGULAR_EXPRESSION "SKIP: ")
 endforeach()

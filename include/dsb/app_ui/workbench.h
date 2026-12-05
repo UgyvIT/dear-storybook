@@ -1,7 +1,10 @@
 #pragma once
 
+#include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 
 #include <nlohmann/json.hpp>
 
@@ -14,12 +17,23 @@ namespace dsb::app_ui {
 /// How the workbench starts.
 struct WorkbenchOptions {
   std::string program{};  ///< The storybook's command, shown beside the product name.
-  std::string story{};    ///< The story opened first; empty: the first registered story.
-  Mode mode{};
+  /// The story opened first; empty: the one open when the workbench last closed, else the
+  /// first registered story.
+  std::string story{};
+  std::optional<Mode> mode{};  ///< Empty: the mode the workbench last closed with.
   Json args = Json::object();  ///< Props for the first story, as `shot --args` takes them.
   /// Leaves out wall-clock measurements (render time, frame rate), for screenshots of the
   /// workbench that must compare equal from run to run.
   bool deterministic = false;
+  /// Where settings.json and layout.ini live (DefaultSettingsDirectory); empty: nothing is
+  /// loaded or saved.
+  std::filesystem::path settings_dir{};
+};
+
+/// A window size in unscaled pixels.
+struct WindowSize {
+  int width = 0;
+  int height = 0;
 };
 
 class WorkbenchUi;
@@ -42,6 +56,15 @@ class Workbench {
   void Frame();
   /// Whether the next frame is needed right away (a running story animates).
   [[nodiscard]] bool WantsContinuousFrames() const;
+  /// Saves the settings and the panel layout; once, before the context goes away.
+  void Shutdown();
+
+  /// The size the window had when the workbench last closed; zeros when unknown.
+  [[nodiscard]] WindowSize SavedWindowSize() const;
+
+  /// The per-user settings directory for the storybook named `program`
+  /// (~/.config/dearstorybook/<program> on Linux); empty when the platform gives none.
+  [[nodiscard]] static std::filesystem::path DefaultSettingsDirectory(std::string_view program);
 
  private:
   std::unique_ptr<WorkbenchUi> ui_;
