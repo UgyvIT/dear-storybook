@@ -2,7 +2,10 @@
 # rule) and integer blending make the pixels identical on every platform.
 dsb_add_library(dsb_render DETERMINISTIC
     SOURCES
+        blend.h
         fixed_point.h
+        sampler.cpp
+        sampler.h
         triangle_setup.cpp
         triangle_setup.h
     PUBLIC
