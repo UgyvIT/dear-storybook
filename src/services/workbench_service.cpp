@@ -78,6 +78,10 @@ Expected<BaselineResult> WorkbenchService::AcceptBaseline(
                              params);
 }
 
+LogsResult WorkbenchService::GetLogs(const LogsQuery& query) const {
+  return logs_ ? logs_->Recent(query) : LogsResult{};
+}
+
 ModeSpace WorkbenchService::Modes() const {
   return adapter_->Modes();
 }

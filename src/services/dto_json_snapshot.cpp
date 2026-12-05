@@ -1,4 +1,4 @@
-// The JSON form of test runs and diffs.
+// The JSON form of test runs, diffs, baselines and logs.
 
 #include <filesystem>
 #include <string>
@@ -91,6 +91,17 @@ void to_json(Json& json, const DiffReport& report) {
       {"options", report.options},
       {"diff", report.diff},
       {"triptych", {{"width", report.triptych.Width()}, {"height", report.triptych.Height()}}}};
+}
+
+void to_json(Json& json, const LogItem& item) {
+  json = Json{{"sequence", item.sequence},
+              {"level", LogLevelName(item.level)},
+              {"category", item.category},
+              {"message", item.message}};
+}
+
+void to_json(Json& json, const LogsResult& result) {
+  json = Json{{"entries", result.entries}, {"dropped", result.dropped}};
 }
 
 void to_json(Json& json, const BaselineResult& result) {

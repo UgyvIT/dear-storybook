@@ -11,6 +11,7 @@
 #include "dsb/core/snapshot_options.h"
 #include "dsb/image/diff.h"
 #include "dsb/services/dto.h"
+#include "dsb/services/log_store.h"
 
 namespace dsb {
 
@@ -56,6 +57,8 @@ void to_json(Json& json, const MatrixResult& result);
 /// The triptych appears as {"width", "height"}, like render images.
 void to_json(Json& json, const DiffReport& report);
 void to_json(Json& json, const BaselineResult& result);
+void to_json(Json& json, const LogItem& item);
+void to_json(Json& json, const LogsResult& result);
 
 /// {"filter": "<globs>"}; both the object and the member are optional.
 [[nodiscard]] Expected<ListFilter> ListFilterFromJson(const Json& json);

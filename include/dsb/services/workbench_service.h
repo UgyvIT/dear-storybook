@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "dsb/base/expected.h"
 #include "dsb/base/json.h"
@@ -10,6 +11,7 @@
 #include "dsb/core/mode.h"
 #include "dsb/core/registry.h"
 #include "dsb/services/dto.h"
+#include "dsb/services/log_store.h"
 #include "dsb/services/project_config.h"
 
 namespace dsb::services {
@@ -65,6 +67,11 @@ class WorkbenchService {
   /// story without snapshot tests, a render that fails or draws nothing, and a failed write.
   [[nodiscard]] Expected<BaselineResult> AcceptBaseline(const AcceptBaselineParams& params) const;
 
+  /// Makes GetLogs read `store`, which the front end has installed as the global log sink.
+  void UseLogStore(std::shared_ptr<const LogStore> store) noexcept { logs_ = std::move(store); }
+  /// The most recent diagnostic messages; none when no log store is in use.
+  [[nodiscard]] LogsResult GetLogs(const LogsQuery& query) const;
+
   /// The values the host adapter supports on each mode axis.
   [[nodiscard]] ModeSpace Modes() const;
   [[nodiscard]] const ProjectConfig& Config() const noexcept { return config_; }
@@ -74,6 +81,7 @@ class WorkbenchService {
   const Registry* registry_;  // never null
   std::unique_ptr<HostAdapter> adapter_;
   ProjectConfig config_;
+  std::shared_ptr<const LogStore> logs_;
 };
 
 }  // namespace dsb::services

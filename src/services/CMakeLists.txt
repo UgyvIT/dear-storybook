@@ -10,6 +10,7 @@ dsb_add_library(dsb_services
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_render.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_test.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/log_store.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/project_config.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/workbench_service.h"
     SOURCES
@@ -32,6 +33,7 @@ dsb_add_library(dsb_services
         dto_json_snapshot.cpp
         list_service.cpp
         list_service.h
+        log_store.cpp
         lookup.cpp
         lookup.h
         markdown.cpp

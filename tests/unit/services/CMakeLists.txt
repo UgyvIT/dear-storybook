@@ -6,6 +6,7 @@ dsb_add_test(dsb_services_tests
         conventions_test.cpp
         docs_markdown_test.cpp
         dto_json_test.cpp
+        log_store_test.cpp
         markdown_test.cpp
         project_config_test.cpp
         workbench_baseline_test.cpp

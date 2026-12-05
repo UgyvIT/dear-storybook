@@ -175,6 +175,14 @@ TEST(DtoJson, WritesABaselineResult) {
       "hadBaseline": true, "changed": false, "width": 120, "height": 40})"));
 }
 
+TEST(DtoJson, WritesLogs) {
+  const Json json = LogsResult{
+      .entries = {{.sequence = 7, .level = LogLevel::kWarn, .category = "mcp", .message = "slow"}},
+      .dropped = 3};
+  EXPECT_EQ(json, Json::parse(R"({"entries": [{"sequence": 7, "level": "warn",
+      "category": "mcp", "message": "slow"}], "dropped": 3})"));
+}
+
 TEST(DtoJson, ReadsAListFilter) {
   const Expected<ListFilter> filter = ListFilterFromJson(Json::parse(R"({"filter": "Display/*"})"));
   ASSERT_TRUE(filter) << filter.error().ToString();
