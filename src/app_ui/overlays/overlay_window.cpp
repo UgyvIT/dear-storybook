@@ -1,0 +1,39 @@
+#include "overlays/overlay_window.h"
+
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+
+namespace dsb::app_ui {
+namespace {
+
+constexpr float kMargin = 24.0F;  // kept free on each side of a narrow workbench
+
+}  // namespace
+
+void PlaceOverlay(const Tokens& tokens, float width, float top) {
+  const ImGuiViewport& viewport = *ImGui::GetMainViewport();
+  const float shown = std::min(tokens.Px(width), viewport.WorkSize.x - (2.0F * tokens.Px(kMargin)));
+  ImGui::SetNextWindowPos(
+      ImVec2(std::round(viewport.WorkPos.x + ((viewport.WorkSize.x - shown) * 0.5F)),
+             std::round(viewport.WorkPos.y + (viewport.WorkSize.y * top))));
+  ImGui::SetNextWindowSizeConstraints(ImVec2(shown, 0.0F), ImVec2(shown, FLT_MAX));
+}
+
+OverlayLook::OverlayLook(const Tokens& tokens)
+    : colors_({{ImGuiCol_PopupBg, tokens.colors->bg_raised},
+               {ImGuiCol_Border, tokens.colors->border_strong}}),
+      rounding_(ImGuiStyleVar_PopupRounding, tokens.Px(metrics::kRadiusPanel)),
+      border_(ImGuiStyleVar_PopupBorderSize, tokens.Px(1.0F)),
+      padding_(ImGuiStyleVar_WindowPadding, ImVec2(0.0F, 0.0F)) {}
+
+bool ClickedOutsideWindow() {
+  if (!ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    return false;
+  }
+  const ImVec2 min = ImGui::GetWindowPos();
+  const ImVec2 size = ImGui::GetWindowSize();
+  return !ImGui::IsMouseHoveringRect(min, ImVec2(min.x + size.x, min.y + size.y), false);
+}
+
+}  // namespace dsb::app_ui

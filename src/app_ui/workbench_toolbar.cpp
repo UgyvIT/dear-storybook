@@ -1,6 +1,7 @@
 #include "workbench_toolbar.h"
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 #include <iterator>
 #include <string>
@@ -11,7 +12,10 @@
 #include "dsb/assets/icons.h"
 #include "dsb/assets/icons_lucide.h"
 
+#include "shortcuts.h"
+#include "theme/color.h"
 #include "widgets/icon_button.h"
+#include "widgets/key_hint.h"
 #include "widgets/pill_dropdown.h"
 #include "widgets/scopes.h"
 #include "widgets/text.h"
@@ -21,6 +25,7 @@ namespace {
 
 constexpr float kGroupGap = 20.0F;
 constexpr float kPillGap = 6.0F;
+constexpr float kPaletteButtonWidth = 200.0F;
 constexpr std::string_view kAutoViewport = "auto";
 
 int IndexOf(const std::vector<std::string>& values, std::string_view value) {
@@ -90,6 +95,34 @@ void DrawBrand(const Tokens& tokens, std::string_view program) {
   }
 }
 
+// A field-like button that opens the command palette, showing its shortcut; it ends `right`.
+void DrawPaletteButton(const AppContext& app, float right) {
+  const Tokens& tokens = *app.tokens;
+  const Palette& p = *tokens.colors;
+  const float width = tokens.Px(kPaletteButtonWidth);
+  const float height = ImGui::GetFrameHeight();
+  ImGui::SameLine();
+  ImGui::SetCursorPosX(right - width);
+  const ImVec2 min = ImGui::GetCursorScreenPos();
+  const ImVec2 max(min.x + width, min.y + height);
+  if (ImGui::InvisibleButton("##palette", ImVec2(width, height), ImGuiButtonFlags_EnableNav)) {
+    app.commands->Run("workbench.command-palette");
+  }
+  const bool hovered = ImGui::IsItemHovered();
+  ImDrawList& list = *ImGui::GetWindowDrawList();
+  const float radius = tokens.Px(metrics::kRadiusControl);
+  list.AddRectFilled(min, max, ToU32(hovered ? p.bg_hover : p.bg_sunken), radius);
+  list.AddRect(min, max, ToU32(p.border_subtle), radius, tokens.Px(1.0F));
+  const std::string label = assets::IconUtf8(icons::kSearch) + "  Search";
+  const float text_y = std::round(min.y + ((height - ImGui::GetFontSize()) * 0.5F));
+  list.AddText(ImVec2(min.x + tokens.Px(metrics::kFramePadding.x), text_y),
+               ToU32(hovered ? p.text_secondary : p.text_muted), label.c_str());
+  const std::string keys = FormatChord(shortcut::kCommandPalette);
+  const ImVec2 hint = KeyHintSize(tokens, keys);
+  const float inset = std::floor((height - hint.y) * 0.5F);
+  DrawKeyHint(list, ImVec2(max.x - inset - hint.x, min.y + inset), tokens, keys);
+}
+
 void DrawChromeSwitch(const Tokens& tokens, AppState& state, float right) {
   const bool dark = state.chrome_theme == ChromeTheme::kDark;
   ImGui::SameLine();
@@ -115,6 +148,7 @@ void DrawWorkbenchToolbar(const AppContext& app, const ModeSpace& space, std::st
   TextAxis(tokens, "##locale", "Locale", space.locales, mode.locale);
   ScaleAxis(tokens, space, mode.scale_percent);
   ViewportAxis(tokens, space, mode.viewport);
+  DrawPaletteButton(app, right - ImGui::GetFrameHeight() - tokens.Px(kGroupGap));
   DrawChromeSwitch(tokens, *app.state, right);
 }
 

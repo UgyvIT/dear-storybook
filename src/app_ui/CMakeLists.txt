@@ -23,6 +23,14 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         fuzzy_match.cpp
         fuzzy_match.h
         imgui_flags.h
+        overlays/command_palette.cpp
+        overlays/command_palette.h
+        overlays/overlay_window.cpp
+        overlays/overlay_window.h
+        overlays/palette_row.cpp
+        overlays/palette_row.h
+        palette_model.cpp
+        palette_model.h
         panel.cpp
         panel.h
         panels/canvas_messages.cpp

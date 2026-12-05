@@ -43,7 +43,8 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
            .commands = &commands_,
            .tokens = &tokens_} {
   Restore();
-  RegisterWorkbenchCommands(commands_, {.app = &app_, .canvas = &canvas_, .sidebar = &sidebar_});
+  RegisterWorkbenchCommands(
+      commands_, {.app = &app_, .canvas = &canvas_, .sidebar = &sidebar_, .palette = &palette_});
 }
 
 // The saved settings first, then what the command line asks for over them.
@@ -108,9 +109,12 @@ void WorkbenchUi::Frame() {
   if (tokens_.theme != state_.chrome_theme) {
     ApplyChromeTheme();
   }
+  // An overlay that had the keyboard before this frame answers its own keys in it.
+  const bool overlay_keys = palette_.HasKeyboard();
   DrawBars();
   DrawPanels();
-  if (!state_.canvas_has_input) {
+  palette_.Draw(app_);
+  if (!state_.canvas_has_input && !overlay_keys) {
     static_cast<void>(DispatchShortcuts(commands_));  // every key is the story's otherwise
   }
   SyncStory();

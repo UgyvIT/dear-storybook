@@ -6,6 +6,7 @@ dsb_add_test(dsb_app_ui_tests
         canvas_panel_test.cpp
         canvas_rulers_test.cpp
         canvas_texture_test.cpp
+        command_palette_test.cpp
         commands_test.cpp
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
@@ -16,6 +17,7 @@ dsb_add_test(dsb_app_ui_tests
         fuzzy_match_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        palette_model_test.cpp
         panel_test.cpp
         settings_directory_test.cpp
         settings_test.cpp

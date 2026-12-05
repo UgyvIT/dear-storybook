@@ -1,0 +1,39 @@
+#pragma once
+
+// What the workbench's overlays (the command palette, the shortcut sheet) share: a modal
+// window centred over the workbench, raised above it, that closes when clicked beside.
+
+#include <imgui.h>
+
+#include "imgui_flags.h"
+#include "theme/tokens.h"
+#include "widgets/scopes.h"
+
+namespace dsb::app_ui {
+
+/// Modal, undecorated and sized by its contents, as overlays are.
+inline constexpr ImGuiWindowFlags kOverlayFlags =
+    CombineFlags(ImGuiWindowFlags_NoTitleBar, ImGuiWindowFlags_NoResize, ImGuiWindowFlags_NoMove,
+                 ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_AlwaysAutoResize);
+
+/// Places the next window `width` unscaled pixels wide (less on a narrow window), centred
+/// across the workbench and `top` (a fraction of its height) down from its top.
+void PlaceOverlay(const Tokens& tokens, float width, float top);
+
+/// The overlay window's look while it lives: the raised surface, a strong border, the panel
+/// radius and no padding, so its parts can run to its edges.
+class OverlayLook {
+ public:
+  explicit OverlayLook(const Tokens& tokens);
+
+ private:
+  ColorScope colors_;
+  StyleScope rounding_;
+  StyleScope border_;
+  StyleScope padding_;
+};
+
+/// Whether the left button was clicked outside the current window this frame.
+[[nodiscard]] bool ClickedOutsideWindow();
+
+}  // namespace dsb::app_ui

@@ -114,6 +114,12 @@ void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& 
   RegisterStoryCommands(registry, targets, has_story);
   RegisterSidebarCommands(registry, targets);
   AppState* state = targets.app->state;
+  CommandPalette* palette = targets.palette;
+  registry.Add({.id = "workbench.command-palette",
+                .title = "Command palette",
+                .icon = icons::kCommand,
+                .shortcut = shortcut::kCommandPalette,
+                .run = [palette] { palette->Toggle(); }});
   registry.Add({.id = "workbench.toggle-theme",
                 .title = "Switch workbench theme",
                 .icon = icons::kSunMoon,

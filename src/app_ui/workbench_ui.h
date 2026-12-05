@@ -7,6 +7,7 @@
 
 #include "app_state.h"
 #include "commands.h"
+#include "overlays/command_palette.h"
 #include "panels/canvas_panel.h"
 #include "panels/controls_panel.h"
 #include "panels/sidebar.h"
@@ -66,6 +67,7 @@ class WorkbenchUi {
   CanvasPanel canvas_;
   ControlsPanel controls_;
   SidebarPanel sidebar_;
+  CommandPalette palette_;
   std::string opened_story_{};
   SessionLook opened_look_{};
 };
