@@ -2,7 +2,11 @@
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
+#include "panels/canvas_panel.h"
+#include "panels/controls_panel.h"
+#include "panels/logs_panel.h"
 #include "settings.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
@@ -94,24 +98,23 @@ TEST_F(WorkbenchUiStartTest, OpensTheStoryAndPropsItWasGiven) {
 // Two workbench sessions, one after the other, over one settings directory.
 class WorkbenchUiSettingsTest : public ::testing::Test {
  protected:
-  WorkbenchUiSettingsTest()
-      : ui_(ChromeTheme::kDark, 1280, 800),
-        service_(stories_.Get(), nullptr, services::ProjectConfig{}) {}
+  WorkbenchUiSettingsTest() : service_(stories_.Get(), nullptr, services::ProjectConfig{}) {}
 
-  // Runs a workbench for a few frames, lets `change` act on it, and shuts it down.
+  // Runs a workbench for a few frames, lets `change` act on it, and shuts it down. Each
+  // session has an ImGui context of its own, as each launch of the program has.
   template <typename Change>
   void Session(WorkbenchOptions options, Change change) {
+    testing::UiHarness ui(ChromeTheme::kDark, 1280, 800);
     options.settings_dir = settings_.Path();
     options.deterministic = true;
     WorkbenchUi workbench(service_, std::move(options));
     workbench.Setup(1.0F);
-    ui_.Fixture().Frames([&] { workbench.Frame(); }, 3);
+    ui.Fixture().Frames([&] { workbench.Frame(); }, 3);
     change(workbench);
-    ui_.Fixture().Frames([&] { workbench.Frame(); }, 2);
+    ui.Fixture().Frames([&] { workbench.Frame(); }, 2);
     workbench.Shutdown();
   }
 
-  testing::UiHarness ui_;
   dsb::testing::FixtureStorybook stories_;
   services::WorkbenchService service_;
   dsb::testing::TempDir settings_;
@@ -128,6 +131,52 @@ TEST_F(WorkbenchUiSettingsTest, RemembersTheStoryThemeAndFavourites) {
   EXPECT_EQ(restored.selected_story_id, "layout-card--default");
   EXPECT_EQ(restored.chrome_theme, ChromeTheme::kLight);
   EXPECT_TRUE(IsFavourite(restored, "display-status-badge--warning"));
+}
+
+// Whether the panel's window is the showing tab of its dock node.
+bool Shows(const Panel& panel) {
+  const ImGuiWindow* window = ImGui::FindWindowByName(WindowName(panel).c_str());
+  return window != nullptr && !window->Hidden;
+}
+
+TEST_F(WorkbenchUiTest, ShowsTheFirstTabOfEachGroup) {
+  input_.Frames(3);
+  EXPECT_TRUE(Shows(ControlsPanel()));
+  EXPECT_TRUE(Shows(CanvasPanel()));
+  EXPECT_FALSE(Shows(LogsPanel()));
+}
+
+// `ini` without the window settings of the panel `id`, as a layout saved before it existed.
+std::string WithoutWindow(std::string ini, std::string_view id) {
+  const std::size_t start = ini.find("[Window][" + std::string(id) + "]");
+  if (start != std::string::npos) {
+    ini.erase(start, ini.find("\n\n", start) - start + 2);
+  }
+  return ini;
+}
+
+// The dock node the panel's window is in; 0 when it floats or does not exist.
+ImGuiID DockOf(const Panel& panel) {
+  const ImGuiWindow* window = ImGui::FindWindowByName(WindowName(panel).c_str());
+  return window == nullptr ? 0 : window->DockId;
+}
+
+// A layout saved before the Logs panel existed: the panel joins its group, beside Controls.
+TEST_F(WorkbenchUiSettingsTest, DocksPanelsTheSavedLayoutDoesNotKnow) {
+  Session({}, [](WorkbenchUi& /*workbench*/) {});
+  Settings saved = LoadSettings(settings_.Path());
+  const std::string without_logs = WithoutWindow(saved.layout_ini, LogsPanel().Id());
+  ASSERT_NE(without_logs, saved.layout_ini);
+  saved.layout_ini = without_logs;
+  ASSERT_TRUE(SaveSettings(settings_.Path(), saved));
+  ImGuiID logs = 0;
+  ImGuiID controls = 0;
+  Session({}, [&](WorkbenchUi& /*workbench*/) {
+    logs = DockOf(LogsPanel());
+    controls = DockOf(ControlsPanel());
+  });
+  EXPECT_NE(logs, 0U);
+  EXPECT_EQ(logs, controls);
 }
 
 TEST_F(WorkbenchUiSettingsTest, SavesTheDockLayoutAndWindowSize) {

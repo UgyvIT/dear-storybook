@@ -102,7 +102,11 @@ bool BeginPanel(const Panel& panel) {
   if (panel.Edgeless()) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2());
   }
-  const bool open = ImGui::Begin(WindowName(panel).c_str(), nullptr, panel.WindowFlags());
+  // A panel that appears does not take the keyboard: the focused window's tab is the one its
+  // dock node shows, so appearing panels would otherwise pick the tabs at the first launch.
+  const bool open =
+      ImGui::Begin(WindowName(panel).c_str(), nullptr,
+                   CombineFlags(panel.WindowFlags(), ImGuiWindowFlags_NoFocusOnAppearing));
   if (panel.Edgeless()) {
     ImGui::PopStyleVar();
   }

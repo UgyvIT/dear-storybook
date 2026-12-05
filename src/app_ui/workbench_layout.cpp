@@ -10,6 +10,13 @@ void Dock(const Panel& panel, ImGuiID node) {
   ImGui::DockBuilderDockWindow(WindowName(panel).c_str(), node);
 }
 
+// Docks `group` as tabs of `node`, in order.
+void DockGroup(const std::vector<const Panel*>& group, ImGuiID node) {
+  for (const Panel* panel : group) {
+    Dock(*panel, node);
+  }
+}
+
 void BuildDefaultLayout(ImGuiID dock, ImVec2 size, const Tokens& tokens,
                         const DefaultLayout& layout) {
   ImGui::DockBuilderRemoveNode(dock);
@@ -24,19 +31,43 @@ void BuildDefaultLayout(ImGuiID dock, ImVec2 size, const Tokens& tokens,
     width -= left_width;
   }
   if (!layout.right.empty()) {
-    const ImGuiID right = ImGui::DockBuilderSplitNode(
-        centre, ImGuiDir_Right, tokens.Px(metrics::kRightPanelWidth) / width, nullptr, &centre);
-    for (const Panel* panel : layout.right) {
-      Dock(*panel, right);
-    }
+    DockGroup(layout.right, ImGui::DockBuilderSplitNode(
+                                centre, ImGuiDir_Right,
+                                tokens.Px(metrics::kRightPanelWidth) / width, nullptr, &centre));
   }
-  for (const Panel* panel : layout.centre) {
-    Dock(*panel, centre);
-  }
+  DockGroup(layout.centre, centre);
   ImGui::DockBuilderFinish(dock);
 }
 
+const ImGuiWindowSettings* SettingsOf(const Panel& panel) {
+  return ImGui::FindWindowSettingsByID(ImHashStr(WindowName(panel).c_str()));
+}
+
+void DockNewcomers(const std::vector<const Panel*>& group) {
+  ImGuiID home = 0;
+  for (const Panel* panel : group) {
+    const ImGuiWindowSettings* settings = SettingsOf(*panel);
+    if (settings != nullptr && settings->DockId != 0) {
+      home = settings->DockId;
+      break;
+    }
+  }
+  if (home == 0) {
+    return;  // none of the group was docked: leave the layout as the user made it
+  }
+  for (const Panel* panel : group) {
+    if (SettingsOf(*panel) == nullptr) {
+      Dock(*panel, home);
+    }
+  }
+}
+
 }  // namespace
+
+void DockNewPanels(const DefaultLayout& layout) {
+  DockNewcomers(layout.right);
+  DockNewcomers(layout.centre);
+}
 
 void DrawDockSpace(const Tokens& tokens, const DefaultLayout& layout) {
   const ImGuiID dock = ImGui::GetID("workbench");

@@ -1,6 +1,7 @@
 #include "workbench_ui.h"
 
 #include <cmath>
+#include <initializer_list>
 #include <span>
 #include <string>
 #include <utility>
@@ -85,6 +86,7 @@ void WorkbenchUi::Setup(float content_scale) {
   ApplyChromeTheme();
   if (!saved_.layout_ini.empty()) {
     ImGui::LoadIniSettingsFromMemory(saved_.layout_ini.data(), saved_.layout_ini.size());
+    DockNewPanels(Layout());
   }
 }
 
@@ -147,13 +149,19 @@ float WorkbenchUi::DrawBanner() {
   return RegistrationBannerHeight(tokens_);
 }
 
+DefaultLayout WorkbenchUi::Layout() {
+  return {
+      .left = &sidebar_, .right = {&controls_, &actions_, &logs_}, .centre = {&canvas_, &code_}};
+}
+
 void WorkbenchUi::DrawPanels(float banner) {
   if (BeginDockHost(tokens_, banner)) {
-    DrawDockSpace(tokens_, {.left = &sidebar_, .right = {&controls_}, .centre = {&canvas_}});
+    DrawDockSpace(tokens_, Layout());
   }
   EndDockHost();
-  for (Panel* panel : {static_cast<Panel*>(&sidebar_), static_cast<Panel*>(&canvas_),
-                       static_cast<Panel*>(&controls_)}) {
+  // In layout order: a dock node shows the window that joined it first.
+  for (Panel* panel :
+       std::initializer_list<Panel*>{&sidebar_, &canvas_, &code_, &controls_, &actions_, &logs_}) {
     if (BeginPanel(*panel)) {
       panel->Draw(app_);
     }

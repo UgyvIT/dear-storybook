@@ -19,4 +19,9 @@ struct DefaultLayout {
 /// saved layout that was lost) the panels are docked as `layout` says.
 void DrawDockSpace(const Tokens& tokens, const DefaultLayout& layout);
 
+/// Docks the panels a just loaded layout does not know (added since it was saved) beside the
+/// first panel of their group, `layout.right` or `layout.centre`, that it does know. Call after
+/// ImGui::LoadIniSettingsFromMemory, before the first frame.
+void DockNewPanels(const DefaultLayout& layout);
+
 }  // namespace dsb::app_ui

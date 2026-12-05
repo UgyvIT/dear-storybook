@@ -9,12 +9,16 @@
 #include "commands.h"
 #include "overlays/command_palette.h"
 #include "overlays/shortcut_overlay.h"
+#include "panels/actions_panel.h"
 #include "panels/canvas_panel.h"
+#include "panels/code_panel.h"
 #include "panels/controls_panel.h"
+#include "panels/logs_panel.h"
 #include "panels/sidebar.h"
 #include "settings.h"
 #include "story_host.h"
 #include "theme/tokens.h"
+#include "workbench_layout.h"
 
 namespace dsb::app_ui {
 
@@ -57,6 +61,7 @@ class WorkbenchUi {
   /// The registration banner while there is something to report; returns its height.
   float DrawBanner();
   void DrawPanels(float banner);
+  [[nodiscard]] DefaultLayout Layout();
   void SyncStory();
   [[nodiscard]] SessionLook Look() const;
 
@@ -69,7 +74,10 @@ class WorkbenchUi {
   Tokens tokens_;
   AppContext app_;
   CanvasPanel canvas_;
+  CodePanel code_{options_.program};
   ControlsPanel controls_;
+  ActionsPanel actions_;
+  LogsPanel logs_;
   SidebarPanel sidebar_;
   CommandPalette palette_;
   ShortcutOverlay shortcuts_;
