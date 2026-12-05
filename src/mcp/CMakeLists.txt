@@ -1,16 +1,22 @@
 # dsb_mcp: a small, generic Model Context Protocol server: newline-delimited JSON-RPC 2.0
-# messages, the transports that carry them, and the protocol lifecycle of both protocol eras.
-# It knows nothing about DearStorybook and depends on dsb_base only, so other servers can
-# reuse it.
+# messages, the transports that carry them, the lifecycle of both protocol eras, and the tool,
+# resource and prompt methods over what callers register. It knows nothing about
+# DearStorybook and depends on dsb_base only, so other servers can reuse it; dsb_mcp_tools
+# registers the storybook's tools.
 set(inc "${PROJECT_SOURCE_DIR}/include/dsb/mcp")
 
 dsb_add_library(dsb_mcp
     HEADERS
+        "${inc}/content.h"
         "${inc}/json_rpc.h"
+        "${inc}/prompt.h"
         "${inc}/protocol.h"
+        "${inc}/resource.h"
         "${inc}/server.h"
+        "${inc}/tool.h"
         "${inc}/transport.h"
     SOURCES
+        content.cpp
         dispatcher.cpp
         dispatcher.h
         json_rpc.cpp
@@ -22,10 +28,23 @@ dsb_add_library(dsb_mcp
         memory_transport.cpp
         method_table.cpp
         method_table.h
+        params.cpp
+        params.h
+        prompt.cpp
+        prompts_handler.cpp
+        prompts_handler.h
+        resource.cpp
+        resources_handler.cpp
+        resources_handler.h
         rpc_errors.cpp
         rpc_errors.h
         server.cpp
         stdio_transport.cpp
+        tool.cpp
+        tools_handler.cpp
+        tools_handler.h
+        wire_json.cpp
+        wire_json.h
     PUBLIC
         dsb_base)
 

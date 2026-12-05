@@ -6,10 +6,15 @@ dsb_add_test(dsb_mcp_tests
         mcp_client.cpp
         mcp_client.h
         memory_transport_test.cpp
+        prompts_handler_test.cpp
         read_all.h
+        resources_handler_test.cpp
         server_lifecycle_test.cpp
         server_messages_test.cpp
         stdio_transport_test.cpp
+        tool_registry_test.cpp
+        tools_handler_test.cpp
+        uri_template_test.cpp
     LIBRARIES
         dsb_mcp_internals
     LABELS

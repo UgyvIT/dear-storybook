@@ -12,6 +12,9 @@
 #include "dispatcher.h"
 #include "lifecycle.h"
 #include "method_table.h"
+#include "prompts_handler.h"
+#include "resources_handler.h"
+#include "tools_handler.h"
 
 namespace dsb::mcp {
 namespace {
@@ -32,18 +35,48 @@ std::string OversizedReply(std::size_t limit) {
 struct Server::Impl {
   explicit Impl(ServerInfo server_info);
 
-  // What the server offers; advertised by initialize and server/discover.
-  [[nodiscard]] static Json Capabilities() { return Json::object(); }
+  // What the server offers, as initialize and server/discover advertise it: a capability
+  // appears once something is registered for it.
+  [[nodiscard]] Json Capabilities() const;
 
   [[nodiscard]] std::optional<std::string> Handle(Message message) const;
 
+  void AddLifecycleMethods();
+  void AddToolMethods();
+  void AddResourceMethods();
+  void AddPromptMethods();
+
   ServerInfo info;
   Json implementation;  // ImplementationJson(info), sent with every result
+  ToolRegistry tools;
+  std::unique_ptr<ResourceProvider> resources;  // null: no resources capability
+  PromptRegistry prompts;
   MethodTable methods;
 };
 
 Server::Impl::Impl(ServerInfo server_info)
     : info(std::move(server_info)), implementation(ImplementationJson(info)) {
+  AddLifecycleMethods();
+  AddToolMethods();
+  AddResourceMethods();
+  AddPromptMethods();
+}
+
+Json Server::Impl::Capabilities() const {
+  Json capabilities = Json::object();
+  if (!tools.Empty()) {
+    capabilities["tools"] = {{"listChanged", false}};
+  }
+  if (resources != nullptr) {
+    capabilities["resources"] = Json::object();
+  }
+  if (!prompts.Empty()) {
+    capabilities["prompts"] = Json::object();
+  }
+  return capabilities;
+}
+
+void Server::Impl::AddLifecycleMethods() {
   methods.Add("initialize", {.handler = [this](const RequestContext& context) {
                 return Initialize(context, info, Capabilities());
               }});
@@ -53,6 +86,55 @@ Server::Impl::Impl(ServerInfo server_info)
                                   .handler = [this](const RequestContext&) -> MethodResult {
                                     return Discover(info, Capabilities());
                                   }});
+}
+
+void Server::Impl::AddToolMethods() {
+  const auto offered = [this] { return !tools.Empty(); };
+  methods.Add(
+      "tools/list",
+      {.kind = ResultKind::kCacheable,
+       .handler = [this](const RequestContext& context) { return ListTools(context, tools); },
+       .available = offered});
+  methods.Add(
+      "tools/call",
+      {.handler = [this](const RequestContext& context) { return CallTool(context, tools); },
+       .available = offered});
+}
+
+// The handlers run only while a provider is set: the availability check comes first.
+void Server::Impl::AddResourceMethods() {
+  const auto offered = [this] { return resources != nullptr; };
+  methods.Add("resources/list", {.kind = ResultKind::kCacheable,
+                                 .handler =
+                                     [this](const RequestContext& context) {
+                                       return ListResources(context, *resources);
+                                     },
+                                 .available = offered});
+  methods.Add("resources/templates/list", {.kind = ResultKind::kCacheable,
+                                           .handler =
+                                               [this](const RequestContext& context) {
+                                                 return ListResourceTemplates(context, *resources);
+                                               },
+                                           .available = offered});
+  methods.Add("resources/read", {.kind = ResultKind::kCacheable,
+                                 .handler =
+                                     [this](const RequestContext& context) {
+                                       return ReadResource(context, *resources);
+                                     },
+                                 .available = offered});
+}
+
+void Server::Impl::AddPromptMethods() {
+  const auto offered = [this] { return !prompts.Empty(); };
+  methods.Add(
+      "prompts/list",
+      {.kind = ResultKind::kCacheable,
+       .handler = [this](const RequestContext& context) { return ListPrompts(context, prompts); },
+       .available = offered});
+  methods.Add(
+      "prompts/get",
+      {.handler = [this](const RequestContext& context) { return GetPrompt(context, prompts); },
+       .available = offered});
 }
 
 std::optional<std::string> Server::Impl::Handle(Message message) const {
@@ -75,6 +157,18 @@ Server::Server(Server&&) noexcept = default;
 Server& Server::operator=(Server&&) noexcept = default;
 
 Server::~Server() = default;
+
+Expected<void> Server::AddTool(Tool tool) {
+  return impl_->tools.Add(std::move(tool));
+}
+
+void Server::SetResourceProvider(std::unique_ptr<ResourceProvider> provider) {
+  impl_->resources = std::move(provider);
+}
+
+Expected<void> Server::AddPrompt(Prompt prompt) {
+  return impl_->prompts.Add(std::move(prompt));
+}
 
 std::optional<std::string> Server::HandleLine(std::string_view line) {
   if (Trim(line).empty()) {

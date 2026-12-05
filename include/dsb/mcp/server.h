@@ -6,6 +6,9 @@
 #include <string_view>
 
 #include "dsb/base/expected.h"
+#include "dsb/mcp/prompt.h"
+#include "dsb/mcp/resource.h"
+#include "dsb/mcp/tool.h"
 #include "dsb/mcp/transport.h"
 
 namespace dsb::mcp {
@@ -29,7 +32,12 @@ struct ServerInfo {
 /// identity in _meta; list, read and discover results add the caching hints of 2026-07-28.
 /// Legacy clients receive the same fields, which their schema allows as unknown members.
 ///
-/// The server is not thread-safe: feed it one message at a time.
+/// Tools, resources and prompts are what callers register. A capability is advertised, and
+/// its methods answered, only once something is registered for it; until then its methods
+/// are unknown (-32601), as MCP requires for capabilities a server does not declare.
+///
+/// The server is not thread-safe: register everything first, then feed it one message at a
+/// time.
 class Server {
  public:
   explicit Server(ServerInfo info);
@@ -38,6 +46,18 @@ class Server {
   Server(Server&&) noexcept;
   Server& operator=(Server&&) noexcept;
   ~Server();
+
+  /// Offers `tool` through tools/list and tools/call; tools are listed in the order they are
+  /// added. Fails as ToolRegistry::Add does, leaving the server unchanged.
+  [[nodiscard]] Expected<void> AddTool(Tool tool);
+
+  /// Serves resources from `provider` through resources/list, resources/templates/list and
+  /// resources/read. Null withdraws the resources capability.
+  void SetResourceProvider(std::unique_ptr<ResourceProvider> provider);
+
+  /// Offers `prompt` through prompts/list and prompts/get. Fails as PromptRegistry::Add does,
+  /// leaving the server unchanged.
+  [[nodiscard]] Expected<void> AddPrompt(Prompt prompt);
 
   /// Handles one incoming line and returns the line to answer with, if any: a request gets
   /// exactly one response, a malformed line an error, and notifications, responses and blank
