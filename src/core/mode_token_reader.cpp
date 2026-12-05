@@ -16,8 +16,17 @@ namespace {
 
 constexpr std::string_view kReducedMotion = "reduced-motion";
 constexpr std::string_view kFullMotion = "motion";
-constexpr std::array kWordAxes{ModeAxis::kTheme, ModeAxis::kDensity, ModeAxis::kAccent,
-                               ModeAxis::kLocale};
+// The axes whose values are names, with the plural their list goes under in error messages.
+struct WordAxis {
+  ModeAxis axis;
+  std::string_view plural;
+};
+constexpr std::array<WordAxis, 4> kWordAxes{{
+    {.axis = ModeAxis::kTheme, .plural = "themes"},
+    {.axis = ModeAxis::kDensity, .plural = "densities"},
+    {.axis = ModeAxis::kAccent, .plural = "accents"},
+    {.axis = ModeAxis::kLocale, .plural = "locales"},
+}};
 
 Unexpected<Error> TokenError(std::string message, std::string_view token) {
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(token));
@@ -103,9 +112,9 @@ class TokenReader {
 
   Expected<ModeToken> ReadWord() {
     std::vector<std::pair<ModeAxis, std::string>> matches;
-    for (const ModeAxis axis : kWordAxes) {
-      if (std::optional<std::string> name = FindName(AxisNames(*space_, axis), token_)) {
-        matches.emplace_back(axis, std::move(*name));
+    for (const WordAxis& word : kWordAxes) {
+      if (std::optional<std::string> name = FindName(AxisNames(*space_, word.axis), token_)) {
+        matches.emplace_back(word.axis, std::move(*name));
       }
     }
     if (matches.size() == 1) {
@@ -124,10 +133,10 @@ class TokenReader {
   [[nodiscard]] Unexpected<Error> UnknownWord() const {
     std::vector<std::string_view> candidates{kReducedMotion, kFullMotion, kAutoViewportName};
     std::string valid;
-    for (const ModeAxis axis : kWordAxes) {
-      const std::span<const std::string> names = AxisNames(*space_, axis);
+    for (const WordAxis& word : kWordAxes) {
+      const std::span<const std::string> names = AxisNames(*space_, word.axis);
       candidates.insert(candidates.end(), names.begin(), names.end());
-      valid += std::format("{}s ({}), ", ModeAxisName(axis), Join(names, ", "));
+      valid += std::format("{} ({}), ", word.plural, Join(names, ", "));
     }
     for (const Viewport& viewport : space_->viewports) {
       candidates.emplace_back(viewport.preset);
@@ -135,6 +144,8 @@ class TokenReader {
     std::string message = std::format("Unknown mode token '{}'", token_);
     if (const std::optional<std::string_view> closest = SuggestClosest(token_, candidates)) {
       message += std::format("; did you mean '{}'?", *closest);
+    } else {
+      message += '.';
     }
     message += std::format(
         " Valid: {}a scale (150 or 150%), a viewport ({}, auto or WxH), "

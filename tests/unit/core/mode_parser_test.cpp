@@ -89,6 +89,13 @@ TEST(ParseMode, SuggestsTheClosestTokenAndListsTheValidOnes) {
   EXPECT_NE(message.find("phone, tablet, laptop, desktop"), std::string::npos) << message;
 }
 
+TEST(ParseMode, EndsTheSentenceWhenNoTokenIsClose) {
+  const std::string message = ErrorOf("sepia");
+  EXPECT_EQ(message.find("Unknown mode token 'sepia'. Valid: themes (dark, light), densities ("),
+            0U)
+      << message;
+}
+
 TEST(ParseMode, AsksToDisambiguateWordsOfSeveralAxes) {
   ModeSpace space;
   space.accents = {"default", "light"};
