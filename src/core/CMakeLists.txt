@@ -10,6 +10,7 @@ dsb_add_library(dsb_core
         mode.cpp
         mode_format.cpp
         mode_parser.cpp
+        mode_token_reader.cpp
         mode_tokens.cpp
         mode_tokens.h
     PUBLIC
