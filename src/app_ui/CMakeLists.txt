@@ -1,0 +1,26 @@
+# dsb_app_ui: the workbench GUI without a platform: theme, widgets, panels and the story host.
+# It draws into whatever ImGui context is current, so the same code runs in the SDL3 window and
+# headlessly in the UI snapshot tests (software renderer, deterministic floating point).
+dsb_add_library(dsb_app_ui DETERMINISTIC
+    SOURCES
+        theme/apply_colors.cpp
+        theme/apply_theme.cpp
+        theme/apply_theme.h
+        theme/color.h
+        theme/fonts.cpp
+        theme/fonts.h
+        theme/palette_dark.cpp
+        theme/palette_light.cpp
+        theme/palettes.h
+        theme/tokens.cpp
+        theme/tokens.h
+    PUBLIC
+        dsb_imgui
+    PRIVATE
+        dsb_base
+        dsb_harness)
+
+# The private headers, for white-box tests.
+add_library(dsb_app_ui_internals INTERFACE)
+target_include_directories(dsb_app_ui_internals INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsb_app_ui_internals INTERFACE dsb_app_ui)

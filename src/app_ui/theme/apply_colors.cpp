@@ -1,0 +1,115 @@
+#include <span>
+
+#include "theme/apply_theme.h"
+#include "theme/color.h"
+
+namespace dsb::app_ui {
+namespace {
+
+using Slots = std::span<ImVec4, ImGuiCol_COUNT>;
+
+ImVec4 Clear(const Palette& p) {
+  return WithAlpha(p.bg_app, 0.0F);
+}
+
+void ApplyText(const Palette& p, Slots c) {
+  c[ImGuiCol_Text] = p.text_primary;
+  c[ImGuiCol_TextDisabled] = p.text_muted;
+  c[ImGuiCol_TextLink] = p.accent;
+  c[ImGuiCol_TextSelectedBg] = WithAlpha(p.accent, 0.35F);
+  c[ImGuiCol_InputTextCursor] = p.text_primary;
+}
+
+void ApplySurfaces(const Palette& p, Slots c) {
+  c[ImGuiCol_WindowBg] = p.bg_panel;
+  c[ImGuiCol_ChildBg] = Clear(p);
+  c[ImGuiCol_PopupBg] = p.bg_raised;
+  c[ImGuiCol_MenuBarBg] = p.bg_panel;
+  c[ImGuiCol_Border] = p.border_subtle;
+  c[ImGuiCol_BorderShadow] = Clear(p);
+  c[ImGuiCol_TitleBg] = p.bg_panel;
+  c[ImGuiCol_TitleBgActive] = p.bg_panel;
+  c[ImGuiCol_TitleBgCollapsed] = p.bg_panel;
+  c[ImGuiCol_ModalWindowDimBg] = WithAlpha(p.shadow, 0.5F);
+  c[ImGuiCol_NavWindowingDimBg] = WithAlpha(p.shadow, 0.5F);
+}
+
+// Inputs sit sunken; buttons sit raised; selection is the translucent accent everywhere.
+void ApplyControls(const Palette& p, Slots c) {
+  c[ImGuiCol_FrameBg] = p.bg_sunken;
+  c[ImGuiCol_FrameBgHovered] = p.bg_hover;
+  c[ImGuiCol_FrameBgActive] = p.bg_hover;
+  c[ImGuiCol_CheckMark] = p.text_on_accent;
+  c[ImGuiCol_CheckboxSelectedBg] = p.accent;
+  c[ImGuiCol_SliderGrab] = p.accent;
+  c[ImGuiCol_SliderGrabActive] = p.accent_hover;
+  c[ImGuiCol_Button] = p.bg_raised;
+  c[ImGuiCol_ButtonHovered] = p.bg_hover;
+  c[ImGuiCol_ButtonActive] = p.bg_selected;
+  c[ImGuiCol_Header] = p.bg_selected;
+  c[ImGuiCol_HeaderHovered] = p.bg_hover;
+  c[ImGuiCol_HeaderActive] = p.bg_selected;
+}
+
+// Separators and grips stay quiet until the mouse finds them, then show the accent.
+void ApplyEdges(const Palette& p, Slots c) {
+  c[ImGuiCol_Separator] = p.border_subtle;
+  c[ImGuiCol_SeparatorHovered] = p.accent;
+  c[ImGuiCol_SeparatorActive] = p.accent;
+  c[ImGuiCol_ResizeGrip] = Clear(p);
+  c[ImGuiCol_ResizeGripHovered] = WithAlpha(p.accent, 0.6F);
+  c[ImGuiCol_ResizeGripActive] = p.accent;
+  c[ImGuiCol_ScrollbarBg] = Clear(p);
+  c[ImGuiCol_ScrollbarGrab] = p.border_strong;
+  c[ImGuiCol_ScrollbarGrabHovered] = p.text_muted;
+  c[ImGuiCol_ScrollbarGrabActive] = p.text_secondary;
+}
+
+// Tabs share the panel colour; only the overline tells the selected one apart.
+void ApplyTabs(const Palette& p, Slots c) {
+  c[ImGuiCol_Tab] = p.bg_panel;
+  c[ImGuiCol_TabHovered] = p.bg_hover;
+  c[ImGuiCol_TabSelected] = p.bg_panel;
+  c[ImGuiCol_TabSelectedOverline] = p.accent;
+  c[ImGuiCol_TabDimmed] = p.bg_panel;
+  c[ImGuiCol_TabDimmedSelected] = p.bg_panel;
+  c[ImGuiCol_TabDimmedSelectedOverline] = p.border_strong;
+  c[ImGuiCol_DockingPreview] = WithAlpha(p.accent, 0.3F);
+  c[ImGuiCol_DockingEmptyBg] = p.bg_app;
+}
+
+void ApplyTables(const Palette& p, Slots c) {
+  c[ImGuiCol_TableHeaderBg] = p.bg_raised;
+  c[ImGuiCol_TableBorderStrong] = p.border_strong;
+  c[ImGuiCol_TableBorderLight] = p.border_subtle;
+  c[ImGuiCol_TableRowBg] = Clear(p);
+  c[ImGuiCol_TableRowBgAlt] = WithAlpha(p.bg_hover, 0.35F);
+  c[ImGuiCol_TreeLines] = p.border_subtle;
+  c[ImGuiCol_PlotLines] = p.accent;
+  c[ImGuiCol_PlotLinesHovered] = p.accent_hover;
+  c[ImGuiCol_PlotHistogram] = p.accent;
+  c[ImGuiCol_PlotHistogramHovered] = p.accent_hover;
+}
+
+void ApplyFocus(const Palette& p, Slots c) {
+  c[ImGuiCol_DragDropTarget] = p.accent;
+  c[ImGuiCol_DragDropTargetBg] = WithAlpha(p.accent, 0.12F);
+  c[ImGuiCol_UnsavedMarker] = p.accent;
+  c[ImGuiCol_NavCursor] = p.accent;
+  c[ImGuiCol_NavWindowingHighlight] = p.accent;
+}
+
+}  // namespace
+
+void ApplyColors(const Palette& palette, ImGuiStyle& style) {
+  const Slots slots(style.Colors);
+  ApplyText(palette, slots);
+  ApplySurfaces(palette, slots);
+  ApplyControls(palette, slots);
+  ApplyEdges(palette, slots);
+  ApplyTabs(palette, slots);
+  ApplyTables(palette, slots);
+  ApplyFocus(palette, slots);
+}
+
+}  // namespace dsb::app_ui

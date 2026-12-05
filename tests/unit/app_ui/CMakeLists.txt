@@ -1,0 +1,11 @@
+dsb_add_test(dsb_app_ui_tests
+    SOURCES
+        theme_golden_test.cpp
+        theme_test.cpp
+        tokens_contrast_test.cpp
+    LIBRARIES
+        dsb_app_ui_internals
+        dsb_test_render_support
+    LABELS
+        unit
+        ui)

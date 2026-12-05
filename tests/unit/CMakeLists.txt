@@ -1,5 +1,6 @@
 # Unit tests, one executable per library module (cmake/ tests the build helpers, demo/ the demo
 # component library when it is built).
+add_subdirectory(app_ui)
 add_subdirectory(assets)
 add_subdirectory(base)
 add_subdirectory(cli)
