@@ -8,6 +8,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         app_state.h
         canvas_input.cpp
         canvas_input.h
+        canvas_layout.cpp
+        canvas_layout.h
         canvas_texture.cpp
         canvas_texture.h
         commands.cpp

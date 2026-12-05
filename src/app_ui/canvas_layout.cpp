@@ -1,0 +1,42 @@
+#include "canvas_layout.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace dsb::app_ui {
+
+float FitZoom(ImVec2 area, ImVec2 image, float margin) noexcept {
+  if (image.x <= 0.0F || image.y <= 0.0F) {
+    return 1.0F;
+  }
+  const float width = std::max(area.x - (2.0F * margin), 1.0F);
+  const float height = std::max(area.y - (2.0F * margin), 1.0F);
+  return std::clamp(std::min(width / image.x, height / image.y), kMinZoom, 1.0F);
+}
+
+CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image, const CanvasOptions& options,
+                          float margin) {
+  const float zoom = options.fit ? FitZoom(area.Size(), image, margin) : ClampZoom(options.zoom);
+  const ImVec2 pan = options.fit ? ImVec2() : options.pan;
+  const ImVec2 size(image.x * zoom, image.y * zoom);
+  const ImVec2 centre = area.Centre();
+  const ImVec2 origin(std::round(centre.x + pan.x - (size.x * 0.5F)),
+                      std::round(centre.y + pan.y - (size.y * 0.5F)));
+  return {.transform = {.origin = origin, .zoom = zoom}, .size = size};
+}
+
+void ZoomAt(CanvasOptions& options, const CanvasArea& area, const CanvasLayout& layout,
+            ImVec2 cursor, float zoom) {
+  const float next = ClampZoom(zoom);
+  const ImVec2 story = layout.transform.ToStory(cursor);
+  const float scale = next / layout.transform.zoom;
+  const ImVec2 size(layout.size.x * scale, layout.size.y * scale);
+  const ImVec2 origin(cursor.x - (story.x * next), cursor.y - (story.y * next));
+  const ImVec2 centre = area.Centre();
+  options.fit = false;
+  options.zoom = next;
+  options.pan =
+      ImVec2(origin.x + (size.x * 0.5F) - centre.x, origin.y + (size.y * 0.5F) - centre.y);
+}
+
+}  // namespace dsb::app_ui

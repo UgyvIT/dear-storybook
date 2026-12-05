@@ -1,0 +1,52 @@
+#include "canvas_layout.h"
+
+#include <gtest/gtest.h>
+
+namespace dsb::app_ui {
+namespace {
+
+constexpr CanvasArea kArea{.min = ImVec2(100.0F, 50.0F), .max = ImVec2(900.0F, 650.0F)};
+
+TEST(FitZoom, ShrinksALargeImageAndKeepsASmallOneAtItsSize) {
+  EXPECT_FLOAT_EQ(FitZoom(ImVec2(800.0F, 600.0F), ImVec2(1520.0F, 1120.0F), 20.0F), 0.5F);
+  EXPECT_FLOAT_EQ(FitZoom(ImVec2(800.0F, 600.0F), ImVec2(120.0F, 40.0F), 20.0F), 1.0F);
+  EXPECT_FLOAT_EQ(FitZoom(ImVec2(800.0F, 600.0F), ImVec2(), 20.0F), 1.0F);
+  EXPECT_FLOAT_EQ(FitZoom(ImVec2(10.0F, 10.0F), ImVec2(4000.0F, 4000.0F), 20.0F), kMinZoom);
+}
+
+TEST(LayoutCanvas, CentresTheImageOnWholePixels) {
+  const CanvasLayout layout =
+      LayoutCanvas(kArea, ImVec2(121.0F, 41.0F), CanvasOptions{.fit = true}, kFitMargin);
+  EXPECT_EQ(layout.transform.zoom, 1.0F);
+  EXPECT_EQ(layout.transform.origin.x, 440.0F);  // 500 - 60.5, rounded
+  EXPECT_EQ(layout.transform.origin.y, 330.0F);  // 350 - 20.5, rounded
+  EXPECT_TRUE(layout.Contains(ImVec2(500.0F, 350.0F)));
+  EXPECT_FALSE(layout.Contains(ImVec2(300.0F, 350.0F)));
+}
+
+TEST(LayoutCanvas, AppliesZoomAndPanWhenNotFitting) {
+  const CanvasLayout layout = LayoutCanvas(
+      kArea, ImVec2(100.0F, 50.0F),
+      CanvasOptions{.zoom = 2.0F, .fit = false, .pan = ImVec2(30.0F, -10.0F)}, kFitMargin);
+  EXPECT_EQ(layout.transform.zoom, 2.0F);
+  EXPECT_EQ(layout.size.x, 200.0F);
+  EXPECT_EQ(layout.transform.origin.x, 430.0F);  // 500 + 30 - 100
+  EXPECT_EQ(layout.transform.origin.y, 290.0F);  // 350 - 10 - 50
+}
+
+TEST(ZoomAt, KeepsThePixelUnderTheCursorInPlace) {
+  CanvasOptions options{.zoom = 1.0F, .fit = false};
+  const CanvasLayout before = LayoutCanvas(kArea, ImVec2(200.0F, 100.0F), options, kFitMargin);
+  const ImVec2 cursor(420.0F, 320.0F);
+  const ImVec2 story = before.transform.ToStory(cursor);
+  ZoomAt(options, kArea, before, cursor, 2.0F);
+  EXPECT_FALSE(options.fit);
+  EXPECT_EQ(options.zoom, 2.0F);
+  const CanvasLayout after = LayoutCanvas(kArea, ImVec2(200.0F, 100.0F), options, kFitMargin);
+  const ImVec2 moved = after.transform.ToScreen(story);
+  EXPECT_NEAR(moved.x, cursor.x, 1.0F);
+  EXPECT_NEAR(moved.y, cursor.y, 1.0F);
+}
+
+}  // namespace
+}  // namespace dsb::app_ui
