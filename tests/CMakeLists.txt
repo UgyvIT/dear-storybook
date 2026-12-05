@@ -1,0 +1,8 @@
+# DearStorybook test suite. See docs/visual-testing.md for the snapshot workflow and
+# CONTRIBUTING.md for the label conventions.
+
+include(DsbGoogleTest)
+include(DsbTesting)
+
+add_subdirectory(support)
+add_subdirectory(unit)

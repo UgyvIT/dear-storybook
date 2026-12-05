@@ -31,6 +31,11 @@ dsb_enable_sanitizers()
 
 add_subdirectory(src)
 
+if(DSB_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 dsb_add_coverage_report_target()
 
 if(PROJECT_IS_TOP_LEVEL)

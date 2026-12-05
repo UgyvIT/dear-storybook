@@ -176,5 +176,63 @@
       "configurePreset": "ci-macos",
       "jobs": 8
     }
+  ],
+  "testPresets": [
+    {
+      "name": "test-base",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": 2,
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "inherits": "test-base"
+    },
+    {
+      "name": "dev-headless",
+      "configurePreset": "dev-headless",
+      "inherits": "test-base"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "inherits": "test-base"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "inherits": "test-base"
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "inherits": "test-base"
+    },
+    {
+      "name": "ci-linux-gcc",
+      "configurePreset": "ci-linux-gcc",
+      "inherits": "test-base"
+    },
+    {
+      "name": "ci-linux-clang",
+      "configurePreset": "ci-linux-clang",
+      "inherits": "test-base"
+    },
+    {
+      "name": "ci-windows-msvc",
+      "configurePreset": "ci-windows-msvc",
+      "inherits": "test-base"
+    },
+    {
+      "name": "ci-macos",
+      "configurePreset": "ci-macos",
+      "inherits": "test-base"
+    }
   ]
 }
