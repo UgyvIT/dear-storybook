@@ -1,5 +1,6 @@
 #pragma once
 
+#include <any>
 #include <functional>
 #include <memory>
 #include <span>
@@ -51,6 +52,9 @@ struct ComponentEntry {
   /// when unknown, as for hand-built entries.
   std::string source_file{};
   std::vector<StoryEntry> stories{};
+  /// The typed model the stories share, a std::shared_ptr<const
+  /// detail::ComponentModel<Props>>, which ExtraStories extends; empty for hand-built entries.
+  std::any model{};
 };
 
 /// All registered components, sorted by id. Story files register into Registry::Global()
@@ -63,6 +67,17 @@ class Registry {
   /// Validates the entry (non-empty title, stories with names, unique ids), assigns ids and
   /// back-pointers, and inserts it in order.
   Expected<void> Add(ComponentEntry entry);
+  /// Appends stories to the component with the id or exact title `id_or_title`, validated as
+  /// Add validates a component's: each needs a name and something to draw, and an id the
+  /// component does not have yet. All of them are added, in order, or none. `model` then
+  /// replaces the component's model (see ComponentEntry::model).
+  ///
+  /// Fails with kInvalidArgument, the component's title as context, for an unknown component,
+  /// no stories and an invalid story; the component keeps its stories and model. Meant for
+  /// registration time, like Add: pointers to the component's stories found earlier are
+  /// invalidated.
+  Expected<void> AddStories(std::string_view id_or_title, std::vector<StoryEntry> stories,
+                            std::any model);
   void RecordError(Error error);
 
   [[nodiscard]] std::vector<const ComponentEntry*> Components() const;

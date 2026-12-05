@@ -3,6 +3,7 @@ dsb_add_test(dsb_core_tests
         component_model_test.cpp
         ctx_test.cpp
         enum_helpers_test.cpp
+        extra_stories_test.cpp
         host_adapter_test.cpp
         mode_format_test.cpp
         mode_matrix_test.cpp

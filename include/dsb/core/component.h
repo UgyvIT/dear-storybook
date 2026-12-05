@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "dsb/base/type_name.h"
@@ -83,10 +84,12 @@ template <class Props>
 [[nodiscard]] ComponentEntry MakeComponentEntry(const Component<Props>& component) {
   auto model = std::make_shared<ComponentModel<Props>>();
   model->render = component.render;
+  model->decorators = component.decorators;
   model->stories = component.stories;
   if (model->stories.empty()) {
     model->stories.push_back(Story<Props>{.name = "Default"});
   }
+  const std::shared_ptr<const ComponentModel<Props>> shared = std::move(model);
 
   ComponentEntry entry;
   entry.title = std::string(component.title);
@@ -96,21 +99,11 @@ template <class Props>
                                               : std::string(component.function);
   entry.has_render = static_cast<bool>(component.render);
   entry.source_file = component.source.file_name();
-  for (std::size_t i = 0; i < model->stories.size(); ++i) {
-    const Story<Props>& story = model->stories[i];
-    StoryEntry& added = entry.stories.emplace_back();
-    added.name = std::string(story.name);
-    added.doc = std::string(story.doc);
-    added.modes.assign(story.modes.begin(), story.modes.end());
-    added.budget = story.budget;
-    added.decorators = MergeDecorators(component.decorators, story.decorators);
-    added.snapshot = story.snapshot;
-    added.has_custom_render = static_cast<bool>(story.render);
-    added.play = story.play;
-    added.make_args = [model, i] {
-      return std::unique_ptr<ArgsInstance>(std::make_unique<StoryArgs<Props>>(model, i));
-    };
+  entry.stories.reserve(shared->stories.size());
+  for (std::size_t i = 0; i < shared->stories.size(); ++i) {
+    entry.stories.push_back(MakeStoryEntry(shared, i));
   }
+  entry.model = shared;
   return entry;
 }
 

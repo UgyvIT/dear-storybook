@@ -1,8 +1,12 @@
 #include "dsb/core/registry.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
+#include <iterator>
+#include <memory>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/glob.h"
 #include "dsb/base/slug.h"
@@ -20,8 +24,9 @@ Unexpected<Error> Invalid(std::string message, std::string_view title) {
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(title));
 }
 
-Expected<void> AssignStoryIds(ComponentEntry& entry) {
-  for (std::size_t i = 0; i < entry.stories.size(); ++i) {
+// Validates the stories from `first` on and gives them ids, unique among all the entry's.
+Expected<void> AssignStoryIds(ComponentEntry& entry, std::size_t first) {
+  for (std::size_t i = first; i < entry.stories.size(); ++i) {
     StoryEntry& story = entry.stories[i];
     story.name = std::string(Trim(story.name));
     if (story.name.empty()) {
@@ -48,6 +53,14 @@ Expected<void> AssignStoryIds(ComponentEntry& entry) {
     }
   }
   return {};
+}
+
+ComponentEntry* FindIn(const std::vector<std::unique_ptr<ComponentEntry>>& components,
+                       std::string_view id_or_title) {
+  const auto found = std::ranges::find_if(components, [id_or_title](const auto& component) {
+    return component->id == id_or_title || component->title == id_or_title;
+  });
+  return found == components.end() ? nullptr : found->get();
 }
 
 }  // namespace
@@ -85,7 +98,7 @@ Expected<void> Registry::Add(ComponentEntry entry) {
                                entry.id, existing->title),
                    entry.title);
   }
-  if (auto assigned = AssignStoryIds(entry); !assigned) {
+  if (auto assigned = AssignStoryIds(entry, 0); !assigned) {
     return assigned;
   }
 
@@ -96,6 +109,31 @@ Expected<void> Registry::Add(ComponentEntry entry) {
   const auto position = std::ranges::lower_bound(
       components_, owned->id, {}, [](const auto& component) { return component->id; });
   components_.insert(position, std::move(owned));
+  return {};
+}
+
+Expected<void> Registry::AddStories(std::string_view id_or_title, std::vector<StoryEntry> stories,
+                                    std::any model) {
+  ComponentEntry* component = FindIn(components_, id_or_title);
+  if (component == nullptr) {
+    return Invalid(std::format("Cannot add stories to the unknown component '{}'", id_or_title),
+                   id_or_title);
+  }
+  if (stories.empty()) {
+    return Invalid(std::format("No stories to add to '{}'", component->title), component->title);
+  }
+  std::vector<StoryEntry>& all = component->stories;
+  const std::size_t first = all.size();
+  all.insert(all.end(), std::make_move_iterator(stories.begin()),
+             std::make_move_iterator(stories.end()));
+  if (auto assigned = AssignStoryIds(*component, first); !assigned) {
+    all.erase(all.begin() + static_cast<std::ptrdiff_t>(first), all.end());
+    return assigned;
+  }
+  for (std::size_t i = first; i < all.size(); ++i) {
+    all[i].component = component;
+  }
+  component->model = std::move(model);
   return {};
 }
 
@@ -113,12 +151,7 @@ std::vector<const ComponentEntry*> Registry::Components() const {
 }
 
 const ComponentEntry* Registry::FindComponent(std::string_view id_or_title) const {
-  for (const auto& component : components_) {
-    if (component->id == id_or_title || component->title == id_or_title) {
-      return component.get();
-    }
-  }
-  return nullptr;
+  return FindIn(components_, id_or_title);
 }
 
 const StoryEntry* Registry::FindStory(std::string_view story_id) const {

@@ -12,6 +12,7 @@ dsb_add_library(dsb_core
         "${inc}/ctx.h"
         "${inc}/decorators.h"
         "${inc}/enum_helpers.h"
+        "${inc}/extra_stories.h"
         "${inc}/forced_state.h"
         "${inc}/host_adapter.h"
         "${inc}/mode.h"
@@ -23,6 +24,7 @@ dsb_add_library(dsb_core
         "${inc}/story.h"
     SOURCES
         decorators.cpp
+        extra_stories.cpp
         forced_state.cpp
         host_adapter.cpp
         mode.cpp
