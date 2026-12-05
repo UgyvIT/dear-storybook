@@ -4,6 +4,7 @@ dsb_add_library(dsb_render DETERMINISTIC
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/render/software_renderer.h"
     SOURCES
+        attribute_plane.h
         blend.h
         fixed_point.h
         sampler.cpp

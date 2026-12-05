@@ -1,5 +1,6 @@
 dsb_add_test(dsb_render_tests
     SOURCES
+        attribute_plane_test.cpp
         blend_test.cpp
         edge_function_test.cpp
         sampler_test.cpp

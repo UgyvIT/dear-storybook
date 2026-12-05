@@ -38,6 +38,11 @@ struct FixedPoint {
   return {ToFixed(x), ToFixed(y)};
 }
 
+/// The subpixel coordinate of the centre of pixel row or column `pixel`.
+[[nodiscard]] constexpr std::int64_t PixelCentre(int pixel) noexcept {
+  return (std::int64_t{pixel} * kSubpixelScale) + kHalfPixel;
+}
+
 /// Integer division rounding towards negative infinity (b > 0).
 [[nodiscard]] constexpr std::int64_t FloorDiv(std::int64_t a, std::int64_t b) noexcept {
   const std::int64_t quotient = a / b;

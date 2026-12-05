@@ -1,8 +1,8 @@
 #pragma once
 
 // The general triangle path: coverage from integer edge functions, colour and texture
-// coordinates interpolated with double barycentrics in a fixed order, then sampled, modulated
-// and blended in integers.
+// coordinates interpolated with plane equations in a fixed order, then sampled, modulated and
+// blended in integers.
 
 #include <array>
 #include <cstdint>

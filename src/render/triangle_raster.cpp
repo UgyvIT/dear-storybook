@@ -4,6 +4,7 @@
 #include <cmath>
 #include <optional>
 
+#include "attribute_plane.h"
 #include "blend.h"
 #include "triangle_setup.h"
 
@@ -11,70 +12,66 @@ namespace dsb::render {
 namespace {
 
 using EdgeValues = std::array<std::int64_t, 3>;
-using Weights = std::array<double, 3>;
 
-// The fixed evaluation order keeps the result identical everywhere (no contraction is allowed
-// in this library).
-double Interpolate(const Weights& w, double a, double b, double c) {
-  return ((w[0] * a) + (w[1] * b)) + (w[2] * c);
+template <class Member>
+bool Uniform(const std::array<RasterVertex, 3>& vertices, Member member) {
+  return member(vertices[0]) == member(vertices[1]) && member(vertices[0]) == member(vertices[2]);
+}
+
+template <class Member>
+AttributePlane PlaneOf(const std::array<RasterVertex, 3>& vertices, Member member) {
+  return MakeAttributePlane(
+      {vertices[0].position, vertices[1].position, vertices[2].position},
+      {static_cast<double>(member(vertices[0])), static_cast<double>(member(vertices[1])),
+       static_cast<double>(member(vertices[2]))});
 }
 
 // An interpolated colour channel, rounded half up.
-std::uint8_t Channel(const Weights& w, std::uint8_t a, std::uint8_t b, std::uint8_t c) {
-  const double value = std::floor(Interpolate(w, a, b, c) + 0.5);
+std::uint8_t Channel(const AttributePlane& plane, std::int64_t x, std::int64_t y) {
+  const double value = std::floor(plane.At(x, y) + 0.5);
   return static_cast<std::uint8_t>(std::clamp(value, 0.0, 255.0));
 }
 
-// Shades pixels of one triangle from its edge values. Solid fills (one UV for all vertices,
-// such as ImGui's white pixel) sample their texel once; flat colours skip interpolation.
+// Shades the pixels of one triangle. Solid fills (one UV for all vertices, such as ImGui's
+// white pixel) sample their texel once; flat colours skip interpolation. Both shortcuts give
+// exactly what interpolation would.
 class TriangleShader {
  public:
-  TriangleShader(const std::array<RasterVertex, 3>& input, const TriangleSetup& setup,
-                 const TextureView& texture)
-      : texture_(texture), inverse_area_(1.0 / static_cast<double>(setup.area)) {
-    for (std::size_t i = 0; i < 3; ++i) {
-      vertices_[i] = input[static_cast<std::size_t>(setup.vertex_order[i])];
+  TriangleShader(const std::array<RasterVertex, 3>& vertices, const TextureView& texture)
+      : texture_(texture),
+        u_(PlaneOf(vertices, [](const RasterVertex& v) { return v.u; })),
+        v_(PlaneOf(vertices, [](const RasterVertex& v) { return v.v; })) {
+    if (Uniform(vertices, [](const RasterVertex& v) { return v.colour; })) {
+      flat_colour_ = vertices[0].colour;
+    } else {
+      colour_ = {PlaneOf(vertices, [](const RasterVertex& v) { return v.colour.r; }),
+                 PlaneOf(vertices, [](const RasterVertex& v) { return v.colour.g; }),
+                 PlaneOf(vertices, [](const RasterVertex& v) { return v.colour.b; }),
+                 PlaneOf(vertices, [](const RasterVertex& v) { return v.colour.a; })};
     }
-    const auto same = [&](auto member) {
-      return member(vertices_[0]) == member(vertices_[1])
-             && member(vertices_[0]) == member(vertices_[2]);
-    };
-    flat_colour_ = same([](const RasterVertex& v) { return v.colour; });
-    if (same([](const RasterVertex& v) { return v.u; })
-        && same([](const RasterVertex& v) { return v.v; })) {
-      constant_texel_ = SampleBilinear(texture_, vertices_[0].u, vertices_[0].v);
+    if (Uniform(vertices, [](const RasterVertex& v) { return v.u; })
+        && Uniform(vertices, [](const RasterVertex& v) { return v.v; })) {
+      constant_texel_ = SampleBilinear(texture_, vertices[0].u, vertices[0].v);
     }
   }
 
-  [[nodiscard]] Rgba8 Shade(const EdgeValues& edges) const {
-    const Weights w{static_cast<double>(edges[0]) * inverse_area_,
-                    static_cast<double>(edges[1]) * inverse_area_,
-                    static_cast<double>(edges[2]) * inverse_area_};
-    return Modulate(Texel(w), flat_colour_ ? vertices_[0].colour : Colour(w));
+  [[nodiscard]] Rgba8 Shade(int px, int py) const {
+    const std::int64_t x = PixelCentre(px);
+    const std::int64_t y = PixelCentre(py);
+    const Rgba8 texel =
+        constant_texel_ ? *constant_texel_ : SampleBilinear(texture_, u_.At(x, y), v_.At(x, y));
+    const Rgba8 colour = flat_colour_ ? *flat_colour_
+                                      : Rgba8{Channel(colour_[0], x, y), Channel(colour_[1], x, y),
+                                              Channel(colour_[2], x, y), Channel(colour_[3], x, y)};
+    return Modulate(texel, colour);
   }
 
  private:
-  [[nodiscard]] Rgba8 Texel(const Weights& w) const {
-    if (constant_texel_) {
-      return *constant_texel_;
-    }
-    const double u = Interpolate(w, vertices_[0].u, vertices_[1].u, vertices_[2].u);
-    const double v = Interpolate(w, vertices_[0].v, vertices_[1].v, vertices_[2].v);
-    return SampleBilinear(texture_, u, v);
-  }
-
-  [[nodiscard]] Rgba8 Colour(const Weights& w) const {
-    const Rgba8& c0 = vertices_[0].colour;
-    const Rgba8& c1 = vertices_[1].colour;
-    const Rgba8& c2 = vertices_[2].colour;
-    return {Channel(w, c0.r, c1.r, c2.r), Channel(w, c0.g, c1.g, c2.g),
-            Channel(w, c0.b, c1.b, c2.b), Channel(w, c0.a, c1.a, c2.a)};
-  }
-
   TextureView texture_;
-  std::array<RasterVertex, 3> vertices_{};
-  double inverse_area_;
-  bool flat_colour_ = false;
+  AttributePlane u_;
+  AttributePlane v_;
+  std::array<AttributePlane, 4> colour_{};  // r, g, b, a; unused for flat colours
+  std::optional<Rgba8> flat_colour_;
   std::optional<Rgba8> constant_texel_;
 };
 
@@ -90,7 +87,7 @@ void RasterizeRow(const TriangleSetup& setup, const TriangleShader& shader, cons
   for (int x = area.x; x < area.Right(); ++x) {
     if (CoversAll(setup, values)) {
       Rgba8& pixel = target.At(x, y);
-      pixel = BlendOver(pixel, shader.Shade(values));
+      pixel = BlendOver(pixel, shader.Shade(x, y));
       ++stats.pixels;
     }
     for (std::size_t i = 0; i < 3; ++i) {
@@ -113,7 +110,7 @@ void RasterizeTriangle(const std::array<RasterVertex, 3>& vertices, const Textur
     return;
   }
   ++stats.triangles;
-  const TriangleShader shader(vertices, *setup, texture);
+  const TriangleShader shader(vertices, texture);
   for (int y = area.y; y < area.Bottom(); ++y) {
     RasterizeRow(*setup, shader, area, y, target, stats);
   }
