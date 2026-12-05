@@ -7,14 +7,14 @@
 #include <imgui.h>
 
 #include "demo/ui/Theme.h"
-#include "wcag.h"
+#include "support/wcag.h"
 
 namespace demo::ui {
 namespace {
 
-using testing::Contrast;
-using testing::kGraphicContrast;
-using testing::kTextContrast;
+using dsb::testing::Contrast;
+using dsb::testing::kGraphicContrast;
+using dsb::testing::kTextContrast;
 
 constexpr std::array kSchemes{ColorScheme::Dark, ColorScheme::Light, ColorScheme::HighContrast};
 constexpr std::array kAccents{Accent::Blue, Accent::Teal, Accent::Violet};

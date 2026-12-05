@@ -23,7 +23,8 @@ add_library(dsb_test_render_support STATIC
     imgui_fixture.cpp
     imgui_fixture.h
     scripted_input.cpp
-    scripted_input.h)
+    scripted_input.h
+    wcag.h)
 target_link_libraries(dsb_test_render_support PUBLIC dsb_test_support dsb_render dsb_imgui dsb_image)
 dsb_target_defaults(dsb_test_render_support FOLDER tests)
 

@@ -1,11 +1,13 @@
 #pragma once
 
+// WCAG contrast, for the tests of colour tables: the demo themes and the workbench tokens.
+
 #include <algorithm>
 #include <cmath>
 
 #include <imgui.h>
 
-namespace demo::ui::testing {
+namespace dsb::testing {
 
 /// WCAG 2.x relative luminance of an opaque packed colour.
 [[nodiscard]] inline double Luminance(ImU32 color) {
@@ -29,4 +31,4 @@ inline constexpr double kTextContrast = 4.5;
 /// Indicators, outlines and focus rings (WCAG 1.4.11).
 inline constexpr double kGraphicContrast = 3.0;
 
-}  // namespace demo::ui::testing
+}  // namespace dsb::testing

@@ -8,7 +8,6 @@ dsb_add_test(demo_ui_tests
         theme_metrics_test.cpp
         theme_palette_test.cpp
         theme_style_test.cpp
-        wcag.h
     LIBRARIES
         demo_ui
         dsb_test_render_support)
