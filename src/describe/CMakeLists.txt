@@ -13,6 +13,7 @@ dsb_add_library(dsb_describe
         "${inc}/detail/container_traits.h"
         "${inc}/detail/float_format.h"
         "${inc}/detail/scalar_ops.h"
+        "${inc}/docs_table.h"
         "${inc}/enum_traits.h"
         "${inc}/field.h"
         "${inc}/field_builder.h"
@@ -31,6 +32,7 @@ dsb_add_library(dsb_describe
         cpp_literal.cpp
         cpp_literal.h
         cpp_snippet.cpp
+        docs_table.cpp
         enum_traits.cpp
         field.cpp
         field_builder.cpp
