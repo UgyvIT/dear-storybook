@@ -5,8 +5,13 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/core")
 dsb_add_library(dsb_core
     HEADERS
         "${inc}/mode.h"
+        "${inc}/mode_parser.h"
     SOURCES
         mode.cpp
+        mode_format.cpp
+        mode_parser.cpp
+        mode_tokens.cpp
+        mode_tokens.h
     PUBLIC
         dsb_base
         dsb_describe)

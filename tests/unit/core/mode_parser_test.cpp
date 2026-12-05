@@ -1,0 +1,128 @@
+#include "dsb/core/mode_parser.h"
+
+#include <string>
+
+#include <gtest/gtest.h>
+
+namespace dsb {
+namespace {
+
+Mode Parse(std::string_view text, const ModeSpace& space = {}, const Mode& base = {}) {
+  Expected<Mode> mode = ParseMode(text, space, base);
+  EXPECT_TRUE(mode) << (mode ? "" : mode.error().ToString());
+  return mode ? *mode : Mode{};
+}
+
+std::string ErrorOf(std::string_view text, const ModeSpace& space = {}) {
+  const Expected<Mode> mode = ParseMode(text, space);
+  EXPECT_FALSE(mode) << text;
+  return mode ? std::string() : mode.error().message;
+}
+
+TEST(ParseMode, ReturnsTheBaseForAnEmptyString) {
+  Mode base;
+  base.theme = "light";
+  EXPECT_EQ(Parse("", {}, base), base);
+  EXPECT_EQ(Parse(" , ", {}, base), base);
+}
+
+TEST(ParseMode, ReadsTheSpecExample) {
+  const Mode mode = Parse("light,compact,125");
+  EXPECT_EQ(mode.theme, "light");
+  EXPECT_EQ(mode.density, "compact");
+  EXPECT_EQ(mode.scale_percent, 125);
+}
+
+TEST(ParseMode, AcceptsTokensInAnyOrderAndCase) {
+  const Mode mode = Parse(" 150% , Spacious,LIGHT ");
+  EXPECT_EQ(mode.theme, "light");  // stored in the space's spelling
+  EXPECT_EQ(mode.density, "spacious");
+  EXPECT_EQ(mode.scale_percent, 150);
+}
+
+TEST(ParseMode, ReadsViewports) {
+  EXPECT_EQ(Parse("phone").viewport, (Viewport{.width = 390, .height = 844, .preset = "phone"}));
+  EXPECT_EQ(Parse("300x200").viewport, (Viewport{.width = 300, .height = 200, .preset = ""}));
+  EXPECT_EQ(Parse("300X200").viewport.height, 200);
+  Mode base;
+  base.viewport = {.width = 10, .height = 10, .preset = ""};
+  EXPECT_TRUE(Parse("auto", {}, base).viewport.IsAuto());
+}
+
+TEST(ParseMode, ReadsMotion) {
+  EXPECT_TRUE(Parse("reduced-motion").reduced_motion);
+  Mode base;
+  base.reduced_motion = true;
+  EXPECT_FALSE(Parse("motion", {}, base).reduced_motion);
+  EXPECT_TRUE(Parse("motion=reduced").reduced_motion);
+  EXPECT_FALSE(Parse("motion=full", {}, base).reduced_motion);
+}
+
+TEST(ParseMode, ReadsExplicitAxes) {
+  ModeSpace space;
+  space.accents = {"default", "violet"};
+  space.locales = {"en", "hu"};
+  const Mode mode =
+      Parse("theme=light,accent=Violet,density=compact,locale=hu,scale=200,viewport=tablet", space);
+  EXPECT_EQ(mode.theme, "light");
+  EXPECT_EQ(mode.accent, "violet");
+  EXPECT_EQ(mode.density, "compact");
+  EXPECT_EQ(mode.locale, "hu");
+  EXPECT_EQ(mode.scale_percent, 200);
+  EXPECT_EQ(mode.viewport.preset, "tablet");
+}
+
+TEST(ParseMode, AppliesTokensOnTopOfTheBase) {
+  Mode base;
+  base.density = "compact";
+  base.scale_percent = 150;
+  const Mode mode = Parse("light", {}, base);
+  EXPECT_EQ(mode.theme, "light");
+  EXPECT_EQ(mode.density, "compact");
+  EXPECT_EQ(mode.scale_percent, 150);
+}
+
+TEST(ParseMode, SuggestsTheClosestTokenAndListsTheValidOnes) {
+  const std::string message = ErrorOf("drak");
+  EXPECT_EQ(message.find("Unknown mode token 'drak'; did you mean 'dark'?"), 0U) << message;
+  EXPECT_NE(message.find("themes (dark, light)"), std::string::npos) << message;
+  EXPECT_NE(message.find("phone, tablet, laptop, desktop"), std::string::npos) << message;
+}
+
+TEST(ParseMode, AsksToDisambiguateWordsOfSeveralAxes) {
+  ModeSpace space;
+  space.accents = {"default", "light"};
+  EXPECT_EQ(ErrorOf("light", space),
+            "'light' could be the theme or the accent; write theme=light or accent=light");
+  EXPECT_EQ(Parse("accent=light", space).accent, "light");
+}
+
+TEST(ParseMode, RejectsAnAxisGivenTwice) {
+  EXPECT_EQ(ErrorOf("dark,light"),
+            "'light' sets the theme again (after 'dark'); one mode string "
+            "is one mode, use a mode matrix for several");
+  EXPECT_FALSE(ParseMode("100,150", {}));
+}
+
+TEST(ParseMode, ExplainsBadExplicitValues) {
+  EXPECT_EQ(ErrorOf("scale=big"), "'big' is not a scale; write e.g. scale=150");
+  EXPECT_EQ(ErrorOf("theme=drak"),
+            "Unknown theme 'drak'; did you mean 'dark'? (valid: dark, light)");
+  EXPECT_NE(ErrorOf("colour=red").find("Unknown mode axis 'colour'"), std::string::npos);
+  EXPECT_NE(ErrorOf("viewport=watch").find("not a viewport"), std::string::npos);
+  EXPECT_NE(ErrorOf("motion=slow").find("motion=reduced"), std::string::npos);
+}
+
+TEST(ParseMode, ValidatesNumbers) {
+  EXPECT_EQ(ErrorOf("5"), "Scale 5% is outside 25%..400%");
+  EXPECT_FALSE(ParseMode("9000x10", {}));
+}
+
+TEST(ParseMode, ReportsTheOffendingTokenAsContext) {
+  const Expected<Mode> mode = ParseMode("light, drak", {});
+  ASSERT_FALSE(mode);
+  EXPECT_EQ(mode.error().context, "drak");
+}
+
+}  // namespace
+}  // namespace dsb

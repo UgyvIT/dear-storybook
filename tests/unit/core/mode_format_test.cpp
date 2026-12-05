@@ -1,0 +1,72 @@
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "dsb/core/mode_parser.h"
+
+namespace dsb {
+namespace {
+
+Mode Make(std::string_view text, const ModeSpace& space = {}) {
+  Expected<Mode> mode = ParseMode(text, space);
+  EXPECT_TRUE(mode) << text << ": " << (mode ? "" : mode.error().ToString());
+  return mode ? *mode : Mode{};
+}
+
+TEST(FormatMode, AlwaysNamesThemeDensityAndScale) {
+  EXPECT_EQ(FormatMode(Mode{}, {}), "dark,normal,100");
+}
+
+TEST(FormatMode, AddsAxesThatDifferFromTheDefaults) {
+  ModeSpace space;
+  space.accents = {"default", "violet"};
+  space.locales = {"en", "hu"};
+  EXPECT_EQ(FormatMode(Make("light,violet,hu,phone,reduced-motion,125", space), space),
+            "light,normal,125,violet,hu,phone,reduced-motion");
+  EXPECT_EQ(FormatMode(Make("300x200"), {}), "dark,normal,100,300x200");
+}
+
+TEST(FormatMode, UsesExplicitAxesForAmbiguousNames) {
+  ModeSpace space;
+  space.accents = {"default", "light"};
+  Mode mode;
+  mode.accent = "light";
+  EXPECT_EQ(FormatMode(mode, space), "dark,normal,100,accent=light");
+}
+
+TEST(FormatMode, RoundTripsThroughParseMode) {
+  ModeSpace space;
+  space.accents = {"default", "violet", "light"};
+  space.locales = {"en", "hu"};
+  // "light" is both a theme and an accent in this space, so it must be written explicitly.
+  for (const char* text : {"theme=light,compact,150", "spacious,200,tablet,reduced-motion",
+                           "accent=light,hu,1024x700", "theme=light,accent=violet,auto"}) {
+    const Mode mode = Make(text, space);
+    EXPECT_EQ(Make(FormatMode(mode, space), space), mode) << text;
+  }
+}
+
+TEST(ModeId, MatchesTheDocumentedExamples) {
+  EXPECT_EQ(ModeId(Mode{}), "dark-normal-100");
+  EXPECT_EQ(ModeId(Make("light,compact,150")), "light-compact-150");
+  EXPECT_EQ(ModeId(Make("phone")), "dark-normal-100-v.phone");
+}
+
+TEST(ModeId, AppendsOnlyAxesThatDifferFromTheDefaults) {
+  ModeSpace space;
+  space.accents = {"default", "violet"};
+  space.locales = {"en", "hu"};
+  EXPECT_EQ(ModeId(Make("violet,hu,300x200,reduced-motion", space)),
+            "dark-normal-100-a.violet-l.hu-v.300x200-rm");
+}
+
+TEST(ModeId, IsFileNameSafeForAnyHostName) {
+  Mode mode;
+  mode.theme = "High Contrast";
+  mode.density = "Kompakt/Sűrű";
+  EXPECT_EQ(ModeId(mode), "high-contrast-kompakt-suru-100");
+}
+
+}  // namespace
+}  // namespace dsb
