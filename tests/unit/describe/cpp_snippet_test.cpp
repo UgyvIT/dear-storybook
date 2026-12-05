@@ -1,0 +1,221 @@
+#include "dsb/describe/cpp_snippet.h"
+
+#include <array>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "dsb/describe/reflector.h"
+
+#include "support/golden.h"
+#include "support/sample_components.h"
+
+// NOLINTBEGIN(readability-identifier-naming,misc-non-private-member-variables-in-classes)
+namespace snippet_fixture {
+namespace {
+
+struct Footer {
+  std::string_view primaryLabel = "Save";
+  std::string_view secondaryLabel = "Cancel";
+};
+
+template <class V>
+void Describe(Footer& f, V& v) {
+  v.field("primaryLabel", f.primaryLabel);
+  v.field("secondaryLabel", f.secondaryLabel);
+}
+
+/// The props' member initializer differs from Footer's own defaults.
+struct DialogProps {
+  Footer footer{.primaryLabel = "OK"};
+  std::vector<Footer> extra;
+  std::uint64_t big = 0;
+  std::int64_t small = 0;
+  long double precise = 0.0L;
+};
+
+template <class V>
+void Describe(DialogProps& p, V& v) {
+  v.field("footer", p.footer);
+  v.field("extra", p.extra);
+  v.field("big", p.big);
+  v.field("small", p.small);
+  v.field("precise", p.precise);
+}
+
+}  // namespace
+}  // namespace snippet_fixture
+// NOLINTEND(readability-identifier-naming,misc-non-private-member-variables-in-classes)
+
+namespace dsb::describe {
+namespace {
+
+using sample::BadgeProps;
+using sample::TableProps;
+using sample::Tone;
+
+template <class Props>
+std::string Snippet(Props& current, const SnippetOptions& options = {}) {
+  Props defaults{};
+  return BuildCppSnippet(Reflect(current), Reflect(defaults), options);
+}
+
+SnippetOptions Unwrapped() {
+  SnippetOptions options;
+  options.wrap_column = 1000;
+  return options;
+}
+
+TEST(BuildCppSnippet, PassesEmptyPropsWhenNothingChanged) {
+  BadgeProps props;
+  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {});\n");
+}
+
+TEST(BuildCppSnippet, ListsChangedFieldsInDeclarationOrder) {
+  BadgeProps props;
+  props.tone = Tone::Warning;  // assigned first, declared second
+  props.text = "Waiting for truck";
+  EXPECT_EQ(Snippet(props),
+            "Badge(\"##id\", {.text = \"Waiting for truck\", .tone = Tone::Warning});\n");
+}
+
+TEST(BuildCppSnippet, WritesNumbersInTheirShortestTypedForm) {
+  BadgeProps props;
+  props.maxWidth = 140.0F;
+  props.count = -4;
+  props.ratio = 0.05;
+  props.limit = 7;
+  EXPECT_EQ(Snippet(props),
+            "Badge(\"##id\", {.maxWidth = 140.0f, .count = -4, .limit = 7, .ratio = 0.05});\n");
+}
+
+TEST(BuildCppSnippet, EscapesStringLiterals) {
+  BadgeProps props;
+  props.note =
+      "say \"hi\"\\\n\t\x01"
+      "1";
+  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.note = \"say \\\"hi\\\"\\\\\\n\\t\\0011\"});\n");
+}
+
+TEST(BuildCppSnippet, KeepsUtf8Text) {
+  BadgeProps props;
+  props.text = "Kijelző";
+  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.text = \"Kijelző\"});\n");
+}
+
+TEST(BuildCppSnippet, CastsEnumValuesWithoutAName) {
+  BadgeProps props;
+  props.tone = static_cast<Tone>(42);
+  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.tone = static_cast<Tone>(42)});\n");
+}
+
+TEST(BuildCppSnippet, ComparesNestedMembersWithTheStructsOwnDefaults) {
+  snippet_fixture::DialogProps props;
+  props.footer.secondaryLabel = "Back";
+  // primaryLabel must stay: omitting it would give Footer's default "Save", not "OK".
+  EXPECT_EQ(
+      Snippet(props),
+      "Dialog(\"##id\", {.footer = {.primaryLabel = \"OK\", .secondaryLabel = \"Back\"}});\n");
+}
+
+TEST(BuildCppSnippet, WritesStructsEqualToTheirDefaultsAsEmptyBraces) {
+  snippet_fixture::DialogProps props;
+  props.footer = {};
+  EXPECT_EQ(Snippet(props), "Dialog(\"##id\", {.footer = {}});\n");
+}
+
+TEST(BuildCppSnippet, WritesVectorsOfStructsAsBracedLists) {
+  snippet_fixture::DialogProps props;
+  props.extra = {{.primaryLabel = "A"}, {}};
+  EXPECT_EQ(Snippet(props), "Dialog(\"##id\", {.extra = {{.primaryLabel = \"A\"}, {}}});\n");
+}
+
+TEST(BuildCppSnippet, SpellsExtremeIntegersAndLongDoubles) {
+  snippet_fixture::DialogProps props;
+  props.big = std::numeric_limits<std::uint64_t>::max();
+  props.small = std::numeric_limits<std::int64_t>::min();
+  props.precise = 0.5L;
+  EXPECT_EQ(Snippet(props, Unwrapped()),
+            "Dialog(\"##id\", {.big = 18446744073709551615ULL, "
+            ".small = (-9223372036854775807 - 1), .precise = 0.5L});\n");
+}
+
+TEST(BuildCppSnippet, WritesOptionals) {
+  TableProps props;
+  props.highlight = 42.5F;
+  props.footer.reset();
+  EXPECT_EQ(Snippet(props), "Table(\"##id\", {.highlight = 42.5f, .footer = std::nullopt});\n");
+
+  TableProps engaged;
+  engaged.footer = sample::CardFooter{.primaryLabel = "Go"};
+  EXPECT_EQ(Snippet(engaged), "Table(\"##id\", {.footer = CardFooter{.primaryLabel = \"Go\"}});\n");
+}
+
+TEST(BuildCppSnippet, DeclaresAStaticArrayForEachChangedSpan) {
+  TableProps props;
+  static constexpr std::array<std::string_view, 2> kTags{"new", "hot"};
+  props.tags = kTags;
+  EXPECT_EQ(Snippet(props),
+            "static const std::string_view kTags[] = {\"new\", \"hot\"};\n"
+            "Table(\"##id\", {.tags = kTags});\n");
+}
+
+TEST(BuildCppSnippet, WritesEmptySpansAsEmptyBraces) {
+  TableProps props;
+  props.columns = {};
+  EXPECT_EQ(Snippet(props), "Table(\"##id\", {.columns = {}});\n");
+}
+
+TEST(BuildCppSnippet, MatchesTheReviewedGoldens) {
+  TableProps table;
+  static constexpr std::array<sample::Column, 2> kColumns{{{"Id", 40.0F, true}, {"Name"}}};
+  static constexpr std::array<std::string_view, 1> kTags{"new"};
+  table.columns = kColumns;
+  table.tags = kTags;
+  table.weights = {0.1F, 0.9F};
+  table.rows = {"A \"quoted\" row"};
+  EXPECT_TRUE(testing::MatchesGolden("snippets/table.txt", Snippet(table)));
+
+  BadgeProps badge;
+  badge.text = "A long label that pushes the call past the wrap column";
+  badge.tone = Tone::Danger;
+  badge.maxWidth = 320.0F;
+  badge.tooltip = "Waiting";
+  EXPECT_TRUE(testing::MatchesGolden("snippets/badge_wrapped.txt", Snippet(badge)));
+}
+
+TEST(BuildCppSnippet, HonoursFunctionAndIdOptions) {
+  BadgeProps props;
+  props.filled = false;
+  SnippetOptions no_id;
+  no_id.function = "ui::StatusBadge";
+  no_id.id = "";
+  EXPECT_EQ(Snippet(props, no_id), "ui::StatusBadge({.filled = false});\n");
+  SnippetOptions custom_id;
+  custom_id.id = "##badge";
+  EXPECT_EQ(Snippet(props, custom_id), "Badge(\"##badge\", {.filled = false});\n");
+}
+
+TEST(BuildCppSnippet, WrapsOneDesignatorPerLine) {
+  BadgeProps props;
+  props.filled = false;
+  props.count = 5;
+  SnippetOptions narrow;
+  narrow.wrap_column = 20;
+  EXPECT_EQ(Snippet(props, narrow),
+            "Badge(\"##id\", {\n    .filled = false,\n    .count = 5,\n});\n");
+}
+
+TEST(DefaultFunctionName, DropsNamespacesAndThePropsSuffix) {
+  EXPECT_EQ(DefaultFunctionName("demo::ui::StatusBadgeProps"), "StatusBadge");
+  EXPECT_EQ(DefaultFunctionName("Gauge"), "Gauge");
+  EXPECT_EQ(DefaultFunctionName("Props"), "Props");
+}
+
+}  // namespace
+}  // namespace dsb::describe

@@ -7,6 +7,7 @@ dsb_add_library(dsb_describe
         "${inc}/arg_buffers.h"
         "${inc}/color_text.h"
         "${inc}/control_hint.h"
+        "${inc}/cpp_snippet.h"
         "${inc}/detail/composite_ops.h"
         "${inc}/detail/container_ops.h"
         "${inc}/detail/container_traits.h"
@@ -27,6 +28,9 @@ dsb_add_library(dsb_describe
         arg_buffers.cpp
         color_text.cpp
         control_hint.cpp
+        cpp_literal.cpp
+        cpp_literal.h
+        cpp_snippet.cpp
         enum_traits.cpp
         field.cpp
         field_builder.cpp

@@ -1,0 +1,8 @@
+static const Column kColumns[] = {{.title = "Id", .width = 40.0f}, {.title = "Name"}};
+static const std::string_view kTags[] = {"new"};
+Table("##id", {
+    .columns = kColumns,
+    .tags = kTags,
+    .weights = {0.1f, 0.9f},
+    .rows = {"A \"quoted\" row"},
+});

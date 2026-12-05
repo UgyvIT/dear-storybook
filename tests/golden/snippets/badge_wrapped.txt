@@ -1,0 +1,6 @@
+Badge("##id", {
+    .text = "A long label that pushes the call past the wrap column",
+    .tone = Tone::Danger,
+    .maxWidth = 320.0f,
+    .tooltip = "Waiting",
+});

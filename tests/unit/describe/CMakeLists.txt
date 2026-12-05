@@ -3,6 +3,7 @@ dsb_add_test(dsb_describe_tests
         arg_buffers_test.cpp
         color_text_test.cpp
         control_hint_test.cpp
+        cpp_snippet_test.cpp
         enum_traits_test.cpp
         field_builder_test.cpp
         field_test.cpp
