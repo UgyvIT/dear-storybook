@@ -11,6 +11,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         canvas_texture.h
         commands.cpp
         commands.h
+        deep_link.cpp
+        deep_link.h
         fuzzy_match.cpp
         fuzzy_match.h
         panels/controls_panel.cpp
