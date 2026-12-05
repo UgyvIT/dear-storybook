@@ -1,0 +1,60 @@
+#include "frame_pacer.h"
+
+#include <chrono>
+
+#include <gtest/gtest.h>
+
+namespace dsb::app_platform {
+namespace {
+
+using std::chrono::milliseconds;
+using std::chrono::nanoseconds;
+
+constexpr nanoseconds kFastFrame{1'000'000};
+
+// Renders frames until the pacer would wait for input; returns how many it rendered.
+int FramesUntilIdle(FramePacer& pacer) {
+  int frames = 0;
+  while (pacer.EventWait(false) == milliseconds::zero() && frames < 100) {
+    (void)pacer.OnFrameRendered(kFastFrame);
+    ++frames;
+  }
+  return frames;
+}
+
+TEST(FramePacerTest, RendersTheFirstFramesWithoutWaitingThenWaitsForInput) {
+  FramePacer pacer(/*vsync=*/true);
+  EXPECT_EQ(FramesUntilIdle(pacer), FramePacer::kFramesAfterActivity);
+  EXPECT_EQ(pacer.EventWait(false), FramePacer::kIdleHeartbeat);
+}
+
+TEST(FramePacerTest, RendersAFewFramesAfterEachEvent) {
+  FramePacer pacer(/*vsync=*/true);
+  (void)FramesUntilIdle(pacer);
+  pacer.OnActivity();
+  EXPECT_EQ(FramesUntilIdle(pacer), FramePacer::kFramesAfterActivity);
+}
+
+TEST(FramePacerTest, NeverWaitsWhileTheClientWantsContinuousFrames) {
+  FramePacer pacer(/*vsync=*/true);
+  (void)FramesUntilIdle(pacer);
+  for (int frame = 0; frame < 10; ++frame) {
+    EXPECT_EQ(pacer.EventWait(true), milliseconds::zero());
+    (void)pacer.OnFrameRendered(kFastFrame);
+  }
+}
+
+TEST(FramePacerTest, LeavesPacingToVsyncWhenItIsOn) {
+  FramePacer pacer(/*vsync=*/true);
+  EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), nanoseconds::zero());
+}
+
+TEST(FramePacerTest, CapsTheFrameRateWithoutVsync) {
+  FramePacer pacer(/*vsync=*/false);
+  EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), FramePacer::kMinFrameTime - kFastFrame);
+  EXPECT_EQ(pacer.OnFrameRendered(FramePacer::kMinFrameTime), nanoseconds::zero());
+  EXPECT_EQ(pacer.OnFrameRendered(2 * FramePacer::kMinFrameTime), nanoseconds::zero());
+}
+
+}  // namespace
+}  // namespace dsb::app_platform

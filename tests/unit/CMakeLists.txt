@@ -1,5 +1,8 @@
 # Unit tests, one executable per library module (cmake/ tests the build helpers, demo/ the demo
 # component library when it is built).
+if(TARGET dsb_app_platform)
+    add_subdirectory(app_platform)
+endif()
 add_subdirectory(app_ui)
 add_subdirectory(assets)
 add_subdirectory(base)
