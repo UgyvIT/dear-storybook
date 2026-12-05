@@ -21,7 +21,7 @@ Json Background() {
 Json MaxImageSize() {
   Json side = schema::IntegerFrom(kMinImageSide,
                                   "The image is scaled down to fit this many pixels; default: the "
-                                  "project's mcpImageMaxSide");
+                                  "project's mcp.imageMaxSide");
   side["maximum"] = kMaxImageSide;
   return side;
 }

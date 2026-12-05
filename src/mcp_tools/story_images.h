@@ -23,7 +23,7 @@ inline constexpr std::string_view kStoryImageTemplate = "dsb://stories/{id}/imag
 [[nodiscard]] mcp::ResourceTemplate StoryImageTemplate();
 
 /// Story `id` drawn as render draws it without arguments: the default mode, the story's args,
-/// scaled down to the project's mcpImageMaxSide. Fails as render does for an unknown or failing
+/// scaled down to the project's mcp.imageMaxSide. Fails as render does for an unknown or failing
 /// story, and with kFailedPrecondition for a story that drew nothing.
 [[nodiscard]] Expected<mcp::ResourceContents> DrawStoryImage(
     const services::WorkbenchService& service, std::string_view uri, std::string_view id);
