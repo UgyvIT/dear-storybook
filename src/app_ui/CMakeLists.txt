@@ -14,6 +14,15 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         theme/palettes.h
         theme/tokens.cpp
         theme/tokens.h
+        widgets/badge.cpp
+        widgets/badge.h
+        widgets/key_hint.cpp
+        widgets/key_hint.h
+        widgets/scopes.h
+        widgets/text.cpp
+        widgets/text.h
+        widgets/tooltip.cpp
+        widgets/tooltip.h
     PUBLIC
         dsb_imgui
     PRIVATE

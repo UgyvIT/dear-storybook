@@ -1,0 +1,72 @@
+#include "widgets/text.h"
+
+#include <string>
+
+#include "dsb/base/strings.h"
+
+#include "widgets/scopes.h"
+
+namespace dsb::app_ui {
+namespace {
+
+void Unformatted(std::string_view text) {
+  ImGui::TextUnformatted(text.data(), text.data() + text.size());
+}
+
+float HeadingSize(int level) noexcept {
+  if (level <= 1) {
+    return type_size::kHeading1;
+  }
+  return level == 2 ? type_size::kHeading2 : type_size::kHeading3;
+}
+
+}  // namespace
+
+const ImVec4& ToneColor(const Palette& palette, TextTone tone) noexcept {
+  switch (tone) {
+    case TextTone::kSecondary:
+      return palette.text_secondary;
+    case TextTone::kMuted:
+      return palette.text_muted;
+    case TextTone::kAccent:
+      return palette.accent;
+    case TextTone::kSuccess:
+      return palette.success;
+    case TextTone::kWarning:
+      return palette.warning;
+    case TextTone::kDanger:
+      return palette.danger;
+    case TextTone::kPrimary:
+      break;
+  }
+  return palette.text_primary;
+}
+
+void Text(const Tokens& tokens, std::string_view text, TextTone tone) {
+  const ColorScope color(ImGuiCol_Text, ToneColor(*tokens.colors, tone));
+  Unformatted(text);
+}
+
+void WrappedText(const Tokens& tokens, std::string_view text, TextTone tone) {
+  const ColorScope color(ImGuiCol_Text, ToneColor(*tokens.colors, tone));
+  ImGui::PushTextWrapPos(0.0F);
+  Unformatted(text);
+  ImGui::PopTextWrapPos();
+}
+
+void MonoText(const Tokens& tokens, std::string_view text, TextTone tone) {
+  const FontScope font(tokens.fonts.mono, type_size::kMono);
+  Text(tokens, text, tone);
+}
+
+void SectionLabel(const Tokens& tokens, std::string_view text) {
+  const FontScope font(tokens.fonts.semibold, type_size::kCaption);
+  Text(tokens, ToUpperAscii(text), TextTone::kMuted);
+}
+
+void Heading(const Tokens& tokens, std::string_view text, int level) {
+  const FontScope font(tokens.fonts.semibold, HeadingSize(level));
+  Text(tokens, text);
+}
+
+}  // namespace dsb::app_ui

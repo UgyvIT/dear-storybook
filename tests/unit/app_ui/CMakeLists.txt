@@ -1,8 +1,12 @@
 dsb_add_test(dsb_app_ui_tests
     SOURCES
+        display_widgets_golden_test.cpp
+        display_widgets_test.cpp
         theme_golden_test.cpp
         theme_test.cpp
         tokens_contrast_test.cpp
+        ui_harness.cpp
+        ui_harness.h
     LIBRARIES
         dsb_app_ui_internals
         dsb_test_render_support
