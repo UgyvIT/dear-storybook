@@ -10,7 +10,8 @@
 namespace dsb::harness {
 
 /// One ImGui context of a story session, ready to draw: the host's fonts loaded, its mode
-/// applied and the software renderer attached as the backend.
+/// applied and the software renderer attached as the backend. Sessions take turns on one
+/// thread, as ImGui's current context is process-wide.
 class StoryContext {
  public:
   /// `logs` and `adapter` must outlive the context. A failed IM_ASSERT in the adapter's code
@@ -23,6 +24,12 @@ class StoryContext {
   ~StoryContext();
 
   [[nodiscard]] CurrentContextGuard Activate() const noexcept { return scope_.Activate(); }
+
+  /// Applies `mode` again when the adapter last applied a mode in another context. Adapters
+  /// often keep what ApplyMode sets up in globals (a theme with font pointers into the
+  /// context's atlas), so after another session drew, those globals describe its context,
+  /// which may even be gone. Call with this context active, before the frame's host code.
+  void ReclaimMode(HostAdapter& adapter, const Mode& mode) const;
   [[nodiscard]] render::SoftwareRenderer& Renderer() noexcept { return renderer_; }
 
  private:

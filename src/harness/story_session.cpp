@@ -134,6 +134,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
       context_ = std::make_unique<StoryContext>(logs_, *adapter_, config_.mode);
     }
     const CurrentContextGuard active = context_->Activate();
+    context_->ReclaimMode(*adapter_, config_.mode);
     Ctx ctx(sink_, state_, rng_);
     metrics = DriveFrame({.layout = &layout_,
                           .adapter = adapter_,

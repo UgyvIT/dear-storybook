@@ -4,6 +4,7 @@ dsb_add_test(demo_integration_tests
     SOURCES
         demo_mcp_test.cpp
         demo_registry_test.cpp
+        demo_session_test.cpp
     LIBRARIES
         demo_storybook_stories
         dsb_mcp_tools

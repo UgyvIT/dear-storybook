@@ -5,6 +5,15 @@
 #include "canvas_layout.h"
 
 namespace dsb::harness {
+namespace {
+
+// The context the adapter last applied a mode in; process-wide, like the adapter's globals.
+ImGuiContext*& ModeOwner() noexcept {
+  static ImGuiContext* owner = nullptr;
+  return owner;
+}
+
+}  // namespace
 
 StoryContext::StoryContext(LogCapture& logs, HostAdapter& adapter, const Mode& mode)
     : scope_(logs) {
@@ -13,12 +22,23 @@ StoryContext::StoryContext(LogCapture& logs, HostAdapter& adapter, const Mode& m
   // destroyed without the backend's shutdown.
   adapter.LoadFonts(ModeScale(mode));
   adapter.ApplyMode(mode);
+  ModeOwner() = ImGui::GetCurrentContext();
   renderer_.SetupBackend(ImGui::GetIO(), ImGui::GetPlatformIO());
 }
 
 StoryContext::~StoryContext() {
   const CurrentContextGuard active = scope_.Activate();
+  if (ModeOwner() == ImGui::GetCurrentContext()) {
+    ModeOwner() = nullptr;  // a later context may get the same address
+  }
   renderer_.Shutdown(ImGui::GetIO(), ImGui::GetPlatformIO());
+}
+
+void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
+  if (ModeOwner() != ImGui::GetCurrentContext()) {
+    adapter.ApplyMode(mode);
+    ModeOwner() = ImGui::GetCurrentContext();
+  }
 }
 
 }  // namespace dsb::harness

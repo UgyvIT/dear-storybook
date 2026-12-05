@@ -27,7 +27,10 @@ class HostAdapter {
   HostAdapter& operator=(HostAdapter&&) = delete;
   virtual ~HostAdapter() = default;
 
-  /// Applies theme, accent, density, scale and locale to the current ImGui context.
+  /// Applies theme, accent, density, scale and locale to the current ImGui context. Called
+  /// when a session's context is made, and again before a frame whenever another session's
+  /// context ran in between, so state the adapter keeps in globals always belongs to the
+  /// context being drawn.
   virtual void ApplyMode(const Mode& mode) = 0;
   /// Adds the host's fonts to the current context's atlas. Called once per context.
   virtual void LoadFonts(float scale) = 0;
