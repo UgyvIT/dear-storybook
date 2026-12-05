@@ -72,6 +72,8 @@ class WorkbenchUi {
   StoryHost story_;
   CommandRegistry commands_;
   Tokens tokens_;
+  float content_scale_ = 1.0F;              ///< The display's, from Setup.
+  int applied_ui_scale_ = kDefaultUiScale;  ///< The interface size tokens_ was made for.
   AppContext app_;
   CanvasPanel canvas_;
   CodePanel code_{options_.program};

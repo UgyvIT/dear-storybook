@@ -21,6 +21,12 @@ namespace dsb::testing {
                                     | static_cast<unsigned>(key));
 }
 
+/// `key` with Ctrl and Shift held.
+[[nodiscard]] constexpr ImGuiKeyChord WithCtrlShift(ImGuiKey key) noexcept {
+  return static_cast<ImGuiKeyChord>(static_cast<unsigned>(WithCtrl(key))
+                                    | static_cast<unsigned>(ImGuiMod_Shift));
+}
+
 /// `key` with Alt held.
 [[nodiscard]] constexpr ImGuiKeyChord WithAlt(ImGuiKey key) noexcept {
   return static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Alt)

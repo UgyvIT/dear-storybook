@@ -22,6 +22,7 @@ Settings Customised() {
   settings.selected_story_id = "display-status-badge--warning";
   settings.mode = "light,compact,150";
   settings.chrome_theme = ChromeTheme::kLight;
+  settings.ui_scale_percent = 125;
   settings.canvas = CanvasOptions{.zoom = 1.5F,
                                   .fit = false,
                                   .rulers = false,
@@ -49,6 +50,7 @@ TEST(SettingsJson, WritesReadableCamelCaseKeys) {
   EXPECT_EQ(json.at("version"), 1);
   EXPECT_EQ(json.at("selectedStory"), "display-status-badge--warning");
   EXPECT_EQ(json.at("chromeTheme"), "light");
+  EXPECT_EQ(json.at("uiScale"), 125);
   EXPECT_EQ(json.at("canvas").at("pan"), Json::array({12.5, -4.0}));
   EXPECT_EQ(json.at("window").at("width"), 1440);
   EXPECT_FALSE(json.contains("layout"));
@@ -67,6 +69,7 @@ TEST(SettingsJson, KeepsDefaultsForDamagedMembersAndWarns) {
       {"selectedStory", "layout-card--default"},
       {"mode", 5},
       {"chromeTheme", "purple"},
+      {"uiScale", 120},
       {"canvas", {{"zoom", "big"}, {"grid", "yes"}, {"pan", {1}}, {"rulers", false}}},
       {"favourites", "layout-card--default"},
       {"recents", {"layout-card--default", 7}},
@@ -79,7 +82,13 @@ TEST(SettingsJson, KeepsDefaultsForDamagedMembersAndWarns) {
   expected.selected_story_id = "layout-card--default";
   expected.canvas.rulers = false;
   EXPECT_EQ(read, expected);
-  EXPECT_EQ(warnings.size(), 9U);
+  EXPECT_EQ(warnings.size(), 10U);
+}
+
+TEST(SettingsJson, WarnsOnceForAnInterfaceSizeOutOfRange) {
+  Warnings warnings;
+  EXPECT_EQ(SettingsFromJson({{"uiScale", 500}}, &warnings).ui_scale_percent, kDefaultUiScale);
+  EXPECT_EQ(warnings.size(), 1U);
 }
 
 TEST(SettingsJson, NamesTheDamagedMemberInTheWarning) {
@@ -110,6 +119,7 @@ TEST(CaptureSettings, RoundTripsTheStateThroughApply) {
   state.mode.density = "compact";
   state.mode.scale_percent = 150;
   state.chrome_theme = ChromeTheme::kLight;
+  state.ui_scale_percent = 110;
   state.canvas.grid = true;
   state.favourites = {"a"};
   state.recents = {"b", "a"};
@@ -123,6 +133,7 @@ TEST(CaptureSettings, RoundTripsTheStateThroughApply) {
   EXPECT_EQ(restored.selected_story_id, state.selected_story_id);
   EXPECT_EQ(restored.mode, state.mode);
   EXPECT_EQ(restored.chrome_theme, state.chrome_theme);
+  EXPECT_EQ(restored.ui_scale_percent, 110);
   EXPECT_EQ(restored.canvas, state.canvas);
   EXPECT_EQ(restored.favourites, state.favourites);
   EXPECT_EQ(restored.recents, state.recents);

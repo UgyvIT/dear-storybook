@@ -76,6 +76,7 @@ Settings CaptureSettings(const AppState& state, const ModeSpace& space) {
   return Settings{.selected_story_id = state.selected_story_id,
                   .mode = FormatMode(state.mode, space),
                   .chrome_theme = state.chrome_theme,
+                  .ui_scale_percent = state.ui_scale_percent,
                   .canvas = state.canvas,
                   .favourites = state.favourites,
                   .recents = state.recents};
@@ -87,6 +88,7 @@ void ApplySettings(const Settings& settings, const ModeSpace& space, AppState& s
   ApplyMode(settings, space, state, warnings);
   ApplyCanvas(settings, space, state, warnings);
   state.chrome_theme = settings.chrome_theme;
+  state.ui_scale_percent = settings.ui_scale_percent;
   state.favourites = Unique(settings.favourites);
   state.recents = Unique(settings.recents);
   if (state.recents.size() > kMaxRecents) {

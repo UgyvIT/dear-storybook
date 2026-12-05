@@ -27,6 +27,7 @@ struct Settings {
   /// storybook no longer offers can be dropped when it is applied instead of when it is read.
   std::string mode{};
   ChromeTheme chrome_theme = ChromeTheme::kDark;
+  int ui_scale_percent = kDefaultUiScale;  ///< One of kUiScaleSteps.
   CanvasOptions canvas{};
   std::vector<std::string> favourites{};
   std::vector<std::string> recents{};

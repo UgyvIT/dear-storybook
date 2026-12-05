@@ -86,6 +86,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         status_bar.h
         story_host.cpp
         story_host.h
+        ui_scale.cpp
+        ui_scale.h
         theme/apply_colors.cpp
         theme/apply_theme.cpp
         theme/apply_theme.h

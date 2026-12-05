@@ -19,6 +19,7 @@
 #include "widgets/pill_dropdown.h"
 #include "widgets/scopes.h"
 #include "widgets/text.h"
+#include "widgets/tooltip.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -27,6 +28,7 @@ constexpr float kGroupGap = 20.0F;
 constexpr float kPillGap = 6.0F;
 constexpr float kPaletteButtonWidth = 200.0F;
 constexpr std::string_view kAutoViewport = "auto";
+constexpr std::string_view kUiScaleLabel = "UI";
 
 int IndexOf(const std::vector<std::string>& values, std::string_view value) {
   const auto found = std::ranges::find(values, value);
@@ -95,6 +97,17 @@ void DrawBrand(const Tokens& tokens, std::string_view program) {
   }
 }
 
+// The palette as a search icon alone, for a toolbar too narrow for the field; it ends `right`.
+void DrawCompactPaletteButton(const AppContext& app, float right) {
+  ImGui::SameLine();
+  ImGui::SetCursorPosX(right - ImGui::GetFrameHeight());
+  const std::string keys = FormatChord(shortcut::kCommandPalette);
+  if (IconButton(*app.tokens, "##palette", icons::kSearch,
+                 {.tooltip = "Command palette", .keys = keys})) {
+    app.commands->Run("workbench.command-palette");
+  }
+}
+
 // A field-like button that opens the command palette, showing its shortcut; it ends `right`.
 void DrawPaletteButton(const AppContext& app, float right) {
   const Tokens& tokens = *app.tokens;
@@ -123,6 +136,36 @@ void DrawPaletteButton(const AppContext& app, float right) {
   DrawKeyHint(list, ImVec2(max.x - inset - hint.x, min.y + inset), tokens, keys);
 }
 
+std::vector<std::string> UiScaleNames() {
+  std::vector<std::string> names;
+  names.reserve(kUiScaleSteps.size());
+  for (const int step : kUiScaleSteps) {
+    names.push_back(std::format("{}%", step));
+  }
+  return names;
+}
+
+// The interface size, as a pill that ends at `right`; left out when it would run into the
+// mode pills, which end at `taken` (the keyboard and the palette still reach it).
+void DrawUiScalePill(const Tokens& tokens, AppState& state, float right, float taken) {
+  static const std::vector<std::string> kNames = UiScaleNames();
+  const auto* const found = std::ranges::find(kUiScaleSteps, state.ui_scale_percent);
+  int selected = found == kUiScaleSteps.end()
+                     ? 0
+                     : static_cast<int>(std::distance(kUiScaleSteps.begin(), found));
+  const float width =
+      PillButtonWidth(tokens, kUiScaleLabel, kNames.at(static_cast<std::size_t>(selected)));
+  if (right - width < taken + tokens.Px(kPillGap)) {
+    return;
+  }
+  ImGui::SameLine();
+  ImGui::SetCursorPosX(right - width);
+  if (PillDropdown(tokens, "##ui-scale", kUiScaleLabel, kNames, selected)) {
+    state.ui_scale_percent = kUiScaleSteps.at(static_cast<std::size_t>(selected));
+  }
+  static_cast<void>(ItemTooltip(tokens, "Interface size", FormatChord(shortcut::kLargerInterface)));
+}
+
 void DrawChromeSwitch(const Tokens& tokens, AppState& state, float right) {
   const bool dark = state.chrome_theme == ChromeTheme::kDark;
   ImGui::SameLine();
@@ -131,6 +174,22 @@ void DrawChromeSwitch(const Tokens& tokens, AppState& state, float right) {
                  {.tooltip = dark ? "Light workbench" : "Dark workbench"})) {
     state.chrome_theme = dark ? ChromeTheme::kLight : ChromeTheme::kDark;
   }
+}
+
+// The toolbar's right end, from the right: the theme switch, the palette and the interface
+// size, which must all stay clear of the mode pills ending at `taken`. A narrow toolbar shows
+// the palette as an icon, and then leaves the size out (the keyboard still changes it).
+void DrawRightGroup(const AppContext& app, float right, float taken) {
+  const Tokens& tokens = *app.tokens;
+  const float palette_right = right - ImGui::GetFrameHeight() - tokens.Px(kGroupGap);
+  const float palette_left = palette_right - tokens.Px(kPaletteButtonWidth);
+  if (palette_left < taken + tokens.Px(kGroupGap)) {
+    DrawCompactPaletteButton(app, palette_right);
+  } else {
+    DrawUiScalePill(tokens, *app.state, palette_left - tokens.Px(kPillGap), taken);
+    DrawPaletteButton(app, palette_right);
+  }
+  DrawChromeSwitch(tokens, *app.state, right);
 }
 
 }  // namespace
@@ -148,8 +207,7 @@ void DrawWorkbenchToolbar(const AppContext& app, const ModeSpace& space, std::st
   TextAxis(tokens, "##locale", "Locale", space.locales, mode.locale);
   ScaleAxis(tokens, space, mode.scale_percent);
   ViewportAxis(tokens, space, mode.viewport);
-  DrawPaletteButton(app, right - ImGui::GetFrameHeight() - tokens.Px(kGroupGap));
-  DrawChromeSwitch(tokens, *app.state, right);
+  DrawRightGroup(app, right, ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x);
 }
 
 }  // namespace dsb::app_ui

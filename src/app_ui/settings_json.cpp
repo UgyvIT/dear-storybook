@@ -161,6 +161,19 @@ void ReadCanvas(const TolerantReader& reader, CanvasOptions& canvas) {
   reader.Read("background", canvas.background);
 }
 
+// The interface size: only the steps the workbench offers, so the toolbar can show it.
+void ReadUiScale(const TolerantReader& reader, Settings& settings) {
+  int percent = settings.ui_scale_percent;
+  reader.Read("uiScale", percent, kUiScaleSteps.front(), kUiScaleSteps.back());
+  if (IsUiScaleStep(percent)) {
+    settings.ui_scale_percent = percent;
+  } else {
+    reader.Warn(
+        Invalid(std::format("The interface size {}% is not one of the offered sizes", percent),
+                "/uiScale"));
+  }
+}
+
 void ReadWindow(const TolerantReader& reader, Settings& settings) {
   reader.Read("width", settings.window_width, 0, kMaxWindowExtent);
   reader.Read("height", settings.window_height, 0, kMaxWindowExtent);
@@ -174,6 +187,7 @@ Json SettingsToJson(const Settings& settings) {
       {"selectedStory", settings.selected_story_id},
       {"mode", settings.mode},
       {"chromeTheme", ChromeThemeName(settings.chrome_theme)},
+      {"uiScale", settings.ui_scale_percent},
       {"canvas", CanvasToJson(settings.canvas)},
       {"favourites", settings.favourites},
       {"recents", settings.recents},
@@ -191,6 +205,7 @@ Settings SettingsFromJson(const Json& json, std::vector<std::string>* warnings) 
   reader.Read("selectedStory", settings.selected_story_id);
   reader.Read("mode", settings.mode);
   reader.Read("chromeTheme", settings.chrome_theme);
+  ReadUiScale(reader, settings);
   if (const std::optional<TolerantReader> canvas = reader.Child("canvas")) {
     ReadCanvas(*canvas, settings.canvas);
   }

@@ -19,6 +19,7 @@
 #include "dsb/image/image.h"
 
 #include "theme/tokens.h"
+#include "ui_scale.h"
 
 namespace dsb::app_ui {
 
@@ -55,6 +56,7 @@ struct AppState {
   ForcedState forced{};
   CanvasOptions canvas{};
   ChromeTheme chrome_theme = ChromeTheme::kDark;  ///< The workbench's own look.
+  int ui_scale_percent = kDefaultUiScale;         ///< The interface's size; see ui_scale.h.
   std::string search{};
   std::vector<std::string> favourites{};  ///< Story ids, in the order they were added.
   std::vector<std::string> recents{};     ///< Story ids, newest first, at most kMaxRecents.

@@ -73,6 +73,11 @@ inline constexpr std::array<ImGuiKeyChord, 3> kRightTabs{Alt(ImGuiKey_1), Alt(Im
 
 inline constexpr ImGuiKeyChord kShortcutOverlay = ImGuiKey_F1;
 
+/// The interface's size: Ctrl+Shift with the keys that zoom the canvas.
+inline constexpr ImGuiKeyChord kLargerInterface = CtrlShift(ImGuiKey_Equal);
+inline constexpr ImGuiKeyChord kSmallerInterface = CtrlShift(ImGuiKey_Minus);
+inline constexpr ImGuiKeyChord kResetInterface = CtrlShift(ImGuiKey_0);
+
 /// Releases the canvas's hold on the keyboard and closes popups; handled where those live.
 inline constexpr ImGuiKeyChord kReleaseInput = ImGuiKey_Escape;
 

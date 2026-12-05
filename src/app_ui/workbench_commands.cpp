@@ -105,6 +105,26 @@ void RegisterSidebarCommands(CommandRegistry& registry, const CommandTargets& ta
                 .run = [app, sidebar] { StepStory(*app, *sidebar, 1); }});
 }
 
+void RegisterInterfaceCommands(CommandRegistry& registry, AppState* state) {
+  registry.Add(
+      {.id = "workbench.larger-interface",
+       .title = "Larger interface",
+       .icon = icons::kAArrowUp,
+       .shortcut = shortcut::kLargerInterface,
+       .run = [state] { state->ui_scale_percent = LargerUiScale(state->ui_scale_percent); }});
+  registry.Add(
+      {.id = "workbench.smaller-interface",
+       .title = "Smaller interface",
+       .icon = icons::kAArrowDown,
+       .shortcut = shortcut::kSmallerInterface,
+       .run = [state] { state->ui_scale_percent = SmallerUiScale(state->ui_scale_percent); }});
+  registry.Add({.id = "workbench.reset-interface",
+                .title = "Reset interface size",
+                .icon = icons::kType,
+                .shortcut = shortcut::kResetInterface,
+                .run = [state] { state->ui_scale_percent = kDefaultUiScale; }});
+}
+
 }  // namespace
 
 void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& targets) {
@@ -134,6 +154,7 @@ void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& 
                                             ? ChromeTheme::kLight
                                             : ChromeTheme::kDark;
                 }});
+  RegisterInterfaceCommands(registry, state);
 }
 
 }  // namespace dsb::app_ui

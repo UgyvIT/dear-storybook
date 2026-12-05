@@ -88,8 +88,7 @@ void WorkbenchUi::Setup(float content_scale) {
   io.ConfigFlags = CombineFlags(io.ConfigFlags, ImGuiConfigFlags_DockingEnable,
                                 ImGuiConfigFlags_NavEnableKeyboard);
   tokens_.fonts = LoadFonts(*io.Fonts);
-  tokens_.scale = content_scale;
-  tokens_.theme = state_.chrome_theme;
+  content_scale_ = content_scale;
   ApplyChromeTheme();
   if (!saved_.layout_ini.empty()) {
     ImGui::LoadIniSettingsFromMemory(saved_.layout_ini.data(), saved_.layout_ini.size());
@@ -104,8 +103,9 @@ void WorkbenchUi::Shutdown() {
   Settings settings = CaptureSettings(state_, space_);
   settings.layout_ini = ImGui::SaveIniSettingsToMemory();
   const ImVec2 size = ImGui::GetMainViewport()->Size;
-  settings.window_width = static_cast<int>(std::lround(size.x / tokens_.scale));
-  settings.window_height = static_cast<int>(std::lround(size.y / tokens_.scale));
+  // In the display's units: the interface size does not change the window.
+  settings.window_width = static_cast<int>(std::lround(size.x / content_scale_));
+  settings.window_height = static_cast<int>(std::lround(size.y / content_scale_));
   if (Expected<void> saved = SaveSettings(options_.settings_dir, settings); !saved) {
     LogWarn("settings", "Could not save the workbench settings: {}", saved.error().ToString());
     return;
@@ -116,11 +116,14 @@ void WorkbenchUi::Shutdown() {
 void WorkbenchUi::ApplyChromeTheme() {
   tokens_.theme = state_.chrome_theme;
   tokens_.colors = &PaletteOf(state_.chrome_theme);
+  tokens_.scale = InterfaceScale(content_scale_, state_.ui_scale_percent);
+  applied_ui_scale_ = state_.ui_scale_percent;
   ApplyTheme(tokens_, ImGui::GetStyle());
 }
 
 void WorkbenchUi::Frame() {
-  if (tokens_.theme != state_.chrome_theme) {
+  // Fonts follow style.FontScaleDpi at their new size, so a larger interface stays sharp.
+  if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent) {
     ApplyChromeTheme();
   }
   // An overlay that had the keyboard before this frame answers its own keys in it.
