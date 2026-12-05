@@ -1,5 +1,7 @@
 // Child processes where there are none: the web build.
 
+#include <filesystem>
+
 #include "process_native.h"
 
 namespace dsb::process_native {
@@ -21,3 +23,11 @@ Expected<int> SpawnDetached(const ProcessSpec& /*spec*/) {
 }
 
 }  // namespace dsb::process_native
+
+namespace dsb {
+
+Expected<std::filesystem::path> CurrentExecutable() {
+  return Unexpected(process_native::Unsupported());
+}
+
+}  // namespace dsb

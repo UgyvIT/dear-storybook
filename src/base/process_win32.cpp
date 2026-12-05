@@ -9,6 +9,7 @@
 #endif
 #include <algorithm>
 #include <array>
+#include <filesystem>
 #include <format>
 #include <string>
 #include <utility>
@@ -270,3 +271,24 @@ Expected<int> SpawnDetached(const ProcessSpec& spec) {
 }
 
 }  // namespace dsb::process_native
+
+namespace dsb {
+
+Expected<std::filesystem::path> CurrentExecutable() {
+  std::wstring buffer(MAX_PATH, L'\0');
+  while (true) {
+    const DWORD size =
+        ::GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+    if (size == 0) {
+      return Unexpected(
+          process_native::SystemError("Cannot find this program's path", ::GetLastError()));
+    }
+    if (size < buffer.size()) {
+      buffer.resize(size);
+      return std::filesystem::path(buffer);
+    }
+    buffer.resize(buffer.size() * 2);  // truncated: try a larger buffer
+  }
+}
+
+}  // namespace dsb

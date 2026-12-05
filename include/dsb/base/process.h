@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
@@ -50,6 +51,11 @@ struct ProcessResult {
 /// console (Windows), stdio on the null device, never waited for, and still running when this
 /// process exits. Returns its process id. Fails as RunProcess does.
 [[nodiscard]] Expected<int> SpawnDetached(const ProcessSpec& spec);
+
+/// The running program's own executable, to start it again: /proc/self/exe on Linux,
+/// _NSGetExecutablePath on macOS, GetModuleFileNameW on Windows. Fails with kUnsupported on
+/// other systems and on the web, kIo when the system cannot tell.
+[[nodiscard]] Expected<std::filesystem::path> CurrentExecutable();
 
 /// One line read from a child, or why there was none.
 struct LineRead {
