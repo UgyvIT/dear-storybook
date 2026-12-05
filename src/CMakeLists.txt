@@ -1,0 +1,17 @@
+# DearStorybook libraries. Every module lives in its own subdirectory and mirrors its public
+# headers under include/dsb/<module>/.
+
+set(DSB_GENERATED_INCLUDE_DIR "${PROJECT_BINARY_DIR}/generated/include")
+configure_file(
+    "${PROJECT_SOURCE_DIR}/include/dsb/version.h.in"
+    "${DSB_GENERATED_INCLUDE_DIR}/dsb/version.h"
+    @ONLY)
+
+# Project-wide compile requirements and generated headers. Every DearStorybook library links it.
+add_library(dsb_config INTERFACE)
+add_library(DearStorybook::config ALIAS dsb_config)
+target_compile_features(dsb_config INTERFACE cxx_std_20)
+target_include_directories(dsb_config INTERFACE
+    "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+    "$<BUILD_INTERFACE:${DSB_GENERATED_INCLUDE_DIR}>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")

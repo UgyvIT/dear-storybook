@@ -1,0 +1,82 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "dev",
+      "displayName": "Development (GUI)",
+      "description": "Debug build with the GUI, tests and the demo storybook",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "DSB_BUILD_GUI": "ON" }
+    },
+    {
+      "name": "dev-headless",
+      "displayName": "Development (headless)",
+      "description": "Debug build without SDL3: the fastest edit-build-test loop",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "DSB_BUILD_GUI": "OFF" }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "description": "Optimized build with debug information",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "DSB_BUILD_GUI": "ON" }
+    },
+    {
+      "name": "ci-base",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DSB_BUILD_GUI": "ON",
+        "DSB_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
+      "name": "ci-linux-gcc",
+      "displayName": "CI: Linux GCC",
+      "inherits": "ci-base",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "ci-linux-clang",
+      "displayName": "CI: Linux Clang",
+      "inherits": "ci-base",
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "ci-windows-msvc",
+      "displayName": "CI: Windows MSVC",
+      "inherits": "ci-base",
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "ci-macos",
+      "displayName": "CI: macOS Apple Clang",
+      "inherits": "ci-base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev", "jobs": 8 },
+    { "name": "dev-headless", "configurePreset": "dev-headless", "jobs": 8 },
+    { "name": "release", "configurePreset": "release", "jobs": 8 },
+    { "name": "ci-linux-gcc", "configurePreset": "ci-linux-gcc", "jobs": 8 },
+    { "name": "ci-linux-clang", "configurePreset": "ci-linux-clang", "jobs": 8 },
+    { "name": "ci-windows-msvc", "configurePreset": "ci-windows-msvc", "jobs": 8 },
+    { "name": "ci-macos", "configurePreset": "ci-macos", "jobs": 8 }
+  ]
+}
