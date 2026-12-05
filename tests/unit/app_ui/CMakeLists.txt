@@ -4,6 +4,7 @@ dsb_add_test(dsb_app_ui_tests
         canvas_input_test.cpp
         canvas_layout_test.cpp
         canvas_panel_test.cpp
+        canvas_rulers_test.cpp
         canvas_texture_test.cpp
         commands_test.cpp
         control_widgets_golden_test.cpp
