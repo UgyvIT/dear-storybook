@@ -1,7 +1,9 @@
 dsb_add_test(dsb_mcp_tools_tests
     SOURCES
         discovery_tools_test.cpp
+        prompts_test.cpp
         render_tools_test.cpp
+        resources_test.cpp
         schema_builder_test.cpp
         test_tools_test.cpp
         transcript_test.cpp

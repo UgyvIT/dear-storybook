@@ -21,7 +21,9 @@
         "capabilities": {
           "tools": {
             "listChanged": false
-          }
+          },
+          "resources": {},
+          "prompts": {}
         },
         "serverInfo": {
           "name": "test-server",
@@ -1788,6 +1790,246 @@
           }
         ],
         "isError": true,
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "resources/list"
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "resources": [
+          {
+            "uri": "dsb://conventions",
+            "name": "conventions",
+            "title": "Component conventions",
+            "description": "The contract every component follows and the project's own rules; read it before writing one",
+            "mimeType": "text/markdown"
+          },
+          {
+            "uri": "dsb://components/display-status-badge",
+            "name": "components/display-status-badge",
+            "title": "Display/Status badge docs",
+            "description": "Shows the state of an order.",
+            "mimeType": "text/markdown"
+          },
+          {
+            "uri": "dsb://schema/display-status-badge",
+            "name": "schema/display-status-badge",
+            "title": "Display/Status badge args schema",
+            "description": "JSON Schema of Display/Status badge's args",
+            "mimeType": "application/schema+json"
+          },
+          {
+            "uri": "dsb://components/layout-card",
+            "name": "components/layout-card",
+            "title": "Layout/Card docs",
+            "description": "A framed group.",
+            "mimeType": "text/markdown"
+          },
+          {
+            "uri": "dsb://schema/layout-card",
+            "name": "schema/layout-card",
+            "title": "Layout/Card args schema",
+            "description": "JSON Schema of Layout/Card's args",
+            "mimeType": "application/schema+json"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "resources/templates/list"
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "resourceTemplates": [
+          {
+            "uriTemplate": "dsb://components/{id}",
+            "name": "component-docs",
+            "title": "Component docs",
+            "description": "A component's description, props table, usage snippet and stories; id from list_components",
+            "mimeType": "text/markdown"
+          },
+          {
+            "uriTemplate": "dsb://schema/{id}",
+            "name": "args-schema",
+            "title": "Args schema",
+            "description": "The JSON Schema of a component's args, or of a story's with the story's args as defaults; id from list_components or list_stories",
+            "mimeType": "application/schema+json"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "resources/read",
+      "params": {
+        "uri": "dsb://schema/layout-card"
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "contents": [
+          {
+            "uri": "dsb://schema/layout-card",
+            "mimeType": "application/schema+json",
+            "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Layout/Card\",\n  \"description\": \"A framed group.\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\",\n      \"default\": \"Order 1042\",\n      \"x-dsb-cppType\": \"std::string_view\",\n      \"x-dsb-control\": \"text\"\n    },\n    \"accent\": {\n      \"description\": \"Highlight colour.\",\n      \"anyOf\": [\n        {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"number\"\n          },\n          \"minItems\": 3,\n          \"maxItems\": 4\n        },\n        {\n          \"type\": \"string\",\n          \"pattern\": \"^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$\"\n        }\n      ],\n      \"default\": [\n        0.42,\n        0.55,\n        1.0,\n        1.0\n      ],\n      \"x-dsb-cppType\": \"Color\",\n      \"x-dsb-control\": \"color\"\n    },\n    \"padding\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"number\",\n        \"minimum\": 0.0,\n        \"maximum\": 32.0\n      },\n      \"minItems\": 2,\n      \"maxItems\": 2,\n      \"default\": [\n        12.0,\n        8.0\n      ],\n      \"x-dsb-cppType\": \"Size2\",\n      \"x-dsb-control\": \"vec2\",\n      \"x-dsb-unit\": \"px\"\n    },\n    \"footer\": {\n      \"description\": \"Action buttons.\",\n      \"type\": \"object\",\n      \"properties\": {\n        \"primaryLabel\": {\n          \"description\": \"Main action.\",\n          \"type\": \"string\",\n          \"default\": \"Save\",\n          \"x-dsb-cppType\": \"std::string_view\",\n          \"x-dsb-control\": \"text\"\n        },\n        \"secondaryLabel\": {\n          \"type\": \"string\",\n          \"default\": \"Cancel\",\n          \"x-dsb-cppType\": \"std::string_view\",\n          \"x-dsb-control\": \"text\"\n        }\n      },\n      \"additionalProperties\": false,\n      \"default\": {\n        \"primaryLabel\": \"Save\",\n        \"secondaryLabel\": \"Cancel\"\n      },\n      \"x-dsb-cppType\": \"CardFooter\",\n      \"x-dsb-control\": \"group\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"x-dsb-cppType\": \"sample::CardProps\"\n}\n"
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "prompts/list"
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "prompts": [
+          {
+            "name": "new_component",
+            "title": "Create a component",
+            "description": "Write a new component with its props, Describe and stories the way the conventions ask, then look at it and test it",
+            "arguments": [
+              {
+                "name": "name",
+                "description": "The component's name, e.g. Status badge",
+                "required": true
+              },
+              {
+                "name": "category",
+                "description": "Its category, e.g. Display",
+                "required": true
+              },
+              {
+                "name": "description",
+                "description": "What it is for and how it should behave",
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "review_component",
+            "title": "Review a component",
+            "description": "Review a component against the conventions in every theme and at several scales, and report the problems without changing files",
+            "arguments": [
+              {
+                "name": "component",
+                "description": "Component id or title from list_components",
+                "required": true
+              }
+            ]
+          },
+          {
+            "name": "describe_visual_change",
+            "title": "Describe a visual change",
+            "description": "Compare the stories with their baselines and write a change description that says what changed and whether it looks intended",
+            "arguments": [
+              {
+                "name": "filter",
+                "description": "Comma-separated globs on story ids and paths; default: every story",
+                "required": false
+              }
+            ]
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "prompts/get",
+      "params": {
+        "name": "describe_visual_change",
+        "arguments": {
+          "filter": "layout-*"
+        }
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+        "description": "Describe the visual changes",
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "Describe how the stories matching \"layout-*\" now look different from their baselines.\n\n1. Call run_tests with {\"filter\":\"layout-*\",\"kinds\":[\"snapshot\"]}.\n2. For each failed case, call diff with its story and mode and study the image: the baseline on the left, the current image in the middle, the differing pixels highlighted on the right.\n3. Write a change description a reviewer can follow without the images: for each changed story and mode, what moved, resized, changed colour, appeared or disappeared, where, and how many pixels differ. Group the cases that share one cause.\n4. Say which changes look intended and which look like regressions, and why.\n\nCases with a missing baseline are new stories, not changes: list them separately. Do not try to change the baselines; the user accepts intended changes with `dearstorybook test --update-baselines`.\n"
+            }
+          }
+        ],
         "resultType": "complete",
         "_meta": {
           "io.modelcontextprotocol/serverInfo": {

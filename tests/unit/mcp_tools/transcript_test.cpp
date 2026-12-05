@@ -1,5 +1,6 @@
 // Recorded sessions: what a client sends and receives, message by message. Reviewing a golden
-// shows the tools as a client meets them: the list, the schemas, results and errors.
+// shows the server as a client meets it: the tools with their schemas, results and errors,
+// the resources and the prompts.
 
 #include <string>
 #include <vector>
@@ -59,6 +60,13 @@ TEST_F(TranscriptTest, ExploresTheStorybook) {
                   {{"name", "get_story"}, {"arguments", {{"story", "layout-card--default"}}}}, 5),
       RequestJson("tools/call",
                   {{"name", "get_story"}, {"arguments", {{"story", "layout-crad--default"}}}}, 6),
+      RequestJson("resources/list", nullptr, 7),
+      RequestJson("resources/templates/list", nullptr, 8),
+      RequestJson("resources/read", {{"uri", "dsb://schema/layout-card"}}, 9),
+      RequestJson("prompts/list", nullptr, 10),
+      RequestJson("prompts/get",
+                  {{"name", "describe_visual_change"}, {"arguments", {{"filter", "layout-*"}}}},
+                  11),
   });
   EXPECT_TRUE(dsb::testing::MatchesGolden("mcp_tools/discovery_transcript.json",
                                           DumpJsonPretty(transcript) + "\n"));

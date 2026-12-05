@@ -7,9 +7,15 @@ dsb_add_library(dsb_mcp_tools
     SOURCES
         image_content.cpp
         image_content.h
+        prompt_texts.cpp
+        prompt_texts.h
+        prompts.cpp
+        prompts.h
         register_tools.cpp
         render_arguments.cpp
         render_arguments.h
+        resources.cpp
+        resources.h
         schema_builder.cpp
         schema_builder.h
         schemas.h

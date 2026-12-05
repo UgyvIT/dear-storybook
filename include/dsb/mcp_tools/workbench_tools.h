@@ -13,11 +13,14 @@ struct WorkbenchToolOptions {
   bool allow_write = false;
 };
 
-/// Registers the storybook's tools on `server`. Every tool calls the same WorkbenchService
-/// method the CLI and the GUI call, so all three see a story identically; the tools only read
-/// arguments, call the service and shape the result. `service` must outlive `server`.
+/// Registers the storybook's tools, prompts and resources on `server`. Every tool calls the
+/// same WorkbenchService method the CLI and the GUI call, so all three see a story
+/// identically; the tools only read arguments, call the service and shape the result. The
+/// resources serve the conventions, component docs and args schemas; the prompts start the
+/// usual tasks (write, review, describe a visual change). `service` must outlive `server`.
 ///
-/// Fails when a tool cannot be registered (a programming error, e.g. a duplicate name).
+/// Fails when a tool or prompt cannot be registered (a programming error, e.g. a duplicate
+/// name).
 [[nodiscard]] Expected<void> RegisterWorkbench(mcp::Server& server,
                                                const services::WorkbenchService& service,
                                                const WorkbenchToolOptions& options = {});

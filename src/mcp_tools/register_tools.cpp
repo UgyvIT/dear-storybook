@@ -3,6 +3,8 @@
 
 #include "dsb/mcp_tools/workbench_tools.h"
 
+#include "prompts.h"
+#include "resources.h"
 #include "tools.h"
 
 namespace dsb::mcp_tools {
@@ -25,12 +27,18 @@ std::vector<mcp::Tool> ReadTools(const services::WorkbenchService& service) {
 }  // namespace
 
 Expected<void> RegisterWorkbench(mcp::Server& server, const services::WorkbenchService& service,
-                                 const WorkbenchToolOptions& /*options*/) {
+                                 const WorkbenchToolOptions& options) {
   for (mcp::Tool& tool : ReadTools(service)) {
     if (Expected<void> added = server.AddTool(std::move(tool)); !added) {
       return added;
     }
   }
+  for (mcp::Prompt& prompt : WorkbenchPrompts(service, options)) {
+    if (Expected<void> added = server.AddPrompt(std::move(prompt)); !added) {
+      return added;
+    }
+  }
+  server.SetResourceProvider(WorkbenchResources(service));
   return {};
 }
 
