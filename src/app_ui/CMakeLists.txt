@@ -34,6 +34,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/controls_panel.h
         panels/save_story_dialog.cpp
         panels/save_story_dialog.h
+        panels/sidebar.cpp
+        panels/sidebar.h
+        panels/sidebar_row_view.cpp
+        panels/sidebar_row_view.h
         panels/sidebar_rows.cpp
         panels/sidebar_rows.h
         panels/sidebar_tree_model.cpp
