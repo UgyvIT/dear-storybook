@@ -1,0 +1,20 @@
+#pragma once
+
+// The commands: each adds its options to the parser and runs from its parsed struct.
+
+#include "command_context.h"
+#include "commands.h"
+
+namespace CLI {  // NOLINT(readability-identifier-naming): CLI11's namespace
+class App;
+}  // namespace CLI
+
+namespace dsb::cli {
+
+void AddListCommand(CLI::App& root, CommandLine& line);
+void AddSchemaCommand(CLI::App& root, CommandLine& line);
+
+[[nodiscard]] int RunListCommand(const ListCommand& command, const CommandContext& context);
+[[nodiscard]] int RunSchemaCommand(const SchemaCommand& command, const CommandContext& context);
+
+}  // namespace dsb::cli

@@ -1,0 +1,6 @@
+ID                               TITLE                           PLAY
+display-status-badge--default    Display/Status badge/Default
+display-status-badge--warning    Display/Status badge/Warning
+display-status-badge--long-text  Display/Status badge/Long text  yes
+layout-card--default             Layout/Card/Default
+4 stories

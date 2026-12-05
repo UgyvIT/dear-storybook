@@ -1,6 +1,7 @@
 # Unit tests, one executable per library module (cmake/ tests the build helpers).
 add_subdirectory(assets)
 add_subdirectory(base)
+add_subdirectory(cli)
 add_subdirectory(cmake)
 add_subdirectory(controls)
 add_subdirectory(describe)

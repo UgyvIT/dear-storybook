@@ -1,0 +1,93 @@
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "dsb/cli/cli.h"
+
+#include "cli_parser.h"
+
+namespace dsb::cli {
+namespace {
+
+ParseOutcome Parse(const std::vector<std::string>& args) {
+  return ParseCommandLine(args, "storybook");
+}
+
+// The parsed command line; the test fails if parsing did not produce one.
+CommandLine Parsed(const std::vector<std::string>& args) {
+  const ParseOutcome outcome = Parse(args);
+  if (!outcome.command_line) {
+    ADD_FAILURE() << "exit " << outcome.exit_code << ": " << outcome.err;
+    return {};
+  }
+  return *outcome.command_line;
+}
+
+TEST(CliParse, ReadsListWithItsDefaults) {
+  EXPECT_EQ(Parsed({"list"}), (CommandLine{.global = {}, .command = ListCommand{}}));
+}
+
+TEST(CliParse, ReadsEveryListOption) {
+  EXPECT_EQ(Parsed({"list", "--filter", "Display/*", "--components", "--json"}).command,
+            Command(ListCommand{.filter = "Display/*", .components = true, .json = true}));
+}
+
+TEST(CliParse, ReadsSchemaWithItsOutput) {
+  EXPECT_EQ(Parsed({"schema", "display-status-badge", "-o", "badge.json"}).command,
+            Command(SchemaCommand{.id = "display-status-badge", .output = "badge.json"}));
+  EXPECT_EQ(Parsed({"schema", "layout-card", "--output=-"}).command,
+            Command(SchemaCommand{.id = "layout-card", .output = "-"}));
+}
+
+TEST(CliParse, AcceptsGlobalOptionsBeforeAndAfterTheCommand) {
+  const GlobalOptions expected{.config = "ci.json", .snapshots = "snaps", .log_level = "debug"};
+  EXPECT_EQ(Parsed({"--config", "ci.json", "--snapshots", "snaps", "--log-level", "debug", "list"})
+                .global,
+            expected);
+  EXPECT_EQ(
+      Parsed({"list", "--config", "ci.json", "--snapshots=snaps", "--log-level=debug"}).global,
+      expected);
+}
+
+TEST(CliParse, PrintsTheVersion) {
+  const ParseOutcome outcome = Parse({"--version"});
+  EXPECT_FALSE(outcome.command_line.has_value());
+  EXPECT_EQ(outcome.exit_code, 0);
+  EXPECT_TRUE(outcome.out.starts_with("storybook 0.")) << outcome.out;
+}
+
+TEST(CliParse, PrintsHelpWithTheCommands) {
+  const ParseOutcome outcome = Parse({"--help"});
+  EXPECT_EQ(outcome.exit_code, 0);
+  EXPECT_NE(outcome.out.find("list"), std::string::npos) << outcome.out;
+  EXPECT_NE(outcome.out.find("schema"), std::string::npos);
+  EXPECT_NE(outcome.out.find("--config"), std::string::npos);
+}
+
+TEST(CliParse, PrintsTheHelpOfACommand) {
+  const ParseOutcome outcome = Parse({"list", "--help"});
+  EXPECT_EQ(outcome.exit_code, 0);
+  EXPECT_NE(outcome.out.find("--components"), std::string::npos) << outcome.out;
+}
+
+class CliUsageError : public ::testing::TestWithParam<std::vector<std::string>> {};
+
+TEST_P(CliUsageError, ExitsWithTheUsageCode) {
+  const ParseOutcome outcome = Parse(GetParam());
+  EXPECT_FALSE(outcome.command_line.has_value());
+  EXPECT_EQ(outcome.exit_code, ToInt(ExitCode::kUsage));
+  EXPECT_FALSE(outcome.err.empty());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    CliParse, CliUsageError,
+    ::testing::Values(std::vector<std::string>{},                                 // no command
+                      std::vector<std::string>{"lsit"},                           // unknown command
+                      std::vector<std::string>{"list", "--colour"},               // unknown option
+                      std::vector<std::string>{"schema"},                         // missing id
+                      std::vector<std::string>{"list", "--filter"},               // missing value
+                      std::vector<std::string>{"--log-level", "loud", "list"}));  // bad level
+
+}  // namespace
+}  // namespace dsb::cli

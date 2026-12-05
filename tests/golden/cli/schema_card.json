@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layout/Card",
+  "description": "A framed group.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "default": "Order 1042",
+      "x-dsb-cppType": "std::string_view",
+      "x-dsb-control": "text"
+    },
+    "accent": {
+      "description": "Highlight colour.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+        }
+      ],
+      "default": [
+        0.42,
+        0.55,
+        1.0,
+        1.0
+      ],
+      "x-dsb-cppType": "Color",
+      "x-dsb-control": "color"
+    },
+    "padding": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 32.0
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        12.0,
+        8.0
+      ],
+      "x-dsb-cppType": "Size2",
+      "x-dsb-control": "vec2",
+      "x-dsb-unit": "px"
+    },
+    "footer": {
+      "description": "Action buttons.",
+      "type": "object",
+      "properties": {
+        "primaryLabel": {
+          "description": "Main action.",
+          "type": "string",
+          "default": "Save",
+          "x-dsb-cppType": "std::string_view",
+          "x-dsb-control": "text"
+        },
+        "secondaryLabel": {
+          "type": "string",
+          "default": "Cancel",
+          "x-dsb-cppType": "std::string_view",
+          "x-dsb-control": "text"
+        }
+      },
+      "additionalProperties": false,
+      "default": {
+        "primaryLabel": "Save",
+        "secondaryLabel": "Cancel"
+      },
+      "x-dsb-cppType": "CardFooter",
+      "x-dsb-control": "group"
+    }
+  },
+  "additionalProperties": false,
+  "x-dsb-cppType": "sample::CardProps"
+}

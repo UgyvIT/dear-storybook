@@ -1,0 +1,10 @@
+dsb_add_test(dsb_cli_tests
+    SOURCES
+        cli_harness.h
+        cli_parse_test.cpp
+        cli_run_test.cpp
+        storybook_info_test.cpp
+        text_table_test.cpp
+    LIBRARIES
+        dsb_cli_internals
+        dsb_test_storybook)
