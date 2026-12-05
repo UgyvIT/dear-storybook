@@ -65,7 +65,9 @@ struct Yiq {
 [[nodiscard]] constexpr std::uint8_t FadedGrey(Rgba8 colour, double fade) noexcept {
   const double brightness = Brightness(colour.r, colour.g, colour.b);
   const double value = BlendWithWhite(brightness, fade * colour.a / 255.0);
-  return static_cast<std::uint8_t>(value + 0.5);
+  // value is in [0, 255], where adding 0.5 and truncating rounds correctly; std::lround would
+  // do the same but is not constexpr.
+  return static_cast<std::uint8_t>(value + 0.5);  // NOLINT(bugprone-incorrect-roundings)
 }
 
 }  // namespace dsb::detail
