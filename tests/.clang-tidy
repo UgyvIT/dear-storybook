@@ -1,0 +1,7 @@
+# Tests use the project profile with one exception: the static analyzer reports every gmock
+# matcher (EXPECT_THAT, Not, MakeMatcher) as a leak because it cannot follow GoogleTest's
+# reference-counted matcher storage. Real leaks in tests are caught by LeakSanitizer in the
+# asan preset.
+InheritParentConfig: true
+Checks: >
+  -clang-analyzer-cplusplus.NewDeleteLeaks

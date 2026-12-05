@@ -2,6 +2,7 @@
 add_library(dsb_test_support STATIC
     golden.cpp
     golden.h
+    image_matchers.h
     temp_dir.cpp
     temp_dir.h
     test_main.cpp)
