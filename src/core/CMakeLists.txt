@@ -4,10 +4,13 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/core")
 
 dsb_add_library(dsb_core
     HEADERS
+        "${inc}/ctx.h"
+        "${inc}/forced_state.h"
         "${inc}/mode.h"
         "${inc}/mode_matrix.h"
         "${inc}/mode_parser.h"
     SOURCES
+        forced_state.cpp
         mode.cpp
         mode_format.cpp
         mode_matrix.cpp
