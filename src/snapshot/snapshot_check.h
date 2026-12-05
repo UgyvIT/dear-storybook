@@ -8,6 +8,7 @@
 #include "dsb/core/registry.h"
 #include "dsb/harness/render_story.h"
 #include "dsb/image/diff.h"
+#include "dsb/snapshot/evidence.h"
 #include "dsb/snapshot/snapshot_store.h"
 #include "dsb/snapshot/test_types.h"
 
@@ -49,11 +50,9 @@ class SnapshotChecker {
   void HandleMissing(const Image& actual, TestCaseResult& result) const;
   // Writes `actual` as the baseline: kUpdated with `message`, or kError.
   void Accept(const Image& actual, std::string message, TestCaseResult& result) const;
-  [[nodiscard]] std::filesystem::path EvidencePath(const TestCaseResult& result,
-                                                   std::string_view suffix) const;
   // Writes an evidence image to the output directory; returns its path, or an empty path when
   // there is no output directory or the write failed (noted in the message).
-  [[nodiscard]] std::filesystem::path WriteEvidence(const Image& image, std::string_view suffix,
+  [[nodiscard]] std::filesystem::path WriteEvidence(const Image& image, EvidenceKind kind,
                                                     TestCaseResult& result) const;
   void RemoveStaleEvidence(const TestCaseResult& result) const;
 

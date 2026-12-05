@@ -1,5 +1,6 @@
 dsb_add_test(dsb_snapshot_tests
     SOURCES
+        evidence_test.cpp
         html_case_test.cpp
         html_report_test.cpp
         junit_report_test.cpp

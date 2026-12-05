@@ -4,17 +4,14 @@
 #include <cmath>
 #include <format>
 #include <string>
-#include <system_error>
 #include <utility>
 
 #include "dsb/image/png.h"
+#include "dsb/snapshot/evidence.h"
 #include "dsb/snapshot/test_runner.h"
 
 namespace dsb::snapshot {
 namespace {
-
-constexpr std::string_view kActualSuffix = ".actual.png";
-constexpr std::string_view kDiffSuffix = ".diff.png";
 
 // Compare's allowance: at most max(max_diff_pixels, floor(max_diff_ratio * pixels)) may differ.
 long long AllowedPixels(const DiffResult& diff, const DiffOptions& options) {
@@ -93,14 +90,14 @@ void SnapshotChecker::Judge(const Image& baseline, const Image& actual, const Di
   if (options_.update_baselines) {
     Accept(actual, "Baseline updated: " + description, result);
     if (result.status == TestStatus::kUpdated) {
-      result.diff_path = WriteEvidence(result.diff.diff_image, kDiffSuffix, result);
+      result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
     }
     return;
   }
   result.status = TestStatus::kFailed;
   result.message = description;
-  result.actual_path = WriteEvidence(actual, kActualSuffix, result);
-  result.diff_path = WriteEvidence(result.diff.diff_image, kDiffSuffix, result);
+  result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
+  result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
 }
 
 void SnapshotChecker::HandleMissing(const Image& actual, TestCaseResult& result) const {
@@ -110,7 +107,7 @@ void SnapshotChecker::HandleMissing(const Image& actual, TestCaseResult& result)
   }
   result.status = TestStatus::kMissingBaseline;
   result.message = "No baseline yet: review the actual image and accept it as the baseline";
-  result.actual_path = WriteEvidence(actual, kActualSuffix, result);
+  result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
 }
 
 void SnapshotChecker::Accept(const Image& actual, std::string message,
@@ -125,19 +122,13 @@ void SnapshotChecker::Accept(const Image& actual, std::string message,
   RemoveStaleEvidence(result);
 }
 
-std::filesystem::path SnapshotChecker::EvidencePath(const TestCaseResult& result,
-                                                    std::string_view suffix) const {
-  std::filesystem::path path = options_.output_dir / std::filesystem::path(result.story_id);
-  path /= result.mode_id + std::string(suffix);
-  return path;
-}
-
-std::filesystem::path SnapshotChecker::WriteEvidence(const Image& image, std::string_view suffix,
+std::filesystem::path SnapshotChecker::WriteEvidence(const Image& image, EvidenceKind kind,
                                                      TestCaseResult& result) const {
   if (options_.output_dir.empty() || image.Empty()) {
     return {};
   }
-  std::filesystem::path path = EvidencePath(result, suffix);
+  std::filesystem::path path =
+      EvidencePath(options_.output_dir, result.story_id, result.mode_id, kind);
   if (Expected<void> written = WritePngFile(path, image); !written) {
     AppendNote(result.message, std::format("could not write {}: {}", path.generic_string(),
                                            written.error().message));
@@ -147,13 +138,7 @@ std::filesystem::path SnapshotChecker::WriteEvidence(const Image& image, std::st
 }
 
 void SnapshotChecker::RemoveStaleEvidence(const TestCaseResult& result) const {
-  if (options_.output_dir.empty()) {
-    return;
-  }
-  for (const std::string_view suffix : {kActualSuffix, kDiffSuffix}) {
-    std::error_code ignored;  // nothing to remove is the usual case
-    std::filesystem::remove(EvidencePath(result, suffix), ignored);
-  }
+  RemoveEvidence(options_.output_dir, result.story_id, result.mode_id);
 }
 
 }  // namespace dsb::snapshot
