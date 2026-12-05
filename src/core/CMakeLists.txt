@@ -4,13 +4,25 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/core")
 
 dsb_add_library(dsb_core
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/dsb.h"
+        "${inc}/args_instance.h"
+        "${inc}/budget.h"
+        "${inc}/component.h"
+        "${inc}/component_model.h"
         "${inc}/ctx.h"
+        "${inc}/decorators.h"
+        "${inc}/enum_helpers.h"
         "${inc}/forced_state.h"
         "${inc}/host_adapter.h"
         "${inc}/mode.h"
         "${inc}/mode_matrix.h"
         "${inc}/mode_parser.h"
+        "${inc}/play.h"
+        "${inc}/registry.h"
+        "${inc}/snapshot_options.h"
+        "${inc}/story.h"
     SOURCES
+        decorators.cpp
         forced_state.cpp
         host_adapter.cpp
         mode.cpp
@@ -20,6 +32,7 @@ dsb_add_library(dsb_core
         mode_token_reader.cpp
         mode_tokens.cpp
         mode_tokens.h
+        registry.cpp
     PUBLIC
         dsb_base
         dsb_describe)
