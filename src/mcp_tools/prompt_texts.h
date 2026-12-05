@@ -33,9 +33,6 @@ struct VisualChangeFacts {
   bool write_allowed = false;
 };
 
-/// "Status badge" -> "StatusBadge": the C++ name the conventions give a component.
-[[nodiscard]] std::string PascalCase(std::string_view name);
-
 [[nodiscard]] std::string NewComponentText(const NewComponentFacts& facts);
 [[nodiscard]] std::string ReviewComponentText(const ReviewFacts& facts);
 [[nodiscard]] std::string VisualChangeText(const VisualChangeFacts& facts);

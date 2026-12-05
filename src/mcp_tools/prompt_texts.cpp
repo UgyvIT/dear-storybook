@@ -1,6 +1,5 @@
 #include "prompt_texts.h"
 
-#include <cctype>
 #include <format>
 #include <string_view>
 
@@ -8,17 +7,10 @@
 
 #include "dsb/base/json.h"
 #include "dsb/base/strings.h"
+#include "dsb/describe/cpp_initializer.h"
 
 namespace dsb::mcp_tools {
 namespace {
-
-bool IsAlnum(char c) {
-  return std::isalnum(static_cast<unsigned char>(c)) != 0;
-}
-
-char Upper(char c) {
-  return static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-}
 
 // Where a new component should look for the style it is to match.
 std::string NeighbourAdvice(const NewComponentFacts& facts) {
@@ -56,22 +48,9 @@ std::string_view ChangedBaselineAdvice(bool write_allowed) {
 
 }  // namespace
 
-std::string PascalCase(std::string_view name) {
-  std::string result;
-  bool word_start = true;
-  for (const char c : name) {
-    if (!IsAlnum(c)) {
-      word_start = true;
-      continue;
-    }
-    result.push_back(word_start ? Upper(c) : c);
-    word_start = false;
-  }
-  return result;
-}
-
 std::string NewComponentText(const NewComponentFacts& facts) {
-  const std::string type = PascalCase(facts.name);
+  // The conventions name the props, result and story file after the component.
+  const std::string type = describe::PascalCaseName(facts.name);
   return std::format(
       R"(Create a new component for this storybook: {0}.
 

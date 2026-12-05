@@ -7,7 +7,6 @@
 
 #include "dsb/mcp/json_rpc.h"
 
-#include "prompt_texts.h"
 #include "support/mcp_client.h"
 #include "workbench_server.h"
 
@@ -145,24 +144,6 @@ TEST_F(WritablePromptsTest, MentionsAcceptingBaselinesWhenTheToolIsOffered) {
   EXPECT_TRUE(Contains(Text("describe_visual_change", Json::object()),
                        "Accept a baseline with accept_baseline only after the user confirms"));
 }
-
-struct PascalCaseCase {
-  std::string_view name;
-  std::string_view expected;
-};
-
-class PromptPascalCase : public ::testing::TestWithParam<PascalCaseCase> {};
-
-TEST_P(PromptPascalCase, NamesTheComponentsType) {
-  EXPECT_EQ(PascalCase(GetParam().name), GetParam().expected);
-}
-
-INSTANTIATE_TEST_SUITE_P(Names, PromptPascalCase,
-                         ::testing::Values(PascalCaseCase{"Status badge", "StatusBadge"},
-                                           PascalCaseCase{"date-range picker", "DateRangePicker"},
-                                           PascalCaseCase{"Card", "Card"},
-                                           PascalCaseCase{"  two  spaces ", "TwoSpaces"},
-                                           PascalCaseCase{"3D view", "3DView"}));
 
 }  // namespace
 }  // namespace dsb::mcp_tools
