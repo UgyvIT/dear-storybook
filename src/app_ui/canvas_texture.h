@@ -1,0 +1,52 @@
+#pragma once
+
+#include <memory>
+#include <vector>
+
+#include <imgui.h>
+
+#include "dsb/image/image.h"
+
+namespace dsb::app_ui {
+
+/// The story's capture as a texture of the workbench's ImGui context, so the canvas panel can
+/// draw it with ImGui::Image at any zoom. The pixels live in a user ImTextureData that the
+/// renderer backend (OpenGL in the window, the software renderer in tests) uploads whenever
+/// they change. A size change replaces the texture; the old one stays registered until the
+/// backend has destroyed it, as ImGui requires.
+///
+/// Every call needs the context it was first updated in to be current; Release() (or the
+/// destructor) must run while that context still exists.
+class CanvasTexture {
+ public:
+  CanvasTexture() = default;
+  CanvasTexture(const CanvasTexture&) = delete;
+  CanvasTexture& operator=(const CanvasTexture&) = delete;
+  CanvasTexture(CanvasTexture&&) = delete;
+  CanvasTexture& operator=(CanvasTexture&&) = delete;
+  ~CanvasTexture();
+
+  /// Shows `image` from the next draw on. Call between NewFrame and Render. An empty image
+  /// keeps the current picture (a story that fails keeps its last good frame on screen).
+  void Update(const Image& image);
+
+  /// The texture to draw; empty (no texture id) before the first image.
+  [[nodiscard]] ImTextureRef Ref() const noexcept;
+  /// The image size in pixels; 0 x 0 before the first image.
+  [[nodiscard]] ImVec2 Size() const noexcept;
+  [[nodiscard]] bool Empty() const noexcept { return current_ == nullptr; }
+
+  /// Unregisters and frees every texture. A GPU texture the backend made for them goes with the
+  /// GPU context: call this at shutdown, after the last frame.
+  void Release();
+
+ private:
+  void Replace(int width, int height);
+  void FreeRetired();
+
+  ImGuiContext* context_ = nullptr;
+  std::unique_ptr<ImTextureData> current_;
+  std::vector<std::unique_ptr<ImTextureData>> retired_;
+};
+
+}  // namespace dsb::app_ui

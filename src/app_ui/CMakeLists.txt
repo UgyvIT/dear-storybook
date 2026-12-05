@@ -3,6 +3,8 @@
 # headlessly in the UI snapshot tests (software renderer, deterministic floating point).
 dsb_add_library(dsb_app_ui DETERMINISTIC
     SOURCES
+        canvas_texture.cpp
+        canvas_texture.h
         theme/apply_colors.cpp
         theme/apply_theme.cpp
         theme/apply_theme.h
@@ -38,6 +40,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/tooltip.cpp
         widgets/tooltip.h
     PUBLIC
+        dsb_image
         dsb_imgui
     PRIVATE
         dsb_assets
