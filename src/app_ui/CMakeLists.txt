@@ -18,6 +18,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/badge.h
         widgets/button.cpp
         widgets/button.h
+        widgets/empty_state.cpp
+        widgets/empty_state.h
         widgets/icon_button.cpp
         widgets/icon_button.h
         widgets/key_hint.cpp
@@ -25,8 +27,12 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/pill_dropdown.cpp
         widgets/pill_dropdown.h
         widgets/scopes.h
+        widgets/search_box.cpp
+        widgets/search_box.h
         widgets/segmented.cpp
         widgets/segmented.h
+        widgets/splitter.cpp
+        widgets/splitter.h
         widgets/text.cpp
         widgets/text.h
         widgets/tooltip.cpp
