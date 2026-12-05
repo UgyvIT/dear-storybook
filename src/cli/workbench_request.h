@@ -1,0 +1,25 @@
+#pragma once
+
+// The story, mode and props the `gui` and `screenshot-ui` commands open the workbench with.
+
+#include <string_view>
+
+#include "dsb/app_ui/workbench.h"
+#include "dsb/base/expected.h"
+
+#include "command_context.h"
+
+namespace dsb::cli {
+
+struct WorkbenchRequest {
+  std::string_view story{};  ///< Empty: the first story.
+  std::string_view mode{};   ///< Empty: the story's default mode.
+  std::string_view args{};   ///< JSON text, or @file; empty: the story's own props.
+};
+
+/// The workbench options for `request`: the story must exist, the mode must parse against the
+/// storybook's modes and the props must be JSON. The settings directory is the program's.
+[[nodiscard]] Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(
+    const WorkbenchRequest& request, const CommandContext& context);
+
+}  // namespace dsb::cli

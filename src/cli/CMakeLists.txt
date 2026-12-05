@@ -34,6 +34,8 @@ dsb_add_library(dsb_cli
         test_output.h
         text_table.cpp
         text_table.h
+        workbench_request.cpp
+        workbench_request.h
     PUBLIC
         dsb_core
         dsb_services

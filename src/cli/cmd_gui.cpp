@@ -1,52 +1,16 @@
 // `gui`: opens the workbench window.
 
 #include <memory>
-#include <optional>
-#include <string>
 #include <utility>
 
 #include <CLI/CLI.hpp>
-#include <nlohmann/json.hpp>
-
-#include "dsb/core/mode_parser.h"
 
 #include "cli_output.h"
 #include "command_set.h"
-#include "common_options.h"
 #include "gui_launcher.h"
+#include "workbench_request.h"
 
 namespace dsb::cli {
-namespace {
-
-Expected<app_ui::WorkbenchOptions> ResolveOptions(const GuiCommand& command,
-                                                  const CommandContext& context) {
-  if (!command.story.empty()) {
-    if (auto story = context.service->GetStory(command.story); !story) {
-      return Unexpected(std::move(story).error());
-    }
-  }
-  std::optional<Mode> mode;
-  if (!command.mode.empty()) {
-    Expected<Mode> parsed = ParseMode(command.mode, context.service->Modes());
-    if (!parsed) {
-      return Unexpected(std::move(parsed).error());
-    }
-    mode = std::move(parsed).value();
-  }
-  Expected<Json> args = ReadArgsOption(command.args, context);
-  if (!args) {
-    return Unexpected(std::move(args).error());
-  }
-  return app_ui::WorkbenchOptions{
-      .program = std::string(context.program),
-      .story = command.story,
-      .mode = std::move(mode),
-      .args = args->is_null() ? Json::object() : std::move(args).value(),
-      .settings_dir = app_ui::Workbench::DefaultSettingsDirectory(context.program)};
-}
-
-}  // namespace
-
 void AddGuiCommand(CLI::App& root, CommandLine& line) {
   auto command = std::make_shared<GuiCommand>();
   CLI::App* gui = root.add_subcommand("gui", "Open the workbench window");
@@ -62,7 +26,8 @@ void AddGuiCommand(CLI::App& root, CommandLine& line) {
 }
 
 int RunGuiCommand(const GuiCommand& command, const CommandContext& context) {
-  Expected<app_ui::WorkbenchOptions> options = ResolveOptions(command, context);
+  Expected<app_ui::WorkbenchOptions> options = ResolveWorkbenchOptions(
+      {.story = command.story, .mode = command.mode, .args = command.args}, context);
   if (!options) {
     return Fail(options.error(), context);
   }
