@@ -21,3 +21,56 @@ add_test(NAME DsbEmbedScript.RejectsEmptyFiles
 set_tests_properties(DsbEmbedScript.RejectsEmptyFiles PROPERTIES
     LABELS unit
     PASS_REGULAR_EXPRESSION "refusing to embed the empty file")
+
+# dsb_add_storybook, on a storybook built the way a consumer builds one. Its baselines go into
+# the build tree; CTest tests of its own are not wanted here.
+set(storybook_snapshots "${CMAKE_CURRENT_BINARY_DIR}/storybook_snapshots")
+dsb_add_storybook(dsb_cmake_storybook
+    STORIES storybook/hello.stories.cpp
+    CONFIG storybook/dearstorybook.json
+    SNAPSHOT_DIR "${storybook_snapshots}"
+    NO_TESTS)
+dsb_target_defaults(dsb_cmake_storybook_stories FOLDER tests)
+
+add_test(NAME DsbStorybook.BakesTheName COMMAND dsb_cmake_storybook --version)
+set_tests_properties(DsbStorybook.BakesTheName PROPERTIES
+    PASS_REGULAR_EXPRESSION "^dsb_cmake_storybook [0-9]+\\.[0-9]+\\.[0-9]+")
+
+add_test(NAME DsbStorybook.LinksTheStories COMMAND dsb_cmake_storybook list)
+set_tests_properties(DsbStorybook.LinksTheStories PROPERTIES
+    PASS_REGULAR_EXPRESSION "fixture-hello--default")
+
+# The baked config makes "light" the only test mode; the baked snapshot directory receives the
+# baseline.
+add_test(NAME DsbStorybook.BakesTheConfig
+    COMMAND dsb_cmake_storybook test --update-baselines
+            --out "${CMAKE_CURRENT_BINARY_DIR}/storybook_out")
+set_tests_properties(DsbStorybook.BakesTheConfig PROPERTIES
+    PASS_REGULAR_EXPRESSION "(UPDATED|PASS) +snapshot +fixture-hello--default +light"
+    FIXTURES_SETUP dsb_cmake_storybook_baseline)
+add_test(NAME DsbStorybook.BakesTheSnapshotDir
+    COMMAND "${CMAKE_COMMAND}" -E sha256sum
+            "${storybook_snapshots}/fixture-hello--default/light-normal-100.png")
+set_tests_properties(DsbStorybook.BakesTheSnapshotDir PROPERTIES
+    FIXTURES_REQUIRED dsb_cmake_storybook_baseline)
+
+set(call "${CMAKE_CURRENT_SOURCE_DIR}/storybook/CallDsbAddStorybook.cmake")
+add_test(NAME DsbStorybook.RequiresStories
+    COMMAND "${CMAKE_COMMAND}" "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake"
+            "-DARGS=broken|LINK|demo_ui" -P "${call}")
+set_tests_properties(DsbStorybook.RequiresStories PROPERTIES
+    PASS_REGULAR_EXPRESSION "dsb_add_storybook\\(broken\\): STORIES is required")
+add_test(NAME DsbStorybook.RejectsUnknownArguments
+    COMMAND "${CMAKE_COMMAND}" "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake"
+            "-DARGS=broken|SOURCES|a.stories.cpp" -P "${call}")
+set_tests_properties(DsbStorybook.RejectsUnknownArguments PROPERTIES
+    PASS_REGULAR_EXPRESSION "dsb_add_storybook\\(broken\\): unknown arguments: SOURCES;a.stories.cpp")
+
+set_tests_properties(
+    DsbStorybook.BakesTheName
+    DsbStorybook.LinksTheStories
+    DsbStorybook.BakesTheConfig
+    DsbStorybook.BakesTheSnapshotDir
+    DsbStorybook.RequiresStories
+    DsbStorybook.RejectsUnknownArguments
+    PROPERTIES LABELS unit)

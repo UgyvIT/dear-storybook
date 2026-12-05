@@ -4,6 +4,11 @@ add_library(dsb_main OBJECT main.cpp)
 target_link_libraries(dsb_main PRIVATE dsb_cli)
 dsb_target_defaults(dsb_main FOLDER dsb)
 
+# What a *.stories.cpp file compiles against: the story API and Dear ImGui.
+add_library(dsb INTERFACE)
+add_library(DearStorybook::dsb ALIAS dsb)
+target_link_libraries(dsb INTERFACE dsb_core dsb_imgui)
+
 # What a storybook executable links besides its stories: DearStorybook::workbench.
 add_library(dsb_workbench INTERFACE)
 add_library(DearStorybook::workbench ALIAS dsb_workbench)
