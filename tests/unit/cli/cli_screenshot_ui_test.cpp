@@ -1,0 +1,70 @@
+#include <string>
+
+#include <gtest/gtest.h>
+
+#include "dsb/image/png.h"
+
+#include "cli_harness.h"
+
+namespace dsb::cli {
+namespace {
+
+class CliScreenshotUiTest : public ::testing::Test {
+ protected:
+  // The PNG the run wrote at `name`; the test fails if it cannot be read.
+  [[nodiscard]] Image Written(std::string_view name) const {
+    Expected<Image> image = ReadPngFile(cli_.WorkingDir() / name);
+    if (!image) {
+      ADD_FAILURE() << image.error().ToString();
+      return {};
+    }
+    return std::move(image).value();
+  }
+
+  testing::CliHarness cli_;
+};
+
+// The toolbar's background, at the top-left corner of the workbench.
+int Brightness(const Image& image) {
+  const Rgba8& pixel = image.At(4, 4);
+  return (pixel.r + pixel.g + pixel.b) / 3;
+}
+
+TEST_F(CliScreenshotUiTest, DrawsTheWorkbenchAtTheGivenSize) {
+  const testing::CliRun run = cli_.Run({"screenshot-ui", "--size", "640x400", "-o", "ui/a.png"});
+  ASSERT_EQ(run.exit_code, 0) << run.err;
+  EXPECT_NE(run.out.find("a.png (640x400)"), std::string::npos) << run.out;
+  const Image image = Written("ui/a.png");
+  EXPECT_EQ(image.Width(), 640);
+  EXPECT_EQ(image.Height(), 400);
+  EXPECT_LT(Brightness(image), 64);
+}
+
+TEST_F(CliScreenshotUiTest, DrawsTheLightThemeAtTwiceTheScale) {
+  const testing::CliRun run =
+      cli_.Run({"screenshot-ui", "--story", "layout-card--default", "--theme", "light", "--size",
+                "640x400", "--scale", "2", "-o", "b.png"});
+  ASSERT_EQ(run.exit_code, 0) << run.err;
+  EXPECT_GT(Brightness(Written("b.png")), 192);
+}
+
+TEST_F(CliScreenshotUiTest, RejectsASizeThatIsNotWxH) {
+  const testing::CliRun run = cli_.Run({"screenshot-ui", "--size", "wide", "-o", "c.png"});
+  EXPECT_NE(run.exit_code, 0);
+  EXPECT_NE(run.err.find("WxH"), std::string::npos) << run.err;
+}
+
+TEST_F(CliScreenshotUiTest, RejectsAnUnknownStory) {
+  const testing::CliRun run = cli_.Run({"screenshot-ui", "--story", "nope", "-o", "d.png"});
+  EXPECT_NE(run.exit_code, 0);
+  EXPECT_NE(run.err.find("nope"), std::string::npos) << run.err;
+}
+
+TEST_F(CliScreenshotUiTest, RejectsASizeTheScreenshotCannotDraw) {
+  const testing::CliRun run = cli_.Run({"screenshot-ui", "--size", "0x400", "-o", "e.png"});
+  EXPECT_NE(run.exit_code, 0);
+  EXPECT_NE(run.err.find("0 x 400"), std::string::npos) << run.err;
+}
+
+}  // namespace
+}  // namespace dsb::cli

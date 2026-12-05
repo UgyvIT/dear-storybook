@@ -18,6 +18,7 @@ dsb_add_library(dsb_cli
         cmd_list.cpp
         cmd_mcp.cpp
         cmd_schema.cpp
+        cmd_screenshot_ui.cpp
         cmd_shot.cpp
         cmd_test.cpp
         common_options.cpp

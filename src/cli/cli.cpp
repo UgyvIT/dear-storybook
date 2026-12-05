@@ -62,6 +62,9 @@ struct CommandRunner {
   int operator()(const TestCommand& command) const { return RunTestCommand(command, *context); }
   int operator()(const McpCommand& command) const { return RunMcpCommand(command, *context); }
   int operator()(const GuiCommand& command) const { return RunGuiCommand(command, *context); }
+  int operator()(const ScreenshotUiCommand& command) const {
+    return RunScreenshotUiCommand(command, *context);
+  }
 };
 
 int Dispatch(const Command& command, const CommandContext& context) {

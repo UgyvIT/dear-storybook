@@ -94,8 +94,21 @@ struct GuiCommand {
   bool operator==(const GuiCommand&) const = default;
 };
 
+/// `screenshot-ui [--story STORY] [--mode M] [--args JSON|@file] [--size WxH]
+/// [--theme dark|light] [--scale F] -o FILE.png`: hidden, a developer aid.
+struct ScreenshotUiCommand {
+  std::string story{};
+  std::string mode{};
+  std::string args{};
+  std::string size = "1440x900";
+  std::string theme = "dark";
+  float scale = 1.0F;
+  std::string output{};
+  bool operator==(const ScreenshotUiCommand&) const = default;
+};
+
 using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand,
-                             McpCommand, GuiCommand>;
+                             McpCommand, GuiCommand, ScreenshotUiCommand>;
 
 /// A parsed command line.
 struct CommandLine {

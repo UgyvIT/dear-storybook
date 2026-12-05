@@ -3,6 +3,7 @@ dsb_add_test(dsb_cli_tests
         cli_harness.h
         cli_parse_test.cpp
         cli_run_test.cpp
+        cli_screenshot_ui_test.cpp
         cli_shot_test.cpp
         cli_mcp_command_test.cpp
         cli_test_command_test.cpp

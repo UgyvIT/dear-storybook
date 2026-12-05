@@ -18,6 +18,7 @@ void AddShotCommand(CLI::App& root, CommandLine& line);
 void AddTestCommand(CLI::App& root, CommandLine& line);
 void AddMcpCommand(CLI::App& root, CommandLine& line);
 void AddGuiCommand(CLI::App& root, CommandLine& line);
+void AddScreenshotUiCommand(CLI::App& root, CommandLine& line);
 
 [[nodiscard]] int RunListCommand(const ListCommand& command, const CommandContext& context);
 [[nodiscard]] int RunSchemaCommand(const SchemaCommand& command, const CommandContext& context);
@@ -26,5 +27,7 @@ void AddGuiCommand(CLI::App& root, CommandLine& line);
 [[nodiscard]] int RunTestCommand(const TestCommand& command, const CommandContext& context);
 [[nodiscard]] int RunMcpCommand(const McpCommand& command, const CommandContext& context);
 [[nodiscard]] int RunGuiCommand(const GuiCommand& command, const CommandContext& context);
+[[nodiscard]] int RunScreenshotUiCommand(const ScreenshotUiCommand& command,
+                                         const CommandContext& context);
 
 }  // namespace dsb::cli

@@ -97,6 +97,30 @@ TEST(CliParse, PrintsTheHelpOfACommand) {
   EXPECT_NE(outcome.out.find("--components"), std::string::npos) << outcome.out;
 }
 
+TEST(CliParse, ReadsScreenshotUiWithItsDefaults) {
+  EXPECT_EQ(Parsed({"screenshot-ui", "-o", "ui.png"}).command,
+            Command(ScreenshotUiCommand{.output = "ui.png"}));
+}
+
+TEST(CliParse, ReadsEveryScreenshotUiOption) {
+  EXPECT_EQ(
+      Parsed({"screenshot-ui", "--story", "layout-card--default", "--mode", "light", "--args", "{}",
+              "--size", "800x600", "--theme", "light", "--scale", "2", "--output", "ui.png"})
+          .command,
+      Command(ScreenshotUiCommand{.story = "layout-card--default",
+                                  .mode = "light",
+                                  .args = "{}",
+                                  .size = "800x600",
+                                  .theme = "light",
+                                  .scale = 2.0F,
+                                  .output = "ui.png"}));
+}
+
+TEST(CliParse, HidesScreenshotUiFromTheHelp) {
+  const ParseOutcome outcome = Parse({"--help"});
+  EXPECT_EQ(outcome.out.find("screenshot-ui"), std::string::npos) << outcome.out;
+}
+
 TEST(CliParse, ReadsTestWithItsDefaults) {
   EXPECT_EQ(Parsed({"test"}).command, Command(TestCommand{}));
 }
@@ -180,7 +204,10 @@ INSTANTIATE_TEST_SUITE_P(
                       std::vector<std::string>{"--log-level", "loud", "list"},  // bad level
                       std::vector<std::string>{"test", "--kinds", "pixels"},    // bad kind
                       std::vector<std::string>{"test", "--modes", "dark", "light"},  // 2 values
-                      std::vector<std::string>{"test", "--modes"}));  // missing expression
+                      std::vector<std::string>{"test", "--modes"},  // missing expression
+                      std::vector<std::string>{"screenshot-ui"},    // missing output
+                      std::vector<std::string>{"screenshot-ui", "-o", "a.png", "--theme",
+                                               "sepia"}));  // bad theme
 
 }  // namespace
 }  // namespace dsb::cli
