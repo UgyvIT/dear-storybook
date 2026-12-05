@@ -1,5 +1,5 @@
-// The platform-independent half of child processes: output pumps, line splitting, timeouts and
-// the bookkeeping that keeps a reaped process from being killed.
+// ChildProcess: a running child spoken to line by line, with the bookkeeping that keeps a reaped
+// process from being killed.
 
 #include "dsb/base/process.h"
 
@@ -13,60 +13,15 @@
 #include <utility>
 
 #include "process_native.h"
+#include "process_pump.h"
 
 namespace dsb {
 namespace {
 
-using namespace std::chrono_literals;
 using process_native::Stream;
-
-// How often a pump looks for a stop request while its stream is quiet.
-constexpr auto kPumpPoll = 50ms;
-// How long output may stay open after the process exited, e.g. held by a grandchild such as a
-// compiler server, before the pumps give up on it.
-constexpr auto kDrainGrace = 1s;
-// How long a killed process gets to be reaped.
-constexpr auto kKillWait = 10s;
-constexpr std::size_t kChunkBytes = std::size_t{64} * 1024;
-
-// Reads `stream` on a thread until it closes, fails or is asked to stop, handing each chunk to
-// `sink`; calls `close` at the end.
-template <typename Sink, typename Close>
-std::jthread Pump(process_native::Child& child, Stream stream, Sink sink, Close close) {
-  return std::jthread([&child, stream, sink = std::move(sink),
-                       close = std::move(close)](const std::stop_token& stop) mutable {
-    std::array<char, kChunkBytes> buffer{};
-    while (!stop.stop_requested()) {
-      const Expected<process_native::ReadChunk> chunk = child.Read(stream, buffer, kPumpPoll);
-      if (!chunk || chunk->closed) {
-        break;
-      }
-      if (chunk->size > 0) {
-        sink(std::string_view(buffer.data(), chunk->size));
-      }
-    }
-    close();
-  });
-}
-
-// Calls `poll` until it returns an exit code or `timeout` passes, backing off up to 20 ms.
-template <typename Poll>
-std::optional<int> PollUntil(Poll poll, std::chrono::milliseconds timeout) {
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  std::chrono::milliseconds pause = 1ms;
-  while (true) {
-    if (const std::optional<int> code = poll()) {
-      return code;
-    }
-    const auto now = std::chrono::steady_clock::now();
-    if (now >= deadline) {
-      return std::nullopt;
-    }
-    std::this_thread::sleep_for(
-        std::min<std::chrono::steady_clock::duration>(pause, deadline - now));
-    pause = std::min(pause * 2, std::chrono::milliseconds(20));
-  }
-}
+using process_pump::kKillWait;
+using process_pump::PollUntil;
+using process_pump::Pump;
 
 void StripCarriageReturn(std::string& line) {
   if (!line.empty() && line.back() == '\r') {
@@ -75,64 +30,6 @@ void StripCarriageReturn(std::string& line) {
 }
 
 }  // namespace
-
-// ---------------------------------------------------------------------------------------------
-// RunProcess, SpawnDetached
-
-Expected<ProcessResult> RunProcess(const ProcessSpec& spec, std::string_view input,
-                                   std::chrono::milliseconds timeout) {
-  Expected<std::unique_ptr<process_native::Child>> spawned = process_native::SpawnPiped(spec);
-  if (!spawned) {
-    return Unexpected(std::move(spawned).error());
-  }
-  process_native::Child& child = **spawned;
-  ProcessResult result;
-  std::mutex mutex;
-  std::condition_variable streams_closed;
-  int open_streams = 2;
-  const auto on_close = [&] {
-    {
-      const std::scoped_lock lock(mutex);
-      --open_streams;
-    }
-    streams_closed.notify_all();
-  };
-  {
-    // Each pump alone appends to its string until it is joined at the end of this scope.
-    const std::jthread out =
-        Pump(child, Stream::kOut, [&](std::string_view bytes) { result.out += bytes; }, on_close);
-    const std::jthread err =
-        Pump(child, Stream::kErr, [&](std::string_view bytes) { result.err += bytes; }, on_close);
-    // Input is written on its own thread, so that a child that never reads it still meets its
-    // timeout; the write fails once the child is gone.
-    std::jthread writer;
-    if (input.empty()) {
-      child.CloseInput();
-    } else {
-      writer = std::jthread([&child, input] {
-        static_cast<void>(child.Write(input));
-        child.CloseInput();
-      });
-    }
-    std::optional<int> code = PollUntil([&] { return child.TryWait(); }, timeout);
-    if (!code) {
-      child.Kill();
-      result.timed_out = true;
-      code = PollUntil([&] { return child.TryWait(); }, kKillWait);
-    }
-    result.exit_code = code.value_or(-1);
-    std::unique_lock lock(mutex);
-    streams_closed.wait_for(lock, kDrainGrace, [&] { return open_streams == 0; });
-  }
-  return result;
-}
-
-Expected<int> SpawnDetached(const ProcessSpec& spec) {
-  return process_native::SpawnDetached(spec);
-}
-
-// ---------------------------------------------------------------------------------------------
-// ChildProcess
 
 struct ChildProcess::State {
   explicit State(std::unique_ptr<process_native::Child> child) : native(std::move(child)) {}
@@ -222,7 +119,11 @@ struct ChildProcess::State {
 };
 
 Expected<ChildProcess> ChildProcess::Spawn(const ProcessSpec& spec) {
-  Expected<std::unique_ptr<process_native::Child>> spawned = process_native::SpawnPiped(spec);
+  const Expected<ProcessSpec> prepared = process_native::Prepare(spec);
+  if (!prepared) {
+    return Unexpected(prepared.error());
+  }
+  Expected<std::unique_ptr<process_native::Child>> spawned = process_native::SpawnPiped(*prepared);
   if (!spawned) {
     return Unexpected(std::move(spawned).error());
   }

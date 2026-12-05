@@ -5,8 +5,9 @@
 // kUnsupported.
 //
 // A program without a directory separator is looked up on PATH; one with a separator is run as
-// given. Arguments reach the child verbatim, without a shell, so nothing needs quoting. Children
-// inherit the environment and the working directory.
+// given, relative to this process's working directory. Arguments reach the child verbatim,
+// without a shell, so nothing needs quoting. Children inherit the environment, and the working
+// directory unless the spec names one.
 
 #include <chrono>
 #include <cstddef>
@@ -27,6 +28,8 @@ struct ProcessSpec {
   std::string program;
   /// The arguments after the program's own name.
   std::vector<std::string> args{};
+  /// Where the child runs; empty: this process's working directory. It must exist.
+  std::filesystem::path working_dir{};
 };
 
 /// How a finished process ended.
@@ -41,8 +44,8 @@ struct ProcessResult {
 
 /// Runs `spec` to completion with `input` on its stdin, which is then closed. A process still
 /// running after `timeout` is killed and reported with timed_out set. Fails with kNotFound when
-/// the program cannot be found or executed, kIo when the pipes cannot be made, kUnsupported on
-/// the web.
+/// the program cannot be found or executed or the working directory does not exist, kIo when
+/// the pipes cannot be made, kUnsupported on the web.
 [[nodiscard]] Expected<ProcessResult> RunProcess(
     const ProcessSpec& spec, std::string_view input = {},
     std::chrono::milliseconds timeout = std::chrono::minutes(10));

@@ -82,6 +82,22 @@ class SpawnSetup {
   }
 
   void Dup(int fd, int target) { ::posix_spawn_file_actions_adddup2(&actions_, fd, target); }
+
+  // Runs the child in `directory`; empty keeps ours.
+  [[nodiscard]] Expected<void> ChangeDirectory(const std::filesystem::path& directory) {
+    if (directory.empty()) {
+      return {};
+    }
+    // posix_spawn_file_actions_addchdir_np: glibc 2.29 and macOS 10.15 have it.
+#if defined(__APPLE__) \
+    || (defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 29)))
+    ::posix_spawn_file_actions_addchdir_np(&actions_, directory.c_str());
+    return {};
+#else
+    return Unexpected(Error{.code = ErrorCode::kUnsupported,
+                            .message = "This system cannot start a program in another directory"});
+#endif
+  }
   void OpenNull(int target, int mode) {
     ::posix_spawn_file_actions_addopen(&actions_, target, "/dev/null", mode, 0);
   }
@@ -202,6 +218,9 @@ Expected<std::unique_ptr<Child>> SpawnPiped(const ProcessSpec& spec) {
   flags = POSIX_SPAWN_CLOEXEC_DEFAULT;  // closes the pipes of children spawned meanwhile, too
 #endif
   setup.SetFlags(flags);
+  if (Expected<void> moved = setup.ChangeDirectory(spec.working_dir); !moved) {
+    return Unexpected(std::move(moved).error());
+  }
   setup.Dup(input->read.Get(), STDIN_FILENO);
   setup.Dup(output->write.Get(), STDOUT_FILENO);
   setup.Dup(error->write.Get(), STDERR_FILENO);
@@ -220,6 +239,9 @@ Expected<int> SpawnDetached(const ProcessSpec& spec) {
 #else
   setup.SetFlags(POSIX_SPAWN_SETPGROUP);  // a group of its own: no Ctrl+C from our terminal
 #endif
+  if (Expected<void> moved = setup.ChangeDirectory(spec.working_dir); !moved) {
+    return Unexpected(std::move(moved).error());
+  }
   setup.OpenNull(STDIN_FILENO, O_RDONLY);
   setup.OpenNull(STDOUT_FILENO, O_WRONLY);
   setup.OpenNull(STDERR_FILENO, O_WRONLY);

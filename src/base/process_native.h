@@ -55,10 +55,15 @@ class Child {
   virtual void Kill() noexcept = 0;
 };
 
-/// Starts `spec` with piped stdio.
+/// `spec` ready for a platform's spawn: a relative program path with a separator made absolute
+/// against this process's working directory (so that a working_dir does not change what runs),
+/// and the working directory checked. Fails with kNotFound for a missing working directory.
+[[nodiscard]] Expected<ProcessSpec> Prepare(const ProcessSpec& spec);
+
+/// Starts `spec`, which Prepare returned, with piped stdio.
 [[nodiscard]] Expected<std::unique_ptr<Child>> SpawnPiped(const ProcessSpec& spec);
 
-/// Starts `spec` detached; its process id.
+/// Starts `spec`, which Prepare returned, detached; its process id.
 [[nodiscard]] Expected<int> SpawnDetached(const ProcessSpec& spec);
 
 }  // namespace dsb::process_native

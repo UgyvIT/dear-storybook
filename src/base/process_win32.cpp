@@ -120,6 +120,11 @@ Expected<Pipe> MakePipe(bool child_reads) {
   return pipe;
 }
 
+// The child's working directory for CreateProcessW: null keeps ours.
+LPCWSTR Directory(const ProcessSpec& spec) {
+  return spec.working_dir.empty() ? nullptr : spec.working_dir.c_str();
+}
+
 Error SpawnError(const ProcessSpec& spec, DWORD code) {
   const bool missing = code == ERROR_FILE_NOT_FOUND || code == ERROR_PATH_NOT_FOUND
                        || code == ERROR_ACCESS_DENIED || code == ERROR_BAD_EXE_FORMAT;
@@ -244,7 +249,7 @@ Expected<std::unique_ptr<Child>> SpawnPiped(const ProcessSpec& spec) {
   PROCESS_INFORMATION info{};
   const BOOL started = ::CreateProcessW(nullptr, command.data(), nullptr, nullptr, TRUE,
                                         CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT, nullptr,
-                                        nullptr, &startup.StartupInfo, &info);
+                                        Directory(spec), &startup.StartupInfo, &info);
   const DWORD code = ::GetLastError();
   ::DeleteProcThreadAttributeList(list);
   if (started == 0) {
@@ -260,8 +265,8 @@ Expected<int> SpawnDetached(const ProcessSpec& spec) {
   std::wstring command = CommandLine(spec);
   PROCESS_INFORMATION info{};
   if (::CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE,
-                       DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &startup,
-                       &info)
+                       DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, nullptr, Directory(spec),
+                       &startup, &info)
       == 0) {
     return Unexpected(SpawnError(spec, ::GetLastError()));
   }

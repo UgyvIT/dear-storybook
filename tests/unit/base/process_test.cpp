@@ -117,6 +117,35 @@ std::string EchoBack(ChildProcess& child, std::string_view text) {
                                       : std::format("<status {}>", static_cast<int>(read.status));
 }
 
+TEST(RunProcess, RunsInTheGivenWorkingDirectory) {
+  const testing::TempDir temp;
+  ProcessSpec spec = Child({"touch", "here.txt"});
+  spec.working_dir = temp.Path();
+  const Expected<ProcessResult> result = RunProcess(spec);
+  ASSERT_TRUE(result) << result.error().ToString();
+  EXPECT_TRUE(std::filesystem::exists(temp.Path() / "here.txt"));
+}
+
+TEST(RunProcess, ResolvesARelativeProgramPathAgainstItsOwnDirectoryNotTheChilds) {
+  const testing::TempDir temp;
+  const std::filesystem::path relative =
+      std::filesystem::path(".") / std::filesystem::relative(DSB_PROCESS_TEST_CHILD);
+  const Expected<ProcessResult> result =
+      RunProcess({.program = relative.string(), .args = {"exit", "5"}, .working_dir = temp.Path()});
+  ASSERT_TRUE(result) << result.error().ToString();
+  EXPECT_EQ(result->exit_code, 5);
+}
+
+TEST(RunProcess, ReportsAMissingWorkingDirectory) {
+  const testing::TempDir temp;
+  ProcessSpec spec = Child({"exit", "0"});
+  spec.working_dir = temp.Path() / "missing";
+  const Expected<ProcessResult> result = RunProcess(spec);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kNotFound);
+  EXPECT_NE(result.error().message.find("missing"), std::string::npos);
+}
+
 TEST(ChildProcess, AnswersLineByLine) {
   ChildProcess child = Spawn({"echo"});
   EXPECT_GT(child.Id(), 0);

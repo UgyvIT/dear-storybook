@@ -30,6 +30,9 @@ dsb_add_library(dsb_base
         log.cpp
         process.cpp
         process_native.h
+        process_pump.h
+        process_run.cpp
+        process_spec.cpp
         random.cpp
         sha256.cpp
         slug.cpp
