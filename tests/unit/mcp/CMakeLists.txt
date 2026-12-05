@@ -1,9 +1,14 @@
 dsb_add_test(dsb_mcp_tests
     SOURCES
+        dispatcher_test.cpp
         json_rpc_envelope_test.cpp
         json_rpc_test.cpp
+        mcp_client.cpp
+        mcp_client.h
         memory_transport_test.cpp
         read_all.h
+        server_lifecycle_test.cpp
+        server_messages_test.cpp
         stdio_transport_test.cpp
     LIBRARIES
         dsb_mcp_internals

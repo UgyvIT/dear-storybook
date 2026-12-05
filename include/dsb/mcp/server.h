@@ -1,0 +1,56 @@
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "dsb/base/expected.h"
+#include "dsb/mcp/transport.h"
+
+namespace dsb::mcp {
+
+/// How the server describes itself to clients.
+struct ServerInfo {
+  /// Programmatic name, e.g. "dearstorybook".
+  std::string name;
+  /// Display name; left out when empty.
+  std::string title{};
+  /// Implementation version, e.g. "0.1.0".
+  std::string version;
+  /// Guidance for the model on using the server; left out when empty.
+  std::string instructions{};
+};
+
+/// An MCP server over newline-delimited JSON-RPC 2.0. It speaks both protocol eras (see
+/// protocol.h) at once and keeps no session state: a legacy initialize only negotiates the
+/// version, requests before it are served anyway, and a stateless request is checked against
+/// the version it names. Every result carries "resultType": "complete" and the server's
+/// identity in _meta; list, read and discover results add the caching hints of 2026-07-28.
+/// Legacy clients receive the same fields, which their schema allows as unknown members.
+///
+/// The server is not thread-safe: feed it one message at a time.
+class Server {
+ public:
+  explicit Server(ServerInfo info);
+  Server(const Server&) = delete;
+  Server& operator=(const Server&) = delete;
+  Server(Server&&) noexcept;
+  Server& operator=(Server&&) noexcept;
+  ~Server();
+
+  /// Handles one incoming line and returns the line to answer with, if any: a request gets
+  /// exactly one response, a malformed line an error, and notifications, responses and blank
+  /// lines get nothing. No exception escapes; a failing handler yields kInternalError.
+  [[nodiscard]] std::optional<std::string> HandleLine(std::string_view line);
+
+  /// Serves `transport` until its input ends. A line over the transport's limit is answered
+  /// with kInvalidRequest. Fails only when a reply cannot be written.
+  [[nodiscard]] Expected<void> Run(Transport& transport);
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace dsb::mcp
