@@ -4,7 +4,8 @@
 
 namespace dsb {
 
-/// Performance limits for one story, checked by the test runner. Unset limits are not checked.
+/// Performance limits for one story. get_story and the component docs report them; the test
+/// runner does not check them yet (planned with the performance tools).
 struct Budget {
   std::optional<double> max_render_ms{};  ///< Median CPU time of the story's render function.
   std::optional<int> max_vertices{};

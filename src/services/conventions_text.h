@@ -96,7 +96,8 @@ the controls' tooltip.
   the states the component can be in.
 - Keep stories deterministic. Do not read clocks, files or global state; take time and
   random numbers from the story context.
-- Interactive components get a `.play` script for their main flow.
+- Show interactive states as stories of their own (open, focused, with a selection): play
+  scripts can be declared, but no test runs them yet.
 
 ## Working with the tools
 
@@ -105,12 +106,13 @@ the controls' tooltip.
 2. Write the props, result, `Describe` and the stories, then `reload`.
 3. `render_matrix` in dark and light themes and at several scales. Look at the images, fix,
    repeat.
-4. `run_tests` with the component's filter: smoke, snapshot, budget and play.
+4. `run_tests` with the component's filter: smoke and snapshot tests. Budgets are reported by
+   `get_story` but not checked yet.
 5. For an intended visual change, inspect it with `diff`, then `accept_baseline` (with
    permission) and include the diff images in the change description.
 
 A component is done when it has a `Describe`, a `Default` story, at least one real use-case
-story, a play script if it is interactive, green tests and reviewed snapshots.
+story, a story for each interactive state, green tests and reviewed snapshots.
 )md";
 
 }  // namespace dsb::services

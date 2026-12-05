@@ -11,5 +11,5 @@ Report what you found, most severe first, each with the story, mode and args tha
 
 - contract violations: props without defaults, callbacks, global state, members without docs;
 - visual defects: clipping, overlap, poor contrast or misalignment, in any theme or at any scale;
-- missing coverage: edge cases or states no story shows, a missing Default story, an interactive component without a play script;
+- missing coverage: edge cases or states no story shows, a missing Default story, an interactive state without a story of its own;
 - failing tests.
