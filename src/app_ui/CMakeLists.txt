@@ -147,6 +147,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
     PRIVATE
         dsb_assets
         dsb_controls)
+# The Docs panel's Markdown parser, compiled into the library (see cmake/deps/DsbMd4c.cmake).
+dsb_target_link_md4c(dsb_app_ui)
 
 # The private headers, for white-box tests.
 add_library(dsb_app_ui_internals INTERFACE)
