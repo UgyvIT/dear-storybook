@@ -12,13 +12,14 @@ namespace dsb::app_ui {
 /// What a panel may touch while it draws. Panels change the AppState (select a story, toggle
 /// the grid) and the workbench reacts after the frame's panels have drawn, so no panel needs
 /// to know about another; the live story and the service are shared, and commands give panels
-/// the same actions as the shortcuts and the command palette.
+/// the same actions as the shortcuts and the command palette. Every pointer is set and outlives
+/// the frame.
 struct AppContext {
-  AppState& state;
-  const services::WorkbenchService& service;
-  StoryHost& story;
-  CommandRegistry& commands;
-  const Tokens& tokens;
+  AppState* state = nullptr;
+  const services::WorkbenchService* service = nullptr;
+  StoryHost* story = nullptr;
+  CommandRegistry* commands = nullptr;
+  const Tokens* tokens = nullptr;
 };
 
 }  // namespace dsb::app_ui
