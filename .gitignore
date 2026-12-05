@@ -1,0 +1,31 @@
+# Build trees
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+
+# Shared FetchContent download cache used by the presets
+/.deps/
+
+# CMake user-local presets
+CMakeUserPresets.json
+
+# IDE and editor state
+/.vscode/
+/.idea/
+/.vs/
+*.swp
+*~
+.DS_Store
+
+# Language server caches
+/.cache/
+compile_commands.json
+
+# Runtime artifacts written by the workbench and the test runner
+imgui.ini
+/dsb-out/
+
+# Python tooling
+__pycache__/
+*.pyc
