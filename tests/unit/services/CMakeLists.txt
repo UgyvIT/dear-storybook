@@ -9,6 +9,7 @@ dsb_add_test(dsb_services_tests
         log_store_test.cpp
         markdown_test.cpp
         project_config_test.cpp
+        story_file_test.cpp
         workbench_baseline_test.cpp
         workbench_diff_test.cpp
         workbench_discovery_test.cpp

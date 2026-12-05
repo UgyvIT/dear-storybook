@@ -52,6 +52,8 @@ dsb_add_library(dsb_services
         story_args.h
         story_facts.cpp
         story_facts.h
+        story_file.cpp
+        story_file.h
         story_info_service.cpp
         story_info_service.h
         strict_object.cpp
