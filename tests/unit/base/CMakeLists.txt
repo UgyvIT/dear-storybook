@@ -9,6 +9,7 @@ dsb_add_test(dsb_base_tests
         json_test.cpp
         log_test.cpp
         random_test.cpp
+        sha256_test.cpp
         slug_test.cpp
         strings_test.cpp
         suggest_test.cpp

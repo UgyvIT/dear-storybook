@@ -11,6 +11,7 @@ dsb_add_library(dsb_base
         "${inc}/json.h"
         "${inc}/log.h"
         "${inc}/random.h"
+        "${inc}/sha256.h"
         "${inc}/slug.h"
         "${inc}/strings.h"
         "${inc}/suggest.h"
@@ -26,6 +27,7 @@ dsb_add_library(dsb_base
         json_object_reader.cpp
         log.cpp
         random.cpp
+        sha256.cpp
         slug.cpp
         strings.cpp
         suggest.cpp
