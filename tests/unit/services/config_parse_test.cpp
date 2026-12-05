@@ -1,0 +1,105 @@
+#include <filesystem>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/services/project_config.h"
+
+namespace dsb::services {
+namespace {
+
+namespace fs = std::filesystem;
+
+// Where the parsed documents live.
+fs::path Root() {
+  return "/project";
+}
+
+Expected<ProjectConfig> Parse(const char* text) {
+  return ParseProjectConfig(Json::parse(text), Root());
+}
+
+// The error of a document that must be refused.
+Error Refusal(const char* text) {
+  const Expected<ProjectConfig> config = Parse(text);
+  if (config) {
+    ADD_FAILURE() << "accepted: " << text;
+    return {};
+  }
+  return config.error();
+}
+
+TEST(ParseProjectConfig, ReadsEveryMember) {
+  const Expected<ProjectConfig> config = Parse(R"({
+    "$schema": "https://example.com/dearstorybook.schema.json",
+    "snapshotDir": "ui/__snapshots__",
+    "outputDir": "../out",
+    "conventionsFile": "docs/conventions.md",
+    "storiesDir": "ui/stories",
+    "defaultModes": ["dark", "light,compact"],
+    "diff": {"threshold": 0.2, "ignoreAntialiasing": false, "maxDiffRatio": 0.01, "maxDiffPixels": 5},
+    "build": {"command": ["cmake", "--build", "build"], "cwd": "build", "timeoutSec": 120},
+    "mcp": {"imageMaxSide": 512}
+  })");
+  ASSERT_TRUE(config) << config.error().ToString();
+  EXPECT_EQ(config->snapshot_dir, Root() / "ui" / "__snapshots__");
+  EXPECT_EQ(config->output_dir, fs::path("/out"));
+  EXPECT_EQ(config->conventions_file, Root() / "docs" / "conventions.md");
+  EXPECT_EQ(config->stories_dir, Root() / "ui" / "stories");
+  EXPECT_EQ(config->default_modes, (std::vector<std::string>{"dark", "light,compact"}));
+  EXPECT_EQ(config->diff, (DiffOptions{.threshold = 0.2,
+                                       .ignore_antialiasing = false,
+                                       .max_diff_ratio = 0.01,
+                                       .max_diff_pixels = 5}));
+  EXPECT_EQ(config->build.command, (std::vector<std::string>{"cmake", "--build", "build"}));
+  EXPECT_EQ(config->build.cwd, Root() / "build");
+  EXPECT_EQ(config->build.timeout_sec, 120);
+  EXPECT_EQ(config->mcp_image_max_side, 512);
+}
+
+TEST(ParseProjectConfig, KeepsDefaultsForMissingMembersOfASection) {
+  const Expected<ProjectConfig> config = Parse(R"({"diff": {"threshold": 0.3}})");
+  ASSERT_TRUE(config) << config.error().ToString();
+  EXPECT_DOUBLE_EQ(config->diff.threshold, 0.3);
+  EXPECT_TRUE(config->diff.ignore_antialiasing);
+}
+
+TEST(ParseProjectConfig, LeavesAnEmptyPathEmpty) {
+  const Expected<ProjectConfig> config = Parse(R"({"conventionsFile": ""})");
+  ASSERT_TRUE(config) << config.error().ToString();
+  EXPECT_TRUE(config->conventions_file.empty());
+}
+
+TEST(ParseProjectConfig, SuggestsTheClosestNameForAnUnknownMember) {
+  const Error error = Refusal(R"({"snapshotsDir": "x"})");
+  EXPECT_NE(error.message.find("snapshotDir"), std::string::npos) << error.message;
+}
+
+TEST(ParseProjectConfig, RejectsUnknownMembersOfSections) {
+  EXPECT_EQ(Refusal(R"({"diff": {"treshold": 0.1}})").context, "/diff/treshold");
+  EXPECT_EQ(Refusal(R"({"build": {"commands": []}})").context, "/build/commands");
+}
+
+TEST(ParseProjectConfig, LocatesWrongTypes) {
+  EXPECT_EQ(Refusal(R"({"snapshotDir": 3})").context, "/snapshotDir");
+  EXPECT_EQ(Refusal(R"({"diff": []})").context, "/diff");
+  EXPECT_EQ(Refusal(R"({"build": {"command": "make"}})").context, "/build/command");
+  EXPECT_EQ(Refusal(R"([1, 2])").code, ErrorCode::kInvalidArgument);
+}
+
+TEST(ParseProjectConfig, RefusesValuesOutOfRange) {
+  EXPECT_EQ(Refusal(R"({"diff": {"threshold": 1.5}})").context, "/diff/threshold");
+  EXPECT_EQ(Refusal(R"({"diff": {"maxDiffPixels": -1}})").context, "/diff/maxDiffPixels");
+  EXPECT_EQ(Refusal(R"({"build": {"timeoutSec": 0}})").context, "/build/timeoutSec");
+  EXPECT_EQ(Refusal(R"({"mcp": {"imageMaxSide": 16}})").context, "/mcp/imageMaxSide");
+}
+
+TEST(ParseProjectConfig, NeedsAtLeastOneDefaultMode) {
+  EXPECT_EQ(Refusal(R"({"defaultModes": []})").context, "/defaultModes");
+}
+
+}  // namespace
+}  // namespace dsb::services
