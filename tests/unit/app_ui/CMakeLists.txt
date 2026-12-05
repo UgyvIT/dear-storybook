@@ -12,6 +12,7 @@ dsb_add_test(dsb_app_ui_tests
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
         controls_panel_test.cpp
+        cpp_highlighter_test.cpp
         deep_link_test.cpp
         display_widgets_golden_test.cpp
         display_widgets_test.cpp

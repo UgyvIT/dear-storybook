@@ -49,6 +49,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/canvas_toolbar.cpp
         panels/controls_panel.cpp
         panels/controls_panel.h
+        panels/cpp_highlighter.cpp
+        panels/cpp_highlighter.h
+        panels/cpp_lexemes.cpp
+        panels/cpp_lexemes.h
         panels/feed.cpp
         panels/feed.h
         panels/logs_panel.cpp
