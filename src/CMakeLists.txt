@@ -20,6 +20,7 @@ include(DsbLibrary)
 include(DsbJson)
 include(DsbMagicEnum)
 include(DsbStb)
+include(DsbImGui)
 
 add_subdirectory(base)
 add_subdirectory(describe)

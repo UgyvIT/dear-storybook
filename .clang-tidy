@@ -45,7 +45,7 @@ Checks: >
   -readability-trailing-comma
 
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*/(include/dsb|src|tests/support)/.*'
+HeaderFilterRegex: '.*/(include/dsb|src|tests/support|third_party/imgui_config)/.*'
 FormatStyle: file
 
 CheckOptions:
