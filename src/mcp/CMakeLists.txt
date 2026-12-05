@@ -9,6 +9,7 @@ dsb_add_library(dsb_mcp
     HEADERS
         "${inc}/content.h"
         "${inc}/json_rpc.h"
+        "${inc}/line_peek.h"
         "${inc}/prompt.h"
         "${inc}/protocol.h"
         "${inc}/resource.h"
@@ -26,6 +27,7 @@ dsb_add_library(dsb_mcp
         lifecycle.h
         line_framing.cpp
         line_framing.h
+        line_peek.cpp
         memory_transport.cpp
         method_table.cpp
         method_table.h

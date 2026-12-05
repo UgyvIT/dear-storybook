@@ -3,6 +3,7 @@ dsb_add_test(dsb_mcp_tests
         dispatcher_test.cpp
         json_rpc_envelope_test.cpp
         json_rpc_test.cpp
+        line_peek_test.cpp
         memory_transport_test.cpp
         prompts_handler_test.cpp
         read_all.h
@@ -20,3 +21,4 @@ dsb_add_test(dsb_mcp_tests
     LABELS
         unit
         mcp)
+
