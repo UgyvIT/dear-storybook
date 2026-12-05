@@ -51,15 +51,6 @@ int OnFieldKey(ImGuiInputTextCallbackData* data) {  // NOLINT(misc-const-correct
   return 0;
 }
 
-void Divider(const Tokens& tokens) {
-  const ImVec2 min = ImGui::GetCursorScreenPos();
-  const float width = ImGui::GetContentRegionAvail().x;
-  ImGui::GetWindowDrawList()->AddLine(ImVec2(min.x, min.y + 0.5F),
-                                      ImVec2(min.x + width, min.y + 0.5F),
-                                      ToU32(tokens.colors->border_subtle));
-  ImGui::Dummy(ImVec2(width, 1.0F));
-}
-
 void Hint(const Tokens& tokens, std::string_view keys, std::string_view action) {
   KeyHint(tokens, keys);
   ImGui::SameLine(0.0F, tokens.Px(kHintGap));
@@ -70,7 +61,7 @@ void Hint(const Tokens& tokens, std::string_view keys, std::string_view action) 
 
 // The keys the palette answers to, along its bottom edge.
 void DrawFooter(const Tokens& tokens) {
-  Divider(tokens);
+  OverlayDivider(tokens);
   const float padding = tokens.Px(kFooterPadding);
   ImGui::SetCursorScreenPos(ImVec2(ImGui::GetCursorScreenPos().x + padding,
                                    ImGui::GetCursorScreenPos().y + (padding * 0.5F)));
@@ -125,7 +116,7 @@ std::optional<std::size_t> CommandPalette::DrawContents(const Tokens& tokens) {
     reveal_selected_ = true;
   }
   Move(step);
-  Divider(tokens);
+  OverlayDivider(tokens);
   const std::optional<std::size_t> clicked = DrawRows(tokens);
   DrawFooter(tokens);
   if (clicked) {

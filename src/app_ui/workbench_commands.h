@@ -3,6 +3,7 @@
 #include "app_context.h"
 #include "commands.h"
 #include "overlays/command_palette.h"
+#include "overlays/shortcut_overlay.h"
 #include "panels/canvas_panel.h"
 #include "panels/sidebar.h"
 
@@ -14,6 +15,7 @@ struct CommandTargets {
   CanvasPanel* canvas = nullptr;
   SidebarPanel* sidebar = nullptr;
   CommandPalette* palette = nullptr;
+  ShortcutOverlay* shortcuts = nullptr;
 };
 
 /// Adds the workbench's actions (zoom, fit, restart, reset the props, ...) to `registry`, so

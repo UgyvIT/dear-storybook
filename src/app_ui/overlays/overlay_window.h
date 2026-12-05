@@ -35,6 +35,9 @@ class OverlayLook {
   StyleScope padding_;
 };
 
+/// A full-width hairline between an overlay's parts, as a layout item.
+void OverlayDivider(const Tokens& tokens);
+
 /// Whether the left button was clicked outside the current window this frame.
 [[nodiscard]] bool ClickedOutsideWindow();
 

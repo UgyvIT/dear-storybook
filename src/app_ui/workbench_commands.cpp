@@ -120,6 +120,12 @@ void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& 
                 .icon = icons::kCommand,
                 .shortcut = shortcut::kCommandPalette,
                 .run = [palette] { palette->Toggle(); }});
+  ShortcutOverlay* shortcuts = targets.shortcuts;
+  registry.Add({.id = "workbench.shortcuts",
+                .title = "Keyboard shortcuts",
+                .icon = icons::kKeyboard,
+                .shortcut = shortcut::kShortcutOverlay,
+                .run = [shortcuts] { shortcuts->Toggle(); }});
   registry.Add({.id = "workbench.toggle-theme",
                 .title = "Switch workbench theme",
                 .icon = icons::kSunMoon,

@@ -29,6 +29,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         overlays/overlay_window.h
         overlays/palette_row.cpp
         overlays/palette_row.h
+        overlays/shortcut_overlay.cpp
+        overlays/shortcut_overlay.h
         palette_model.cpp
         palette_model.h
         panel.cpp
@@ -59,6 +61,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         settings.h
         settings_directory.cpp
         settings_json.cpp
+        shortcut_sheet.cpp
+        shortcut_sheet.h
         shortcuts.cpp
         shortcuts.h
         status_bar.cpp

@@ -21,6 +21,8 @@ dsb_add_test(dsb_app_ui_tests
         panel_test.cpp
         settings_directory_test.cpp
         settings_test.cpp
+        shortcut_overlay_test.cpp
+        shortcut_sheet_test.cpp
         shortcuts_test.cpp
         sidebar_golden_test.cpp
         sidebar_rows_test.cpp

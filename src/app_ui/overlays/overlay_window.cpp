@@ -4,6 +4,8 @@
 #include <cfloat>
 #include <cmath>
 
+#include "theme/color.h"
+
 namespace dsb::app_ui {
 namespace {
 
@@ -26,6 +28,15 @@ OverlayLook::OverlayLook(const Tokens& tokens)
       rounding_(ImGuiStyleVar_PopupRounding, tokens.Px(metrics::kRadiusPanel)),
       border_(ImGuiStyleVar_PopupBorderSize, tokens.Px(1.0F)),
       padding_(ImGuiStyleVar_WindowPadding, ImVec2(0.0F, 0.0F)) {}
+
+void OverlayDivider(const Tokens& tokens) {
+  const ImVec2 min = ImGui::GetCursorScreenPos();
+  const float width = ImGui::GetContentRegionAvail().x;
+  ImGui::GetWindowDrawList()->AddLine(ImVec2(min.x, min.y + 0.5F),
+                                      ImVec2(min.x + width, min.y + 0.5F),
+                                      ToU32(tokens.colors->border_subtle));
+  ImGui::Dummy(ImVec2(width, 1.0F));
+}
 
 bool ClickedOutsideWindow() {
   if (!ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
