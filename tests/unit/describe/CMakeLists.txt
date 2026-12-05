@@ -16,7 +16,10 @@ dsb_add_test(dsb_describe_tests
         reflector_container_test.cpp
         reflector_test.cpp
         saved_story_code_test.cpp
+        saved_story_golden_test.cpp
         schema_test.cpp
         type_traits_test.cpp
     LIBRARIES
-        dsb_describe)
+        dsb_describe
+        # The saved-story golden is compiled as story code, so it registers through dsb_core.
+        dsb_core)
