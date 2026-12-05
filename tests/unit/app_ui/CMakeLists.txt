@@ -31,6 +31,7 @@ dsb_add_test(dsb_app_ui_tests
         tokens_contrast_test.cpp
         ui_harness.cpp
         ui_harness.h
+        workbench_fixture.h
         workbench_ui_test.cpp
     LIBRARIES
         dsb_app_ui_internals

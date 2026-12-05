@@ -1,42 +1,16 @@
-#include "workbench_ui.h"
-
 #include <string>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
 
-#include "dsb/services/workbench_service.h"
-
 #include "settings.h"
-#include "support/fixture_storybook.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
 #include "support/temp_dir.h"
-#include "ui_harness.h"
+#include "workbench_fixture.h"
 
 namespace dsb::app_ui {
 namespace {
-
-using dsb::testing::ScriptedInput;
-using testing::UiHarness;
-
-// The whole workbench over the fixture storybook, in a 1280 x 800 window.
-class WorkbenchUiTest : public ::testing::TestWithParam<ChromeTheme> {
- protected:
-  explicit WorkbenchUiTest(WorkbenchOptions options = {.deterministic = true})
-      : ui_(ChromeTheme::kDark, 1280, 800),
-        service_(stories_.Get(), nullptr, services::ProjectConfig{}),
-        workbench_(service_, std::move(options)),
-        input_(ui_.Fixture(), [this] { workbench_.Frame(); }) {
-    workbench_.Setup(1.0F);
-  }
-
-  UiHarness ui_;
-  dsb::testing::FixtureStorybook stories_;
-  services::WorkbenchService service_;
-  WorkbenchUi workbench_;
-  ScriptedInput input_;
-};
 
 TEST_F(WorkbenchUiTest, OpensTheFirstStoryAtStart) {
   input_.Frames(3);
@@ -137,7 +111,7 @@ class WorkbenchUiSettingsTest : public ::testing::Test {
     workbench.Shutdown();
   }
 
-  UiHarness ui_;
+  testing::UiHarness ui_;
   dsb::testing::FixtureStorybook stories_;
   services::WorkbenchService service_;
   dsb::testing::TempDir settings_;
