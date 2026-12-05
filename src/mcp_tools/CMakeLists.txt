@@ -7,6 +7,7 @@ dsb_add_library(dsb_mcp_tools
     SOURCES
         image_content.cpp
         image_content.h
+        instructions.cpp
         prompt_texts.cpp
         prompt_texts.h
         prompts.cpp

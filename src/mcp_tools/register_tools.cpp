@@ -20,7 +20,7 @@ std::vector<mcp::Tool> Tools(const services::WorkbenchService& service,
   tools.push_back(GetStoryTool(service));
   tools.push_back(RenderTool(service));
   tools.push_back(RenderMatrixTool(service));
-  tools.push_back(RunTestsTool(service, options.allow_write));
+  tools.push_back(RunTestsTool(service, options));
   tools.push_back(DiffTool(service));
   tools.push_back(GetLogsTool(service));
   if (options.allow_write) {

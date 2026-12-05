@@ -29,6 +29,7 @@ enum class ExitCode : int {
 /// The process around one run of the command line. Tests replace the streams and the
 /// working directory.
 struct CliEnvironment {
+  std::istream* in = &std::cin;         ///< MCP requests, for the mcp command.
   std::ostream* out = &std::cout;       ///< Results: tables, JSON, generated text.
   std::ostream* err = &std::cerr;       ///< Diagnostics, so that results can be piped.
   std::filesystem::path working_dir{};  ///< Relative paths start here; empty: the current one.

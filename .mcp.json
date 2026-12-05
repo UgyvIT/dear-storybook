@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dear-storybook-demo": {
+      "type": "stdio",
+      "command": "build/dev-headless/examples/demo/storybook/demo_storybook",
+      "args": ["mcp"]
+    }
+  }
+}

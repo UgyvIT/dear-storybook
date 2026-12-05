@@ -47,7 +47,7 @@ Expected<void> CheckTitlePart(std::string_view value, std::string_view name,
 
 Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& arguments,
                                                 const services::WorkbenchService& service,
-                                                bool write_allowed) {
+                                                const WorkbenchToolOptions& options) {
   Expected<std::string> name = NonEmpty(arguments, "name");
   Expected<std::string> category = name ? NonEmpty(arguments, "category") : name;
   Expected<std::string> description = category ? NonEmpty(arguments, "description") : category;
@@ -64,7 +64,8 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
                           .category = std::move(category).value(),
                           .name = std::move(name).value(),
                           .description = std::move(description).value(),
-                          .write_allowed = write_allowed};
+                          .write_allowed = options.allow_write,
+                          .program = options.program};
   if (const ComponentEntry* existing = service.Stories().FindComponent(facts.title)) {
     return Unexpected(InvalidArgument(std::format(
         "{} already exists as {}; review it with review_component", facts.title, existing->id)));
@@ -99,11 +100,12 @@ Expected<ReviewFacts> ReviewFactsOf(const mcp::PromptArguments& arguments,
 
 Expected<VisualChangeFacts> VisualChangeFactsOf(const mcp::PromptArguments& arguments,
                                                 const services::WorkbenchService& service,
-                                                bool write_allowed) {
+                                                const WorkbenchToolOptions& options) {
   const auto filter = arguments.find("filter");
   VisualChangeFacts facts{
       .filter = filter == arguments.end() ? std::string() : std::string(Trim(filter->second)),
-      .write_allowed = write_allowed};
+      .write_allowed = options.allow_write,
+      .program = options.program};
   if (service.ListStories({.pattern = facts.filter}).stories.empty()) {
     return Unexpected(Error{.code = ErrorCode::kNotFound,
                             .message = std::format("No story matches '{}'", facts.filter)});
@@ -111,7 +113,8 @@ Expected<VisualChangeFacts> VisualChangeFactsOf(const mcp::PromptArguments& argu
   return facts;
 }
 
-mcp::Prompt NewComponentPrompt(const services::WorkbenchService& service, bool write_allowed) {
+mcp::Prompt NewComponentPrompt(const services::WorkbenchService& service,
+                               const WorkbenchToolOptions& options) {
   return {.name = "new_component",
           .title = "Create a component",
           .description =
@@ -126,10 +129,10 @@ mcp::Prompt NewComponentPrompt(const services::WorkbenchService& service, bool w
                         {.name = "description",
                          .description = "What it is for and how it should behave",
                          .required = true}},
-          .handler = [&service, write_allowed](
+          .handler = [&service, options](
                          const mcp::PromptArguments& arguments) -> Expected<mcp::PromptResult> {
             const Expected<NewComponentFacts> facts =
-                NewComponentFactsOf(arguments, service, write_allowed);
+                NewComponentFactsOf(arguments, service, options);
             if (!facts) {
               return Unexpected(facts.error());
             }
@@ -156,7 +159,8 @@ mcp::Prompt ReviewComponentPrompt(const services::WorkbenchService& service) {
       }};
 }
 
-mcp::Prompt VisualChangePrompt(const services::WorkbenchService& service, bool write_allowed) {
+mcp::Prompt VisualChangePrompt(const services::WorkbenchService& service,
+                               const WorkbenchToolOptions& options) {
   return {.name = "describe_visual_change",
           .title = "Describe a visual change",
           .description =
@@ -165,10 +169,10 @@ mcp::Prompt VisualChangePrompt(const services::WorkbenchService& service, bool w
           .arguments = {{.name = "filter",
                          .description = "Comma-separated globs on story ids and paths; "
                                         "default: every story"}},
-          .handler = [&service, write_allowed](
+          .handler = [&service, options](
                          const mcp::PromptArguments& arguments) -> Expected<mcp::PromptResult> {
             const Expected<VisualChangeFacts> facts =
-                VisualChangeFactsOf(arguments, service, write_allowed);
+                VisualChangeFactsOf(arguments, service, options);
             if (!facts) {
               return Unexpected(facts.error());
             }
@@ -181,9 +185,9 @@ mcp::Prompt VisualChangePrompt(const services::WorkbenchService& service, bool w
 std::vector<mcp::Prompt> WorkbenchPrompts(const services::WorkbenchService& service,
                                           const WorkbenchToolOptions& options) {
   std::vector<mcp::Prompt> prompts;
-  prompts.push_back(NewComponentPrompt(service, options.allow_write));
+  prompts.push_back(NewComponentPrompt(service, options));
   prompts.push_back(ReviewComponentPrompt(service));
-  prompts.push_back(VisualChangePrompt(service, options.allow_write));
+  prompts.push_back(VisualChangePrompt(service, options));
   return prompts;
 }
 

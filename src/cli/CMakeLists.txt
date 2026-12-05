@@ -6,6 +6,8 @@ dsb_add_library(dsb_cli
         "${PROJECT_SOURCE_DIR}/include/dsb/cli/storybook_info.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/main.h"
     SOURCES
+        broken_pipe.cpp
+        broken_pipe.h
         cli.cpp
         cli_output.cpp
         cli_output.h
@@ -13,6 +15,7 @@ dsb_add_library(dsb_cli
         cli_parser.h
         cmd_docs.cpp
         cmd_list.cpp
+        cmd_mcp.cpp
         cmd_schema.cpp
         cmd_shot.cpp
         cmd_test.cpp
@@ -33,6 +36,7 @@ dsb_add_library(dsb_cli
         dsb_core
         dsb_services
     PRIVATE
+        dsb_mcp_tools
         $<BUILD_INTERFACE:CLI11::CLI11>)
 
 # The private headers, for white-box tests.

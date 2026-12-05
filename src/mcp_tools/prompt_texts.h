@@ -17,6 +17,7 @@ struct NewComponentFacts {
   std::vector<std::string> neighbours{};  ///< Ids of the components already in the category.
   std::vector<std::string> categories{};  ///< Every category in use.
   bool write_allowed = false;             ///< accept_baseline is offered.
+  std::string program{};                  ///< The storybook's command.
 };
 
 /// What review_component is written from.
@@ -31,6 +32,7 @@ struct ReviewFacts {
 struct VisualChangeFacts {
   std::string filter{};  ///< Empty: every story.
   bool write_allowed = false;
+  std::string program{};  ///< The storybook's command.
 };
 
 [[nodiscard]] std::string NewComponentText(const NewComponentFacts& facts);

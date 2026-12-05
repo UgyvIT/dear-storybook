@@ -4,6 +4,7 @@ dsb_add_test(dsb_cli_tests
         cli_parse_test.cpp
         cli_run_test.cpp
         cli_shot_test.cpp
+        cli_mcp_command_test.cpp
         cli_test_command_test.cpp
         storybook_info_test.cpp
         terminal_test.cpp

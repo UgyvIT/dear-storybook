@@ -4,6 +4,7 @@
 // service must outlive the tool.
 
 #include "dsb/mcp/tool.h"
+#include "dsb/mcp_tools/workbench_tools.h"
 #include "dsb/services/workbench_service.h"
 
 namespace dsb::mcp_tools {
@@ -13,8 +14,9 @@ namespace dsb::mcp_tools {
 [[nodiscard]] mcp::Tool GetStoryTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool RenderTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool RenderMatrixTool(const services::WorkbenchService& service);
-/// `write_allowed`: accept_baseline is offered, so the description can point to it.
-[[nodiscard]] mcp::Tool RunTestsTool(const services::WorkbenchService& service, bool write_allowed);
+/// The description points to accept_baseline when it is offered, else to the CLI.
+[[nodiscard]] mcp::Tool RunTestsTool(const services::WorkbenchService& service,
+                                     const WorkbenchToolOptions& options);
 [[nodiscard]] mcp::Tool DiffTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool GetLogsTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool AcceptBaselineTool(const services::WorkbenchService& service);

@@ -24,7 +24,7 @@ bool Contains(const std::string& text, std::string_view part) {
 class PromptsTest : public WorkbenchServerTest {
  protected:
   PromptsTest() = default;
-  explicit PromptsTest(WorkbenchToolOptions options) : WorkbenchServerTest(options) {}
+  explicit PromptsTest(const WorkbenchToolOptions& options) : WorkbenchServerTest(options) {}
 
   // The text of the single user message the prompt renders.
   [[nodiscard]] std::string Text(std::string_view prompt, const Json& arguments) {

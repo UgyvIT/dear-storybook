@@ -27,23 +27,27 @@ std::string NeighbourAdvice(const NewComponentFacts& facts) {
   return "It is the storybook's first component.";
 }
 
-std::string_view NewBaselineAdvice(bool write_allowed) {
+std::string NewBaselineAdvice(bool write_allowed, std::string_view program) {
   if (write_allowed) {
     return "New stories have no baselines yet. When the images look right, record them with "
            "accept_baseline for each story and test mode, and say so in your summary.";
   }
-  return "New stories have no baselines yet, so their snapshot tests report missing baselines; "
-         "that is expected. The user records them with `dearstorybook test "
-         "--update-baselines` after reviewing the images.";
+  return std::format(
+      "New stories have no baselines yet, so their snapshot tests report missing baselines; that "
+      "is expected. The user records them with `{} test --update-baselines` after reviewing the "
+      "images.",
+      program);
 }
 
-std::string_view ChangedBaselineAdvice(bool write_allowed) {
+std::string ChangedBaselineAdvice(bool write_allowed, std::string_view program) {
   if (write_allowed) {
     return "Accept a baseline with accept_baseline only after the user confirms that its change "
            "is intended.";
   }
-  return "Do not try to change the baselines; the user accepts intended changes with "
-         "`dearstorybook test --update-baselines`.";
+  return std::format(
+      "Do not try to change the baselines; the user accepts intended changes with `{} test "
+      "--update-baselines`.",
+      program);
 }
 
 }  // namespace
@@ -66,7 +70,7 @@ What it is for: {1}
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
 )",
       facts.title, facts.description, NeighbourAdvice(facts), type,
-      NewBaselineAdvice(facts.write_allowed));
+      NewBaselineAdvice(facts.write_allowed, facts.program));
 }
 
 std::string ReviewComponentText(const ReviewFacts& facts) {
@@ -109,7 +113,7 @@ std::string VisualChangeText(const VisualChangeFacts& facts) {
 
 Cases with a missing baseline are new stories, not changes: list them separately. {2}
 )",
-      scope, arguments.dump(), ChangedBaselineAdvice(facts.write_allowed));
+      scope, arguments.dump(), ChangedBaselineAdvice(facts.write_allowed, facts.program));
 }
 
 }  // namespace dsb::mcp_tools

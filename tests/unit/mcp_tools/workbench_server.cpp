@@ -22,7 +22,7 @@ services::ProjectConfig TestProject(const std::filesystem::path& root) {
   return config;
 }
 
-WorkbenchServerTest::WorkbenchServerTest(WorkbenchToolOptions options)
+WorkbenchServerTest::WorkbenchServerTest(const WorkbenchToolOptions& options)
     : stories_(StoryFile()),  // temp_ comes first, so StoryFile() can be asked here
       service_(std::make_unique<services::WorkbenchService>(stories_.Get(), nullptr,
                                                             TestProject(temp_.Path()))),

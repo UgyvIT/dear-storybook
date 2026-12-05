@@ -29,7 +29,7 @@ namespace dsb::mcp_tools::testing {
 
 class WorkbenchServerTest : public ::testing::Test {
  protected:
-  explicit WorkbenchServerTest(WorkbenchToolOptions options = {});
+  explicit WorkbenchServerTest(const WorkbenchToolOptions& options = {});
 
   /// The tools/list result's tools.
   [[nodiscard]] Json ListedTools();

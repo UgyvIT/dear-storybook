@@ -77,7 +77,15 @@ struct TestCommand {
   bool operator==(const TestCommand&) const = default;
 };
 
-using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand>;
+/// `mcp [--allow-write]`
+struct McpCommand {
+  bool allow_write = false;  ///< Offer the tools that write files.
+
+  bool operator==(const McpCommand&) const = default;
+};
+
+using Command =
+    std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand, TestCommand, McpCommand>;
 
 /// A parsed command line.
 struct CommandLine {

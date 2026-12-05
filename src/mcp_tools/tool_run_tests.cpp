@@ -116,22 +116,26 @@ Json Summary(const snapshot::TestRunResult& result, bool include_passed) {
   return json;
 }
 
-std::string Description(bool write_allowed) {
+std::string Description(const WorkbenchToolOptions& options) {
+  const std::string accepting =
+      options.allow_write
+          ? std::string("accept an intended change with accept_baseline.")
+          : std::format("the user accepts intended changes with `{} test --update-baselines`.",
+                        options.program);
   return std::format(
       "Runs the smoke tests (the story draws without errors or warnings) and the snapshot tests "
       "(the image matches its baseline) over the stories and modes. Returns the counts and the "
       "failing cases, with pictures of the first failures. Never writes baselines: {}",
-      write_allowed ? "accept an intended change with accept_baseline."
-                    : "the user accepts intended changes with `dearstorybook test "
-                      "--update-baselines`.");
+      accepting);
 }
 
 }  // namespace
 
-mcp::Tool RunTestsTool(const services::WorkbenchService& service, bool write_allowed) {
+mcp::Tool RunTestsTool(const services::WorkbenchService& service,
+                       const WorkbenchToolOptions& options) {
   return {.name = "run_tests",
           .title = "Run the tests",
-          .description = Description(write_allowed),
+          .description = Description(options),
           .input_schema = schemas::RunTestsInput(),
           .output_schema = schemas::RunTestsOutput(),
           .annotations = {.read_only = true, .idempotent = true},

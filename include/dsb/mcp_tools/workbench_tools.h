@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "dsb/base/expected.h"
 #include "dsb/mcp/server.h"
 #include "dsb/services/workbench_service.h"
@@ -11,7 +13,13 @@ struct WorkbenchToolOptions {
   /// Offer the tools that write files (accepting baselines, saving stories). Without it they
   /// are not listed at all, so a model is never tempted to call them.
   bool allow_write = false;
+  /// The storybook's command, e.g. "demo_storybook", for texts that tell the user what to run.
+  std::string program = "dearstorybook";
 };
+
+/// What initialize tells the model about the server: what it is for, where to start, and
+/// whether it may write files.
+[[nodiscard]] std::string WorkbenchInstructions(const WorkbenchToolOptions& options);
 
 /// Registers the storybook's tools, prompts and resources on `server`. Every tool calls the
 /// same WorkbenchService method the CLI and the GUI call, so all three see a story
