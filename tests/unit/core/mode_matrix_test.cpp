@@ -1,0 +1,110 @@
+#include "dsb/core/mode_matrix.h"
+
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "dsb/core/mode_parser.h"
+
+namespace dsb {
+namespace {
+
+std::vector<std::string> Ids(const std::vector<std::string>& expressions,
+                             const ModeAxisLists& lists = {}, const ModeSpace& space = {}) {
+  Expected<std::vector<Mode>> modes = ExpandModeMatrix(expressions, space, lists);
+  EXPECT_TRUE(modes) << (modes ? "" : modes.error().ToString());
+  std::vector<std::string> ids;
+  for (const Mode& mode : modes ? *modes : std::vector<Mode>{}) {
+    ids.push_back(ModeId(mode));
+  }
+  return ids;
+}
+
+using Strings = std::vector<std::string>;
+
+TEST(ExpandModeMatrix, ReproducesTheSpecCliExample) {
+  // dearstorybook test --modes dark,light --scale 100,150
+  ModeAxisLists lists;
+  lists.scales = "100,150";
+  EXPECT_EQ(Ids({"dark,light"}, lists), (Strings{"dark-normal-100", "dark-normal-150",
+                                                 "light-normal-100", "light-normal-150"}));
+}
+
+TEST(ExpandModeMatrix, KeepsAOneValuePerAxisExpressionAsOneMode) {
+  EXPECT_EQ(Ids({"light,compact,125"}), (Strings{"light-compact-125"}));
+}
+
+TEST(ExpandModeMatrix, TakesTheCartesianProductInCanonicalAxisOrder) {
+  EXPECT_EQ(Ids({"150,100,compact,spacious"}), (Strings{"dark-compact-150", "dark-compact-100",
+                                                        "dark-spacious-150", "dark-spacious-100"}));
+}
+
+TEST(ExpandModeMatrix, UnitesExpressionsWithoutDuplicates) {
+  EXPECT_EQ(Ids({"dark;light", "dark,150"}),
+            (Strings{"dark-normal-100", "light-normal-100", "dark-normal-150"}));
+}
+
+TEST(ExpandModeMatrix, IgnoresRepeatedAlternatives) {
+  EXPECT_EQ(Ids({"dark,Dark,dark"}), (Strings{"dark-normal-100"}));
+}
+
+TEST(ExpandModeMatrix, AddsAxisListsToEveryExpression) {
+  ModeAxisLists lists;
+  lists.viewports = "phone";
+  EXPECT_EQ(Ids({"dark", "light"}, lists),
+            (Strings{"dark-normal-100-v.phone", "light-normal-100-v.phone"}));
+}
+
+TEST(ExpandModeMatrix, UsesTheAxisListsAloneWhenNoExpressionIsGiven) {
+  ModeAxisLists lists;
+  lists.themes = "dark,light";
+  lists.densities = "compact";
+  EXPECT_EQ(Ids({}, lists), (Strings{"dark-compact-100", "light-compact-100"}));
+}
+
+TEST(ExpandModeMatrix, YieldsTheBaseForNothing) {
+  Mode base;
+  base.theme = "light";
+  const Expected<std::vector<Mode>> modes = ExpandModeMatrix({}, ModeSpace{}, {}, base);
+  ASSERT_TRUE(modes);
+  ASSERT_EQ(modes->size(), 1U);
+  EXPECT_EQ(modes->front(), base);
+}
+
+TEST(ExpandModeMatrix, ReadsAxisListsWithTheirAxisForced) {
+  ModeAxisLists lists;
+  lists.viewports = "100";
+  const Expected<std::vector<Mode>> modes = ExpandModeMatrix({}, ModeSpace{}, lists);
+  ASSERT_FALSE(modes);
+  EXPECT_NE(modes.error().message.find("'100' is not a viewport"), std::string::npos);
+}
+
+TEST(ExpandModeMatrix, ReportsUnknownTokens) {
+  const std::vector<std::string> expressions{"dark,drak"};
+  const Expected<std::vector<Mode>> modes = ExpandModeMatrix(expressions, ModeSpace{});
+  ASSERT_FALSE(modes);
+  EXPECT_EQ(modes.error().context, "drak");
+}
+
+TEST(ExpandModeMatrix, ValidatesTheExpandedModes) {
+  const std::vector<std::string> expressions{"dark,10"};
+  EXPECT_FALSE(ExpandModeMatrix(expressions, ModeSpace{}));
+}
+
+TEST(ExpandModeMatrix, RefusesMatricesThatAreTooLarge) {
+  ModeSpace space;
+  ModeAxisLists lists;
+  std::string scales;
+  for (int scale = 100; scale < 400; scale += 1) {
+    scales += std::to_string(scale) + ",";
+  }
+  lists.scales = scales;
+  const std::vector<std::string> expressions{"dark,light"};
+  const Expected<std::vector<Mode>> modes = ExpandModeMatrix(expressions, space, lists);
+  ASSERT_FALSE(modes);
+  EXPECT_NE(modes.error().message.find("more than 256 modes"), std::string::npos);
+}
+
+}  // namespace
+}  // namespace dsb
