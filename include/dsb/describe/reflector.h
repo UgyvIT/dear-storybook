@@ -14,13 +14,6 @@
 
 namespace dsb::describe {
 
-class Reflector;
-
-/// A props type (or nested struct) with a Describe(T&, V&) function found by argument-dependent
-/// lookup. The component library writes it without depending on DearStorybook.
-template <class T>
-concept HasDescribe = requires(T& value, Reflector& visitor) { Describe(value, visitor); };
-
 /// The one templated visitor: a Describe function run with a Reflector produces a FieldTree
 /// whose fields point into the props instance. Everything else (controls, JSON, schema,
 /// snippets, docs) is plain runtime code over that tree.
@@ -61,6 +54,9 @@ Field Reflector::MakeFieldAt(std::string_view name, std::string path, T& member)
   field.ops = &OpsFor<T>();
   if constexpr (Enumeration<T>) {
     field.enum_info = &EnumInfoOf<T>();
+  } else if constexpr (FieldKindOf<T>() == FieldKind::kGroup) {
+    Reflector nested(field.children, field.path);
+    Describe(member, nested);
   }
   return field;
 }

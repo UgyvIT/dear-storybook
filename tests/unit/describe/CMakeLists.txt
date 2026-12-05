@@ -4,6 +4,7 @@ dsb_add_test(dsb_describe_tests
         enum_traits_test.cpp
         field_builder_test.cpp
         field_test.cpp
+        reflector_composite_test.cpp
         reflector_test.cpp
     LIBRARIES
         dsb_describe)

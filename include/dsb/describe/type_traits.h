@@ -39,6 +39,29 @@ template <class T>
 concept StringLike = std::same_as<T, std::string> || std::same_as<T, std::string_view>
                      || std::same_as<T, const char*>;
 
+/// Four float members x, y, z, w: ImVec4 and look-alikes, presented as an RGBA colour.
+template <class T>
+concept Vec4Like = requires {
+  requires std::same_as<decltype(T::x), float>;
+  requires std::same_as<decltype(T::y), float>;
+  requires std::same_as<decltype(T::z), float>;
+  requires std::same_as<decltype(T::w), float>;
+};
+
+/// Two float members x, y (and no z): ImVec2 and look-alikes.
+template <class T>
+concept Vec2Like = requires {
+  requires std::same_as<decltype(T::x), float>;
+  requires std::same_as<decltype(T::y), float>;
+} && !requires { T::z; };
+
+class Reflector;
+
+/// A struct with a Describe(T&, V&) function found by argument-dependent lookup: props types
+/// and nested groups. The component library writes it without depending on DearStorybook.
+template <class T>
+concept HasDescribe = requires(T& value, Reflector& visitor) { Describe(value, visitor); };
+
 /// The spelling used in documentation tables for a field type.
 template <class T>
 [[nodiscard]] constexpr std::string_view CppTypeName() noexcept {
@@ -48,7 +71,7 @@ template <class T>
     return "std::string_view";
   } else if constexpr (std::same_as<T, const char*>) {
     return "const char*";
-  } else if constexpr (Enumeration<T>) {
+  } else if constexpr (Enumeration<T> || HasDescribe<T> || Vec4Like<T> || Vec2Like<T>) {
     return UnqualifiedName(TypeName<T>());
   } else {
     return TypeName<T>();

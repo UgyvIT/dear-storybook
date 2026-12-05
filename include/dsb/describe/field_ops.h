@@ -1,15 +1,20 @@
 #pragma once
 
+#include "dsb/describe/detail/composite_ops.h"
 #include "dsb/describe/detail/scalar_ops.h"
 #include "dsb/describe/field.h"
 #include "dsb/describe/type_traits.h"
 
 namespace dsb::describe {
 
-/// True for every C++ type the reflector can describe.
+/// Types held in a single editable value.
 template <class T>
 concept ReflectableScalar = Boolean<T> || SignedInteger<T> || UnsignedInteger<T> || Floating<T>
-                            || Enumeration<T> || StringLike<T>;
+                            || Enumeration<T> || StringLike<T> || Vec4Like<T> || Vec2Like<T>;
+
+/// True for every C++ type the reflector can describe.
+template <class T>
+concept Reflectable = ReflectableScalar<T> || HasDescribe<T>;
 
 /// The FieldKind a C++ member type maps to.
 template <class T>
@@ -26,10 +31,17 @@ template <class T>
     return FieldKind::kEnum;
   } else if constexpr (StringLike<T>) {
     return FieldKind::kString;
+  } else if constexpr (Vec4Like<T>) {
+    return FieldKind::kColor;
+  } else if constexpr (Vec2Like<T>) {
+    return FieldKind::kVec2;
+  } else if constexpr (HasDescribe<T>) {
+    return FieldKind::kGroup;
   } else {
-    static_assert(ReflectableScalar<T>,
+    static_assert(Reflectable<T>,
                   "DearStorybook cannot describe this member type. Supported: bool, integers, "
-                  "floating point, enums, std::string, std::string_view, const char*.");
+                  "floating point, enums, std::string, std::string_view, const char*, colours "
+                  "(x, y, z, w floats), 2D vectors (x, y floats) and structs with Describe().");
     return FieldKind::kBool;
   }
 }
@@ -37,11 +49,25 @@ template <class T>
 /// The type-erased operations for T, one static instance per type.
 template <class T>
 [[nodiscard]] const FieldOps& OpsFor() noexcept {
-  static constexpr FieldOps kOps{
-      .get = &detail::GetScalar<T>,
-      .set = &detail::SetScalar<T>,
-  };
-  return kOps;
+  if constexpr (FieldKindOf<T>() == FieldKind::kGroup) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetNothing,
+        .set = &detail::SetNotScalar,
+    };
+    return kOps;
+  } else if constexpr (Vec4Like<T> || Vec2Like<T>) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetVector<T>,
+        .set = &detail::SetVector<T>,
+    };
+    return kOps;
+  } else {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetScalar<T>,
+        .set = &detail::SetScalar<T>,
+    };
+    return kOps;
+  }
 }
 
 }  // namespace dsb::describe

@@ -5,6 +5,7 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/describe")
 dsb_add_library(dsb_describe
     HEADERS
         "${inc}/arg_buffers.h"
+        "${inc}/detail/composite_ops.h"
         "${inc}/detail/scalar_ops.h"
         "${inc}/enum_traits.h"
         "${inc}/field.h"

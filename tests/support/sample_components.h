@@ -38,5 +38,45 @@ void Describe(BadgeProps& p, V& v) {
   v.field("tooltip", p.tooltip).options({"Status of the order", "Waiting"});
 }
 
+/// An ImVec4 look-alike (RGBA colour) and an ImVec2 look-alike, without depending on ImGui.
+struct Color {
+  float x = 0.0F;
+  float y = 0.0F;
+  float z = 0.0F;
+  float w = 1.0F;
+};
+struct Size2 {
+  float x = 0.0F;
+  float y = 0.0F;
+};
+
+/// A nested struct with its own Describe: reflected as a group.
+struct CardFooter {
+  std::string_view primaryLabel = "Save";
+  std::string_view secondaryLabel = "Cancel";
+};
+
+template <class V>
+void Describe(CardFooter& f, V& v) {
+  v.field("primaryLabel", f.primaryLabel).doc("Main action.");
+  v.field("secondaryLabel", f.secondaryLabel);
+}
+
+/// Colours, 2D vectors and a nested group.
+struct CardProps {
+  std::string_view title = "Order 1042";
+  Color accent{0.42F, 0.55F, 1.0F, 1.0F};
+  Size2 padding{12.0F, 8.0F};
+  CardFooter footer;
+};
+
+template <class V>
+void Describe(CardProps& p, V& v) {
+  v.field("title", p.title);
+  v.field("accent", p.accent).doc("Highlight colour.");
+  v.field("padding", p.padding).range(0, 32).unit("px");
+  v.field("footer", p.footer).doc("Action buttons.");
+}
+
 }  // namespace sample
 // NOLINTEND(readability-identifier-naming,misc-non-private-member-variables-in-classes)
