@@ -10,6 +10,7 @@
 #include "dsb/version.h"
 
 #include "command_set.h"
+#include "gui_launcher.h"
 
 namespace dsb::cli {
 namespace {
@@ -32,7 +33,11 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   app.description("A component workbench for Dear ImGui: browse, render and test stories.");
   app.set_version_flag("--version", std::format("{} {}", program_name, kVersion));
   app.fallthrough();  // global options are accepted after the command too
-  app.require_subcommand(1);
+  // A build with the window opens it when no command is given; a headless build asks for one.
+  app.require_subcommand(HasWindow() ? 0 : 1, 1);
+  if (HasWindow()) {
+    app.footer("Without a command, the workbench window opens (the gui command).");
+  }
   AddGlobalOptions(app, line.global);
   AddListCommand(app, line);
   AddSchemaCommand(app, line);
@@ -65,6 +70,9 @@ ParseOutcome ParseCommandLine(std::span<const std::string> args, std::string_vie
             .exit_code = code == 0 ? ToInt(ExitCode::kSuccess) : ToInt(ExitCode::kUsage),
             .out = out.str(),
             .err = err.str()};
+  }
+  if (app.get_subcommands().empty()) {
+    line.command = GuiCommand{};
   }
   return {.command_line = std::move(line), .exit_code = 0, .out = {}, .err = {}};
 }

@@ -7,6 +7,7 @@
 #include "dsb/cli/cli.h"
 
 #include "cli_parser.h"
+#include "gui_launcher.h"
 
 namespace dsb::cli {
 namespace {
@@ -198,6 +199,18 @@ TEST(CliParse, AcceptsGlobalOptionsAfterTheTestCommand) {
   EXPECT_EQ(std::get<TestCommand>(line.command).kinds, (std::vector<std::string>{"smoke"}));
 }
 
+TEST(CliParse, OpensTheWorkbenchWithoutACommandWhereTheBuildHasAWindow) {
+  const ParseOutcome outcome = Parse({"--config", "project.json"});
+  if (!HasWindow()) {
+    EXPECT_FALSE(outcome.command_line.has_value());
+    EXPECT_EQ(outcome.exit_code, ToInt(ExitCode::kUsage));
+    return;
+  }
+  ASSERT_TRUE(outcome.command_line.has_value()) << outcome.err;
+  EXPECT_EQ(outcome.command_line->command, Command(GuiCommand{}));
+  EXPECT_EQ(outcome.command_line->global.config, "project.json");
+}
+
 class CliUsageError : public ::testing::TestWithParam<std::vector<std::string>> {};
 
 TEST_P(CliUsageError, ExitsWithTheUsageCode) {
@@ -209,8 +222,7 @@ TEST_P(CliUsageError, ExitsWithTheUsageCode) {
 
 INSTANTIATE_TEST_SUITE_P(
     CliParse, CliUsageError,
-    ::testing::Values(std::vector<std::string>{},                               // no command
-                      std::vector<std::string>{"lsit"},                         // unknown command
+    ::testing::Values(std::vector<std::string>{"lsit"},                         // unknown command
                       std::vector<std::string>{"list", "--colour"},             // unknown option
                       std::vector<std::string>{"schema"},                       // missing id
                       std::vector<std::string>{"list", "--filter"},             // missing value
