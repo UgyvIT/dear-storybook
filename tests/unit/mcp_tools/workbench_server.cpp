@@ -1,0 +1,70 @@
+#include "workbench_server.h"
+
+#include <string>
+#include <utility>
+
+#include "support/json_schema_check.h"
+#include "support/mcp_client.h"
+
+namespace dsb::mcp_tools::testing {
+
+services::ProjectConfig TestProject(const std::filesystem::path& root) {
+  services::ProjectConfig config;
+  config.root = root;
+  config.snapshot_dir = root / "snapshots";
+  config.output_dir = root / "out";
+  config.default_modes = {"dark", "light"};
+  return config;
+}
+
+WorkbenchServerTest::WorkbenchServerTest(WorkbenchToolOptions options)
+    : service_(std::make_unique<services::WorkbenchService>(stories_.Get(), nullptr,
+                                                            TestProject(temp_.Path()))),
+      server_(mcp::testing::TestServerInfo()) {
+  const Expected<void> registered = RegisterWorkbench(server_, *service_, options);
+  EXPECT_TRUE(registered) << (registered ? "" : registered.error().ToString());
+}
+
+Json WorkbenchServerTest::ListedTools() {
+  return mcp::testing::Call(server_, "tools/list").at("tools");
+}
+
+Json WorkbenchServerTest::ListedTool(std::string_view name) {
+  for (const Json& tool : ListedTools()) {
+    if (tool.at("name") == name) {
+      return tool;
+    }
+  }
+  return nullptr;
+}
+
+Json WorkbenchServerTest::CallTool(std::string_view name, Json arguments) {
+  return mcp::testing::Call(server_, "tools/call",
+                            {{"name", name}, {"arguments", std::move(arguments)}});
+}
+
+Json WorkbenchServerTest::Structured(std::string_view name, Json arguments) {
+  const Json result = CallTool(name, std::move(arguments));
+  if (result.value("isError", false)) {
+    ADD_FAILURE() << name << " failed: " << result.dump(2);
+    return nullptr;
+  }
+  const Json structured = result.value("structuredContent", Json());
+  EXPECT_TRUE(
+      dsb::testing::MatchesSchema(structured, ListedTool(name).value("outputSchema", Json())))
+      << name;
+  EXPECT_EQ(Json::parse(result.at("content").at(0).at("text").get<std::string>()), structured);
+  return structured;
+}
+
+Json WorkbenchServerTest::ToolErrorOf(std::string_view name, Json arguments) {
+  const Json result = CallTool(name, std::move(arguments));
+  if (!result.value("isError", false)) {
+    ADD_FAILURE() << name << " succeeded: " << result.dump(2);
+    return nullptr;
+  }
+  EXPECT_FALSE(result.contains("structuredContent"));
+  return Json::parse(result.at("content").at(0).at("text").get<std::string>()).at("error");
+}
+
+}  // namespace dsb::mcp_tools::testing

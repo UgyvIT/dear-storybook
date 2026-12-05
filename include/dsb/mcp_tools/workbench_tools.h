@@ -1,0 +1,25 @@
+#pragma once
+
+#include "dsb/base/expected.h"
+#include "dsb/mcp/server.h"
+#include "dsb/services/workbench_service.h"
+
+namespace dsb::mcp_tools {
+
+/// What the workbench offers an MCP client.
+struct WorkbenchToolOptions {
+  /// Offer the tools that write files (accepting baselines, saving stories). Without it they
+  /// are not listed at all, so a model is never tempted to call them.
+  bool allow_write = false;
+};
+
+/// Registers the storybook's tools on `server`. Every tool calls the same WorkbenchService
+/// method the CLI and the GUI call, so all three see a story identically; the tools only read
+/// arguments, call the service and shape the result. `service` must outlive `server`.
+///
+/// Fails when a tool cannot be registered (a programming error, e.g. a duplicate name).
+[[nodiscard]] Expected<void> RegisterWorkbench(mcp::Server& server,
+                                               const services::WorkbenchService& service,
+                                               const WorkbenchToolOptions& options = {});
+
+}  // namespace dsb::mcp_tools

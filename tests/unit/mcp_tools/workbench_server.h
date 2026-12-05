@@ -1,0 +1,55 @@
+#pragma once
+
+// A server with the storybook's tools over the fixture storybook, and helpers that call its
+// tools the way a client does.
+
+#include <memory>
+#include <string_view>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/base/error.h"
+#include "dsb/base/json.h"
+#include "dsb/mcp/server.h"
+#include "dsb/mcp_tools/workbench_tools.h"
+#include "dsb/services/workbench_service.h"
+
+#include "support/fixture_storybook.h"
+#include "support/temp_dir.h"
+
+namespace dsb::mcp_tools::testing {
+
+/// The project of the tests: baselines and output in a temporary directory, the fixture
+/// stories tested in dark and light.
+[[nodiscard]] services::ProjectConfig TestProject(const std::filesystem::path& root);
+
+class WorkbenchServerTest : public ::testing::Test {
+ protected:
+  explicit WorkbenchServerTest(WorkbenchToolOptions options = {});
+
+  /// The tools/list result's tools.
+  [[nodiscard]] Json ListedTools();
+  /// The tools/list entry of `name`; null when it is not listed.
+  [[nodiscard]] Json ListedTool(std::string_view name);
+  /// The raw tools/call result.
+  [[nodiscard]] Json CallTool(std::string_view name, Json arguments = Json::object());
+  /// The structuredContent of a successful call, checked against the tool's outputSchema and
+  /// against the text block that repeats it; the test fails otherwise.
+  [[nodiscard]] Json Structured(std::string_view name, Json arguments = Json::object());
+  /// The error of a call the tool refused; the test fails if it succeeded.
+  [[nodiscard]] Json ToolErrorOf(std::string_view name, Json arguments = Json::object());
+
+  [[nodiscard]] mcp::Server& Server() { return server_; }
+  [[nodiscard]] const std::filesystem::path& ProjectRoot() const { return temp_.Path(); }
+  [[nodiscard]] const services::WorkbenchService& Service() const { return *service_; }
+
+ private:
+  dsb::testing::TempDir temp_;
+  dsb::testing::FixtureStorybook stories_;
+  std::unique_ptr<services::WorkbenchService> service_;
+  mcp::Server server_;
+};
+
+}  // namespace dsb::mcp_tools::testing

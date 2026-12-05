@@ -1,0 +1,15 @@
+#pragma once
+
+// The storybook's tools, one factory per tool. Each captures the service by reference; the
+// service must outlive the tool.
+
+#include "dsb/mcp/tool.h"
+#include "dsb/services/workbench_service.h"
+
+namespace dsb::mcp_tools {
+
+[[nodiscard]] mcp::Tool ListComponentsTool(const services::WorkbenchService& service);
+[[nodiscard]] mcp::Tool ListStoriesTool(const services::WorkbenchService& service);
+[[nodiscard]] mcp::Tool GetStoryTool(const services::WorkbenchService& service);
+
+}  // namespace dsb::mcp_tools

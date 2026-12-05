@@ -1,0 +1,720 @@
+[
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "transcript",
+          "version": "1"
+        }
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "test-server",
+          "title": "Test Server",
+          "version": "1.2.3"
+        },
+        "instructions": "Use the tools.",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    },
+    "receive": null
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list"
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "name": "list_components",
+            "title": "List components",
+            "description": "Lists the storybook's components with their docs and story counts. Start here to find the component to work on.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string",
+                  "description": "Comma-separated globs on ids and title paths, e.g. \"Display/*\" or \"*--default\"; leave out to list everything"
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "components": {
+                  "type": "array",
+                  "description": "Sorted by id",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Component id, e.g. display-status-badge"
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "Category path and name"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "doc": {
+                        "type": "string",
+                        "description": "Markdown"
+                      },
+                      "storyCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "category",
+                      "name",
+                      "doc",
+                      "storyCount"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "components"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          },
+          {
+            "name": "list_stories",
+            "title": "List stories",
+            "description": "Lists the stories: named starting states of the components. Story ids are what render, run_tests and diff take.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string",
+                  "description": "Comma-separated globs on ids and title paths, e.g. \"Display/*\" or \"*--default\"; leave out to list everything"
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "stories": {
+                  "type": "array",
+                  "description": "By component, then in declaration order",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Story id, e.g. display-status-badge--default"
+                      },
+                      "component": {
+                        "type": "string",
+                        "description": "The component's id"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "hasPlay": {
+                        "type": "boolean",
+                        "description": "The story has an interaction script"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "component",
+                      "name",
+                      "hasPlay"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "stories"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          },
+          {
+            "name": "get_story",
+            "title": "Describe a story",
+            "description": "Describes one story: its docs, the JSON Schema of its args (types, ranges, defaults), its initial args, a C++ snippet, sibling stories, test modes, budget and snapshot settings. Read it before rendering with changed args.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string",
+                  "description": "Story id from list_stories"
+                }
+              },
+              "required": [
+                "story"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Story id, e.g. display-status-badge--default"
+                    },
+                    "component": {
+                      "type": "string",
+                      "description": "The component's id"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "hasPlay": {
+                      "type": "boolean",
+                      "description": "The story has an interaction script"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "component",
+                    "name",
+                    "hasPlay"
+                  ],
+                  "additionalProperties": false
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Category, component and story name"
+                },
+                "doc": {
+                  "type": "string",
+                  "description": "The story's Markdown"
+                },
+                "component": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Component id, e.g. display-status-badge"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Category path and name"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "doc": {
+                      "type": "string",
+                      "description": "Markdown"
+                    },
+                    "storyCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "category",
+                    "name",
+                    "doc",
+                    "storyCount"
+                  ],
+                  "additionalProperties": false
+                },
+                "schema": {
+                  "type": "object",
+                  "description": "JSON Schema of the args; its defaults are this story's initial values, which args override partially"
+                },
+                "args": {
+                  "type": "object",
+                  "description": "The story's initial args, every field"
+                },
+                "overrides": {
+                  "description": "The fields the story changes from the props' defaults"
+                },
+                "snippet": {
+                  "type": "string",
+                  "description": "The C++ call that draws the component with these args"
+                },
+                "siblings": {
+                  "type": "array",
+                  "description": "The component's other stories",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Story id, e.g. display-status-badge--default"
+                      },
+                      "component": {
+                        "type": "string",
+                        "description": "The component's id"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "hasPlay": {
+                        "type": "boolean",
+                        "description": "The story has an interaction script"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "component",
+                      "name",
+                      "hasPlay"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "modes": {
+                  "type": "array",
+                  "description": "Test modes",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "budget": {
+                  "type": "object",
+                  "description": "The story's performance budget; limits that are not set are left out",
+                  "properties": {
+                    "maxRenderMs": {
+                      "type": "number",
+                      "description": "Render time limit"
+                    },
+                    "maxVertices": {
+                      "type": "integer",
+                      "description": "Vertex limit"
+                    },
+                    "maxDrawCommands": {
+                      "type": "integer",
+                      "description": "Draw command limit"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "snapshot": {
+                  "type": "object",
+                  "description": "The story's snapshot settings over the project's defaults",
+                  "properties": {
+                    "skip": {
+                      "type": "boolean",
+                      "description": "The story is never compared with a baseline"
+                    },
+                    "skipReason": {
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "description": "Per-pixel colour distance, 0 (exact) to 1"
+                    },
+                    "maxDiffRatio": {
+                      "type": "number",
+                      "description": "Share of pixels allowed to differ"
+                    },
+                    "maxDiffPixels": {
+                      "type": "integer",
+                      "description": "Number of pixels allowed to differ"
+                    }
+                  },
+                  "required": [
+                    "skip"
+                  ],
+                  "additionalProperties": false
+                },
+                "hasCustomRender": {
+                  "type": "boolean",
+                  "description": "The story replaces the component's render"
+                }
+              },
+              "required": [
+                "story",
+                "path",
+                "doc",
+                "component",
+                "schema",
+                "args",
+                "overrides",
+                "snippet",
+                "siblings",
+                "modes",
+                "budget",
+                "snapshot",
+                "hasCustomRender"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          }
+        ],
+        "resultType": "complete",
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "list_components",
+        "arguments": {}
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "<structuredContent, serialized>"
+          }
+        ],
+        "structuredContent": {
+          "components": [
+            {
+              "id": "display-status-badge",
+              "title": "Display/Status badge",
+              "category": "Display",
+              "name": "Status badge",
+              "doc": "Shows the state of an order.",
+              "storyCount": 3
+            },
+            {
+              "id": "layout-card",
+              "title": "Layout/Card",
+              "category": "Layout",
+              "name": "Card",
+              "doc": "A framed group.",
+              "storyCount": 1
+            }
+          ]
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "list_stories",
+        "arguments": {
+          "filter": "layout-*"
+        }
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "<structuredContent, serialized>"
+          }
+        ],
+        "structuredContent": {
+          "stories": [
+            {
+              "id": "layout-card--default",
+              "component": "layout-card",
+              "name": "Default",
+              "hasPlay": false
+            }
+          ]
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "get_story",
+        "arguments": {
+          "story": "layout-card--default"
+        }
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "<structuredContent, serialized>"
+          }
+        ],
+        "structuredContent": {
+          "story": {
+            "id": "layout-card--default",
+            "component": "layout-card",
+            "name": "Default",
+            "hasPlay": false
+          },
+          "path": "Layout/Card/Default",
+          "doc": "",
+          "component": {
+            "id": "layout-card",
+            "title": "Layout/Card",
+            "category": "Layout",
+            "name": "Card",
+            "doc": "A framed group.",
+            "storyCount": 1
+          },
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Layout/Card/Default",
+            "description": "A framed group.",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "default": "Order 1042",
+                "x-dsb-cppType": "std::string_view",
+                "x-dsb-control": "text"
+              },
+              "accent": {
+                "description": "Highlight colour.",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 4
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                  }
+                ],
+                "default": [
+                  0.42,
+                  0.55,
+                  1.0,
+                  1.0
+                ],
+                "x-dsb-cppType": "Color",
+                "x-dsb-control": "color"
+              },
+              "padding": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 32.0
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "default": [
+                  12.0,
+                  8.0
+                ],
+                "x-dsb-cppType": "Size2",
+                "x-dsb-control": "vec2",
+                "x-dsb-unit": "px"
+              },
+              "footer": {
+                "description": "Action buttons.",
+                "type": "object",
+                "properties": {
+                  "primaryLabel": {
+                    "description": "Main action.",
+                    "type": "string",
+                    "default": "Save",
+                    "x-dsb-cppType": "std::string_view",
+                    "x-dsb-control": "text"
+                  },
+                  "secondaryLabel": {
+                    "type": "string",
+                    "default": "Cancel",
+                    "x-dsb-cppType": "std::string_view",
+                    "x-dsb-control": "text"
+                  }
+                },
+                "additionalProperties": false,
+                "default": {
+                  "primaryLabel": "Save",
+                  "secondaryLabel": "Cancel"
+                },
+                "x-dsb-cppType": "CardFooter",
+                "x-dsb-control": "group"
+              }
+            },
+            "additionalProperties": false,
+            "x-dsb-cppType": "sample::CardProps"
+          },
+          "args": {
+            "title": "Order 1042",
+            "accent": [
+              0.42,
+              0.55,
+              1.0,
+              1.0
+            ],
+            "padding": [
+              12.0,
+              8.0
+            ],
+            "footer": {
+              "primaryLabel": "Save",
+              "secondaryLabel": "Cancel"
+            }
+          },
+          "overrides": {},
+          "snippet": "Card(\"##id\", {});\n",
+          "siblings": [],
+          "modes": [
+            "dark",
+            "light"
+          ],
+          "budget": {},
+          "snapshot": {
+            "skip": false
+          },
+          "hasCustomRender": false
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  },
+  {
+    "send": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "get_story",
+        "arguments": {
+          "story": "layout-crad--default"
+        }
+      }
+    },
+    "receive": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":{\"code\":\"not_found\",\"message\":\"Unknown story 'layout-crad--default'; did you mean 'layout-card--default'?\",\"context\":\"layout-crad--default\"}}"
+          }
+        ],
+        "isError": true,
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "test-server",
+            "title": "Test Server",
+            "version": "1.2.3"
+          }
+        }
+      }
+    }
+  }
+]
+

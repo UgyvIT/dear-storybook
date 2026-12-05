@@ -1,0 +1,14 @@
+dsb_add_test(dsb_mcp_tools_tests
+    SOURCES
+        discovery_tools_test.cpp
+        schema_builder_test.cpp
+        transcript_test.cpp
+        workbench_server.cpp
+        workbench_server.h
+    LIBRARIES
+        dsb_mcp_tools_internals
+        dsb_test_mcp_client
+        dsb_test_storybook
+    LABELS
+        unit
+        mcp)
