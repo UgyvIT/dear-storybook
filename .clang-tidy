@@ -39,7 +39,8 @@ Checks: >
   -readability-magic-numbers,
   -readability-uppercase-literal-suffix,
   -readability-redundant-member-init,
-  -readability-math-missing-parentheses
+  -readability-math-missing-parentheses,
+  -readability-trailing-comma
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '.*/(include/dsb|src|tests/support)/.*'

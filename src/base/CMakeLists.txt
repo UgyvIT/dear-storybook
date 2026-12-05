@@ -6,11 +6,15 @@ dsb_add_library(dsb_base
         "${inc}/error.h"
         "${inc}/expected.h"
         "${inc}/glob.h"
+        "${inc}/slug.h"
         "${inc}/strings.h"
         "${inc}/utf8.h"
     SOURCES
         error.cpp
         expected.cpp
         glob.cpp
+        slug.cpp
         strings.cpp
+        transliteration.cpp
+        transliteration.h
         utf8.cpp)
