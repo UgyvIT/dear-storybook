@@ -16,8 +16,8 @@ namespace {
 
 void AddGlobalOptions(CLI::App& app, GlobalOptions& global) {
   app.add_option("--config", global.config,
-                 "Project config (default: dearstorybook.json, "
-                 "searched upwards from the working directory)")
+                 "Project config (default: the storybook's own, if it was built with one; "
+                 "else dearstorybook.json, searched upwards from the working directory)")
       ->type_name("FILE");
   app.add_option("--snapshots", global.snapshots, "Baseline directory, overriding the config")
       ->type_name("DIR");
