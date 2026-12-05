@@ -4,3 +4,4 @@
 
 #include "dsb/services/dto_discovery.h"  // IWYU pragma: export
 #include "dsb/services/dto_render.h"     // IWYU pragma: export
+#include "dsb/services/dto_test.h"       // IWYU pragma: export

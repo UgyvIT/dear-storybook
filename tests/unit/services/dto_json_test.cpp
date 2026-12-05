@@ -116,6 +116,51 @@ TEST(DtoJson, WritesMatrixCellsWithMetricsOrAnError) {
   EXPECT_EQ(json.at("sheet"), Json::parse(R"({"width": 10, "height": 6})"));
 }
 
+TEST(DtoJson, WritesATestRunWithItsCounts) {
+  snapshot::TestRunResult run;
+  run.Add({.story_id = "layout-card--default",
+           .story_path = "Layout/Card/Default",
+           .mode_id = "dark-normal-100",
+           .mode = "dark,normal,100",
+           .kind = snapshot::TestKind::kSnapshot,
+           .status = snapshot::TestStatus::kFailed,
+           .message = "100 pixels differ",
+           .diff = {.diff_pixels = 100, .total_pixels = 4000, .diff_ratio = 0.025},
+           .baseline_path = "/b/dark-normal-100.png",
+           .actual_path = "/o/dark-normal-100.actual.png"});
+  const Json json = run;
+  EXPECT_EQ(json.at("succeeded"), false);
+  EXPECT_EQ(json.at("total"), 1);
+  EXPECT_EQ(json.at("failed"), 1);
+  const Json& test = json.at("cases").at(0);
+  EXPECT_EQ(test.at("kind"), "snapshot");
+  EXPECT_EQ(test.at("status"), "failed");
+  EXPECT_EQ(test.at("diff").at("diffPixels"), 100);
+  EXPECT_EQ(test.at("actualPath"), "/o/dark-normal-100.actual.png");
+  EXPECT_FALSE(test.contains("diffPath"));  // empty paths are left out
+}
+
+TEST(DtoJson, LeavesTheDiffOutOfSmokeCases) {
+  const Json json = snapshot::TestCaseResult{.kind = snapshot::TestKind::kSmoke};
+  EXPECT_FALSE(json.contains("diff"));
+  EXPECT_EQ(json.at("status"), "passed");
+}
+
+TEST(DtoJson, WritesADiffReport) {
+  const DiffReport report{.story = "layout-card--default",
+                          .mode = "dark,normal,100",
+                          .mode_id = "dark-normal-100",
+                          .baseline_path = "/b/x.png",
+                          .options = {.threshold = 0.2},
+                          .diff = {.identical = true, .passed = true, .total_pixels = 6},
+                          .triptych = Image(30, 12)};
+  const Json json = report;
+  EXPECT_EQ(json.at("options").at("threshold"), 0.2);
+  EXPECT_EQ(json.at("diff").at("identical"), true);
+  EXPECT_EQ(json.at("diff").at("diffBounds").at("width"), 0);
+  EXPECT_EQ(json.at("triptych"), Json::parse(R"({"width": 30, "height": 12})"));
+}
+
 TEST(DtoJson, ReadsAListFilter) {
   const Expected<ListFilter> filter = ListFilterFromJson(Json::parse(R"({"filter": "Display/*"})"));
   ASSERT_TRUE(filter) << filter.error().ToString();

@@ -6,11 +6,13 @@
 #include "dsb/services/conventions.h"
 #include "dsb/services/docs_markdown.h"
 
+#include "diff_service.h"
 #include "list_service.h"
 #include "lookup.h"
 #include "matrix_service.h"
 #include "render_service.h"
 #include "story_info_service.h"
+#include "test_service.h"
 
 namespace dsb::services {
 
@@ -56,6 +58,17 @@ Expected<RenderResult> WorkbenchService::Render(const RenderParams& params) cons
 
 Expected<MatrixResult> WorkbenchService::RenderMatrix(const MatrixParams& params) const {
   return RenderModeMatrix(*registry_, *adapter_, config_.default_modes, params);
+}
+
+Expected<snapshot::TestRunResult> WorkbenchService::RunTests(const TestParams& params,
+                                                             const TestProgress& progress) const {
+  return RunStoryTests({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
+                       params, progress);
+}
+
+Expected<DiffReport> WorkbenchService::Diff(const DiffParams& params) const {
+  return DiffWithBaseline({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
+                          params);
 }
 
 ModeSpace WorkbenchService::Modes() const {

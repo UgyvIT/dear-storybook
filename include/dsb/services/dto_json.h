@@ -9,6 +9,7 @@
 #include "dsb/base/json.h"
 #include "dsb/core/budget.h"
 #include "dsb/core/snapshot_options.h"
+#include "dsb/image/diff.h"
 #include "dsb/services/dto.h"
 
 namespace dsb {
@@ -17,6 +18,9 @@ void to_json(Json& json, const Budget& budget);
 void to_json(Json& json, const SnapshotOptions& options);
 /// {"code": "not_found", "message": ..., "context": ...}; the context only when present.
 void to_json(Json& json, const Error& error);
+/// The counts and the verdict; the diff image travels separately.
+void to_json(Json& json, const DiffResult& diff);
+void to_json(Json& json, const DiffOptions& options);
 
 }  // namespace dsb
 
@@ -27,6 +31,15 @@ void to_json(Json& json, const LogEntry& entry);
 void to_json(Json& json, const ActionRecord& action);
 
 }  // namespace dsb::harness
+
+namespace dsb::snapshot {
+
+/// Paths appear as strings; empty paths and an absent diff are left out.
+void to_json(Json& json, const TestCaseResult& result);
+/// The counts, whether the run succeeded, and every case.
+void to_json(Json& json, const TestRunResult& result);
+
+}  // namespace dsb::snapshot
 
 namespace dsb::services {
 
@@ -40,6 +53,8 @@ void to_json(Json& json, const StoryInfo& info);
 void to_json(Json& json, const RenderResult& result);
 void to_json(Json& json, const MatrixCell& cell);
 void to_json(Json& json, const MatrixResult& result);
+/// The triptych appears as {"width", "height"}, like render images.
+void to_json(Json& json, const DiffReport& report);
 
 /// {"filter": "<globs>"}; both the object and the member are optional.
 [[nodiscard]] Expected<ListFilter> ListFilterFromJson(const Json& json);

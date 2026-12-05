@@ -50,6 +50,14 @@ class WorkbenchService {
   /// Draws a story in every mode of a matrix and composes one captioned contact sheet. A mode
   /// in which the story fails is recorded in its cell rather than failing the call.
   [[nodiscard]] Expected<MatrixResult> RenderMatrix(const MatrixParams& params) const;
+  /// Runs the smoke and snapshot tests against the project's baselines, writing evidence
+  /// images to the output directory. Failing cases are part of the result, not errors; the
+  /// call fails only for invalid params (modes, a filter that matches nothing).
+  [[nodiscard]] Expected<snapshot::TestRunResult> RunTests(const TestParams& params,
+                                                           const TestProgress& progress = {}) const;
+  /// Renders a story as its snapshot test does and compares it with its baseline. Fails for an
+  /// unknown story or mode, a story that fails to draw, and a missing baseline.
+  [[nodiscard]] Expected<DiffReport> Diff(const DiffParams& params) const;
 
   /// The values the host adapter supports on each mode axis.
   [[nodiscard]] ModeSpace Modes() const;
