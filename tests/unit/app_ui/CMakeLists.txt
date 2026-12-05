@@ -43,6 +43,7 @@ dsb_add_test(dsb_app_ui_tests
         ui_harness.cpp
         ui_harness.h
         workbench_fixture.h
+        workbench_screenshot_test.cpp
         workbench_ui_test.cpp
     LIBRARIES
         dsb_app_ui_internals

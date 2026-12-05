@@ -4,6 +4,7 @@
 dsb_add_library(dsb_app_ui DETERMINISTIC
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/workbench.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/workbench_screenshot.h"
     SOURCES
         app_context.h
         app_state.cpp
@@ -126,6 +127,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         workbench_commands.h
         workbench_layout.cpp
         workbench_layout.h
+        workbench_screenshot.cpp
         workbench_toolbar.cpp
         workbench_toolbar.h
         workbench_ui.cpp
