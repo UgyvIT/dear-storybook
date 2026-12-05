@@ -1,6 +1,9 @@
 #include "service_stories.h"
 
 #include <stdexcept>
+#include <string>
+
+#include <imgui.h>
 
 #include "dsb/core/component.h"
 
@@ -9,12 +12,39 @@
 namespace dsb::services::testing {
 namespace {
 
+void DrawBadge(const sample::BadgeProps& props) {
+  const std::string text(props.text);
+  ImGui::TextUnformatted(text.c_str());
+}
+
+// Logs a warning and reports an action every frame, so renders have both to pass on.
+void DrawReportingBadge(const sample::BadgeProps& props, Ctx& ctx) {
+  if (props.maxWidth > 0.0F) {
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + props.maxWidth);
+  }
+  DrawBadge(props);
+  if (props.maxWidth > 0.0F) {
+    ImGui::PopTextWrapPos();
+  }
+  ctx.Log(LogLevel::kWarn, "text wraps");
+  ctx.Action("measured", std::to_string(props.count));
+}
+
+void DrawCard(const sample::CardProps& props, const Ctx& ctx) {
+  if (ctx.CurrentMode().scale_percent == 200) {
+    throw std::runtime_error("cards are not drawn at 200%");
+  }
+  const std::string title(props.title);
+  ImGui::TextUnformatted(title.c_str());
+  ImGui::Button(std::string(props.footer.primaryLabel).c_str());
+}
+
 void RegisterStories() {
   const Component<sample::BadgeProps> badge{
       .title = "Display/Status badge",
       .doc = "Shows the state of an order.",
       .function = "StatusBadge",
-      .render = [](sample::BadgeProps& /*props*/, Ctx& /*ctx*/) {},
+      .render = [](sample::BadgeProps& props, Ctx& /*ctx*/) { DrawBadge(props); },
       .stories = {
           {.name = "Default"},
           {.name = "Warning",
@@ -30,7 +60,7 @@ void RegisterStories() {
                  props.text = "Waiting for the truck from the northern warehouse";
                  props.maxWidth = 120.0F;
                },
-           .render = [](sample::BadgeProps& /*props*/, Ctx& /*ctx*/) {},
+           .render = DrawReportingBadge,
            .play = [](Play& /*play*/) {},
            .modes = {"dark", "light,compact"},
            .budget = {.max_vertices = 2000},
@@ -39,7 +69,7 @@ void RegisterStories() {
   const Component<sample::CardProps> card{
       .title = "Layout/Card",
       .doc = "A framed group.",
-      .render = [](sample::CardProps& /*props*/, Ctx& /*ctx*/) {},
+      .render = [](sample::CardProps& props, Ctx& ctx) { DrawCard(props, ctx); },
   };
 }
 

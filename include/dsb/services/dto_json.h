@@ -15,8 +15,18 @@ namespace dsb {
 
 void to_json(Json& json, const Budget& budget);
 void to_json(Json& json, const SnapshotOptions& options);
+/// {"code": "not_found", "message": ..., "context": ...}; the context only when present.
+void to_json(Json& json, const Error& error);
 
 }  // namespace dsb
+
+namespace dsb::harness {
+
+void to_json(Json& json, const StoryMetrics& metrics);
+void to_json(Json& json, const LogEntry& entry);
+void to_json(Json& json, const ActionRecord& action);
+
+}  // namespace dsb::harness
 
 namespace dsb::services {
 
@@ -25,6 +35,11 @@ void to_json(Json& json, const ListComponentsResult& result);
 void to_json(Json& json, const StorySummary& summary);
 void to_json(Json& json, const ListStoriesResult& result);
 void to_json(Json& json, const StoryInfo& info);
+/// The image appears as {"width", "height"}; its pixels travel separately (a file, an MCP
+/// image block).
+void to_json(Json& json, const RenderResult& result);
+void to_json(Json& json, const MatrixCell& cell);
+void to_json(Json& json, const MatrixResult& result);
 
 /// {"filter": "<globs>"}; both the object and the member are optional.
 [[nodiscard]] Expected<ListFilter> ListFilterFromJson(const Json& json);

@@ -1,5 +1,8 @@
 #include "dsb/services/dto_json.h"
 
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -54,6 +57,63 @@ TEST(DtoJson, WritesStoryInfoInDeclarationOrder) {
                                             "snapshot", "hasCustomRender"}));
   EXPECT_EQ(json.at("story").at("id"), "layout-card--default");
   EXPECT_EQ(json.at("modes"), Json::array({"dark"}));
+}
+
+TEST(DtoJson, WritesAnErrorWithItsContextOnlyWhenPresent) {
+  EXPECT_EQ(
+      Json(Error{.code = ErrorCode::kNotFound, .message = "Unknown story 'x'", .context = "x"})
+          .dump(),
+      R"({"code":"not_found","message":"Unknown story 'x'","context":"x"})");
+  EXPECT_EQ(Json(Error{.code = ErrorCode::kIo, .message = "disk full"}).dump(),
+            R"({"code":"io_error","message":"disk full"})");
+}
+
+TEST(DtoJson, WritesARenderResultWithTheImageSizeOnly) {
+  RenderResult result{.story = "layout-card--default",
+                      .mode = "dark,normal,100",
+                      .image = Image(4, 2),
+                      .metrics = {.vertices = 12, .image_width = 8, .image_height = 4},
+                      .logs = {{.level = LogLevel::kWarn,
+                                .source = harness::LogSource::kStory,
+                                .message = "slow",
+                                .frame = 2}},
+                      .actions = {{.name = "clicked", .payload = "ok", .frame = 1, .time = 0.5}},
+                      .args = {{"title", "A"}}};
+  const Json json = result;
+  EXPECT_EQ(json.at("image"), Json::parse(R"({"width": 4, "height": 2})"));
+  EXPECT_EQ(json.at("metrics").at("vertices"), 12);
+  EXPECT_EQ(json.at("metrics").at("imageWidth"), 8);
+  EXPECT_EQ(json.at("logs").dump(),
+            R"([{"level":"warn","source":"story","message":"slow","frame":2}])");
+  EXPECT_EQ(json.at("actions").dump(),
+            R"([{"name":"clicked","payload":"ok","frame":1,"time":0.5}])");
+  EXPECT_EQ(json.at("args"), Json::parse(R"({"title": "A"})"));
+}
+
+TEST(DtoJson, WritesMetricsInCamelCase) {
+  const Json json = harness::StoryMetrics{};  // items() would dangle on a temporary
+  std::vector<std::string> keys;
+  for (const auto& [key, value] : json.items()) {
+    keys.push_back(key);
+  }
+  EXPECT_EQ(keys, (std::vector<std::string>{"vertices", "indices", "drawCommands", "drawLists",
+                                            "renderTimeUs", "imageWidth", "imageHeight",
+                                            "warningCount", "skippedCallbacks"}));
+}
+
+TEST(DtoJson, WritesMatrixCellsWithMetricsOrAnError) {
+  const MatrixResult result{
+      .story = "layout-card--default",
+      .cells = {{.mode = "dark,normal,100", .metrics = harness::StoryMetrics{}},
+                {.mode = "dark,normal,200",
+                 .error = Error{.code = ErrorCode::kInternal, .message = "boom"}}},
+      .sheet = Image(10, 6)};
+  const Json json = result;
+  EXPECT_TRUE(json.at("cells").at(0).contains("metrics"));
+  EXPECT_FALSE(json.at("cells").at(0).contains("error"));
+  EXPECT_EQ(json.at("cells").at(1).at("error").at("message"), "boom");
+  EXPECT_FALSE(json.at("cells").at(1).contains("metrics"));
+  EXPECT_EQ(json.at("sheet"), Json::parse(R"({"width": 10, "height": 6})"));
 }
 
 TEST(DtoJson, ReadsAListFilter) {

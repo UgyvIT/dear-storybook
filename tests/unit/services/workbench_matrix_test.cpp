@@ -1,0 +1,117 @@
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/services/workbench_service.h"
+
+#include "service_stories.h"
+
+namespace dsb::services {
+namespace {
+
+std::vector<std::string> Modes(const MatrixResult& result) {
+  std::vector<std::string> modes;
+  modes.reserve(result.cells.size());
+  for (const MatrixCell& cell : result.cells) {
+    modes.push_back(cell.mode);
+  }
+  return modes;
+}
+
+class WorkbenchMatrixTest : public ::testing::Test {
+ protected:
+  WorkbenchMatrixTest() : service_(stories_.Get(), nullptr, Config()) {}
+
+  static ProjectConfig Config() {
+    ProjectConfig config;
+    config.default_modes = {"dark", "light"};
+    return config;
+  }
+
+  // The matrix; the test fails if there is none.
+  [[nodiscard]] MatrixResult Matrix(const MatrixParams& params) const {
+    Expected<MatrixResult> result = service_.RenderMatrix(params);
+    if (!result) {
+      ADD_FAILURE() << result.error().ToString();
+      return {};
+    }
+    return std::move(result).value();
+  }
+
+  testing::ServiceStories stories_;
+  WorkbenchService service_;
+};
+
+TEST_F(WorkbenchMatrixTest, UsesTheStorysTestModesByDefault) {
+  const MatrixResult result = Matrix({.story = "display-status-badge--long-text"});
+  EXPECT_EQ(result.story, "display-status-badge--long-text");
+  EXPECT_EQ(Modes(result), (std::vector<std::string>{"dark,normal,100", "light,compact,100"}));
+  EXPECT_FALSE(result.sheet.Empty());
+}
+
+TEST_F(WorkbenchMatrixTest, FallsBackToTheProjectsModes) {
+  EXPECT_EQ(Modes(Matrix({.story = "display-status-badge--default"})),
+            (std::vector<std::string>{"dark,normal,100", "light,normal,100"}));
+}
+
+TEST_F(WorkbenchMatrixTest, CombinesExpressionsWithAxes) {
+  const MatrixResult result = Matrix({.story = "display-status-badge--default",
+                                      .modes = {"dark,light"},
+                                      .axes = {.scales = "100,150"}});
+  EXPECT_EQ(Modes(result), (std::vector<std::string>{"dark,normal,100", "dark,normal,150",
+                                                     "light,normal,100", "light,normal,150"}));
+  for (const MatrixCell& cell : result.cells) {
+    ASSERT_TRUE(cell.metrics.has_value()) << cell.mode;
+    EXPECT_FALSE(cell.error.has_value());
+  }
+}
+
+TEST_F(WorkbenchMatrixTest, LaysTheSheetOutInTheGivenColumns) {
+  const MatrixParams params{.story = "display-status-badge--default", .modes = {"dark,light"}};
+  MatrixParams stacked = params;
+  stacked.columns = 1;
+  const Image wide = Matrix(params).sheet;
+  const Image tall = Matrix(stacked).sheet;
+  EXPECT_GT(wide.Width(), tall.Width());
+  EXPECT_LT(wide.Height(), tall.Height());
+}
+
+TEST_F(WorkbenchMatrixTest, RecordsAFailingModeAndRendersTheRest) {
+  const MatrixResult result =
+      Matrix({.story = "layout-card--default", .modes = {"dark"}, .axes = {.scales = "100,200"}});
+  ASSERT_EQ(result.cells.size(), 2U);
+  EXPECT_TRUE(result.cells[0].metrics.has_value());
+  EXPECT_FALSE(result.cells[1].metrics.has_value());
+  const Error error = result.cells[1].error.value_or(Error{});
+  EXPECT_NE(error.message.find("cards are not drawn"), std::string::npos) << error.message;
+  EXPECT_FALSE(result.sheet.Empty());
+}
+
+TEST_F(WorkbenchMatrixTest, ScalesTheSheetDown) {
+  const MatrixResult result = Matrix({.story = "display-status-badge--default",
+                                      .modes = {"dark,light"},
+                                      .axes = {.scales = "100,200"},
+                                      .max_image_side = 256});
+  EXPECT_LE(result.sheet.Width(), 256);
+  EXPECT_LE(result.sheet.Height(), 256);
+}
+
+TEST_F(WorkbenchMatrixTest, RefusesAMistakeInTheSetupOnce) {
+  const Expected<MatrixResult> result =
+      service_.RenderMatrix({.story = "layout-card--default", .setup = {.state = "hovr"}});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);
+}
+
+TEST_F(WorkbenchMatrixTest, RefusesAnInvalidModeExpression) {
+  const Expected<MatrixResult> result =
+      service_.RenderMatrix({.story = "layout-card--default", .modes = {"dark,sepia"}});
+  ASSERT_FALSE(result);
+  EXPECT_NE(result.error().message.find("sepia"), std::string::npos);
+}
+
+}  // namespace
+}  // namespace dsb::services

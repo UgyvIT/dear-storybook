@@ -10,5 +10,7 @@ dsb_add_test(dsb_services_tests
         service_stories.cpp
         service_stories.h
         workbench_discovery_test.cpp
+        workbench_matrix_test.cpp
+        workbench_render_test.cpp
     LIBRARIES
         dsb_services_internals)

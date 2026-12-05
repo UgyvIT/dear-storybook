@@ -43,6 +43,14 @@ class WorkbenchService {
   /// The component contract followed by the project's conventions file.
   [[nodiscard]] std::string Conventions() const;
 
+  /// Draws a story once, deterministically: the same params give the same image. Fails for an
+  /// unknown story, a mode, state or background the host does not know, args that do not fit
+  /// the props, and a story that fails while drawing (a failed IM_ASSERT, an exception).
+  [[nodiscard]] Expected<RenderResult> Render(const RenderParams& params) const;
+  /// Draws a story in every mode of a matrix and composes one captioned contact sheet. A mode
+  /// in which the story fails is recorded in its cell rather than failing the call.
+  [[nodiscard]] Expected<MatrixResult> RenderMatrix(const MatrixParams& params) const;
+
   /// The values the host adapter supports on each mode axis.
   [[nodiscard]] ModeSpace Modes() const;
   [[nodiscard]] const ProjectConfig& Config() const noexcept { return config_; }

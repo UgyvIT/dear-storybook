@@ -7,6 +7,7 @@ dsb_add_library(dsb_services
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_discovery.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_render.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/project_config.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/workbench_service.h"
     SOURCES
@@ -17,14 +18,22 @@ dsb_add_library(dsb_services
         conventions.cpp
         conventions_text.h
         docs_markdown.cpp
-        dto_json.cpp
+        dto_json_core.cpp
+        dto_json_discovery.cpp
+        dto_json_render.cpp
         list_service.cpp
         list_service.h
         lookup.cpp
         lookup.h
         markdown.cpp
         markdown.h
+        matrix_service.cpp
+        matrix_service.h
         project_config.cpp
+        render_service.cpp
+        render_service.h
+        render_setup.cpp
+        render_setup.h
         story_args.cpp
         story_args.h
         story_facts.cpp
@@ -38,9 +47,8 @@ dsb_add_library(dsb_services
         dsb_base
         dsb_core
         dsb_describe
-        dsb_image
-    PRIVATE
-        dsb_harness)
+        dsb_harness
+        dsb_image)
 
 # The private headers, for white-box tests.
 add_library(dsb_services_internals INTERFACE)

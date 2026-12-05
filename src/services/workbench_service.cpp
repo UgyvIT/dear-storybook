@@ -8,6 +8,8 @@
 
 #include "list_service.h"
 #include "lookup.h"
+#include "matrix_service.h"
+#include "render_service.h"
 #include "story_info_service.h"
 
 namespace dsb::services {
@@ -46,6 +48,14 @@ Expected<std::string> WorkbenchService::ComponentDocs(std::string_view component
 
 std::string WorkbenchService::Conventions() const {
   return ConventionsMarkdown(config_.conventions_file);
+}
+
+Expected<RenderResult> WorkbenchService::Render(const RenderParams& params) const {
+  return RenderOne(*registry_, *adapter_, params);
+}
+
+Expected<MatrixResult> WorkbenchService::RenderMatrix(const MatrixParams& params) const {
+  return RenderModeMatrix(*registry_, *adapter_, config_.default_modes, params);
 }
 
 ModeSpace WorkbenchService::Modes() const {
