@@ -3,9 +3,12 @@ dsb_add_test(dsb_base_tests
         error_test.cpp
         expected_test.cpp
         glob_test.cpp
+        json_object_reader_test.cpp
+        json_test.cpp
         log_test.cpp
         slug_test.cpp
         strings_test.cpp
+        suggest_test.cpp
         utf8_test.cpp
         version_test.cpp
     LIBRARIES

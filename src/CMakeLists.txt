@@ -17,5 +17,6 @@ target_include_directories(dsb_config INTERFACE
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
 
 include(DsbLibrary)
+include(DsbJson)
 
 add_subdirectory(base)
