@@ -19,6 +19,7 @@ dsb_add_test(dsb_app_ui_tests
         settings_directory_test.cpp
         settings_test.cpp
         shortcuts_test.cpp
+        sidebar_rows_test.cpp
         sidebar_tree_model_test.cpp
         story_host_test.cpp
         theme_golden_test.cpp
