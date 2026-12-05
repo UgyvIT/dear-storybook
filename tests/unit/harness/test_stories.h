@@ -1,0 +1,41 @@
+#pragma once
+
+#include <memory>
+#include <string_view>
+
+#include "dsb/core/registry.h"
+#include "dsb/harness/session_config.h"
+#include "dsb/harness/story_session.h"
+
+namespace dsb::testing {
+
+/// A private registry with the stories the harness tests draw. Their props are
+/// {"text": "Hello", "lines": 1}.
+///
+/// - test-label--default: `lines` lines of `text`.
+/// - test-label--button: a button labelled `text`; reports "clicked".
+/// - test-label--reporter: logs "rendered" and reports a "rendered" action with the text,
+///   every frame.
+/// - test-label--counter: counts its frames in ImGui's state storage and reports the count as
+///   a "count" action.
+/// - test-label--asserting: fails an IM_ASSERT when `lines` exceeds 9.
+/// - test-label--throwing: throws std::runtime_error("bad text") when `text` is "throw".
+/// - test-label--unbalanced: leaves an ID pushed.
+/// - test-label--tooltip: opens a tooltip at canvas position (300, 200).
+/// - test-card--default: the text in a component decorated with a 240 px container and the
+///   "sunken" background.
+class TestStories {
+ public:
+  TestStories();
+
+  /// The story with `id`; throws std::out_of_range if there is none.
+  [[nodiscard]] const StoryEntry& Story(std::string_view id) const;
+  /// A session of the story; throws std::runtime_error with the error message on failure.
+  [[nodiscard]] std::unique_ptr<harness::StorySession> Session(
+      std::string_view id, const harness::SessionConfig& config = {}) const;
+
+ private:
+  Registry registry_;
+};
+
+}  // namespace dsb::testing

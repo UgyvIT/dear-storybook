@@ -1,0 +1,36 @@
+#pragma once
+
+#include "dsb/base/expected.h"
+#include "dsb/core/args_instance.h"
+#include "dsb/core/ctx.h"
+#include "dsb/core/host_adapter.h"
+#include "dsb/harness/frame_input.h"
+#include "dsb/harness/log_capture.h"
+#include "dsb/harness/metrics.h"
+
+#include "canvas_layout.h"
+
+namespace dsb::harness {
+
+/// What one story frame works with; all borrowed, none null.
+struct FrameJob {
+  const CanvasLayout* layout = nullptr;
+  HostAdapter* adapter = nullptr;
+  ArgsInstance* args = nullptr;
+  Ctx* ctx = nullptr;
+  LogCapture* logs = nullptr;
+  const FrameInput* input = nullptr;
+};
+
+/// Runs one frame on the current context: queues the input, sizes the display to the canvas,
+/// lets the adapter prepare, and draws the story in its window between NewFrame and Render.
+///
+/// ImGui stacks the story leaves unbalanced are repaired right after it returns (each repair
+/// is logged as a warning), so its window still ends cleanly. An exception thrown by the story
+/// is logged and returned as an Error once the frame is finished, leaving the context usable.
+/// A failed IM_ASSERT propagates as ImGuiAssertError.
+///
+/// The metrics' frame and warnings are left for the caller.
+[[nodiscard]] Expected<FrameMetrics> DriveFrame(const FrameJob& job);
+
+}  // namespace dsb::harness

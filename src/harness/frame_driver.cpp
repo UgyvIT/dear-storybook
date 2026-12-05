@@ -1,0 +1,109 @@
+#include "frame_driver.h"
+
+#include <cfloat>
+#include <chrono>
+#include <cstddef>
+#include <exception>
+#include <format>
+#include <optional>
+#include <string>
+
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "imgui_assert_trap.h"
+#include "story_window.h"
+
+namespace dsb::harness {
+namespace {
+
+// ImGui requires a positive time step after the first frame.
+constexpr float kFallbackDeltaTime = 1.0F / 60.0F;
+
+void QueueInput(const FrameInput& input, ImGuiIO& io) {
+  if (input.mouse_inside) {
+    io.AddMousePosEvent(input.mouse_x, input.mouse_y);
+  } else {
+    io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+  }
+  for (std::size_t button = 0; button < input.mouse_down.size(); ++button) {
+    io.AddMouseButtonEvent(static_cast<int>(button), input.mouse_down.at(button));
+  }
+  if (input.wheel_x != 0.0F || input.wheel_y != 0.0F) {
+    io.AddMouseWheelEvent(input.wheel_x, input.wheel_y);
+  }
+  for (const KeyEvent& event : input.keys) {
+    io.AddKeyEvent(event.key, event.down);
+  }
+  if (!input.text.empty()) {
+    io.AddInputCharactersUTF8(input.text.c_str());
+  }
+}
+
+struct StoryOutcome {
+  std::int64_t render_time_us = 0;
+  std::optional<Error> error;
+};
+
+StoryOutcome RunStory(ArgsInstance& args, Ctx& ctx) {
+  ImGuiErrorRecoveryState stacks;
+  ImGui::ErrorRecoveryStoreState(&stacks);
+  StoryOutcome outcome;
+  const auto start = std::chrono::steady_clock::now();
+  try {
+    args.Render(ctx);
+  } catch (const ImGuiAssertError&) {
+    throw;  // the context is broken; the session discards it
+  } catch (const std::exception& failure) {
+    outcome.error = Error{.code = ErrorCode::kInternal,
+                          .message = std::format("The story threw: {}", failure.what())};
+  } catch (...) {
+    outcome.error =
+        Error{.code = ErrorCode::kInternal,
+              .message = "The story threw an exception not derived from std::exception"};
+  }
+  const auto elapsed = std::chrono::steady_clock::now() - start;
+  outcome.render_time_us = std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
+  ImGui::ErrorRecoveryTryToRecoverState(&stacks);
+  return outcome;
+}
+
+FrameMetrics CountDrawData(const ImDrawData& draw_data) {
+  FrameMetrics metrics;
+  metrics.vertices = draw_data.TotalVtxCount;
+  metrics.indices = draw_data.TotalIdxCount;
+  metrics.draw_lists = draw_data.CmdLists.Size;
+  for (const ImDrawList* list : draw_data.CmdLists) {
+    metrics.draw_commands += list->CmdBuffer.Size;
+  }
+  return metrics;
+}
+
+}  // namespace
+
+Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
+  ImGuiIO& io = ImGui::GetIO();
+  const float delta_time =
+      job.input->delta_time > 0.0F ? job.input->delta_time : kFallbackDeltaTime;
+  io.DeltaTime = delta_time;
+  io.DisplaySize =
+      ImVec2(static_cast<float>(job.layout->width), static_cast<float>(job.layout->height));
+  QueueInput(*job.input, io);
+  job.adapter->BeginFrame(delta_time);
+
+  ImGui::NewFrame();
+  BeginStoryWindow(*job.layout);
+  StoryOutcome outcome = RunStory(*job.args, *job.ctx);
+  EndStoryWindow();
+  ImGui::Render();
+
+  if (outcome.error) {
+    job.logs->Add(LogLevel::kError, LogSource::kStory, outcome.error->message);
+    return Unexpected(std::move(*outcome.error));
+  }
+  FrameMetrics metrics = CountDrawData(*ImGui::GetDrawData());
+  metrics.render_time_us = outcome.render_time_us;
+  return metrics;
+}
+
+}  // namespace dsb::harness

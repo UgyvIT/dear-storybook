@@ -1,11 +1,19 @@
 dsb_add_test(dsb_harness_tests
     SOURCES
+        action_log_test.cpp
+        canvas_layout_test.cpp
         default_host_adapter_test.cpp
         default_theme_golden_test.cpp
         default_theme_test.cpp
         imgui_assert_trap_test.cpp
         imgui_context_scope_test.cpp
         log_capture_test.cpp
+        story_session_events_test.cpp
+        story_session_failure_test.cpp
+        story_session_golden_test.cpp
+        story_session_test.cpp
+        test_stories.cpp
+        test_stories.h
     LIBRARIES
         dsb_assets
         dsb_harness_internals

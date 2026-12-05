@@ -1,0 +1,79 @@
+#pragma once
+
+#include <memory>
+
+#include "dsb/base/expected.h"
+#include "dsb/base/json.h"
+#include "dsb/core/args_instance.h"
+#include "dsb/core/mode.h"
+#include "dsb/core/registry.h"
+#include "dsb/harness/action_log.h"
+#include "dsb/harness/frame_input.h"
+#include "dsb/harness/log_capture.h"
+#include "dsb/harness/metrics.h"
+#include "dsb/harness/session_config.h"
+#include "dsb/image/image.h"
+
+namespace dsb::harness {
+
+/// One story, live: its args, a private ImGui context styled by the host adapter, and what
+/// the story reported. Every front end draws stories through a session: snapshot tests and
+/// the CLI step it a few frames and capture once, the GUI steps it every frame with the
+/// user's input.
+///
+/// The story is drawn in a borderless window. With an auto viewport the window sizes itself
+/// to its content and the capture is cropped to it (and to any popup or tooltip) plus the
+/// padding; with a fixed viewport the canvas is the viewport and the capture is all of it.
+///
+/// A failed IM_ASSERT or an exception thrown by the story ends only the frame: the frame
+/// returns an Error naming it, and the next frame starts a fresh context. Recoverable ImGui
+/// usage errors are logged as warnings.
+///
+/// Sessions belong to the thread that creates them: ImGui and the assertion hook are not
+/// thread-safe.
+class StorySession {
+ public:
+  /// Fails when the story cannot make args or the mode is not one the host supports.
+  [[nodiscard]] static Expected<std::unique_ptr<StorySession>> Create(const StoryEntry& story,
+                                                                      const SessionConfig& config);
+  StorySession(const StorySession&) = delete;
+  StorySession& operator=(const StorySession&) = delete;
+  StorySession(StorySession&&) = delete;
+  StorySession& operator=(StorySession&&) = delete;
+  ~StorySession();
+
+  /// The live props.
+  [[nodiscard]] ArgsInstance& Args();
+  /// Overrides some of the live props from JSON ({"label": "Save"}).
+  [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial);
+  /// Back to the story's initial args.
+  void ResetArgs();
+
+  /// Starts over in a new ImGui context: clears widget state, the clock, the random
+  /// generator, logs and actions. The args are kept.
+  void Restart();
+  /// Runs one frame with `input`.
+  [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input = {});
+  /// Runs the frames of `options` without input and returns the last frame's metrics.
+  [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options = {});
+
+  /// The last frame as an image (see the class comment for its extent). Rasterized on first
+  /// use and kept until the next frame; empty before the first successful frame.
+  [[nodiscard]] const Image& Capture();
+  /// The part of the canvas Capture() covers, in canvas pixels.
+  [[nodiscard]] Rect ContentRect() const;
+  /// The canvas size in pixels: the viewport, or the largest auto canvas, times the scale.
+  [[nodiscard]] Rect Canvas() const;
+
+  [[nodiscard]] const ActionLog& Actions() const;
+  [[nodiscard]] const LogCapture& Logs() const;
+  [[nodiscard]] const Mode& CurrentMode() const;
+
+ private:
+  class Impl;
+  explicit StorySession(std::unique_ptr<Impl> impl);
+
+  std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace dsb::harness

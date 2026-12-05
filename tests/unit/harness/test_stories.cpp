@@ -1,0 +1,122 @@
+#include "test_stories.h"
+
+#include <stdexcept>
+#include <string>
+
+#include <imgui.h>
+
+#include "dsb/core/component.h"
+
+namespace dsb::testing {
+namespace {
+
+struct LabelProps {
+  std::string text = "Hello";
+  int lines = 1;
+};
+
+template <class V>
+void Describe(LabelProps& props, V& visitor) {
+  visitor.field("text", props.text);
+  visitor.field("lines", props.lines);
+}
+
+void DrawLines(const LabelProps& props) {
+  for (int line = 0; line < props.lines; ++line) {
+    ImGui::TextUnformatted(props.text.c_str());
+  }
+}
+
+void Counter(const LabelProps& props, Ctx& ctx) {
+  int* const frames = ImGui::GetStateStorage()->GetIntRef(ImGui::GetID("frames"), 0);
+  ++*frames;
+  ctx.Action("count", std::to_string(*frames));
+  DrawLines(props);
+}
+
+void Asserting(const LabelProps& props, Ctx& /*ctx*/) {
+  IM_ASSERT(props.lines <= 9 && "a label has at most 9 lines");
+  DrawLines(props);
+}
+
+void Throwing(const LabelProps& props, Ctx& /*ctx*/) {
+  if (props.text == "throw") {
+    throw std::runtime_error("bad text");
+  }
+  DrawLines(props);
+}
+
+void Tooltip(const LabelProps& props, Ctx& /*ctx*/) {
+  DrawLines(props);
+  ImGui::SetNextWindowPos(ImVec2(300.0F, 200.0F));
+  ImGui::BeginTooltip();
+  ImGui::TextUnformatted("A tooltip");
+  ImGui::EndTooltip();
+}
+
+void RegisterStories() {
+  const Component<LabelProps> label{
+      .title = "Test/Label",
+      .render = [](LabelProps& props, Ctx& /*ctx*/) { DrawLines(props); },
+      .stories = {
+          {.name = "Default"},
+          {.name = "Button",
+           .render =
+               [](LabelProps& props, Ctx& ctx) {
+                 if (ImGui::Button(props.text.c_str())) {
+                   ctx.Action("clicked");
+                 }
+               }},
+          {.name = "Reporter",
+           .render =
+               [](LabelProps& props, Ctx& ctx) {
+                 ctx.Log(LogLevel::kInfo, "rendered");
+                 ctx.Action("rendered", props.text);
+                 DrawLines(props);
+               }},
+          {.name = "Counter", .render = Counter},
+          {.name = "Asserting", .render = Asserting},
+          {.name = "Throwing", .render = Throwing},
+          {.name = "Unbalanced",
+           .render =
+               [](LabelProps& props, Ctx& /*ctx*/) {
+                 ImGui::PushID("never popped");
+                 DrawLines(props);
+               }},
+          {.name = "Tooltip", .render = Tooltip},
+      }};
+  const Component<LabelProps> card{
+      .title = "Test/Card",
+      .render = [](LabelProps& props, Ctx& /*ctx*/) { DrawLines(props); },
+      .decorators = {.background = "sunken", .container_width = 240.0F}};
+}
+
+}  // namespace
+
+TestStories::TestStories() {
+  const ScopedRegistrationTarget target(registry_);
+  RegisterStories();
+  if (!registry_.RegistrationErrors().empty()) {
+    throw std::logic_error(registry_.RegistrationErrors().front().message);
+  }
+}
+
+const StoryEntry& TestStories::Story(std::string_view id) const {
+  const StoryEntry* story = registry_.FindStory(id);
+  if (story == nullptr) {
+    throw std::out_of_range("no story " + std::string(id));
+  }
+  return *story;
+}
+
+std::unique_ptr<harness::StorySession> TestStories::Session(
+    std::string_view id, const harness::SessionConfig& config) const {
+  Expected<std::unique_ptr<harness::StorySession>> session =
+      harness::StorySession::Create(Story(id), config);
+  if (!session) {
+    throw std::runtime_error(session.error().message);
+  }
+  return std::move(session).value();
+}
+
+}  // namespace dsb::testing

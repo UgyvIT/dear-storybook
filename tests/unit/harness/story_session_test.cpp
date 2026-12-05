@@ -1,0 +1,153 @@
+#include "dsb/harness/story_session.h"
+
+#include <algorithm>
+#include <memory>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/image/image.h"
+
+#include "test_stories.h"
+
+namespace dsb::harness {
+namespace {
+
+constexpr Rgba8 kDarkSurface{.r = 0x15, .g = 0x18, .b = 0x21, .a = 255};
+constexpr Rgba8 kDarkSunken{.r = 0x0B, .g = 0x0D, .b = 0x11, .a = 255};
+
+SessionConfig FixedViewport(int width, int height, int scale_percent = 100) {
+  SessionConfig config;
+  config.mode.viewport = Viewport{.width = width, .height = height};
+  config.mode.scale_percent = scale_percent;
+  return config;
+}
+
+class StorySessionTest : public ::testing::Test {
+ protected:
+  // A settled session of `id`; fails the test if settling fails.
+  std::unique_ptr<StorySession> Settled(std::string_view id, const SessionConfig& config = {}) {
+    std::unique_ptr<StorySession> session = stories_.Session(id, config);
+    const Expected<FrameMetrics> settled = session->Settle();
+    EXPECT_TRUE(settled) << (settled ? "" : settled.error().message);
+    return session;
+  }
+
+  testing::TestStories stories_;
+};
+
+TEST_F(StorySessionTest, CapturesNothingBeforeAnAutoSizedWindowHasMeasuredItself) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--default");
+  ASSERT_TRUE(session->Frame());
+  EXPECT_TRUE(session->ContentRect().Empty());
+  EXPECT_TRUE(session->Capture().Empty());
+}
+
+TEST_F(StorySessionTest, FitsTheCaptureToTheStoryAndItsPaddingAfterWarmUp) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Rect content = session->ContentRect();
+  EXPECT_EQ(content.x, 0);
+  EXPECT_EQ(content.y, 0);
+  EXPECT_GT(content.width, 2 * 16);
+  EXPECT_LT(content.width, 120);
+  const Image& image = session->Capture();
+  EXPECT_EQ(image.Width(), content.width);
+  EXPECT_EQ(image.Height(), content.height);
+}
+
+TEST_F(StorySessionTest, KeepsTheContentRectOnceSettled) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Rect settled = session->ContentRect();
+  ASSERT_TRUE(session->Frame());
+  EXPECT_EQ(session->ContentRect(), settled);
+}
+
+TEST_F(StorySessionTest, GrowsWithItsContent) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const int one_line = session->ContentRect().height;
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"lines", 4}}));
+  ASSERT_TRUE(session->Settle());
+  EXPECT_GT(session->ContentRect().height, one_line + 40);
+}
+
+TEST_F(StorySessionTest, UsesTheWholeViewportWhenItIsFixed) {
+  const std::unique_ptr<StorySession> session =
+      Settled("test-label--default", FixedViewport(200, 100));
+  EXPECT_EQ(session->Canvas(), (Rect{.x = 0, .y = 0, .width = 200, .height = 100}));
+  EXPECT_EQ(session->ContentRect(), session->Canvas());
+  EXPECT_EQ(session->Capture().Width(), 200);
+  EXPECT_EQ(session->Capture().Height(), 100);
+}
+
+TEST_F(StorySessionTest, ScalesTheCanvas) {
+  const std::unique_ptr<StorySession> session =
+      Settled("test-label--default", FixedViewport(200, 100, 200));
+  EXPECT_EQ(session->Capture().Width(), 400);
+  EXPECT_EQ(session->Capture().Height(), 200);
+}
+
+TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--tooltip");
+  const Rect content = session->ContentRect();
+  EXPECT_EQ(content.x, 0);
+  EXPECT_GT(content.Right(), 300 + 16);
+  EXPECT_GT(content.Bottom(), 200 + 16);
+}
+
+TEST_F(StorySessionTest, HonoursTheContainerWidth) {
+  const std::unique_ptr<StorySession> session = Settled("test-card--default");
+  EXPECT_EQ(session->ContentRect().width, 240 + (2 * 16));
+}
+
+TEST_F(StorySessionTest, ClearsTheCanvasWithTheBackgroundZone) {
+  EXPECT_EQ(Settled("test-label--default")->Capture().At(0, 0), kDarkSurface);
+  EXPECT_EQ(Settled("test-card--default")->Capture().At(0, 0), kDarkSunken);  // its decorator
+  SessionConfig surface;
+  surface.background = "surface";
+  EXPECT_EQ(Settled("test-card--default", surface)->Capture().At(0, 0), kDarkSurface);
+}
+
+TEST_F(StorySessionTest, LeavesATransparentBackgroundTransparent) {
+  SessionConfig config;
+  config.background = "transparent";
+  const std::unique_ptr<StorySession> session = Settled("test-label--default", config);
+  const Image& image = session->Capture();
+  EXPECT_EQ(image.At(0, 0).a, 0);
+  // The glyphs keep the text colour (#E6E9EF) at any coverage: the capture is unpremultiplied.
+  const Rgba8 glyph = std::ranges::max(image.Pixels(), {}, &Rgba8::a);
+  EXPECT_GT(glyph.a, 200);
+  EXPECT_NEAR(glyph.r, 0xE6, 2);
+  EXPECT_NEAR(glyph.g, 0xE9, 2);
+  EXPECT_NEAR(glyph.b, 0xEF, 2);
+}
+
+TEST_F(StorySessionTest, DrawsIdenticallyInEverySession) {
+  const Image first = Settled("test-label--default")->Capture();
+  const Image second = Settled("test-label--default")->Capture();
+  EXPECT_FALSE(first.Empty());
+  EXPECT_EQ(first, second);
+}
+
+TEST_F(StorySessionTest, ReportsTheSizeOfTheDrawData) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Expected<FrameMetrics> metrics = session->Frame();
+  ASSERT_TRUE(metrics);
+  EXPECT_GT(metrics->vertices, 0);
+  EXPECT_GT(metrics->indices, metrics->vertices);
+  EXPECT_GE(metrics->draw_lists, 1);
+  EXPECT_GE(metrics->draw_commands, 1);
+  EXPECT_EQ(metrics->warnings, 0);
+}
+
+TEST_F(StorySessionTest, RejectsAModeTheHostDoesNotOffer) {
+  SessionConfig config;
+  config.mode.theme = "sepia";
+  const Expected<std::unique_ptr<StorySession>> session =
+      StorySession::Create(stories_.Story("test-label--default"), config);
+  ASSERT_FALSE(session);
+  EXPECT_NE(session.error().message.find("sepia"), std::string::npos) << session.error().message;
+}
+
+}  // namespace
+}  // namespace dsb::harness

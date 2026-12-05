@@ -1,0 +1,241 @@
+#include "dsb/harness/story_session.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <format>
+#include <memory>
+#include <optional>
+#include <utility>
+
+#include <imgui.h>
+
+#include "dsb/describe/json_codec.h"
+#include "dsb/harness/default_host_adapter.h"
+#include "dsb/image/ops.h"
+
+#include "background.h"
+#include "canvas_layout.h"
+#include "capture_region.h"
+#include "ctx_sink.h"
+#include "frame_driver.h"
+#include "imgui_assert_trap.h"
+#include "story_context.h"
+
+namespace dsb::harness {
+namespace {
+
+// The time step of the settling frame: long enough for any UI animation to finish.
+constexpr float kSettleDeltaTime = 10.0F;
+
+}  // namespace
+
+class StorySession::Impl {
+ public:
+  Impl(const StoryEntry& story, const SessionConfig& config, std::unique_ptr<HostAdapter> owned,
+       HostAdapter& adapter, std::unique_ptr<ArgsInstance> args)
+      : config_(config),
+        owned_adapter_(std::move(owned)),
+        adapter_(&adapter),
+        args_(std::move(args)),
+        layout_(ResolveCanvasLayout(config, story.decorators)) {
+    Restart();
+  }
+
+  [[nodiscard]] ArgsInstance& Args() noexcept { return *args_; }
+
+  [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial) {
+    describe::FieldTree tree = args_->Reflect();
+    return describe::ApplyJson(tree, partial, args_->Buffers());
+  }
+
+  void Restart() {
+    context_.reset();
+    state_ = CtxState{.mode = config_.mode, .forced = config_.forced};
+    rng_ = Random(config_.seed);
+    logs_.Clear();
+    actions_.Clear();
+    DropFrame();
+  }
+
+  [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
+
+  [[nodiscard]] Expected<FrameMetrics> Settle(const RenderOptions& options) {
+    const int frames = std::max(options.warmup_frames, 1);
+    Expected<FrameMetrics> last = FrameMetrics{};
+    for (int i = 0; i < frames; ++i) {
+      FrameInput input;
+      const bool settling = options.settle_animations && i == frames - 2;
+      input.delta_time = settling ? kSettleDeltaTime : options.delta_time;
+      last = Frame(input);
+      if (!last) {
+        break;
+      }
+    }
+    return last;
+  }
+
+  [[nodiscard]] const Image& Capture() {
+    if (!capture_) {
+      capture_ = Rasterize();
+    }
+    return *capture_;
+  }
+
+  [[nodiscard]] Rect ContentRect() const noexcept { return content_; }
+  [[nodiscard]] Rect Canvas() const noexcept {
+    return {.x = 0, .y = 0, .width = layout_.width, .height = layout_.height};
+  }
+  [[nodiscard]] const ActionLog& Actions() const noexcept { return actions_; }
+  [[nodiscard]] const LogCapture& Logs() const noexcept { return logs_; }
+  [[nodiscard]] const Mode& CurrentMode() const noexcept { return config_.mode; }
+
+ private:
+  void DropFrame() {
+    has_frame_ = false;
+    content_ = {};
+    capture_.reset();
+  }
+
+  [[nodiscard]] Image Rasterize();
+
+  SessionConfig config_;
+  std::unique_ptr<HostAdapter> owned_adapter_;  // the default adapter, when none was given
+  HostAdapter* adapter_;
+  std::unique_ptr<ArgsInstance> args_;
+  CanvasLayout layout_;
+  LogCapture logs_;
+  ActionLog actions_;
+  CtxState state_;
+  Random rng_;
+  SessionSink sink_{actions_, logs_, state_};
+  std::unique_ptr<StoryContext> context_;  // made by the next frame after a (re)start or failure
+  bool has_frame_ = false;
+  Rect content_{};
+  std::optional<Image> capture_;
+  Image no_target_;  // an empty image: rendering into it only acknowledges texture requests
+};
+
+Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
+  DropFrame();
+  logs_.SetFrame(state_.frame);
+  sink_.ClearMarkedTarget();
+  const std::size_t warnings_before = logs_.CountAtLeast(LogLevel::kWarn);
+  Expected<FrameMetrics> metrics = FrameMetrics{};
+  const Expected<void> trapped = RunTrappingAsserts(logs_, [&] {
+    if (!context_) {
+      context_ = std::make_unique<StoryContext>(logs_, *adapter_, config_.mode);
+    }
+    const CurrentContextGuard active = context_->Activate();
+    Ctx ctx(sink_, state_, rng_);
+    metrics = DriveFrame({.layout = &layout_,
+                          .adapter = adapter_,
+                          .args = args_.get(),
+                          .ctx = &ctx,
+                          .logs = &logs_,
+                          .input = &input});
+    content_ = CaptureRegion(layout_);
+    context_->Renderer().Render(*ImGui::GetDrawData(), no_target_);
+  });
+  if (!trapped) {
+    context_.reset();  // the assert left it in an undefined state
+    return Unexpected(trapped.error());
+  }
+  has_frame_ = true;
+  const int frame = state_.frame++;
+  state_.time += static_cast<double>(input.delta_time);
+  if (metrics) {
+    metrics->frame = frame;
+    metrics->warnings = static_cast<int>(logs_.CountAtLeast(LogLevel::kWarn) - warnings_before);
+  }
+  return metrics;
+}
+
+Image StorySession::Impl::Rasterize() {
+  if (!has_frame_ || !context_ || content_.Empty()) {
+    return {};
+  }
+  const CurrentContextGuard active = context_->Activate();
+  const ImDrawData* draw_data = ImGui::GetDrawData();
+  if (draw_data == nullptr) {
+    return {};
+  }
+  // Only the captured part is rasterized: the view shifts the display origin to it.
+  ImDrawData view = *draw_data;  // shares the draw lists
+  view.DisplayPos = ImVec2(static_cast<float>(content_.x), static_cast<float>(content_.y));
+  view.DisplaySize =
+      ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
+  Image image(content_.width, content_.height,
+              BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle()));
+  context_->Renderer().Render(view, image);
+  if (IsTransparentZone(layout_.background)) {
+    Unpremultiply(image);  // blending onto transparent black leaves premultiplied colour
+  }
+  return image;
+}
+
+Expected<std::unique_ptr<StorySession>> StorySession::Create(const StoryEntry& story,
+                                                             const SessionConfig& config) {
+  if (!story.make_args) {
+    return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
+                            .message = std::format("Story '{}' has no args factory", story.id)});
+  }
+  std::unique_ptr<HostAdapter> owned;
+  HostAdapter* adapter = config.adapter;
+  if (adapter == nullptr) {
+    owned = std::make_unique<DefaultHostAdapter>();
+    adapter = owned.get();
+  }
+  if (Expected<void> valid = ValidateMode(config.mode, adapter->Modes()); !valid) {
+    return Unexpected(std::move(valid).error());
+  }
+  std::unique_ptr<ArgsInstance> args = story.make_args();
+  if (!args) {
+    return Unexpected(Error{.code = ErrorCode::kInternal,
+                            .message = std::format("Story '{}' made no args", story.id)});
+  }
+  auto impl = std::make_unique<Impl>(story, config, std::move(owned), *adapter, std::move(args));
+  // The constructor is private, so std::make_unique cannot call it.
+  return std::unique_ptr<StorySession>(new StorySession(std::move(impl)));  // NOLINT(*-make-unique)
+}
+
+StorySession::StorySession(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
+StorySession::~StorySession() = default;
+
+ArgsInstance& StorySession::Args() {
+  return impl_->Args();
+}
+Expected<void> StorySession::ApplyArgsJson(const Json& partial) {
+  return impl_->ApplyArgsJson(partial);
+}
+void StorySession::ResetArgs() {
+  impl_->Args().Reset();
+}
+void StorySession::Restart() {
+  impl_->Restart();
+}
+Expected<FrameMetrics> StorySession::Frame(const FrameInput& input) {
+  return impl_->Frame(input);
+}
+Expected<FrameMetrics> StorySession::Settle(const RenderOptions& options) {
+  return impl_->Settle(options);
+}
+const Image& StorySession::Capture() {
+  return impl_->Capture();
+}
+Rect StorySession::ContentRect() const {
+  return impl_->ContentRect();
+}
+Rect StorySession::Canvas() const {
+  return impl_->Canvas();
+}
+const ActionLog& StorySession::Actions() const {
+  return impl_->Actions();
+}
+const LogCapture& StorySession::Logs() const {
+  return impl_->Logs();
+}
+const Mode& StorySession::CurrentMode() const {
+  return impl_->CurrentMode();
+}
+
+}  // namespace dsb::harness
