@@ -15,6 +15,9 @@ list(APPEND CMAKE_MODULE_PATH
     "${PROJECT_SOURCE_DIR}/cmake/deps")
 
 include(DsbOptions)
+include(DsbSanitizers)
+include(DsbDeterminism)
+include(DsbTargetDefaults)
 include(FeatureSummary)
 include(GNUInstallDirs)
 
@@ -23,7 +26,12 @@ if(PROJECT_IS_TOP_LEVEL)
     set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 endif()
 
+# Sanitizers must be enabled before the first dependency so that it is instrumented as well.
+dsb_enable_sanitizers()
+
 add_subdirectory(src)
+
+dsb_add_coverage_report_target()
 
 if(PROJECT_IS_TOP_LEVEL)
     feature_summary(WHAT ENABLED_FEATURES DISABLED_FEATURES)
