@@ -1,5 +1,9 @@
 #pragma once
 
+#include <functional>
+#include <string_view>
+#include <vector>
+
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
@@ -22,5 +26,11 @@ namespace dsb::mcp {
 /// (-32602) for stateless ones; data carries the uri either way.
 [[nodiscard]] MethodResult ReadResource(const RequestContext& context,
                                         const ResourceProvider& provider);
+
+/// What resources/read reads a URI with: the provider's Read, or one that asks more sources.
+using ResourceReader = std::function<Expected<std::vector<ResourceContents>>(std::string_view uri)>;
+
+/// resources/read through `read`, with the same errors as above.
+[[nodiscard]] MethodResult ReadResource(const RequestContext& context, const ResourceReader& read);
 
 }  // namespace dsb::mcp

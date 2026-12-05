@@ -13,6 +13,7 @@ dsb_add_library(dsb_mcp
         "${inc}/protocol.h"
         "${inc}/resource.h"
         "${inc}/server.h"
+        "${inc}/skill.h"
         "${inc}/tool.h"
         "${inc}/transport.h"
     SOURCES
@@ -38,6 +39,9 @@ dsb_add_library(dsb_mcp
         resources_handler.h
         rpc_errors.cpp
         rpc_errors.h
+        skill.cpp
+        skill_registry.cpp
+        skill_registry.h
         server.cpp
         stdio_transport.cpp
         tool.cpp

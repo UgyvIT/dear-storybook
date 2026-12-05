@@ -9,6 +9,7 @@ dsb_add_test(dsb_mcp_tests
         resources_handler_test.cpp
         server_lifecycle_test.cpp
         server_messages_test.cpp
+        server_skills_test.cpp
         stdio_transport_test.cpp
         tool_registry_test.cpp
         tools_handler_test.cpp

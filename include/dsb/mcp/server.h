@@ -8,6 +8,7 @@
 #include "dsb/base/expected.h"
 #include "dsb/mcp/prompt.h"
 #include "dsb/mcp/resource.h"
+#include "dsb/mcp/skill.h"
 #include "dsb/mcp/tool.h"
 #include "dsb/mcp/transport.h"
 
@@ -32,7 +33,7 @@ struct ServerInfo {
 /// identity in _meta; list, read and discover results add the caching hints of 2026-07-28.
 /// Legacy clients receive the same fields, which their schema allows as unknown members.
 ///
-/// Tools, resources and prompts are what callers register. A capability is advertised, and
+/// Tools, resources, skills and prompts are what callers register. A capability is advertised, and
 /// its methods answered, only once something is registered for it; until then its methods
 /// are unknown (-32601), as MCP requires for capabilities a server does not declare.
 ///
@@ -54,6 +55,11 @@ class Server {
   /// Serves resources from `provider` through resources/list, resources/templates/list and
   /// resources/read. Null withdraws the resources capability.
   void SetResourceProvider(std::unique_ptr<ResourceProvider> provider);
+
+  /// Offers `skill` through skills/list, with its files at skill:// URIs through
+  /// resources/read, and advertises the skills extension (kSkillsExtension). Fails as
+  /// SkillRegistry::Add does, leaving the server unchanged.
+  [[nodiscard]] Expected<void> AddSkill(const Skill& skill);
 
   /// Offers `prompt` through prompts/list and prompts/get. Fails as PromptRegistry::Add does,
   /// leaving the server unchanged.

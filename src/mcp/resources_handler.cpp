@@ -79,11 +79,15 @@ MethodResult ListResourceTemplates(const RequestContext& context,
 }
 
 MethodResult ReadResource(const RequestContext& context, const ResourceProvider& provider) {
+  return ReadResource(context, [&provider](std::string_view uri) { return provider.Read(uri); });
+}
+
+MethodResult ReadResource(const RequestContext& context, const ResourceReader& read) {
   Expected<std::string, RpcError> uri = RequiredString(context, "uri");
   if (!uri) {
     return Unexpected(std::move(uri).error());
   }
-  const Expected<std::vector<ResourceContents>> contents = provider.Read(*uri);
+  const Expected<std::vector<ResourceContents>> contents = read(*uri);
   if (!contents) {
     return Unexpected(ReadError(context, *uri, contents.error()));
   }

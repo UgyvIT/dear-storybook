@@ -12,8 +12,10 @@
 #include "dispatcher.h"
 #include "lifecycle.h"
 #include "method_table.h"
+#include "params.h"
 #include "prompts_handler.h"
 #include "resources_handler.h"
+#include "skill_registry.h"
 #include "tools_handler.h"
 
 namespace dsb::mcp {
@@ -44,12 +46,17 @@ struct Server::Impl {
   void AddLifecycleMethods();
   void AddToolMethods();
   void AddResourceMethods();
+  void AddSkillMethods();
   void AddPromptMethods();
+
+  // A skill's file, or the provider's resource; kNotFound when neither has `uri`.
+  [[nodiscard]] Expected<std::vector<ResourceContents>> Read(std::string_view uri) const;
 
   ServerInfo info;
   Json implementation;  // ImplementationJson(info), sent with every result
   ToolRegistry tools;
   std::unique_ptr<ResourceProvider> resources;  // null: no resources capability
+  SkillRegistry skills;
   PromptRegistry prompts;
   MethodTable methods;
 };
@@ -59,6 +66,7 @@ Server::Impl::Impl(ServerInfo server_info)
   AddLifecycleMethods();
   AddToolMethods();
   AddResourceMethods();
+  AddSkillMethods();
   AddPromptMethods();
 }
 
@@ -72,6 +80,9 @@ Json Server::Impl::Capabilities() const {
   }
   if (!prompts.Empty()) {
     capabilities["prompts"] = Json::object();
+  }
+  if (!skills.Empty()) {
+    capabilities["extensions"] = {{kSkillsExtension, Json::object()}};
   }
   return capabilities;
 }
@@ -116,12 +127,41 @@ void Server::Impl::AddResourceMethods() {
                                                  return ListResourceTemplates(context, *resources);
                                                },
                                            .available = offered});
-  methods.Add("resources/read", {.kind = ResultKind::kCacheable,
-                                 .handler =
-                                     [this](const RequestContext& context) {
-                                       return ReadResource(context, *resources);
-                                     },
-                                 .available = offered});
+  // Skill files are read here too, with or without a provider.
+  methods.Add("resources/read",
+              {.kind = ResultKind::kCacheable,
+               .handler =
+                   [this](const RequestContext& context) {
+                     return ReadResource(context,
+                                         [this](std::string_view uri) { return Read(uri); });
+                   },
+               .available = [this] { return resources != nullptr || !skills.Empty(); }});
+}
+
+void Server::Impl::AddSkillMethods() {
+  methods.Add("skills/list", {.kind = ResultKind::kCacheable,
+                              .handler = [this](const RequestContext& context) -> MethodResult {
+                                if (Expected<void, RpcError> cursor = RejectCursor(context);
+                                    !cursor) {
+                                  return Unexpected(std::move(cursor).error());
+                                }
+                                return skills.List();
+                              },
+                              .available = [this] { return !skills.Empty(); }});
+}
+
+Expected<std::vector<ResourceContents>> Server::Impl::Read(std::string_view uri) const {
+  if (std::optional<ResourceContents> file = skills.Read(uri)) {
+    std::vector<ResourceContents> contents;
+    contents.push_back(std::move(*file));
+    return contents;
+  }
+  if (resources != nullptr) {
+    return resources->Read(uri);
+  }
+  return Unexpected(
+      Error{.code = ErrorCode::kNotFound,
+            .message = std::format("No resource or skill file has the URI '{}'", uri)});
 }
 
 void Server::Impl::AddPromptMethods() {
@@ -164,6 +204,10 @@ Expected<void> Server::AddTool(Tool tool) {
 
 void Server::SetResourceProvider(std::unique_ptr<ResourceProvider> provider) {
   impl_->resources = std::move(provider);
+}
+
+Expected<void> Server::AddSkill(const Skill& skill) {
+  return impl_->skills.Add(skill);
 }
 
 Expected<void> Server::AddPrompt(Prompt prompt) {
