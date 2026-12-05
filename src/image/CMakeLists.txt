@@ -5,8 +5,14 @@ dsb_add_library(dsb_image
     HEADERS
         "${inc}/image.h"
         "${inc}/ops.h"
+        "${inc}/png.h"
     SOURCES
         image.cpp
         ops.cpp
+        png.cpp
+        stb_config.h
+        stb_impl.cpp
     PUBLIC
-        dsb_base)
+        dsb_base
+    PRIVATE
+        $<BUILD_INTERFACE:dsb_stb>)
