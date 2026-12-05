@@ -161,6 +161,20 @@ TEST(DtoJson, WritesADiffReport) {
   EXPECT_EQ(json.at("triptych"), Json::parse(R"({"width": 30, "height": 12})"));
 }
 
+TEST(DtoJson, WritesABaselineResult) {
+  const Json json = BaselineResult{.story = "layout-card--default",
+                                   .mode = "dark,normal,100",
+                                   .mode_id = "dark-normal-100",
+                                   .path = "/b/layout-card--default/dark-normal-100.png",
+                                   .had_baseline = true,
+                                   .changed = false,
+                                   .width = 120,
+                                   .height = 40};
+  EXPECT_EQ(json, Json::parse(R"({"story": "layout-card--default", "mode": "dark,normal,100",
+      "modeId": "dark-normal-100", "path": "/b/layout-card--default/dark-normal-100.png",
+      "hadBaseline": true, "changed": false, "width": 120, "height": 40})"));
+}
+
 TEST(DtoJson, ReadsAListFilter) {
   const Expected<ListFilter> filter = ListFilterFromJson(Json::parse(R"({"filter": "Display/*"})"));
   ASSERT_TRUE(filter) << filter.error().ToString();

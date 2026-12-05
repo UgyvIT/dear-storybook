@@ -2,11 +2,13 @@ dsb_add_test(dsb_services_tests
     SOURCES
         config_parse_test.cpp
         config_test_files.h
+        confinement_test.cpp
         conventions_test.cpp
         docs_markdown_test.cpp
         dto_json_test.cpp
         markdown_test.cpp
         project_config_test.cpp
+        workbench_baseline_test.cpp
         workbench_diff_test.cpp
         workbench_discovery_test.cpp
         workbench_matrix_test.cpp

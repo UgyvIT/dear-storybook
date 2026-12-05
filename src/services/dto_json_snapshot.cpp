@@ -93,4 +93,15 @@ void to_json(Json& json, const DiffReport& report) {
       {"triptych", {{"width", report.triptych.Width()}, {"height", report.triptych.Height()}}}};
 }
 
+void to_json(Json& json, const BaselineResult& result) {
+  json = Json{{"story", result.story},
+              {"mode", result.mode},
+              {"modeId", result.mode_id},
+              {"path", result.path.generic_string()},
+              {"hadBaseline", result.had_baseline},
+              {"changed", result.changed},
+              {"width", result.width},
+              {"height", result.height}};
+}
+
 }  // namespace dsb::services

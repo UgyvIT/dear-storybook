@@ -55,6 +55,7 @@ void to_json(Json& json, const MatrixCell& cell);
 void to_json(Json& json, const MatrixResult& result);
 /// The triptych appears as {"width", "height"}, like render images.
 void to_json(Json& json, const DiffReport& report);
+void to_json(Json& json, const BaselineResult& result);
 
 /// {"filter": "<globs>"}; both the object and the member are optional.
 [[nodiscard]] Expected<ListFilter> ListFilterFromJson(const Json& json);

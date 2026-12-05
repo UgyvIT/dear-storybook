@@ -58,6 +58,12 @@ class WorkbenchService {
   /// Renders a story as its snapshot test does and compares it with its baseline. Fails for an
   /// unknown story or mode, a story that fails to draw, and a missing baseline.
   [[nodiscard]] Expected<DiffReport> Diff(const DiffParams& params) const;
+  /// Renders a story as its snapshot test does and makes the image the story's baseline in
+  /// the mode, clearing the evidence an earlier failing run left. The caller decides whether
+  /// writing is allowed (MCP's --allow-write, a click in the GUI); the service confines the
+  /// write to the snapshot directory. Fails for an unknown story, a missing or invalid mode, a
+  /// story without snapshot tests, a render that fails or draws nothing, and a failed write.
+  [[nodiscard]] Expected<BaselineResult> AcceptBaseline(const AcceptBaselineParams& params) const;
 
   /// The values the host adapter supports on each mode axis.
   [[nodiscard]] ModeSpace Modes() const;

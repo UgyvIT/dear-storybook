@@ -5,6 +5,7 @@ dsb_add_library(dsb_services
         "${PROJECT_SOURCE_DIR}/include/dsb/services/conventions.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/docs_markdown.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_baseline.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_discovery.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_render.h"
@@ -12,10 +13,14 @@ dsb_add_library(dsb_services
         "${PROJECT_SOURCE_DIR}/include/dsb/services/project_config.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/workbench_service.h"
     SOURCES
+        baseline_service.cpp
+        baseline_service.h
         config_locator.cpp
         config_locator.h
         config_sections.cpp
         config_sections.h
+        confinement.cpp
+        confinement.h
         conventions.cpp
         conventions_text.h
         diff_service.cpp
@@ -39,6 +44,8 @@ dsb_add_library(dsb_services
         render_service.h
         render_setup.cpp
         render_setup.h
+        snapshot_render.cpp
+        snapshot_render.h
         story_args.cpp
         story_args.h
         story_facts.cpp

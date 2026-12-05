@@ -6,11 +6,11 @@
 
 #include "dsb/core/mode_parser.h"
 #include "dsb/harness/contact_sheet.h"
-#include "dsb/harness/render_story.h"
 #include "dsb/snapshot/snapshot_store.h"
 #include "dsb/snapshot/test_runner.h"
 
 #include "lookup.h"
+#include "snapshot_render.h"
 
 namespace dsb::services {
 namespace {
@@ -72,9 +72,7 @@ Expected<DiffReport> DiffWithBaseline(const ProjectContext& project, const DiffP
   if (!mode) {
     return Unexpected(mode.error());
   }
-  // Drawn exactly as the snapshot test draws it: the story's own args and background.
-  const Expected<harness::RenderOutput> render = harness::RenderStory(
-      {.story = &story, .config = {.mode = *mode, .adapter = project.adapter}});
+  const Expected<harness::RenderOutput> render = RenderAsSnapshot(project, story, *mode);
   if (!render) {
     return Unexpected(render.error());
   }

@@ -6,6 +6,7 @@
 #include "dsb/services/conventions.h"
 #include "dsb/services/docs_markdown.h"
 
+#include "baseline_service.h"
 #include "diff_service.h"
 #include "list_service.h"
 #include "lookup.h"
@@ -69,6 +70,12 @@ Expected<snapshot::TestRunResult> WorkbenchService::RunTests(const TestParams& p
 Expected<DiffReport> WorkbenchService::Diff(const DiffParams& params) const {
   return DiffWithBaseline({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
                           params);
+}
+
+Expected<BaselineResult> WorkbenchService::AcceptBaseline(
+    const AcceptBaselineParams& params) const {
+  return AcceptStoryBaseline({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
+                             params);
 }
 
 ModeSpace WorkbenchService::Modes() const {
