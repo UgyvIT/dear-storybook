@@ -21,8 +21,9 @@ constexpr std::array<Named<ui::ColorScheme>, 3> kSchemes{{
     {.name = "high-contrast", .value = ui::ColorScheme::HighContrast},
 }};
 
-constexpr std::array<Named<ui::Accent>, 3> kAccents{{
-    {.name = "default", .value = ui::Accent::Blue},
+constexpr std::array<Named<ui::Accent>, 4> kAccents{{
+    {.name = "default", .value = ui::Accent::Mono},
+    {.name = "blue", .value = ui::Accent::Blue},
     {.name = "teal", .value = ui::Accent::Teal},
     {.name = "violet", .value = ui::Accent::Violet},
 }};
@@ -63,7 +64,7 @@ dsb::ModeSpace DemoModeSpace() {
 ui::ThemeOptions ThemeOptionsFor(const dsb::Mode& mode) {
   constexpr float kPercent = 100.0F;
   return {.scheme = Lookup(kSchemes, mode.theme, ui::ColorScheme::Dark),
-          .accent = Lookup(kAccents, mode.accent, ui::Accent::Blue),
+          .accent = Lookup(kAccents, mode.accent, ui::Accent::Mono),
           .density = Lookup(kDensities, mode.density, ui::Density::Normal),
           .scale = static_cast<float>(mode.scale_percent) / kPercent,
           .reducedMotion = mode.reduced_motion};

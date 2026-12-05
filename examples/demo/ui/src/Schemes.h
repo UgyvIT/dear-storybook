@@ -10,7 +10,7 @@
 namespace demo::ui::detail {
 
 /// The number of accents, for tables indexed by Accent.
-inline constexpr std::size_t kAccentCount = 3;
+inline constexpr std::size_t kAccentCount = 4;
 
 /// The neutral colours of a scheme.
 struct Neutrals {

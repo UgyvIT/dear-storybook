@@ -26,11 +26,15 @@ component.
 
 ### Theme
 
-- Three schemes (dark, light, high contrast), three accents (blue, teal, violet) and three
-  densities. A new colour gets a role in `Palette`, a value in every scheme in
+- Three schemes (dark, light, high contrast), four accents (mono, the default, then blue, teal
+  and violet) and three densities. A new colour gets a role in `Palette`, a value in every scheme in
   `src/Schemes.cpp`, and a contrast test in `tests/unit/demo/theme_palette_test.cpp`.
 - Text reaches 4.5:1 against the backgrounds it is used on; indicators, outlines in high
   contrast and focus rings reach 3:1.
+- Neutrals are greys without a tint. Primary actions, selection and focus take the accent,
+  which is monochrome by default; hue is left to the tones, which carry status. Never mark a
+  state with a coloured strip or bar: an active tab or a selected row gets a neutral fill, a
+  heavier font, or at most a neutral underline.
 
 ### Stories
 

@@ -17,7 +17,7 @@ using dsb::testing::kGraphicContrast;
 using dsb::testing::kTextContrast;
 
 constexpr std::array kSchemes{ColorScheme::Dark, ColorScheme::Light, ColorScheme::HighContrast};
-constexpr std::array kAccents{Accent::Blue, Accent::Teal, Accent::Violet};
+constexpr std::array kAccents{Accent::Mono, Accent::Blue, Accent::Teal, Accent::Violet};
 constexpr std::array kTones{Tone::Neutral, Tone::Info, Tone::Success, Tone::Warning, Tone::Danger};
 
 struct PaletteCase {
@@ -38,7 +38,7 @@ std::vector<PaletteCase> AllPaletteCases() {
 
 std::string PaletteCaseName(const ::testing::TestParamInfo<PaletteCase>& info) {
   constexpr std::array<const char*, 3> kSchemeNames{"Dark", "Light", "HighContrast"};
-  constexpr std::array<const char*, 3> kAccentNames{"Blue", "Teal", "Violet"};
+  constexpr std::array<const char*, 4> kAccentNames{"Mono", "Blue", "Teal", "Violet"};
   return std::string(kSchemeNames.at(static_cast<std::size_t>(info.param.scheme)))
          + kAccentNames.at(static_cast<std::size_t>(info.param.accent));
 }
@@ -129,6 +129,48 @@ TEST(ThemePalette, GivesEveryAccentItsOwnColour) {
     }
     std::ranges::sort(fills);
     EXPECT_EQ(std::ranges::adjacent_find(fills), fills.end()) << static_cast<int>(scheme);
+  }
+}
+
+bool IsGrey(ImU32 color) {
+  const ImU32 red = (color >> IM_COL32_R_SHIFT) & 0xFFU;
+  return red == ((color >> IM_COL32_G_SHIFT) & 0xFFU)
+         && red == ((color >> IM_COL32_B_SHIFT) & 0xFFU);
+}
+
+// Hue is for the tones: the neutrals, the Neutral tone and the default accent are pure greys.
+TEST(ThemePalette, KeepsNeutralsAndTheDefaultAccentFreeOfHue) {
+  for (const ColorScheme scheme : kSchemes) {
+    const Palette c = MakeTheme({.scheme = scheme}).colors;
+    const ToneColors& neutral = c.ForTone(Tone::Neutral);
+    const std::vector<ImU32> greys{c.surface,
+                                   c.raised,
+                                   c.sunken,
+                                   c.control,
+                                   c.controlHovered,
+                                   c.controlActive,
+                                   c.subtleHovered,
+                                   c.subtleActive,
+                                   c.border,
+                                   c.borderStrong,
+                                   c.text,
+                                   c.textSecondary,
+                                   c.textMuted,
+                                   c.accent.fill,
+                                   c.accent.fillHovered,
+                                   c.accent.fillActive,
+                                   c.accent.onFill,
+                                   c.accent.text,
+                                   c.accent.focusRing,
+                                   neutral.indicator,
+                                   neutral.text,
+                                   neutral.soft,
+                                   neutral.border,
+                                   neutral.solid,
+                                   neutral.onSolid};
+    for (const ImU32 color : greys) {
+      EXPECT_TRUE(IsGrey(color)) << static_cast<int>(scheme) << ": " << std::hex << color;
+    }
   }
 }
 

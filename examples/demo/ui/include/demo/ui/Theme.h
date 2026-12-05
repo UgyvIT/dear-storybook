@@ -15,8 +15,11 @@ enum class ColorScheme {
   HighContrast,  ///< White on black with bright accents and 2 px outlines.
 };
 
-/// The colour of primary actions, focus and links.
+/// The colour of primary actions, focus and links. Mono, the default, has no hue: light grey on
+/// dark schemes and near-black on light ones, so colour is left to the tones. The hues are there
+/// for applications whose brand has one, and for testing components against them.
 enum class Accent {
+  Mono,
   Blue,
   Teal,
   Violet,
@@ -25,7 +28,7 @@ enum class Accent {
 /// What a theme is made from.
 struct ThemeOptions {
   ColorScheme scheme = ColorScheme::Dark;
-  Accent accent = Accent::Blue;
+  Accent accent = Accent::Mono;
   Density density = Density::Normal;
   float scale = 1.0F;          ///< UI scale: 1.5 for 150 %; clamped to 0.25 .. 4.
   bool reducedMotion = false;  ///< Spinners stand still.
