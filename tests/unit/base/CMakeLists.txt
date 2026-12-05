@@ -8,6 +8,7 @@ dsb_add_test(dsb_base_tests
         json_object_reader_test.cpp
         json_test.cpp
         log_test.cpp
+        process_test.cpp
         random_test.cpp
         sha256_test.cpp
         slug_test.cpp
@@ -18,3 +19,10 @@ dsb_add_test(dsb_base_tests
         version_test.cpp
     LIBRARIES
         dsb_base)
+
+# The program the process tests start: echo, exit codes, stderr, large output, sleeping.
+add_executable(dsb_process_test_child process_test_child.cpp)
+dsb_target_defaults(dsb_process_test_child FOLDER tests)
+add_dependencies(dsb_base_tests dsb_process_test_child)
+target_compile_definitions(dsb_base_tests PRIVATE
+    DSB_PROCESS_TEST_CHILD="$<TARGET_FILE:dsb_process_test_child>")

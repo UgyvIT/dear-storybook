@@ -14,6 +14,7 @@ include(CMakeFindDependencyMacro)
 # Fetched dependencies were installed into this prefix; installed ones are found as usual.
 find_dependency(nlohmann_json 3.12 CONFIG HINTS "${PACKAGE_PREFIX_DIR}")
 find_dependency(magic_enum CONFIG HINTS "${PACKAGE_PREFIX_DIR}")
+find_dependency(Threads)
 
 set(DearStorybook_GUI_FOUND @DSB_PACKAGE_GUI@)
 if(DearStorybook_GUI_FOUND)
