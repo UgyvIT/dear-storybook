@@ -1,0 +1,68 @@
+#include "story_host.h"
+
+#include <utility>
+
+#include "dsb/describe/json_codec.h"
+
+namespace dsb::app_ui {
+
+void StoryHost::Open(const services::SessionParams& params) {
+  params_ = params;
+  session_.reset();
+  failure_.reset();
+  metrics_ = {};
+  Expected<std::unique_ptr<harness::StorySession>> session = service_->OpenSession(params_);
+  if (!session) {
+    failure_ = std::move(session).error();
+    return;
+  }
+  session_ = std::move(session).value();
+}
+
+void StoryHost::Reconfigure(const Mode& mode, const ForcedState& forced,
+                            const std::string& background) {
+  services::SessionParams params = params_;
+  params.mode = mode;
+  params.forced = forced;
+  params.background = background;
+  if (session_) {
+    params.args = describe::ToJson(session_->Args().Reflect());
+  }
+  Open(params);
+}
+
+void StoryHost::Close() {
+  params_ = {};
+  session_.reset();
+  failure_.reset();
+  metrics_ = {};
+}
+
+void StoryHost::Tick(const harness::FrameInput& input) {
+  if (!session_ || failure_) {
+    return;
+  }
+  const Expected<harness::FrameMetrics> metrics = session_->Frame(input);
+  if (!metrics) {
+    failure_ = metrics.error();
+    return;
+  }
+  metrics_ = *metrics;
+  texture_.Update(session_->Capture());
+}
+
+void StoryHost::Restart() {
+  if (!session_) {
+    return;
+  }
+  session_->Restart();
+  failure_.reset();
+}
+
+void StoryHost::ResetArgs() {
+  if (session_) {
+    session_->ResetArgs();
+  }
+}
+
+}  // namespace dsb::app_ui

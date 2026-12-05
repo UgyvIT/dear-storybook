@@ -7,6 +7,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         canvas_input.h
         canvas_texture.cpp
         canvas_texture.h
+        story_host.cpp
+        story_host.h
         theme/apply_colors.cpp
         theme/apply_theme.cpp
         theme/apply_theme.h
@@ -45,6 +47,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         dsb_harness
         dsb_image
         dsb_imgui
+        dsb_services
     PRIVATE
         dsb_assets
         dsb_base)

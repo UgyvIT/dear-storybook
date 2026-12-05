@@ -8,6 +8,7 @@ dsb_add_test(dsb_app_ui_tests
         display_widgets_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        story_host_test.cpp
         theme_golden_test.cpp
         theme_test.cpp
         tokens_contrast_test.cpp
@@ -16,6 +17,7 @@ dsb_add_test(dsb_app_ui_tests
     LIBRARIES
         dsb_app_ui_internals
         dsb_test_render_support
+        dsb_test_storybook
     LABELS
         unit
         ui)
