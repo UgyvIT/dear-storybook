@@ -76,6 +76,7 @@ Metrics MakeMetrics(Density density, float scale, ColorScheme scheme) noexcept {
 
   Metrics metrics{.spacing = padded(t::kSpaceSm),
                   .padding = padded(t::kSpaceMd),
+                  .paddingLarge = padded(t::kSpaceLg),
                   .borderWidth = Px(border, scale),
                   .controls = {},
                   .badge = {.height = Px(t::kBadgeHeight + height_step * 0.5F, scale),

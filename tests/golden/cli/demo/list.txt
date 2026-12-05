@@ -58,4 +58,12 @@ inputs-text-field--with-helper             Inputs/Text field/With helper
 inputs-text-field--error                   Inputs/Text field/Error
 inputs-text-field--disabled                Inputs/Text field/Disabled
 inputs-text-field--password                Inputs/Text field/Password
-59 stories
+layout-card--default                       Layout/Card/Default
+layout-card--elevated                      Layout/Card/Elevated
+layout-card--with-footer                   Layout/Card/With footer
+layout-card--narrow                        Layout/Card/Narrow
+navigation-tabs--two-tabs                  Navigation/Tabs/Two tabs
+navigation-tabs--many-tabs                 Navigation/Tabs/Many tabs
+navigation-tabs--with-badges               Navigation/Tabs/With badges
+navigation-tabs--disabled-tab              Navigation/Tabs/Disabled tab
+67 stories

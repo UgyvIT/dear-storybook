@@ -47,6 +47,15 @@ TEST(ThemeStyle, MapsSurfacesTextAndFocus) {
   EXPECT_TRUE(SameColor(Get(style, ImGuiCol_NavCursor), theme.colors.accent.focusRing));
 }
 
+// Stock tabs follow the neutral design rule too: the selected one stands out by its fill, with
+// no coloured strip across its top in any accent.
+TEST(ThemeStyle, DrawsNoStripOverTheSelectedTab) {
+  const ImGuiStyle style = Styled(MakeTheme({.accent = Accent::Blue}));
+  EXPECT_EQ(style.TabBarOverlineSize, 0.0F);
+  EXPECT_EQ(Get(style, ImGuiCol_TabSelectedOverline).w, 0.0F);
+  EXPECT_EQ(Get(style, ImGuiCol_TabDimmedSelectedOverline).w, 0.0F);
+}
+
 TEST(ThemeStyle, ScalesFontsWithTheTheme) {
   const ImGuiStyle style = Styled(MakeTheme({.scale = 1.5F}));
   EXPECT_EQ(style.FontSizeBase, 14.0F);

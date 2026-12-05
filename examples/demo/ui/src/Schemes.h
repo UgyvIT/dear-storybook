@@ -55,6 +55,7 @@ struct SchemeSwatches {
   float subtleActive;
   float softOpacity;    ///< Opacity of a tone's indicator over the surface: ToneColors::soft.
   float borderOpacity;  ///< The same for ToneColors::border.
+  float shadowOpacity;  ///< Of the black in Palette::shadow.
   std::array<AccentSwatch, kAccentCount> accents;  ///< By Accent.
   std::array<ToneSwatch, kToneCount> tones;        ///< By Tone.
 };

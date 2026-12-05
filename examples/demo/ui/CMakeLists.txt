@@ -6,6 +6,7 @@ add_library(demo_ui STATIC
     src/Alert.cpp
     src/Avatar.cpp
     src/Button.cpp
+    src/Card.cpp
     src/Checkbox.cpp
     src/Color.cpp
     src/Color.h
@@ -22,6 +23,7 @@ add_library(demo_ui STATIC
     src/Slider.cpp
     src/StatusBadge.cpp
     src/Switch.cpp
+    src/Tabs.cpp
     src/TextField.cpp
     src/Theme.cpp
     src/ThemeBuilders.h
@@ -40,6 +42,7 @@ target_sources(demo_ui PUBLIC
         include/demo/ui/Alert.h
         include/demo/ui/Avatar.h
         include/demo/ui/Button.h
+        include/demo/ui/Card.h
         include/demo/ui/Checkbox.h
         include/demo/ui/Density.h
         include/demo/ui/EmptyState.h
@@ -52,6 +55,7 @@ target_sources(demo_ui PUBLIC
         include/demo/ui/Slider.h
         include/demo/ui/StatusBadge.h
         include/demo/ui/Switch.h
+        include/demo/ui/Tabs.h
         include/demo/ui/TextField.h
         include/demo/ui/Theme.h
         include/demo/ui/Tokens.h

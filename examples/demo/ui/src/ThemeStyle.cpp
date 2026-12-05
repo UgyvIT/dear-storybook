@@ -64,6 +64,9 @@ void ApplyControls(const Palette& p, Colors c) {
   c[ImGuiCol_TabSelected] = Vec(p.controlActive);
   c[ImGuiCol_TabDimmed] = Vec(p.control);
   c[ImGuiCol_TabDimmedSelected] = Vec(p.controlActive);
+  // The selected tab stands out by its fill alone: no coloured strip across its top.
+  c[ImGuiCol_TabSelectedOverline] = Vec(p.text, 0.0F);
+  c[ImGuiCol_TabDimmedSelectedOverline] = Vec(p.text, 0.0F);
 }
 
 void ApplyAccent(const AccentColors& a, Colors c) {
@@ -71,8 +74,6 @@ void ApplyAccent(const AccentColors& a, Colors c) {
   c[ImGuiCol_CheckboxSelectedBg] = Vec(a.fill, 0.18F);
   c[ImGuiCol_SliderGrab] = Vec(a.fill);
   c[ImGuiCol_SliderGrabActive] = Vec(a.fillActive);
-  c[ImGuiCol_TabSelectedOverline] = Vec(a.text);
-  c[ImGuiCol_TabDimmedSelectedOverline] = Vec(a.text, 0.0F);
   c[ImGuiCol_PlotLines] = Vec(a.text);
   c[ImGuiCol_PlotLinesHovered] = Vec(a.fillHovered);
   c[ImGuiCol_PlotHistogram] = Vec(a.fill);
@@ -118,6 +119,7 @@ void ApplySizes(const Theme& theme, ImGuiStyle& style) {
   style.PopupBorderSize = m.borderWidth;
   style.FrameBorderSize = theme.options.scheme == ColorScheme::HighContrast ? m.borderWidth : 0.0F;
   style.TabBorderSize = 0.0F;
+  style.TabBarOverlineSize = 0.0F;
   style.DisabledAlpha = tokens::kDisabledAlpha;
   style.FontSizeBase = tokens::kFontSizeBody;
   style.FontScaleMain = scale;

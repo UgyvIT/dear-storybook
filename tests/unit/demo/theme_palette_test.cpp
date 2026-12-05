@@ -127,6 +127,16 @@ TEST_P(EveryPalette, UsesOnlyOpaqueColours) {
   }
 }
 
+// Shadows are the one translucent role: pure black, so they darken without tinting, and
+// faint enough that the surface still shows through.
+TEST_P(EveryPalette, CastsTranslucentBlackShadows) {
+  const ImU32 shadow = Colors().shadow;
+  const ImU32 alpha = (shadow >> IM_COL32_A_SHIFT) & 0xFFU;
+  EXPECT_EQ(shadow & ~(0xFFU << IM_COL32_A_SHIFT), 0U);
+  EXPECT_GT(alpha, 0U);
+  EXPECT_LT(alpha, 0xFFU);
+}
+
 INSTANTIATE_TEST_SUITE_P(Theme, EveryPalette, ::testing::ValuesIn(AllPaletteCases()),
                          PaletteCaseName);
 

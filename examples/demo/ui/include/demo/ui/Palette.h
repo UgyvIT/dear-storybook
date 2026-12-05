@@ -48,6 +48,7 @@ struct Palette {
   ImU32 text = 0;
   ImU32 textSecondary = 0;
   ImU32 textMuted = 0;  ///< Hints and placeholders; never essential text.
+  ImU32 shadow = 0;     ///< Under elevated surfaces: translucent black, laid on in layers.
   AccentColors accent{};
   std::array<ToneColors, kToneCount> tones{};
 

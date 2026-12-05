@@ -353,6 +353,54 @@
       "component": "inputs-text-field",
       "name": "Password",
       "hasPlay": false
+    },
+    {
+      "id": "layout-card--default",
+      "component": "layout-card",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "layout-card--elevated",
+      "component": "layout-card",
+      "name": "Elevated",
+      "hasPlay": false
+    },
+    {
+      "id": "layout-card--with-footer",
+      "component": "layout-card",
+      "name": "With footer",
+      "hasPlay": false
+    },
+    {
+      "id": "layout-card--narrow",
+      "component": "layout-card",
+      "name": "Narrow",
+      "hasPlay": false
+    },
+    {
+      "id": "navigation-tabs--two-tabs",
+      "component": "navigation-tabs",
+      "name": "Two tabs",
+      "hasPlay": false
+    },
+    {
+      "id": "navigation-tabs--many-tabs",
+      "component": "navigation-tabs",
+      "name": "Many tabs",
+      "hasPlay": false
+    },
+    {
+      "id": "navigation-tabs--with-badges",
+      "component": "navigation-tabs",
+      "name": "With badges",
+      "hasPlay": false
+    },
+    {
+      "id": "navigation-tabs--disabled-tab",
+      "component": "navigation-tabs",
+      "name": "Disabled tab",
+      "hasPlay": false
     }
   ]
 }

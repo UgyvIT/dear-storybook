@@ -70,9 +70,10 @@ struct FeedbackMetrics {
 
 /// Every size of a theme at its density and scale.
 struct Metrics {
-  float spacing = 0.0F;      ///< Between neighbouring components.
-  float padding = 0.0F;      ///< Inside containers: windows, popups, tooltips.
-  float borderWidth = 0.0F;  ///< Control outlines.
+  float spacing = 0.0F;       ///< Between neighbouring components.
+  float padding = 0.0F;       ///< Inside containers: windows, popups, tooltips.
+  float paddingLarge = 0.0F;  ///< Inside roomy containers: cards.
+  float borderWidth = 0.0F;   ///< Control outlines.
   std::array<ControlMetrics, kSizeCount> controls{};
   BadgeMetrics badge{};
   TypeScale type{};

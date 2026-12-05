@@ -40,6 +40,7 @@ constexpr SchemeSwatches kDark{
     .subtleActive = 0.12F,
     .softOpacity = 0.16F,
     .borderOpacity = 0.45F,
+    .shadowOpacity = 0.45F,
     .accents = {kDarkMono, kDarkBlue, kDarkTeal, kDarkViolet},
     .tones = {kDarkNeutral, kDarkInfo, kDarkSuccess, kDarkWarning, kDarkDanger},
 };
@@ -72,6 +73,7 @@ constexpr SchemeSwatches kLight{
     .subtleActive = 0.09F,
     .softOpacity = 0.10F,
     .borderOpacity = 0.45F,
+    .shadowOpacity = 0.14F,
     .accents = {kLightMono, kLightBlue, kLightTeal, kLightViolet},
     .tones = {kLightNeutral, kLightInfo, kLightSuccess, kLightWarning, kLightDanger},
 };
@@ -106,6 +108,7 @@ constexpr SchemeSwatches kHighContrast{
     .subtleActive = 0.20F,
     .softOpacity = 0.22F,
     .borderOpacity = 1.0F,
+    .shadowOpacity = 0.6F,
     .accents = {kContrastMono, kContrastBlue, kContrastTeal, kContrastViolet},
     .tones = {kContrastNeutral, kContrastInfo, kContrastSuccess, kContrastWarning, kContrastDanger},
 };

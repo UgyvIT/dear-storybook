@@ -6,6 +6,7 @@ dsb_add_storybook(demo_storybook
         stories/Alert.stories.cpp
         stories/Avatar.stories.cpp
         stories/Button.stories.cpp
+        stories/Card.stories.cpp
         stories/Checkbox.stories.cpp
         stories/EmptyState.stories.cpp
         stories/ProgressBar.stories.cpp
@@ -14,6 +15,7 @@ dsb_add_storybook(demo_storybook
         stories/Slider.stories.cpp
         stories/StatusBadge.stories.cpp
         stories/Switch.stories.cpp
+        stories/Tabs.stories.cpp
         stories/TextField.stories.cpp
     ADAPTER
         DemoAdapter.cpp

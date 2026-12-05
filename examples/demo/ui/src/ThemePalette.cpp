@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstddef>
 
 #include "Schemes.h"
@@ -28,6 +29,12 @@ ToneColors MakeTone(const ToneSwatch& swatch, const SchemeSwatches& scheme,
           .onSolid = Opaque(swatch.onSolid)};
 }
 
+// Black at `opacity`: shadows darken whatever is under them without tinting it.
+ImU32 Shadow(float opacity) noexcept {
+  const auto alpha = static_cast<ImU32>(std::lround(opacity * 255.0F));
+  return alpha << IM_COL32_A_SHIFT;
+}
+
 }  // namespace
 
 Palette MakePalette(ColorScheme scheme, Accent accent) noexcept {
@@ -47,6 +54,7 @@ Palette MakePalette(ColorScheme scheme, Accent accent) noexcept {
                   .text = Opaque(n.text),
                   .textSecondary = Opaque(n.textSecondary),
                   .textMuted = Opaque(n.textMuted),
+                  .shadow = Shadow(swatches.shadowOpacity),
                   .accent = MakeAccent(swatches.accents[static_cast<std::size_t>(accent)]),
                   .tones = {}};
   for (std::size_t tone = 0; tone < kToneCount; ++tone) {
