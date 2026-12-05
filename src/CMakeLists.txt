@@ -20,3 +20,4 @@ include(DsbLibrary)
 include(DsbJson)
 
 add_subdirectory(base)
+add_subdirectory(describe)

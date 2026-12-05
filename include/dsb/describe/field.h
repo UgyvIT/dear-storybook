@@ -1,0 +1,71 @@
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "dsb/base/expected.h"
+#include "dsb/describe/field_kind.h"
+#include "dsb/describe/field_meta.h"
+#include "dsb/describe/field_value.h"
+
+namespace dsb::describe {
+
+class ArgBuffers;
+struct EnumInfo;
+struct Field;
+
+/// Type-erased operations for one C++ field type. One static instance exists per type; the
+/// entries a kind does not need stay null.
+struct FieldOps {
+  /// Reads a scalar value (monostate for groups, optionals and lists).
+  FieldValue (*get)(const Field& field) = nullptr;
+  /// Writes a scalar value; fails if the value has the wrong alternative or does not fit the C++
+  /// type. View-typed strings are stored in `buffers`.
+  Expected<void> (*set)(const Field& field, const FieldValue& value, ArgBuffers& buffers) = nullptr;
+  /// kOptional: whether a value is present, and engaging (default value) or resetting it.
+  bool (*is_engaged)(const Field& field) = nullptr;
+  void (*set_engaged)(const Field& field, bool engaged) = nullptr;
+  /// kList: element count and resizing (new elements are value-initialized).
+  std::size_t (*size)(const Field& field) = nullptr;
+  void (*resize)(const Field& field, std::size_t size, ArgBuffers& buffers) = nullptr;
+};
+
+/// One reflected props field: its description and a typed handle to the live member.
+///
+/// Fields form a tree: group members, the value of an engaged optional, and list elements are
+/// children. Fields point into a props instance and are invalidated by structural changes
+/// (resizing a list, engaging an optional); reflect again afterwards.
+struct Field {
+  std::string name;  ///< Member name as given to v.field(), e.g. "maxWidth".
+  std::string path;  ///< JSON pointer from the props root, e.g. "/columns/2/title".
+  FieldKind kind = FieldKind::kBool;
+  std::string_view cpp_type;  ///< Spelling for code snippets, e.g. "float", "Tone".
+  FieldMeta meta;
+  void* data = nullptr;  ///< Address of the member inside the props instance.
+  const FieldOps* ops = nullptr;
+  const EnumInfo* enum_info = nullptr;  ///< Set for kEnum.
+  std::vector<Field> children;
+
+  [[nodiscard]] FieldValue Get() const { return ops->get(*this); }
+  [[nodiscard]] Expected<void> Set(const FieldValue& value, ArgBuffers& buffers) const {
+    return ops->set(*this, value, buffers);
+  }
+  /// The label to display: meta.label, or the field name.
+  [[nodiscard]] std::string_view DisplayLabel() const {
+    return meta.label.empty() ? std::string_view(name) : std::string_view(meta.label);
+  }
+};
+
+/// The reflected fields of one props instance.
+struct FieldTree {
+  std::string_view type_name;  ///< Qualified props type name, e.g. "demo::ui::StatusBadgeProps".
+  std::vector<Field> fields;
+
+  /// The field at a JSON pointer ("/footer/primaryLabel"), or null.
+  [[nodiscard]] const Field* Find(std::string_view path) const;
+  [[nodiscard]] Field* Find(std::string_view path);
+};
+
+}  // namespace dsb::describe
