@@ -33,7 +33,30 @@ struct SchemaCommand {
   bool operator==(const SchemaCommand&) const = default;
 };
 
-using Command = std::variant<ListCommand, SchemaCommand>;
+/// `docs <component-id> [-o FILE]`
+struct DocsCommand {
+  std::string id{};
+  std::string output{};  ///< Empty or "-": stdout.
+
+  bool operator==(const DocsCommand&) const = default;
+};
+
+/// `shot <story-id> [--mode M] [--args JSON|@file] [--state S] [--viewport V]
+/// [--background ZONE] [-o FILE.png] [--metrics FILE.json]`
+struct ShotCommand {
+  std::string story{};
+  std::string mode{};
+  std::string args{};  ///< JSON text, or @file; read when the command runs.
+  std::string state{};
+  std::string viewport{};
+  std::string background{};
+  std::string output{};   ///< Empty: <story-id>.png in the working directory.
+  std::string metrics{};  ///< Empty: no metrics file.
+
+  bool operator==(const ShotCommand&) const = default;
+};
+
+using Command = std::variant<ListCommand, SchemaCommand, DocsCommand, ShotCommand>;
 
 /// A parsed command line.
 struct CommandLine {

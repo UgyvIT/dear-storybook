@@ -3,6 +3,7 @@ dsb_add_test(dsb_cli_tests
         cli_harness.h
         cli_parse_test.cpp
         cli_run_test.cpp
+        cli_shot_test.cpp
         storybook_info_test.cpp
         text_table_test.cpp
     LIBRARIES

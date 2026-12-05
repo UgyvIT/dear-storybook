@@ -40,6 +40,31 @@ TEST(CliParse, ReadsSchemaWithItsOutput) {
             Command(SchemaCommand{.id = "layout-card", .output = "-"}));
 }
 
+TEST(CliParse, ReadsDocs) {
+  EXPECT_EQ(Parsed({"docs", "layout-card", "-o", "card.md"}).command,
+            Command(DocsCommand{.id = "layout-card", .output = "card.md"}));
+}
+
+TEST(CliParse, ReadsShotWithItsDefaults) {
+  EXPECT_EQ(Parsed({"shot", "layout-card--default"}).command,
+            Command(ShotCommand{.story = "layout-card--default"}));
+}
+
+TEST(CliParse, ReadsEveryShotOption) {
+  EXPECT_EQ(Parsed({"shot", "layout-card--default", "--mode", "light,150", "--args", "@a.json",
+                    "--state", "hover,focus", "--viewport", "phone", "--background", "sunken", "-o",
+                    "card.png", "--metrics", "card.json"})
+                .command,
+            Command(ShotCommand{.story = "layout-card--default",
+                                .mode = "light,150",
+                                .args = "@a.json",
+                                .state = "hover,focus",
+                                .viewport = "phone",
+                                .background = "sunken",
+                                .output = "card.png",
+                                .metrics = "card.json"}));
+}
+
 TEST(CliParse, AcceptsGlobalOptionsBeforeAndAfterTheCommand) {
   const GlobalOptions expected{.config = "ci.json", .snapshots = "snaps", .log_level = "debug"};
   EXPECT_EQ(Parsed({"--config", "ci.json", "--snapshots", "snaps", "--log-level", "debug", "list"})

@@ -36,6 +36,8 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   AddGlobalOptions(app, line.global);
   AddListCommand(app, line);
   AddSchemaCommand(app, line);
+  AddDocsCommand(app, line);
+  AddShotCommand(app, line);
 }
 
 }  // namespace

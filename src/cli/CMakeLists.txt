@@ -11,8 +11,12 @@ dsb_add_library(dsb_cli
         cli_output.h
         cli_parser.cpp
         cli_parser.h
+        cmd_docs.cpp
         cmd_list.cpp
         cmd_schema.cpp
+        cmd_shot.cpp
+        common_options.cpp
+        common_options.h
         command_context.h
         command_set.h
         commands.h

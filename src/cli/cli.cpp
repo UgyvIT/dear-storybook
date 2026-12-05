@@ -1,7 +1,6 @@
 #include "dsb/cli/cli.h"
 
 #include <system_error>
-#include <type_traits>
 #include <utility>
 #include <variant>
 
@@ -52,18 +51,18 @@ Expected<services::ProjectConfig> LoadConfig(const GlobalOptions& global, const 
   return config;
 }
 
+// One overload per command, so adding a command without running it does not compile.
+struct CommandRunner {
+  const CommandContext* context;
+
+  int operator()(const ListCommand& command) const { return RunListCommand(command, *context); }
+  int operator()(const SchemaCommand& command) const { return RunSchemaCommand(command, *context); }
+  int operator()(const DocsCommand& command) const { return RunDocsCommand(command, *context); }
+  int operator()(const ShotCommand& command) const { return RunShotCommand(command, *context); }
+};
+
 int Dispatch(const Command& command, const CommandContext& context) {
-  return std::visit(
-      [&](const auto& parsed) {
-        using Parsed = std::decay_t<decltype(parsed)>;
-        if constexpr (std::is_same_v<Parsed, ListCommand>) {
-          return RunListCommand(parsed, context);
-        } else {
-          static_assert(std::is_same_v<Parsed, SchemaCommand>, "every command is dispatched");
-          return RunSchemaCommand(parsed, context);
-        }
-      },
-      command);
+  return std::visit(CommandRunner{.context = &context}, command);
 }
 
 }  // namespace
