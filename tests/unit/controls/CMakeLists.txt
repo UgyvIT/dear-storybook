@@ -1,0 +1,10 @@
+dsb_add_test(dsb_controls_tests
+    SOURCES
+        control_row_test.cpp
+        controls_harness.h
+        controls_scalar_test.cpp
+        controls_text_test.cpp
+        number_format_test.cpp
+    LIBRARIES
+        dsb_controls_internals
+        dsb_test_render_support)

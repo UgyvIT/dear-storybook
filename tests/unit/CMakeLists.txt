@@ -2,6 +2,7 @@
 add_subdirectory(assets)
 add_subdirectory(base)
 add_subdirectory(cmake)
+add_subdirectory(controls)
 add_subdirectory(describe)
 add_subdirectory(harness)
 add_subdirectory(core)

@@ -1,0 +1,139 @@
+#include <gtest/gtest.h>
+#include <imgui.h>
+
+#include "controls_harness.h"
+#include "support/sample_components.h"
+
+namespace dsb::controls {
+namespace {
+
+using testing::ControlsHarness;
+
+// BadgeProps in Tab order: text, tone (combo), filled, maxWidth (slider), count (slider),
+// limit (drag), ratio (slider, step 0.05), note, tooltip (text, then its options button).
+constexpr int kTone = 2;
+constexpr int kFilled = 3;
+constexpr int kMaxWidth = 4;
+constexpr int kCount = 5;
+constexpr int kLimit = 6;
+constexpr int kRatio = 7;
+
+class ScalarControlsTest : public ::testing::Test {
+ protected:
+  void SetUp() override { panel_.Input().Frames(2); }
+
+  // Tabs to a slider or drag box (which opens it as text), replaces the text and confirms.
+  void TypeInto(int tab_stops, const char* text) {
+    panel_.Input().Tab(tab_stops);
+    panel_.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
+    panel_.Input().Type(text);
+    panel_.Input().Press(ImGuiKey_Enter);
+  }
+
+  ControlsHarness<sample::BadgeProps> panel_;
+};
+
+TEST_F(ScalarControlsTest, TogglesABoolWithTheCheckbox) {
+  panel_.Input().Tab(kFilled);
+  panel_.Input().Press(ImGuiKey_Space);
+  EXPECT_FALSE(panel_.Value().filled);
+  EXPECT_EQ(panel_.ChangedFrames(), 1);
+}
+
+TEST_F(ScalarControlsTest, DragsASliderOnlyWithinItsRange) {
+  panel_.Input().Tab(kMaxWidth);
+  panel_.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
+  const dsb::testing::ItemRect slider = panel_.Input().FocusedRect();
+  const ImVec2 centre = slider.Centre();
+  panel_.Input().Drag(centre, ImVec2(slider.max.x + 200.0F, centre.y));
+  EXPECT_FLOAT_EQ(panel_.Value().maxWidth, 400.0F);
+  panel_.Input().Drag(centre, ImVec2(slider.min.x - 200.0F, centre.y));
+  EXPECT_FLOAT_EQ(panel_.Value().maxWidth, 0.0F);
+}
+
+TEST_F(ScalarControlsTest, ClampsTypedNumbersToTheRange) {
+  TypeInto(kCount, "150");
+  EXPECT_EQ(panel_.Value().count, 99);
+}
+
+TEST_F(ScalarControlsTest, SnapsTypedNumbersToTheStep) {
+  TypeInto(kRatio, "0.33");
+  EXPECT_DOUBLE_EQ(panel_.Value().ratio, 0.35);
+}
+
+TEST_F(ScalarControlsTest, EditsANumberWithoutARangeInItsDragBox) {
+  TypeInto(kLimit, "42");
+  EXPECT_EQ(panel_.Value().limit, 42U);
+}
+
+TEST_F(ScalarControlsTest, KeepsTheValueWhenTheTypeCannotHoldTheInput) {
+  TypeInto(kLimit, "99999999999");  // more than an unsigned int holds
+  EXPECT_EQ(panel_.Value().limit, 10U);
+  EXPECT_EQ(panel_.ChangedFrames(), 0);
+}
+
+TEST_F(ScalarControlsTest, PicksAnEnumeratorFromTheCombo) {
+  panel_.Input().Tab(kTone);
+  panel_.Input().Press(ImGuiKey_Space);  // opens it on the current value, Info
+  panel_.Input().Frames(2);
+  panel_.Input().Press(ImGuiKey_DownArrow);
+  panel_.Input().Press(ImGuiKey_DownArrow);
+  panel_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(panel_.Value().tone, sample::Tone::Warning);
+}
+
+// Three enumerators fit a segmented control.
+enum class Align { kStart, kCentre, kEnd };
+
+struct AlignProps {
+  Align align = Align::kStart;
+  int columns = 4;
+};
+
+template <class V>
+void Describe(AlignProps& p, V& v) {
+  v.field("align", p.align);
+  v.field("columns", p.columns).range(2, 12).step(2);
+}
+
+class SegmentedControlTest : public ::testing::Test {
+ protected:
+  void SetUp() override { panel_.Input().Frames(2); }
+
+  ControlsHarness<AlignProps> panel_;
+};
+
+TEST_F(SegmentedControlTest, PicksAnEnumeratorFromItsSegments) {
+  panel_.Input().Tab(2);  // kStart, kCentre
+  panel_.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(panel_.Value().align, Align::kCentre);
+}
+
+TEST_F(SegmentedControlTest, StepsIntegersFromTheMinimum) {
+  panel_.Input().Tab(4);  // three segments, then the slider
+  panel_.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  panel_.Input().Type("7");
+  panel_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(panel_.Value().columns, 8);
+}
+
+TEST(ControlsVisibility, SkipsHiddenFieldsUnlessAsked) {
+  ControlsHarness<sample::SettingsProps> plain;
+  ControlsHarness<sample::SettingsProps> all(ControlsOptions{.show_hidden = true});
+  plain.Input().Frames(2);
+  all.Input().Frames(2);
+  EXPECT_GT(all.ContentHeight(), plain.ContentHeight());
+}
+
+TEST(ControlsVisibility, LeavesReadOnlyFieldsOutOfTheTabOrder) {
+  // columns (slider), opacity (drag), then version, read-only; the rest are not editable yet.
+  ControlsHarness<sample::SettingsProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();
+  const float first = panel.Input().FocusedRect().min.y;
+  panel.Input().Tab(2);
+  EXPECT_EQ(panel.Input().FocusedRect().min.y, first);
+}
+
+}  // namespace
+}  // namespace dsb::controls

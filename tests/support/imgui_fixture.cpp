@@ -53,6 +53,11 @@ ImDrawData& ImGuiFixture::DrawData() const {
   return *draw_data;
 }
 
+ImGuiContext& ImGuiFixture::Context() const {
+  ImGui::SetCurrentContext(context_);
+  return *context_;
+}
+
 ImGuiIO& ImGuiFixture::IO() const {
   ImGui::SetCurrentContext(context_);
   return ImGui::GetIO();

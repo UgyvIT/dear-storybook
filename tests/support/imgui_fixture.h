@@ -32,6 +32,8 @@ class ImGuiFixture {
   [[nodiscard]] ImDrawData& DrawData() const;
 
   [[nodiscard]] ImGuiIO& IO() const;
+  /// The fixture's context, made current.
+  [[nodiscard]] ImGuiContext& Context() const;
   [[nodiscard]] render::SoftwareRenderer& Renderer() { return renderer_; }
 
  private:
