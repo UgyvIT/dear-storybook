@@ -137,6 +137,18 @@ class McpStdioTest(unittest.TestCase):
         self.assertEqual(prompts, ["new_component", "review_component", "describe_visual_change"])
         self.assertClosedCleanly(session)
 
+    def test_story_images_are_listed_and_read_as_pngs(self):
+        session = Session()
+        session.initialize()
+        uri = "dsb://stories/actions-button--default/image.png"
+        listed = [resource["uri"] for resource in session.result("resources/list")["resources"]]
+        self.assertIn(uri, listed)
+        contents = session.result("resources/read", {"uri": uri})["contents"]
+        self.assertEqual(contents[0]["mimeType"], "image/png")
+        width, height = png_size(base64.b64decode(contents[0]["blob"]))
+        self.assertGreater(width * height, 0)
+        self.assertClosedCleanly(session)
+
     def test_skills_as_a_filesystem_client_reads_them(self):
         # As mcpfs does: list from a null cursor, then read every manifest entry and check it
         # against the size and digest the manifest promised.

@@ -22,6 +22,7 @@ dearstorybook is a storybook of C++ Dear ImGui components. Each component has st
 - `dsb://conventions`: the contract every component follows and the project's own rules. Read it before writing or reviewing a component.
 - `dsb://components/<id>`: a component's docs, with its props table, usage and stories.
 - `dsb://schema/<id>`: the JSON Schema of a component's or a story's args.
+- `dsb://stories/<id>/image.png`: a story drawn in the default mode; render draws it in other modes and with other args.
 
 ## Rules
 

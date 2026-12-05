@@ -29,6 +29,8 @@ dsb_add_library(dsb_mcp_tools
         skill.h
         skill_texts.cpp
         skill_texts.h
+        story_images.cpp
+        story_images.h
         test_arguments.h
         test_images.cpp
         test_images.h

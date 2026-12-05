@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <format>
 #include <string>
 #include <vector>
 
@@ -5,6 +7,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/base/base64.h"
+#include "dsb/image/png.h"
 #include "dsb/mcp/protocol.h"
 
 #include "support/mcp_client.h"
@@ -39,12 +43,15 @@ std::vector<std::string> Uris(const Json& resources) {
   return uris;
 }
 
-TEST_F(ResourcesTest, ListsTheConventionsAndEachComponentsPages) {
+TEST_F(ResourcesTest, ListsTheConventionsEachComponentsPagesAndEachStorysImage) {
   const Json resources = Call(Server(), "resources/list").at("resources");
-  EXPECT_EQ(Uris(resources),
-            (std::vector<std::string>{"dsb://conventions", "dsb://components/display-status-badge",
-                                      "dsb://schema/display-status-badge",
-                                      "dsb://components/layout-card", "dsb://schema/layout-card"}));
+  std::vector<std::string> expected{"dsb://conventions", "dsb://components/display-status-badge",
+                                    "dsb://schema/display-status-badge",
+                                    "dsb://components/layout-card", "dsb://schema/layout-card"};
+  for (const services::StorySummary& story : Service().ListStories({}).stories) {
+    expected.push_back(std::format("dsb://stories/{}/image.png", story.id));
+  }
+  EXPECT_EQ(Uris(resources), expected);
   EXPECT_EQ(resources.at(1), Json::parse(R"({
       "uri": "dsb://components/display-status-badge", "name": "components/display-status-badge",
       "title": "Display/Status badge docs", "description": "Shows the state of an order.",
@@ -52,11 +59,25 @@ TEST_F(ResourcesTest, ListsTheConventionsAndEachComponentsPages) {
   EXPECT_EQ(resources.at(2).at("mimeType"), "application/schema+json");
 }
 
+TEST_F(ResourcesTest, TitlesAStorysImageWithItsPath) {
+  const Json resources = Call(Server(), "resources/list").at("resources");
+  const auto card = std::ranges::find_if(resources, [](const Json& resource) {
+    return resource.at("uri") == "dsb://stories/layout-card--default/image.png";
+  });
+  ASSERT_NE(card, resources.end());
+  EXPECT_EQ(*card, Json::parse(R"({
+      "uri": "dsb://stories/layout-card--default/image.png",
+      "name": "stories/layout-card--default/image.png", "title": "Layout/Card/Default",
+      "description": "Layout/Card/Default drawn in the default mode", "mimeType": "image/png"})"));
+}
+
 TEST_F(ResourcesTest, OffersTemplatesForDocsAndSchemas) {
   const Json templates = Call(Server(), "resources/templates/list").at("resourceTemplates");
-  ASSERT_EQ(templates.size(), 2U);
+  ASSERT_EQ(templates.size(), 3U);
   EXPECT_EQ(templates.at(0).at("uriTemplate"), "dsb://components/{id}");
   EXPECT_EQ(templates.at(1).at("uriTemplate"), "dsb://schema/{id}");
+  EXPECT_EQ(templates.at(2).at("uriTemplate"), "dsb://stories/{id}/image.png");
+  EXPECT_EQ(templates.at(2).at("mimeType"), "image/png");
 }
 
 TEST_F(ResourcesTest, ServesTheConventions) {
@@ -82,8 +103,30 @@ TEST_F(ResourcesTest, ServesTheSchemaOfAComponentOrAStory) {
 
 TEST_F(ResourcesTest, ServesEveryListedResource) {
   for (const std::string& uri : Uris(Call(Server(), "resources/list").at("resources"))) {
-    EXPECT_FALSE(ReadOnly(uri).at("text").get<std::string>().empty()) << uri;
+    const Json contents = ReadOnly(uri);
+    const char* const field = contents.contains("blob") ? "blob" : "text";
+    EXPECT_FALSE(contents.at(field).get<std::string>().empty()) << uri;
   }
+}
+
+TEST_F(ResourcesTest, ServesAStorysImageAsRenderDrawsIt) {
+  const Json image = ReadOnly("dsb://stories/layout-card--default/image.png");
+  EXPECT_EQ(image.at("mimeType"), "image/png");
+  const auto bytes = base64::Decode(image.at("blob").get<std::string>());
+  ASSERT_TRUE(bytes);
+  const Expected<Image> decoded = DecodePng(*bytes);
+  ASSERT_TRUE(decoded) << decoded.error().ToString();
+  const auto rendered = Service().Render(
+      {.story = "layout-card--default", .max_image_side = Service().Config().mcp_image_max_side});
+  ASSERT_TRUE(rendered);
+  EXPECT_EQ(*decoded, rendered->image);
+}
+
+TEST_F(ResourcesTest, ReportsTheImageOfAnUnknownStoryAsMissing) {
+  const Json error = ReadError("dsb://stories/layout-card--nope/image.png");
+  EXPECT_EQ(error.at("code"), mcp::kLegacyResourceNotFound);
+  EXPECT_NE(error.at("message").get<std::string>().find("layout-card--"), std::string::npos)
+      << error.dump();
 }
 
 TEST_F(ResourcesTest, SuggestsTheComponentMeantByAMisspelledId) {

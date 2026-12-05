@@ -9,6 +9,8 @@
 
 #include "dsb/base/json.h"
 
+#include "story_images.h"
+
 namespace dsb::mcp_tools {
 namespace {
 
@@ -65,6 +67,9 @@ class Resources final : public mcp::ResourceProvider {
                            .description = std::format("JSON Schema of {}'s args", component.title),
                            .mime_type = std::string(kJsonSchema)});
     }
+    for (mcp::Resource& image : StoryImageResources(*service_)) {
+      resources.push_back(std::move(image));
+    }
     return resources;
   }
 
@@ -80,7 +85,8 @@ class Resources final : public mcp::ResourceProvider {
              .title = "Args schema",
              .description = "The JSON Schema of a component's args, or of a story's with the "
                             "story's args as defaults; id from list_components or list_stories",
-             .mime_type = std::string(kJsonSchema)}};
+             .mime_type = std::string(kJsonSchema)},
+            StoryImageTemplate()};
   }
 
   [[nodiscard]] Expected<std::vector<mcp::ResourceContents>> Read(
@@ -105,11 +111,18 @@ class Resources final : public mcp::ResourceProvider {
       return One(mcp::ResourceContents::Text(std::string(uri), std::string(kJsonSchema),
                                              DumpJsonPretty(*schema)));
     }
-    return Unexpected(
-        Error{.code = ErrorCode::kNotFound,
-              .message = std::format("There is no resource at '{}'; the storybook "
-                                     "serves {}, {} and {}",
-                                     uri, kConventionsUri, kComponentTemplate, kSchemaTemplate)});
+    if (const std::optional<std::string> id = IdIn(kStoryImageTemplate, uri)) {
+      Expected<mcp::ResourceContents> image = DrawStoryImage(*service_, uri, *id);
+      if (!image) {
+        return Unexpected(std::move(image).error());
+      }
+      return One(std::move(image).value());
+    }
+    return Unexpected(Error{.code = ErrorCode::kNotFound,
+                            .message = std::format("There is no resource at '{}'; the storybook "
+                                                   "serves {}, {}, {} and {}",
+                                                   uri, kConventionsUri, kComponentTemplate,
+                                                   kSchemaTemplate, kStoryImageTemplate)});
   }
 
  private:

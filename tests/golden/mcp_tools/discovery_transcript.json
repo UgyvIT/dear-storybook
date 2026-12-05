@@ -1849,6 +1849,34 @@
             "title": "Layout/Card args schema",
             "description": "JSON Schema of Layout/Card's args",
             "mimeType": "application/schema+json"
+          },
+          {
+            "uri": "dsb://stories/display-status-badge--default/image.png",
+            "name": "stories/display-status-badge--default/image.png",
+            "title": "Display/Status badge/Default",
+            "description": "Display/Status badge/Default drawn in the default mode",
+            "mimeType": "image/png"
+          },
+          {
+            "uri": "dsb://stories/display-status-badge--warning/image.png",
+            "name": "stories/display-status-badge--warning/image.png",
+            "title": "Display/Status badge/Warning",
+            "description": "Display/Status badge/Warning drawn in the default mode",
+            "mimeType": "image/png"
+          },
+          {
+            "uri": "dsb://stories/display-status-badge--long-text/image.png",
+            "name": "stories/display-status-badge--long-text/image.png",
+            "title": "Display/Status badge/Long text",
+            "description": "Display/Status badge/Long text drawn in the default mode",
+            "mimeType": "image/png"
+          },
+          {
+            "uri": "dsb://stories/layout-card--default/image.png",
+            "name": "stories/layout-card--default/image.png",
+            "title": "Layout/Card/Default",
+            "description": "Layout/Card/Default drawn in the default mode",
+            "mimeType": "image/png"
           }
         ],
         "resultType": "complete",
@@ -1888,6 +1916,13 @@
             "title": "Args schema",
             "description": "The JSON Schema of a component's args, or of a story's with the story's args as defaults; id from list_components or list_stories",
             "mimeType": "application/schema+json"
+          },
+          {
+            "uriTemplate": "dsb://stories/{id}/image.png",
+            "name": "story-image",
+            "title": "Story image",
+            "description": "A story drawn in the default mode, as a PNG; id from list_stories. render draws it in other modes and with other args",
+            "mimeType": "image/png"
           }
         ],
         "resultType": "complete",
