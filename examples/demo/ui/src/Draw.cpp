@@ -30,13 +30,17 @@ ImU32 Faded(ImU32 color, float opacity) {
 }
 
 void DrawBox(ImDrawList& list, ImVec2 min, ImVec2 max, const BoxStyle& style) {
+  // On whole pixels, so fills and outlines have crisp edges wherever the layout put the box.
+  const ImVec2 from(std::round(min.x), std::round(min.y));
+  const ImVec2 to(std::round(max.x), std::round(max.y));
   if (Visible(style.fill)) {
-    list.AddRectFilled(min, max, Faded(style.fill), style.rounding);
+    list.AddRectFilled(from, to, Faded(style.fill), style.rounding);
   }
   if (Visible(style.border) && style.borderWidth > 0.0F) {
-    // ImGui strokes along the path, so inset by half the width to keep the outline inside.
-    const float inset = style.borderWidth * 0.5F;
-    list.AddRect(ImVec2(min.x + inset, min.y + inset), ImVec2(max.x - inset, max.y - inset),
+    // AddRect already strokes half a pixel inside the box, which keeps a 1 px outline on one
+    // row of pixels; a wider outline is inset by the rest of its half width.
+    const float inset = std::max(0.0F, (style.borderWidth - 1.0F) * 0.5F);
+    list.AddRect(ImVec2(from.x + inset, from.y + inset), ImVec2(to.x - inset, to.y - inset),
                  Faded(style.border), std::max(0.0F, style.rounding - inset), style.borderWidth);
   }
 }
