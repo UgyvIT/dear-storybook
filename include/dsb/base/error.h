@@ -24,9 +24,9 @@ enum class ErrorCode {
 struct Error {
   ErrorCode code = ErrorCode::kInternal;
   /// Human-readable description, e.g. "Unknown story 'display-badge--x'".
-  std::string message;
+  std::string message{};
   /// Optional location of the problem: a JSON pointer, a file path, a story id.
-  std::string context;
+  std::string context{};
 
   /// "<code name>: <message>" followed by " (at <context>)" when a context is present.
   [[nodiscard]] std::string ToString() const;

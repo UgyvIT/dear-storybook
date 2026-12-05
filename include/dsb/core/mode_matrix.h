@@ -13,12 +13,12 @@ namespace dsb {
 /// Alternatives for single axes from dedicated flags (--theme dark,light --scale 100,150).
 /// Each is a comma-separated list; empty means "not given".
 struct ModeAxisLists {
-  std::string themes;
-  std::string accents;
-  std::string densities;
-  std::string locales;
-  std::string scales;
-  std::string viewports;
+  std::string themes{};
+  std::string accents{};
+  std::string densities{};
+  std::string locales{};
+  std::string scales{};
+  std::string viewports{};
 };
 
 /// The largest number of modes one matrix may expand to.

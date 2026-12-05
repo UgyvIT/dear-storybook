@@ -52,7 +52,7 @@ TEST(ValidateMode, AcceptsTheDefaultModeAndCustomSizes) {
   EXPECT_TRUE(ValidateMode(Mode{}, space));
   Mode custom;
   custom.scale_percent = 175;  // not a picker suggestion, still valid
-  custom.viewport = {.width = 300, .height = 200, .preset = ""};
+  custom.viewport = {.width = 300, .height = 200};
   EXPECT_TRUE(ValidateMode(custom, space));
 }
 
@@ -85,10 +85,10 @@ TEST(ValidateMode, RejectsOutOfBoundsNumbers) {
   tiny.scale_percent = 10;
   EXPECT_FALSE(ValidateMode(tiny, space));
   Mode huge;
-  huge.viewport = {.width = 100000, .height = 10, .preset = ""};
+  huge.viewport = {.width = 100000, .height = 10};
   EXPECT_FALSE(ValidateMode(huge, space));
   Mode half;
-  half.viewport = {.width = 100, .height = 0, .preset = ""};
+  half.viewport = {.width = 100, .height = 0};
   EXPECT_FALSE(ValidateMode(half, space));
 }
 

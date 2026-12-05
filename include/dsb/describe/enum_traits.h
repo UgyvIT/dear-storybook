@@ -12,7 +12,7 @@ namespace dsb::describe {
 
 /// One enumerator: its C++ name and integer value.
 struct EnumEntry {
-  std::string_view name;
+  std::string_view name{};
   std::int64_t value = 0;
   bool operator==(const EnumEntry&) const = default;
 };
@@ -20,9 +20,9 @@ struct EnumEntry {
 /// The enumerators of an enum type. Enum values are exchanged by name everywhere (JSON args,
 /// deep links, MCP, schemas), so a renamed enumerator is a visible, reviewable change.
 struct EnumInfo {
-  std::string_view type_name;       ///< Unqualified name used in code snippets: "Tone".
-  std::string_view qualified_name;  ///< "demo::ui::Tone".
-  std::vector<EnumEntry> entries;   ///< In ascending value order.
+  std::string_view type_name{};       ///< Unqualified name used in code snippets: "Tone".
+  std::string_view qualified_name{};  ///< "demo::ui::Tone".
+  std::vector<EnumEntry> entries{};   ///< In ascending value order.
 
   [[nodiscard]] const EnumEntry* FindByName(std::string_view name) const;
   [[nodiscard]] const EnumEntry* FindByValue(std::int64_t value) const;

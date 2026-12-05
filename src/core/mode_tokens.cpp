@@ -88,7 +88,7 @@ std::optional<Viewport> ParseSizeToken(std::string_view token) {
   if (!width || !height) {
     return std::nullopt;
   }
-  return Viewport{.width = *width, .height = *height, .preset = ""};
+  return Viewport{.width = *width, .height = *height};
 }
 
 std::optional<Viewport> ParseViewportToken(std::string_view token, const ModeSpace& space) {

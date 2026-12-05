@@ -48,15 +48,15 @@ struct FieldOps {
 /// children. Fields point into a props instance and are invalidated by structural changes
 /// (resizing a list, engaging an optional); reflect again afterwards.
 struct Field {
-  std::string name;  ///< Member name as given to v.field(), e.g. "maxWidth".
-  std::string path;  ///< JSON pointer from the props root, e.g. "/columns/2/title".
+  std::string name{};  ///< Member name as given to v.field(), e.g. "maxWidth".
+  std::string path{};  ///< JSON pointer from the props root, e.g. "/columns/2/title".
   FieldKind kind = FieldKind::kBool;
-  std::string_view cpp_type;  ///< Spelling for code snippets, e.g. "float", "Tone".
-  FieldMeta meta;
+  std::string_view cpp_type{};  ///< Spelling for code snippets, e.g. "float", "Tone".
+  FieldMeta meta{};
   void* data = nullptr;  ///< Address of the member inside the props instance.
   const FieldOps* ops = nullptr;
   const EnumInfo* enum_info = nullptr;  ///< Set for kEnum.
-  std::vector<Field> children;
+  std::vector<Field> children{};
 
   [[nodiscard]] FieldValue Get() const { return ops->get(*this); }
   [[nodiscard]] Expected<void> Set(const FieldValue& value, ArgBuffers& buffers) const {
@@ -82,8 +82,8 @@ void PropagateValueConstraints(Field& field);
 
 /// The reflected fields of one props instance.
 struct FieldTree {
-  std::string_view type_name;  ///< Qualified props type name, e.g. "demo::ui::StatusBadgeProps".
-  std::vector<Field> fields;
+  std::string_view type_name{};  ///< Qualified props type name, e.g. "demo::ui::StatusBadgeProps".
+  std::vector<Field> fields{};
 
   /// The field at a JSON pointer ("/footer/primaryLabel"), or null.
   [[nodiscard]] const Field* Find(std::string_view path) const;

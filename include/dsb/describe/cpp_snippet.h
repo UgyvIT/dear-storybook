@@ -10,7 +10,7 @@ namespace dsb::describe {
 
 struct SnippetOptions {
   /// The component function; empty derives it from the props type (see DefaultFunctionName).
-  std::string function;
+  std::string function{};
   /// The ImGui id passed first; empty for components that take no id.
   std::string id = "##id";
   /// The call is broken into one designator per line when a single line would be longer.

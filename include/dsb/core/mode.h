@@ -13,7 +13,7 @@ namespace dsb {
 struct Viewport {
   int width = 0;
   int height = 0;
-  std::string preset;  ///< "phone", "tablet", ... or empty for a custom size.
+  std::string preset{};  ///< "phone", "tablet", ... or empty for a custom size.
 
   [[nodiscard]] bool IsAuto() const noexcept { return width == 0 && height == 0; }
   bool operator==(const Viewport&) const = default;
@@ -38,7 +38,7 @@ struct Mode {
   std::string density = "normal";
   std::string locale = "en";
   int scale_percent = 100;
-  Viewport viewport;
+  Viewport viewport{};
   bool reduced_motion = false;
 
   bool operator==(const Mode&) const = default;

@@ -34,8 +34,8 @@ class NullCtxSink final : public CtxSink {
 
 /// The per-frame state the harness owns and a Ctx reads.
 struct CtxState {
-  Mode mode;
-  ForcedState forced;
+  Mode mode{};
+  ForcedState forced{};
   double time = 0.0;  ///< Seconds since the story started, advanced by a fixed step.
   int frame = 0;
 };

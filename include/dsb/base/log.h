@@ -22,8 +22,8 @@ enum class LogLevel { kTrace, kDebug, kInfo, kWarn, kError };
 /// One log message. The views are only valid during LogSink::Write.
 struct LogRecord {
   LogLevel level = LogLevel::kInfo;
-  std::string_view category;  ///< Subsystem, e.g. "mcp", "harness", "cli".
-  std::string_view message;
+  std::string_view category{};  ///< Subsystem, e.g. "mcp", "harness", "cli".
+  std::string_view message{};
 };
 
 /// Destination of log records. Implementations must be thread-safe if shared across threads;

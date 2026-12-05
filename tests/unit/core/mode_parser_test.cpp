@@ -42,10 +42,10 @@ TEST(ParseMode, AcceptsTokensInAnyOrderAndCase) {
 
 TEST(ParseMode, ReadsViewports) {
   EXPECT_EQ(Parse("phone").viewport, (Viewport{.width = 390, .height = 844, .preset = "phone"}));
-  EXPECT_EQ(Parse("300x200").viewport, (Viewport{.width = 300, .height = 200, .preset = ""}));
+  EXPECT_EQ(Parse("300x200").viewport, (Viewport{.width = 300, .height = 200}));
   EXPECT_EQ(Parse("300X200").viewport.height, 200);
   Mode base;
-  base.viewport = {.width = 10, .height = 10, .preset = ""};
+  base.viewport = {.width = 10, .height = 10};
   EXPECT_TRUE(Parse("auto", {}, base).viewport.IsAuto());
 }
 
