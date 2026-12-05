@@ -19,6 +19,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/save_story_dialog.h
         panels/sidebar_tree_model.cpp
         panels/sidebar_tree_model.h
+        settings.cpp
+        settings.h
+        settings_directory.cpp
+        settings_json.cpp
         shortcuts.cpp
         shortcuts.h
         story_host.cpp
