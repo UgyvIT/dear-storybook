@@ -29,11 +29,18 @@ std::string FirstStory(const Registry& registry) {
 }  // namespace
 
 WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOptions options)
-    : service_(&service), options_(std::move(options)), space_(service.Modes()), story_(service) {
+    : options_(std::move(options)),
+      space_(service.Modes()),
+      story_(service),
+      app_{.state = &state_,
+           .service = &service,
+           .story = &story_,
+           .commands = &commands_,
+           .tokens = &tokens_} {
   state_.mode = options_.mode;
   state_.selected_story_id =
       options_.story.empty() ? FirstStory(service.Stories()) : options_.story;
-  RegisterWorkbenchCommands(commands_, {.state = &state_, .story = &story_, .canvas = &canvas_});
+  RegisterWorkbenchCommands(commands_, {.app = &app_, .canvas = &canvas_, .sidebar = &sidebar_});
 }
 
 void WorkbenchUi::Setup(float content_scale) {
@@ -56,13 +63,8 @@ void WorkbenchUi::Frame() {
   if (tokens_.theme != state_.chrome_theme) {
     ApplyChromeTheme();
   }
-  AppContext app{.state = &state_,
-                 .service = service_,
-                 .story = &story_,
-                 .commands = &commands_,
-                 .tokens = &tokens_};
-  DrawBars(app);
-  DrawPanels(app);
+  DrawBars();
+  DrawPanels();
   if (!state_.canvas_has_input) {
     static_cast<void>(DispatchShortcuts(commands_));  // every key is the story's otherwise
   }
@@ -70,25 +72,26 @@ void WorkbenchUi::Frame() {
   story_.Tick(canvas_.TakeInput());
 }
 
-void WorkbenchUi::DrawBars(const AppContext& app) {
+void WorkbenchUi::DrawBars() {
   if (BeginToolbar(tokens_)) {
-    DrawWorkbenchToolbar(app, space_, options_.program);
+    DrawWorkbenchToolbar(app_, space_, options_.program);
   }
   EndToolbar();
   if (BeginStatusBar(tokens_)) {
-    DrawStatusBar(app, !options_.deterministic);
+    DrawStatusBar(app_, !options_.deterministic);
   }
   EndStatusBar();
 }
 
-void WorkbenchUi::DrawPanels(AppContext& app) {
+void WorkbenchUi::DrawPanels() {
   if (BeginDockHost(tokens_)) {
-    DrawDockSpace(tokens_, {.right = {&controls_}, .centre = {&canvas_}});
+    DrawDockSpace(tokens_, {.left = &sidebar_, .right = {&controls_}, .centre = {&canvas_}});
   }
   EndDockHost();
-  for (Panel* panel : {static_cast<Panel*>(&canvas_), static_cast<Panel*>(&controls_)}) {
+  for (Panel* panel : {static_cast<Panel*>(&sidebar_), static_cast<Panel*>(&canvas_),
+                       static_cast<Panel*>(&controls_)}) {
     if (BeginPanel(*panel)) {
-      panel->Draw(app);
+      panel->Draw(app_);
     }
     ImGui::End();
   }

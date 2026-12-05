@@ -9,6 +9,7 @@
 #include "commands.h"
 #include "panels/canvas_panel.h"
 #include "panels/controls_panel.h"
+#include "panels/sidebar.h"
 #include "story_host.h"
 #include "theme/tokens.h"
 
@@ -42,20 +43,21 @@ class WorkbenchUi {
   };
 
   void ApplyChromeTheme();
-  void DrawBars(const AppContext& app);
-  void DrawPanels(AppContext& app);
+  void DrawBars();
+  void DrawPanels();
   void SyncStory();
   [[nodiscard]] SessionLook Look() const;
 
-  const services::WorkbenchService* service_;
   WorkbenchOptions options_;
   ModeSpace space_;
   AppState state_;
   StoryHost story_;
   CommandRegistry commands_;
   Tokens tokens_;
+  AppContext app_;
   CanvasPanel canvas_;
   ControlsPanel controls_;
+  SidebarPanel sidebar_;
   std::string opened_story_{};
   SessionLook opened_look_{};
 };

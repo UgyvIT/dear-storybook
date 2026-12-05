@@ -64,6 +64,21 @@ TEST_F(WorkbenchUiTest, ZoomsWithTheKeyboard) {
   EXPECT_FALSE(workbench_.State().canvas.fit);
 }
 
+TEST_F(WorkbenchUiTest, SlashPutsTheKeyboardInTheStorySearch) {
+  input_.Frames(3);
+  input_.Press(ImGuiKey_Slash);
+  input_.Frames(2);  // focus lands a frame later, WantTextInput a frame after that
+  EXPECT_TRUE(ImGui::GetIO().WantTextInput);
+}
+
+TEST_F(WorkbenchUiTest, AltDownStepsToTheNextStory) {
+  input_.Frames(3);
+  input_.Press(dsb::testing::WithAlt(ImGuiKey_DownArrow));
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--warning");
+  EXPECT_EQ(workbench_.Story().Params().story, "display-status-badge--warning");
+}
+
 class WorkbenchUiStartTest : public WorkbenchUiTest {
  protected:
   WorkbenchUiStartTest()

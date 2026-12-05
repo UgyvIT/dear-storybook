@@ -21,6 +21,12 @@ namespace dsb::testing {
                                     | static_cast<unsigned>(key));
 }
 
+/// `key` with Alt held.
+[[nodiscard]] constexpr ImGuiKeyChord WithAlt(ImGuiKey key) noexcept {
+  return static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Alt)
+                                    | static_cast<unsigned>(key));
+}
+
 /// A screen rectangle of an item.
 struct ItemRect {
   ImVec2 min;

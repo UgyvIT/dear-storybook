@@ -1,5 +1,10 @@
 #include "workbench_commands.h"
 
+#include <string>
+#include <string_view>
+
+#include <imgui.h>
+
 #include "dsb/assets/icons_lucide.h"
 
 #include "shortcuts.h"
@@ -9,7 +14,7 @@ namespace {
 
 void RegisterZoomCommands(CommandRegistry& registry, const CommandTargets& targets,
                           const std::function<bool()>& has_story) {
-  AppState* state = targets.state;
+  AppState* state = targets.app->state;
   const CanvasPanel* canvas = targets.canvas;
   registry.Add({.id = "canvas.zoom-in",
                 .title = "Zoom in",
@@ -41,7 +46,7 @@ void RegisterZoomCommands(CommandRegistry& registry, const CommandTargets& targe
 
 void RegisterStoryCommands(CommandRegistry& registry, const CommandTargets& targets,
                            const std::function<bool()>& has_story) {
-  StoryHost* story = targets.story;
+  StoryHost* story = targets.app->story;
   registry.Add({.id = "story.restart",
                 .title = "Restart story",
                 .icon = icons::kRotateCw,
@@ -56,14 +61,49 @@ void RegisterStoryCommands(CommandRegistry& registry, const CommandTargets& targ
                 .run = [story] { story->ResetArgs(); }});
 }
 
+// Moves the selection `step` stories through the tree as the sidebar shows it.
+void StepStory(const AppContext& app, SidebarPanel& sidebar, int step) {
+  const std::string_view story = sidebar.AdjacentStory(app, step);
+  if (!story.empty() && story != app.state->selected_story_id) {
+    app.state->selected_story_id = std::string(story);
+  }
+}
+
+void RegisterSidebarCommands(CommandRegistry& registry, const CommandTargets& targets) {
+  const AppContext* app = targets.app;
+  SidebarPanel* sidebar = targets.sidebar;
+  registry.Add({.id = "sidebar.search",
+                .title = "Search stories",
+                .icon = icons::kSearch,
+                .shortcut = shortcut::kFocusSearch,
+                .alternate_shortcut = shortcut::kFocusSearchAlternate,
+                .run = [sidebar] {
+                  sidebar->RequestSearchFocus();
+                  ImGui::SetWindowFocus(WindowName(*sidebar).c_str());  // behind another tab
+                }});
+  registry.Add({.id = "sidebar.previous-story",
+                .title = "Previous story",
+                .icon = icons::kChevronUp,
+                .shortcut = shortcut::kPreviousStory,
+                .repeat = true,
+                .run = [app, sidebar] { StepStory(*app, *sidebar, -1); }});
+  registry.Add({.id = "sidebar.next-story",
+                .title = "Next story",
+                .icon = icons::kChevronDown,
+                .shortcut = shortcut::kNextStory,
+                .repeat = true,
+                .run = [app, sidebar] { StepStory(*app, *sidebar, 1); }});
+}
+
 }  // namespace
 
 void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& targets) {
-  const StoryHost* story = targets.story;
+  const StoryHost* story = targets.app->story;
   const std::function<bool()> has_story = [story] { return story->Session() != nullptr; };
   RegisterZoomCommands(registry, targets, has_story);
   RegisterStoryCommands(registry, targets, has_story);
-  AppState* state = targets.state;
+  RegisterSidebarCommands(registry, targets);
+  AppState* state = targets.app->state;
   registry.Add({.id = "workbench.toggle-theme",
                 .title = "Switch workbench theme",
                 .icon = icons::kSunMoon,
