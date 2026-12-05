@@ -27,6 +27,7 @@ mcp::Skill WorkbenchSkill(const services::WorkbenchService& service,
   const SkillFacts facts{.program = options.program,
                          .write_allowed = options.allow_write,
                          .gui_available = options.gui.has_value(),
+                         .reload_available = options.supervised,
                          .modes = service.Modes()};
   return mcp::Skill{
       .name = SkillName(options.program),

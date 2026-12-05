@@ -12,10 +12,11 @@ namespace dsb::mcp_tools {
 
 /// What the skill's texts are written from.
 struct SkillFacts {
-  std::string program{};       ///< The storybook's command, e.g. "demo_storybook".
-  bool write_allowed = false;  ///< accept_baseline and save_story are offered.
-  bool gui_available = false;  ///< open_in_gui is offered.
-  ModeSpace modes{};           ///< The values of each mode axis.
+  std::string program{};          ///< The storybook's command, e.g. "demo_storybook".
+  bool write_allowed = false;     ///< accept_baseline and save_story are offered.
+  bool gui_available = false;     ///< open_in_gui is offered.
+  bool reload_available = false;  ///< reload is offered: the server runs under its supervisor.
+  ModeSpace modes{};              ///< The values of each mode axis.
 };
 
 /// The skill's one-line description, for the client's index.

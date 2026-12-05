@@ -26,6 +26,13 @@ std::string_view GuiAdvice(const WorkbenchToolOptions& options) {
                      : "";
 }
 
+// Rebuilding, where the supervisor serves reload.
+std::string_view ReloadAdvice(const WorkbenchToolOptions& options) {
+  return options.supervised ? " After changing C++ source, reload rebuilds the storybook and "
+                              "restarts this server, or lists the compiler's diagnostics."
+                            : "";
+}
+
 }  // namespace
 
 std::string WorkbenchInstructions(const WorkbenchToolOptions& options) {
@@ -37,9 +44,9 @@ std::string WorkbenchInstructions(const WorkbenchToolOptions& options) {
       "args. Look with render, and compare themes, densities and scales with render_matrix. "
       "Check changes with run_tests and diff. Before writing or reviewing a component, read "
       "dsb://conventions; dsb://components/{{id}} holds a component's docs. When a tool "
-      "misbehaves, get_logs shows what the server logged.{}\n\n"
+      "misbehaves, get_logs shows what the server logged.{}{}\n\n"
       "{}",
-      options.program, GuiAdvice(options), WritingAdvice(options));
+      options.program, ReloadAdvice(options), GuiAdvice(options), WritingAdvice(options));
 }
 
 }  // namespace dsb::mcp_tools

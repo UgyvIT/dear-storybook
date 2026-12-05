@@ -53,6 +53,12 @@ std::string ViewportWords(const ModeSpace& modes) {
 // The tools only some servers offer.
 std::string OptionalToolLines(const SkillFacts& facts) {
   std::string lines;
+  if (facts.reload_available) {
+    lines +=
+        "- **reload** rebuilds the storybook after you change C++ source and restarts this "
+        "server on it; when the build fails, the running storybook stays and reload lists the "
+        "compiler's diagnostics.\n";
+  }
   if (facts.gui_available) {
     lines +=
         "- **open_in_gui** opens a story in the workbench window on the user's screen, for "
@@ -65,6 +71,15 @@ std::string OptionalToolLines(const SkillFacts& facts) {
         "the user first.\n";
   }
   return lines;
+}
+
+// How the new code gets into the running storybook.
+std::string_view RebuildAdvice(const SkillFacts& facts) {
+  return facts.reload_available
+             ? "Call reload, which rebuilds the storybook and restarts this server, and fix "
+               "what its diagnostics report until it builds"
+             : "Rebuild the storybook and restart this server, which is the storybook's own "
+               "program";
 }
 
 }  // namespace
@@ -121,7 +136,7 @@ std::string NewComponentWorkflow(const SkillFacts& facts) {
 
 1. Read `dsb://conventions` and follow it exactly. Find the components of the same category with list_components and read the docs of one or two at `dsb://components/<id>`, to match their style.
 2. Write `<Name>Props`, `<Name>Result`, the `<Name>` function and its `Describe`, then `<Name>.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: empty and very long text, every enum value, both ends of every range, and every state.
-3. Rebuild the storybook and restart this server, which is the storybook's own program; then check with list_stories that the new stories are there.
+3. {3}; then check with list_stories that the new stories are there.
 4. Look at it: render_matrix with themes {0} and scales {1}. Fix what looks wrong and look again.
 5. run_tests with the filter `<Category>/<Name>/*`: every smoke test must pass.
 6. {2}
@@ -129,7 +144,7 @@ std::string NewComponentWorkflow(const SkillFacts& facts) {
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
 )",
       JsonList(facts.modes.themes), JsonList(ScaleWords(facts.modes)),
-      NewBaselineAdvice(facts.write_allowed, facts.program));
+      NewBaselineAdvice(facts.write_allowed, facts.program), RebuildAdvice(facts));
 }
 
 std::string ReviewComponentWorkflow(const SkillFacts& facts) {

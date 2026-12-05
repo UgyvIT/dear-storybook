@@ -46,6 +46,7 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json DiffOutput();
 [[nodiscard]] Json LogsInput();
 [[nodiscard]] Json LogsOutput();
+[[nodiscard]] Json ReloadOutput();
 
 // The window, offered only by builds that have it.
 [[nodiscard]] Json OpenInGuiInput();

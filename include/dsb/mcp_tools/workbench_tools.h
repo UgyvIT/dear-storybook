@@ -8,6 +8,7 @@
 #include "dsb/base/expected.h"
 #include "dsb/base/process.h"
 #include "dsb/mcp/server.h"
+#include "dsb/mcp/supervisor.h"
 #include "dsb/services/workbench_service.h"
 
 namespace dsb::mcp_tools {
@@ -30,6 +31,9 @@ struct WorkbenchToolOptions {
   /// Offer open_in_gui, which shows a story in the workbench window for the user. Set only by
   /// builds that have the window; without it the tool is not listed.
   std::optional<GuiLauncher> gui{};
+  /// The server is the worker of `mcp`'s supervisor, which serves reload itself: reload is
+  /// listed (its calls never reach the worker) and the texts tell the model to use it.
+  bool supervised = false;
 };
 
 /// What initialize tells the model about the server: what it is for, where to start, and
@@ -49,5 +53,12 @@ struct WorkbenchToolOptions {
 [[nodiscard]] Expected<void> RegisterWorkbench(mcp::Server& server,
                                                const services::WorkbenchService& service,
                                                const WorkbenchToolOptions& options = {});
+
+/// Registers what `mcp`'s supervisor serves itself rather than its worker: reload, which runs
+/// the project's build and on success restarts the worker, and get_logs, which reads this
+/// process's log, where every worker's log is relayed, so that it survives their crashes.
+/// `service` must outlive `supervisor`.
+[[nodiscard]] Expected<void> RegisterSupervisorTools(mcp::Supervisor& supervisor,
+                                                     const services::WorkbenchService& service);
 
 }  // namespace dsb::mcp_tools

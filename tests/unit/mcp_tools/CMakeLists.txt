@@ -3,6 +3,7 @@ dsb_add_test(dsb_mcp_tools_tests
         discovery_tools_test.cpp
         open_in_gui_test.cpp
         prompts_test.cpp
+        reload_test.cpp
         render_tools_test.cpp
         resources_test.cpp
         schema_builder_test.cpp
@@ -19,3 +20,6 @@ dsb_add_test(dsb_mcp_tools_tests
     LABELS
         unit
         mcp)
+
+# The reload tests run CMake's command mode as the project's build.
+target_compile_definitions(dsb_mcp_tools_tests PRIVATE DSB_CMAKE_COMMAND="${CMAKE_COMMAND}")

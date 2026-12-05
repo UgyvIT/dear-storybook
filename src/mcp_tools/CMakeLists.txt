@@ -42,6 +42,7 @@ dsb_add_library(dsb_mcp_tools
         tool_get_story.cpp
         tool_list.cpp
         tool_open_in_gui.cpp
+        tool_reload.cpp
         tool_render.cpp
         tool_render_matrix.cpp
         tool_run_tests.cpp

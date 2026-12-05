@@ -131,4 +131,23 @@ Json LogsOutput() {
        {"dropped", schema::IntegerFrom(0, "Older matching messages the server no longer keeps")}});
 }
 
+Json ReloadOutput() {
+  static constexpr std::array<std::string_view, 3> kSeverities{"error", "warning", "note"};
+  const Json diagnostic =
+      schema::Object({{"file", schema::String("As the compiler printed it"), kOptional},
+                      {"line", schema::IntegerFrom(1), kOptional},
+                      {"column", schema::IntegerFrom(1), kOptional},
+                      {"severity", schema::Enum(kSeverities)},
+                      {"message", schema::String()}});
+  return schema::Object(
+      {{"built", schema::Boolean("The build command succeeded")},
+       {"restarted", schema::Boolean("The server runs the new program")},
+       {"exitCode", schema::Integer("The build command's exit code")},
+       {"timedOut", schema::Boolean("The build outlived build.timeoutSec and was stopped")},
+       {"durationMs", schema::IntegerFrom(0)},
+       {"diagnostics",
+        schema::ArrayOf(diagnostic, "In output order; past 100, errors are kept first")},
+       {"outputTail", schema::String("The end of the build's output, when it failed"), kOptional}});
+}
+
 }  // namespace dsb::mcp_tools::schemas
