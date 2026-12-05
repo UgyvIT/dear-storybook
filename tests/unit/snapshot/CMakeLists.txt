@@ -1,6 +1,17 @@
 dsb_add_test(dsb_snapshot_tests
     SOURCES
+        runner_fixture.cpp
+        runner_fixture.h
+        smoke_check_test.cpp
+        snapshot_check_test.cpp
+        snapshot_stories.cpp
+        snapshot_stories.h
         snapshot_store_test.cpp
+        test_runner_flow_test.cpp
+        test_runner_modes_test.cpp
+        test_runner_snapshot_test.cpp
+        test_runner_test.cpp
+        test_types_test.cpp
     LIBRARIES
-        dsb_core
+        dsb_imgui
         dsb_snapshot_internals)

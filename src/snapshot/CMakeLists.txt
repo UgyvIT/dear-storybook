@@ -4,9 +4,20 @@
 dsb_add_library(dsb_snapshot
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/snapshot_store.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_runner.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_types.h"
     SOURCES
+        smoke_check.cpp
+        smoke_check.h
+        snapshot_check.cpp
+        snapshot_check.h
         snapshot_store.cpp
+        test_plan.cpp
+        test_runner.cpp
+        test_types.cpp
     PUBLIC
+        dsb_core
+        dsb_harness
         dsb_image)
 
 # White-box access to the snapshot internals for their unit tests; no library links this.

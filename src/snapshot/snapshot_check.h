@@ -1,0 +1,68 @@
+#pragma once
+
+#include <filesystem>
+#include <string>
+#include <string_view>
+
+#include "dsb/base/expected.h"
+#include "dsb/core/registry.h"
+#include "dsb/harness/render_story.h"
+#include "dsb/image/diff.h"
+#include "dsb/snapshot/snapshot_store.h"
+#include "dsb/snapshot/test_types.h"
+
+namespace dsb::snapshot {
+
+/// What the snapshot check of a run shares across cases.
+struct SnapshotCheckOptions {
+  DiffOptions defaults{};              ///< The project's diff options.
+  bool update_baselines = false;       ///< See TestRunOptions::update_baselines.
+  std::filesystem::path output_dir{};  ///< See TestRunOptions::output_dir.
+};
+
+/// Compares renders with their baselines and records the verdict in a TestCaseResult:
+///
+/// - a story whose SnapshotOptions skip it: kSkipped with the reason;
+/// - a render that failed: kError, since there is nothing to compare;
+/// - no baseline: kMissingBaseline, the actual image written to the output directory; or in
+///   update mode the baseline written and kUpdated;
+/// - an unreadable baseline: kError;
+/// - within the story's tolerance: kPassed (with a note when some pixels were tolerated);
+/// - beyond it: kFailed, the actual and diff images written; or in update mode the baseline
+///   replaced, the diff image written, and kUpdated.
+///
+/// Passing and updated cases delete the actual image a previous run may have left for them, so
+/// the output directory shows only what the latest run found wrong. A failure to write an
+/// evidence image is noted in the message and leaves the case's status alone.
+class SnapshotChecker {
+ public:
+  /// `store` must outlive the checker.
+  SnapshotChecker(const SnapshotStore& store, SnapshotCheckOptions options);
+
+  /// Checks `render` of `story`; `result` must already name the story and the mode.
+  void Check(const StoryEntry& story, const Expected<harness::RenderOutput>& render,
+             TestCaseResult& result) const;
+
+ private:
+  void Judge(const Image& baseline, const Image& actual, const DiffOptions& options,
+             TestCaseResult& result) const;
+  void HandleMissing(const Image& actual, TestCaseResult& result) const;
+  // Writes `actual` as the baseline: kUpdated with `message`, or kError.
+  void Accept(const Image& actual, std::string message, TestCaseResult& result) const;
+  [[nodiscard]] std::filesystem::path EvidencePath(const TestCaseResult& result,
+                                                   std::string_view suffix) const;
+  // Writes an evidence image to the output directory; returns its path, or an empty path when
+  // there is no output directory or the write failed (noted in the message).
+  [[nodiscard]] std::filesystem::path WriteEvidence(const Image& image, std::string_view suffix,
+                                                    TestCaseResult& result) const;
+  void RemoveStaleEvidence(const TestCaseResult& result) const;
+
+  const SnapshotStore* store_;
+  SnapshotCheckOptions options_;
+};
+
+/// "12 pixels differ (0.25% of 4800); 0 allowed" or "The size changed from 120x40 to 130x40".
+[[nodiscard]] std::string DescribeDiff(const DiffResult& diff, const DiffOptions& options,
+                                       const Image& baseline, const Image& actual);
+
+}  // namespace dsb::snapshot
