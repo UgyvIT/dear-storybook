@@ -1,29 +1,18 @@
 #include "story_info_service.h"
 
-#include <format>
 #include <memory>
 #include <utility>
 
-#include "dsb/core/args_instance.h"
 #include "dsb/describe/cpp_snippet.h"
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/schema.h"
 
 #include "list_service.h"
 #include "lookup.h"
+#include "story_args.h"
 
 namespace dsb::services {
 namespace {
-
-Expected<std::unique_ptr<ArgsInstance>> MakeArgs(const StoryEntry& story) {
-  std::unique_ptr<ArgsInstance> args = story.make_args ? story.make_args() : nullptr;
-  if (!args) {
-    return Unexpected(Error{.code = ErrorCode::kInternal,
-                            .message = std::format("Story '{}' makes no args", story.id),
-                            .context = story.id});
-  }
-  return args;
-}
 
 // A story's own doc, else its component's.
 std::string_view Description(const StoryEntry& story) {
@@ -44,7 +33,7 @@ std::vector<StorySummary> Siblings(const StoryEntry& story) {
 }
 
 Expected<Json> StorySchema(const StoryEntry& story) {
-  Expected<std::unique_ptr<ArgsInstance>> args = MakeArgs(story);
+  Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
   if (!args) {
     return Unexpected(std::move(args).error());
   }
@@ -52,12 +41,7 @@ Expected<Json> StorySchema(const StoryEntry& story) {
 }
 
 Expected<Json> ComponentSchema(const ComponentEntry& component) {
-  if (component.stories.empty()) {
-    return Unexpected(Error{.code = ErrorCode::kInternal,
-                            .message = std::format("Component '{}' has no stories", component.id),
-                            .context = component.id});
-  }
-  Expected<std::unique_ptr<ArgsInstance>> args = MakeArgs(component.stories.front());
+  Expected<std::unique_ptr<ArgsInstance>> args = MakeComponentArgs(component);
   if (!args) {
     return Unexpected(std::move(args).error());
   }
@@ -73,7 +57,7 @@ Expected<StoryInfo> GetStoryInfo(const Registry& registry, std::string_view stor
     return Unexpected(found.error());
   }
   const StoryEntry& story = **found;
-  Expected<std::unique_ptr<ArgsInstance>> args = MakeArgs(story);
+  Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
   if (!args) {
     return Unexpected(std::move(args).error());
   }

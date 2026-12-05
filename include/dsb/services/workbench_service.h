@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <string_view>
 
 #include "dsb/base/expected.h"
@@ -37,6 +38,10 @@ class WorkbenchService {
   /// The JSON Schema of a component's args (defaults: the props' own) or of a story's
   /// (defaults: the story's initial args). Story ids are tried first.
   [[nodiscard]] Expected<Json> Schema(std::string_view component_or_story_id) const;
+  /// The component's Markdown reference (see ComponentDocsMarkdown), by id or title.
+  [[nodiscard]] Expected<std::string> ComponentDocs(std::string_view component_id) const;
+  /// The component contract followed by the project's conventions file.
+  [[nodiscard]] std::string Conventions() const;
 
   /// The values the host adapter supports on each mode axis.
   [[nodiscard]] ModeSpace Modes() const;

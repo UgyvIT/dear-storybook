@@ -2,6 +2,8 @@
 # ends only parse, print and transport.
 dsb_add_library(dsb_services
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/conventions.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/docs_markdown.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_discovery.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
@@ -12,12 +14,21 @@ dsb_add_library(dsb_services
         config_locator.h
         config_sections.cpp
         config_sections.h
+        conventions.cpp
+        conventions_text.h
+        docs_markdown.cpp
         dto_json.cpp
         list_service.cpp
         list_service.h
         lookup.cpp
         lookup.h
+        markdown.cpp
+        markdown.h
         project_config.cpp
+        story_args.cpp
+        story_args.h
+        story_facts.cpp
+        story_facts.h
         story_info_service.cpp
         story_info_service.h
         strict_object.cpp

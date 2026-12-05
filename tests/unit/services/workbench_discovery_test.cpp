@@ -175,6 +175,26 @@ TEST_F(WorkbenchDiscoveryTest, RefusesAnUnknownSchemaId) {
       << schema.error().message;
 }
 
+TEST_F(WorkbenchDiscoveryTest, DocumentsAComponentByIdOrTitle) {
+  const Expected<std::string> by_id = service_.ComponentDocs("layout-card");
+  ASSERT_TRUE(by_id) << by_id.error().ToString();
+  EXPECT_TRUE(by_id->starts_with("# Card\n"));
+  const Expected<std::string> by_title = service_.ComponentDocs("Layout/Card");
+  ASSERT_TRUE(by_title) << by_title.error().ToString();
+  EXPECT_EQ(*by_id, *by_title);
+}
+
+TEST_F(WorkbenchDiscoveryTest, RefusesDocsOfAnUnknownComponent) {
+  const Expected<std::string> docs = service_.ComponentDocs("layout-crad");
+  ASSERT_FALSE(docs);
+  EXPECT_EQ(docs.error().code, ErrorCode::kNotFound);
+  EXPECT_NE(docs.error().message.find("'layout-card'"), std::string::npos) << docs.error().message;
+}
+
+TEST_F(WorkbenchDiscoveryTest, ServesTheContractWithoutAConventionsFile) {
+  EXPECT_TRUE(service_.Conventions().starts_with("# Component conventions\n"));
+}
+
 TEST_F(WorkbenchDiscoveryTest, OffersTheAdaptersModes) {
   EXPECT_EQ(service_.Modes().themes, (std::vector<std::string>{"dark", "light"}));
   EXPECT_EQ(service_.Config().default_modes, (std::vector<std::string>{"dark", "light"}));

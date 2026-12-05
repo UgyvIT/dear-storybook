@@ -2,7 +2,10 @@ dsb_add_test(dsb_services_tests
     SOURCES
         config_parse_test.cpp
         config_test_files.h
+        conventions_test.cpp
+        docs_markdown_test.cpp
         dto_json_test.cpp
+        markdown_test.cpp
         project_config_test.cpp
         service_stories.cpp
         service_stories.h

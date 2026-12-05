@@ -3,8 +3,11 @@
 #include <utility>
 
 #include "dsb/harness/default_host_adapter.h"
+#include "dsb/services/conventions.h"
+#include "dsb/services/docs_markdown.h"
 
 #include "list_service.h"
+#include "lookup.h"
 #include "story_info_service.h"
 
 namespace dsb::services {
@@ -31,6 +34,18 @@ Expected<StoryInfo> WorkbenchService::GetStory(std::string_view story_id) const 
 
 Expected<Json> WorkbenchService::Schema(std::string_view component_or_story_id) const {
   return ArgsSchema(*registry_, component_or_story_id);
+}
+
+Expected<std::string> WorkbenchService::ComponentDocs(std::string_view component_id) const {
+  const Expected<const ComponentEntry*> component = FindComponent(*registry_, component_id);
+  if (!component) {
+    return Unexpected(component.error());
+  }
+  return ComponentDocsMarkdown(**component);
+}
+
+std::string WorkbenchService::Conventions() const {
+  return ConventionsMarkdown(config_.conventions_file);
 }
 
 ModeSpace WorkbenchService::Modes() const {
