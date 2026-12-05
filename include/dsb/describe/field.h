@@ -33,6 +33,10 @@ struct FieldOps {
   /// Containers: rebuilds `field.children` after a structural change (resize, engage), with
   /// the field's value constraints propagated to the new elements.
   void (*refresh_children)(Field& field, ArgBuffers* buffers) = nullptr;
+  /// kOptional and kList: a field describing a value-initialized element, so schemas, docs and
+  /// controls know the element type even when the container is empty. It points at shared
+  /// static storage: read it, never write through it.
+  const Field& (*element_prototype)() = nullptr;
 };
 
 /// One reflected props field: its description and a typed handle to the live member.
@@ -68,6 +72,10 @@ void MarkReadOnly(Field& field);
 /// it wraps (list elements and optional values that are not groups), recursively. A read-only
 /// container makes all of its descendants read-only.
 void PropagateValueConstraints(Field& field);
+
+/// The prototype element of an optional or list field (see FieldOps::element_prototype) with
+/// the container's value constraints applied: what a newly added element looks like.
+[[nodiscard]] Field ElementPrototypeOf(const Field& container);
 
 /// The reflected fields of one props instance.
 struct FieldTree {

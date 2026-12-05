@@ -128,6 +128,29 @@ TEST(ReflectList, ResizesSpansThroughOwnedStorage) {
   EXPECT_EQ(props.tags[2], "");
 }
 
+TEST(ElementPrototype, DescribesTheElementTypeOfEmptyContainers) {
+  TableProps props;
+  props.weights.clear();
+  props.footer.reset();
+  const FieldTree tree = Reflect(props);
+  const Field weight = ElementPrototypeOf(*tree.Find("/weights"));
+  EXPECT_EQ(weight.kind, FieldKind::kFloat);
+  EXPECT_EQ(weight.meta.max, 1.0);  // the list's constraints apply to new elements
+  const Field footer = ElementPrototypeOf(*tree.Find("/footer"));
+  EXPECT_EQ(footer.kind, FieldKind::kGroup);
+  ASSERT_EQ(footer.children.size(), 2U);
+  EXPECT_EQ(std::get<std::string>(footer.children[0].Get()), "Save");
+}
+
+TEST(ElementPrototype, DescribesTheTypeRatherThanTheInstance) {
+  TableProps props;
+  FieldTree tree = Reflect(props);
+  Field& columns = *tree.Find("/columns");
+  columns.meta.read_only = true;
+  EXPECT_FALSE(ElementPrototypeOf(columns).meta.read_only);
+  EXPECT_EQ(std::get<std::string>(ElementPrototypeOf(columns).children[0].Get()), "Column");
+}
+
 TEST(RefreshChildren, RebuildsElementsAfterAResizeWithConstraints) {
   TableProps props;
   ArgBuffers buffers;

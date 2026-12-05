@@ -112,6 +112,13 @@ void detail::RefreshChildren(Field& field, ArgBuffers* buffers) {
   PropagateValueConstraints(field);
 }
 
+template <class T>
+const Field& detail::ElementPrototype() {
+  static ContainerElement<T> instance{};  // value-initialized, like a newly added element
+  static const Field kPrototype = Reflector::MakeFieldAt("", "", instance, nullptr);
+  return kPrototype;
+}
+
 /// Reflects a props instance. The tree is valid while `props` lives and its structure (list
 /// sizes, engaged optionals) does not change. Elements of viewing spans are read-only.
 template <HasDescribe Props>

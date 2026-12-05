@@ -8,12 +8,12 @@
 
 namespace dsb::describe::detail {
 
-/// std::optional<T>: OptionalTraits<T>::kIsOptional and the value type.
+/// std::optional<U>: true, and its value type as Element.
 template <class T>
 struct OptionalTraits : std::false_type {};
 template <class U>
 struct OptionalTraits<std::optional<U>> : std::true_type {
-  using Value = U;
+  using Element = U;
 };
 
 /// Lists: std::vector<U> (owning) and std::span<const U> / std::span<U> (viewing; written
@@ -34,6 +34,11 @@ struct ListTraits<std::span<U, std::dynamic_extent>> : std::true_type {
   static constexpr bool kIsSpan = true;
   static constexpr bool kHasConstElements = std::is_const_v<U>;
 };
+
+/// The value type of an optional or the element type of a list.
+template <class T>
+using ContainerElement = typename std::conditional_t<OptionalTraits<T>::value, OptionalTraits<T>,
+                                                     ListTraits<T>>::Element;
 
 }  // namespace dsb::describe::detail
 

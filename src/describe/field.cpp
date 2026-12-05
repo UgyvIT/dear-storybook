@@ -1,5 +1,7 @@
 #include "dsb/describe/field.h"
 
+#include <utility>
+
 namespace dsb::describe {
 namespace {
 
@@ -77,6 +79,16 @@ void PropagateValueConstraints(Field& field) {
     child.meta.multiline = field.meta.multiline;
     PropagateValueConstraints(child);
   }
+}
+
+Field ElementPrototypeOf(const Field& container) {
+  Field wrapper;
+  wrapper.kind = container.kind;
+  wrapper.meta = container.meta;
+  wrapper.meta.read_only = false;  // describes the element type, not this instance
+  wrapper.children.push_back(container.ops->element_prototype());
+  PropagateValueConstraints(wrapper);
+  return std::move(wrapper.children.front());
 }
 
 const Field* FieldTree::Find(std::string_view path) const {

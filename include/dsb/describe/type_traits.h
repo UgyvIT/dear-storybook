@@ -78,8 +78,7 @@ template <class T>
     return UnqualifiedName(TypeName<T>());
   } else if constexpr (OptionalType<T>) {
     static const std::string kName =
-        "std::optional<" + std::string(CppTypeName<typename detail::OptionalTraits<T>::Value>())
-        + ">";
+        "std::optional<" + std::string(CppTypeName<detail::ContainerElement<T>>()) + ">";
     return kName;
   } else if constexpr (ListType<T>) {
     using Traits = detail::ListTraits<T>;

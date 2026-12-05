@@ -13,6 +13,9 @@ namespace detail {
 /// Re-reflects the children of a container field; defined in reflector.h.
 template <class T>
 void RefreshChildren(Field& field, ArgBuffers* buffers);
+/// The prototype element of a container field; defined in reflector.h.
+template <class T>
+const Field& ElementPrototype();
 }  // namespace detail
 
 /// Types held in a single editable value.
@@ -76,6 +79,7 @@ template <class T>
         .is_engaged = &detail::IsEngaged<T>,
         .set_engaged = &detail::SetEngaged<T>,
         .refresh_children = &detail::RefreshChildren<T>,
+        .element_prototype = &detail::ElementPrototype<T>,
     };
     return kOps;
   } else if constexpr (ListType<T>) {
@@ -85,6 +89,7 @@ template <class T>
         .size = &detail::ListSize<T>,
         .resize = &detail::ResizeList<T>,
         .refresh_children = &detail::RefreshChildren<T>,
+        .element_prototype = &detail::ElementPrototype<T>,
     };
     return kOps;
   } else if constexpr (Vec4Like<T> || Vec2Like<T>) {
