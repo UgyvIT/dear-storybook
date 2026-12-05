@@ -1,0 +1,63 @@
+#include "dsb/describe/control_hint.h"
+
+#include <gtest/gtest.h>
+
+#include "dsb/describe/reflector.h"
+
+#include "support/sample_components.h"
+
+namespace dsb::describe {
+namespace {
+
+ControlHint ControlOf(const FieldTree& tree, std::string_view path) {
+  return ChooseControl(*tree.Find(path));
+}
+
+TEST(ChooseControl, PicksSlidersOnlyForFullRanges) {
+  sample::BadgeProps props;
+  const FieldTree tree = Reflect(props);
+  EXPECT_EQ(ControlOf(tree, "/maxWidth"), ControlHint::kSlider);
+  EXPECT_EQ(ControlOf(tree, "/limit"), ControlHint::kDrag);
+}
+
+TEST(ChooseControl, PicksTextControlsFromStringMetadata) {
+  sample::BadgeProps props;
+  const FieldTree tree = Reflect(props);
+  EXPECT_EQ(ControlOf(tree, "/text"), ControlHint::kText);
+  EXPECT_EQ(ControlOf(tree, "/note"), ControlHint::kMultiline);
+  EXPECT_EQ(ControlOf(tree, "/tooltip"), ControlHint::kSuggest);
+}
+
+TEST(ChooseControl, MapsTheRemainingKinds) {
+  sample::BadgeProps badge;
+  sample::CardProps card;
+  sample::TableProps table;
+  const FieldTree badge_tree = Reflect(badge);
+  const FieldTree card_tree = Reflect(card);
+  const FieldTree table_tree = Reflect(table);
+  EXPECT_EQ(ControlOf(badge_tree, "/filled"), ControlHint::kCheckbox);
+  EXPECT_EQ(ControlOf(badge_tree, "/tone"), ControlHint::kCombo);
+  EXPECT_EQ(ControlOf(card_tree, "/accent"), ControlHint::kColor);
+  EXPECT_EQ(ControlOf(card_tree, "/padding"), ControlHint::kVec2);
+  EXPECT_EQ(ControlOf(card_tree, "/footer"), ControlHint::kGroup);
+  EXPECT_EQ(ControlOf(table_tree, "/highlight"), ControlHint::kOptional);
+  EXPECT_EQ(ControlOf(table_tree, "/columns"), ControlHint::kList);
+}
+
+TEST(ControlHintName, NamesEveryHint) {
+  EXPECT_EQ(ControlHintName(ControlHint::kCheckbox), "checkbox");
+  EXPECT_EQ(ControlHintName(ControlHint::kSlider), "slider");
+  EXPECT_EQ(ControlHintName(ControlHint::kDrag), "drag");
+  EXPECT_EQ(ControlHintName(ControlHint::kCombo), "combo");
+  EXPECT_EQ(ControlHintName(ControlHint::kText), "text");
+  EXPECT_EQ(ControlHintName(ControlHint::kMultiline), "multiline");
+  EXPECT_EQ(ControlHintName(ControlHint::kSuggest), "suggest");
+  EXPECT_EQ(ControlHintName(ControlHint::kColor), "color");
+  EXPECT_EQ(ControlHintName(ControlHint::kVec2), "vec2");
+  EXPECT_EQ(ControlHintName(ControlHint::kGroup), "group");
+  EXPECT_EQ(ControlHintName(ControlHint::kOptional), "optional");
+  EXPECT_EQ(ControlHintName(ControlHint::kList), "list");
+}
+
+}  // namespace
+}  // namespace dsb::describe
