@@ -1,6 +1,7 @@
 #include "Draw.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
 
@@ -79,6 +80,24 @@ void DrawSpinner(ImDrawList& list, ImVec2 centre, float radius, ImU32 color, boo
   list.AddCircle(centre, path_radius, Faded(color, kSpinnerTrackOpacity), 0, thickness);
   list.PathArcTo(centre, path_radius, start, start + kSpinnerSweep);
   list.PathStroke(Faded(color), thickness);
+}
+
+// Marks are drawn rather than taken from a font, so they need no icon font and scale with the
+// theme; strokes stay at least 1.5 px so they survive small sizes.
+void DrawCheck(ImDrawList& list, ImVec2 min, float size, ImU32 color) {
+  const float stroke = std::max(1.5F, std::round(size * 0.125F));
+  const auto at = [&](float x, float y) { return ImVec2(min.x + (x * size), min.y + (y * size)); };
+  const std::array points{at(0.26F, 0.52F), at(0.43F, 0.69F), at(0.75F, 0.35F)};
+  list.AddPolyline(points.data(), static_cast<int>(points.size()), Faded(color), stroke);
+}
+
+void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color) {
+  const float stroke = std::max(1.5F, std::round(size * 0.15F));
+  const float half = size * 0.5F;
+  const std::array points{ImVec2(centre.x - half, centre.y - (half * 0.5F)),
+                          ImVec2(centre.x, centre.y + (half * 0.5F)),
+                          ImVec2(centre.x + half, centre.y - (half * 0.5F))};
+  list.AddPolyline(points.data(), static_cast<int>(points.size()), Faded(color), stroke);
 }
 
 float CentredTextTop(float top, float height) {

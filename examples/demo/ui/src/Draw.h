@@ -53,6 +53,12 @@ void DrawText(ImDrawList& list, ImVec2 position, ImU32 color, const FittedText& 
 /// with Dear ImGui's clock, or stands still when `still` (reduced motion).
 void DrawSpinner(ImDrawList& list, ImVec2 centre, float radius, ImU32 color, bool still);
 
+/// A check mark filling the square at `min` of side `size`, as in a checked box.
+void DrawCheck(ImDrawList& list, ImVec2 min, float size, ImU32 color);
+
+/// A downward chevron, `size` wide, centred on `centre`: the opener of a select.
+void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color);
+
 /// The y at which a line of the current font sits vertically centred in [top, top + height],
 /// on a whole pixel.
 [[nodiscard]] float CentredTextTop(float top, float height);

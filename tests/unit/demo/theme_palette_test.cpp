@@ -76,6 +76,14 @@ TEST_P(EveryPalette, MakesTheFocusRingStandOut) {
   EXPECT_GE(Contrast(c.accent.focusRing, c.surface), kGraphicContrast);
 }
 
+// A track is visible on the surface, and the accent filling it stands apart from it; the value
+// itself is also printed, so the fill need not reach 3:1.
+TEST_P(EveryPalette, SetsTracksApartFromTheSurfaceAndTheirFill) {
+  const Palette c = Colors();
+  EXPECT_GE(Contrast(c.track, c.surface), 1.25);
+  EXPECT_GE(Contrast(c.accent.fill, c.track), 2.0);
+}
+
 TEST_P(EveryPalette, MakesToneTextReadableOnTheSurfaceAndItsTint) {
   const Palette c = Colors();
   for (const Tone tone : kTones) {
@@ -153,6 +161,7 @@ TEST(ThemePalette, KeepsNeutralsAndTheDefaultAccentFreeOfHue) {
                                    c.subtleActive,
                                    c.border,
                                    c.borderStrong,
+                                   c.track,
                                    c.text,
                                    c.textSecondary,
                                    c.textMuted,

@@ -22,6 +22,7 @@ struct Neutrals {
   Rgb controlActive;
   Rgb border;
   Rgb borderStrong;
+  Rgb track;
   Rgb text;
   Rgb textSecondary;
   Rgb textMuted;

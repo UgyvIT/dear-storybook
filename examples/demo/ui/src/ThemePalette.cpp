@@ -43,6 +43,7 @@ Palette MakePalette(ColorScheme scheme, Accent accent) noexcept {
                   .subtleActive = Mix(Opaque(n.text), Opaque(n.surface), swatches.subtleActive),
                   .border = Opaque(n.border),
                   .borderStrong = Opaque(n.borderStrong),
+                  .track = Opaque(n.track),
                   .text = Opaque(n.text),
                   .textSecondary = Opaque(n.textSecondary),
                   .textMuted = Opaque(n.textMuted),

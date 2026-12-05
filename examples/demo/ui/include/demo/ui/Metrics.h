@@ -54,7 +54,10 @@ struct ToggleMetrics {
 
 /// The measurements of form fields: text fields, selects, sliders and radio groups.
 struct FieldMetrics {
-  float labelGap = 0.0F;  ///< Between the label above a field and the field.
+  float labelGap = 0.0F;     ///< Between the label above a field and the field.
+  float helperGap = 0.0F;    ///< Between a field and the helper or error text under it.
+  float sliderTrack = 0.0F;  ///< The height of a slider's track.
+  float sliderThumb = 0.0F;  ///< The diameter of a slider's thumb.
 };
 
 /// Every size of a theme at its density and scale.

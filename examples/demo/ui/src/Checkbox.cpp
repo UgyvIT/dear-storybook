@@ -1,7 +1,6 @@
 #include "demo/ui/Checkbox.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 
 #include <imgui.h>
@@ -39,19 +38,16 @@ detail::BoxStyle BoxStyleFor(Mark mark, bool hovered, const Theme& theme) {
           .rounding = rounding};
 }
 
-// The check and the dash are drawn, not taken from a font, so they need no icon font and scale
-// with the box.
+// The dash of an indeterminate box: a bar as thick as the check's stroke, on whole pixels.
 void DrawMark(ImDrawList& list, ImVec2 min, float size, Mark mark, ImU32 color) {
-  const float stroke = std::max(1.5F, std::round(size * 0.125F));
-  const auto at = [&](float x, float y) { return ImVec2(min.x + (x * size), min.y + (y * size)); };
   if (mark == Mark::Check) {
-    const std::array points{at(0.26F, 0.52F), at(0.43F, 0.69F), at(0.75F, 0.35F)};
-    list.AddPolyline(points.data(), static_cast<int>(points.size()), detail::Faded(color), stroke);
+    detail::DrawCheck(list, min, size, color);
   } else if (mark == Mark::Dash) {
+    const float stroke = std::max(1.5F, std::round(size * 0.125F));
     const float top = std::round(min.y + ((size - stroke) * 0.5F));
-    list.AddRectFilled(ImVec2(std::round(at(0.27F, 0.0F).x), top),
-                       ImVec2(std::round(at(0.73F, 0.0F).x), top + stroke), detail::Faded(color),
-                       stroke * 0.5F);
+    list.AddRectFilled(ImVec2(std::round(min.x + (size * 0.27F)), top),
+                       ImVec2(std::round(min.x + (size * 0.73F)), top + stroke),
+                       detail::Faded(color), stroke * 0.5F);
   }
 }
 

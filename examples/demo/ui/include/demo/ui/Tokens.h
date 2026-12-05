@@ -50,7 +50,10 @@ inline constexpr float kSwitchHeightMedium = 20.0F;
 inline constexpr float kSwitchHeightLarge = 24.0F;
 
 // Form fields.
-inline constexpr float kFieldLabelGap = 6.0F;  ///< Between a field's label and the field.
+inline constexpr float kFieldLabelGap = 6.0F;   ///< Between a field's label and the field.
+inline constexpr float kFieldHelperGap = 4.0F;  ///< Between a field and the helper text under it.
+inline constexpr float kSliderTrack = 4.0F;     ///< The height of a slider's track.
+inline constexpr float kSliderThumb = 16.0F;    ///< The diameter of a slider's thumb.
 
 // Density: compact and spacious move control heights by one 4 px step and scale paddings.
 inline constexpr float kDensityHeightStep = 4.0F;

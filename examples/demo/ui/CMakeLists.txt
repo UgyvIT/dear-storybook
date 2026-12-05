@@ -14,8 +14,11 @@ add_library(demo_ui STATIC
     src/RadioGroup.cpp
     src/Schemes.cpp
     src/Schemes.h
+    src/Select.cpp
+    src/Slider.cpp
     src/StatusBadge.cpp
     src/Switch.cpp
+    src/TextField.cpp
     src/Theme.cpp
     src/ThemeBuilders.h
     src/ThemeMetrics.cpp
@@ -34,9 +37,12 @@ target_sources(demo_ui PUBLIC
         include/demo/ui/Metrics.h
         include/demo/ui/Palette.h
         include/demo/ui/RadioGroup.h
+        include/demo/ui/Select.h
         include/demo/ui/Size.h
+        include/demo/ui/Slider.h
         include/demo/ui/StatusBadge.h
         include/demo/ui/Switch.h
+        include/demo/ui/TextField.h
         include/demo/ui/Theme.h
         include/demo/ui/Tokens.h
         include/demo/ui/Tone.h)

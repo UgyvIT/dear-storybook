@@ -6,8 +6,11 @@ dsb_add_test(demo_ui_tests
         checkbox_test.cpp
         component_harness.h
         radio_group_test.cpp
+        select_test.cpp
+        slider_test.cpp
         status_badge_test.cpp
         switch_test.cpp
+        text_field_test.cpp
         theme_metrics_test.cpp
         theme_palette_test.cpp
         theme_style_test.cpp

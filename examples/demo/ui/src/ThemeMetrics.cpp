@@ -88,7 +88,10 @@ Metrics MakeMetrics(Density density, float scale, ColorScheme scheme) noexcept {
                            .body = t::kFontSizeBody,
                            .large = t::kFontSizeLarge},
                   .toggle = MakeToggle(scale),
-                  .field = {.labelGap = Px(t::kFieldLabelGap, scale)}};
+                  .field = {.labelGap = Px(t::kFieldLabelGap, scale),
+                            .helperGap = Px(t::kFieldHelperGap, scale),
+                            .sliderTrack = Px(t::kSliderTrack, scale),
+                            .sliderThumb = Px(t::kSliderThumb, scale)}};
   for (std::size_t size = 0; size < kSizeCount; ++size) {
     const ControlTokens& base = kControls[size];
     metrics.controls[size] = {.height = Px(base.height + height_step, scale),

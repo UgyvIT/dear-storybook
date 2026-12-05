@@ -44,6 +44,7 @@ struct Palette {
   ImU32 subtleActive = 0;
   ImU32 border = 0;        ///< Separators.
   ImU32 borderStrong = 0;  ///< Outlines of controls.
+  ImU32 track = 0;         ///< The empty part of a slider or a progress bar.
   ImU32 text = 0;
   ImU32 textSecondary = 0;
   ImU32 textMuted = 0;  ///< Hints and placeholders; never essential text.

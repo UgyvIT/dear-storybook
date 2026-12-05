@@ -22,8 +22,22 @@ inputs-radio-group--vertical               Inputs/Radio group/Vertical
 inputs-radio-group--horizontal             Inputs/Radio group/Horizontal
 inputs-radio-group--disabled               Inputs/Radio group/Disabled
 inputs-radio-group--many-options           Inputs/Radio group/Many options
+inputs-select--placeholder                 Inputs/Select/Placeholder
+inputs-select--selected                    Inputs/Select/Selected
+inputs-select--disabled                    Inputs/Select/Disabled
+inputs-select--long-options                Inputs/Select/Long options
+inputs-slider--default                     Inputs/Slider/Default
+inputs-slider--with-unit                   Inputs/Slider/With unit
+inputs-slider--stepped                     Inputs/Slider/Stepped
+inputs-slider--disabled                    Inputs/Slider/Disabled
 inputs-switch--off                         Inputs/Switch/Off
 inputs-switch--on                          Inputs/Switch/On
 inputs-switch--disabled                    Inputs/Switch/Disabled
 inputs-switch--small                       Inputs/Switch/Small
-27 stories
+inputs-text-field--empty                   Inputs/Text field/Empty
+inputs-text-field--filled                  Inputs/Text field/Filled
+inputs-text-field--with-helper             Inputs/Text field/With helper
+inputs-text-field--error                   Inputs/Text field/Error
+inputs-text-field--disabled                Inputs/Text field/Disabled
+inputs-text-field--password                Inputs/Text field/Password
+41 stories

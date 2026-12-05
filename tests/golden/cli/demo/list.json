@@ -139,6 +139,54 @@
       "hasPlay": false
     },
     {
+      "id": "inputs-select--placeholder",
+      "component": "inputs-select",
+      "name": "Placeholder",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-select--selected",
+      "component": "inputs-select",
+      "name": "Selected",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-select--disabled",
+      "component": "inputs-select",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-select--long-options",
+      "component": "inputs-select",
+      "name": "Long options",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-slider--default",
+      "component": "inputs-slider",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-slider--with-unit",
+      "component": "inputs-slider",
+      "name": "With unit",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-slider--stepped",
+      "component": "inputs-slider",
+      "name": "Stepped",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-slider--disabled",
+      "component": "inputs-slider",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
       "id": "inputs-switch--off",
       "component": "inputs-switch",
       "name": "Off",
@@ -160,6 +208,42 @@
       "id": "inputs-switch--small",
       "component": "inputs-switch",
       "name": "Small",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--empty",
+      "component": "inputs-text-field",
+      "name": "Empty",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--filled",
+      "component": "inputs-text-field",
+      "name": "Filled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--with-helper",
+      "component": "inputs-text-field",
+      "name": "With helper",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--error",
+      "component": "inputs-text-field",
+      "name": "Error",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--disabled",
+      "component": "inputs-text-field",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-text-field--password",
+      "component": "inputs-text-field",
+      "name": "Password",
       "hasPlay": false
     }
   ]
