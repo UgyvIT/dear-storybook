@@ -16,8 +16,12 @@ void EndToolbar();
 [[nodiscard]] bool BeginStatusBar(const Tokens& tokens);
 void EndStatusBar();
 
-/// Begins the window that holds the dock space between the bars; always call EndDockHost.
-[[nodiscard]] bool BeginDockHost(const Tokens& tokens);
+/// The y coordinate right below the toolbar, where a banner goes.
+[[nodiscard]] float BelowToolbar(const Tokens& tokens);
+
+/// Begins the window that holds the dock space between the bars, `banner` pixels lower for a
+/// banner under the toolbar; always call EndDockHost.
+[[nodiscard]] bool BeginDockHost(const Tokens& tokens, float banner = 0.0F);
 void EndDockHost();
 
 /// Begins `panel`'s window (edgeless panels without padding); always call ImGui::End.

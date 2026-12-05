@@ -1,6 +1,7 @@
 #include "workbench_ui.h"
 
 #include <cmath>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -10,6 +11,7 @@
 #include "dsb/base/log.h"
 
 #include "imgui_flags.h"
+#include "registration_banner.h"
 #include "shortcuts.h"
 #include "status_bar.h"
 #include "theme/apply_theme.h"
@@ -115,7 +117,7 @@ void WorkbenchUi::Frame() {
   // An overlay that had the keyboard before this frame answers its own keys in it.
   const bool overlay_keys = palette_.HasKeyboard() || shortcuts_.HasKeyboard();
   DrawBars();
-  DrawPanels();
+  DrawPanels(DrawBanner());
   palette_.Draw(app_);
   shortcuts_.Draw(app_);
   if (!state_.canvas_has_input && !overlay_keys) {
@@ -136,8 +138,17 @@ void WorkbenchUi::DrawBars() {
   EndStatusBar();
 }
 
-void WorkbenchUi::DrawPanels() {
-  if (BeginDockHost(tokens_)) {
+float WorkbenchUi::DrawBanner() {
+  const std::span<const Error> errors = app_.service->Stories().RegistrationErrors();
+  if (errors.empty() || banner_dismissed_) {
+    return 0.0F;
+  }
+  banner_dismissed_ = DrawRegistrationBanner(tokens_, errors, BelowToolbar(tokens_));
+  return RegistrationBannerHeight(tokens_);
+}
+
+void WorkbenchUi::DrawPanels(float banner) {
+  if (BeginDockHost(tokens_, banner)) {
     DrawDockSpace(tokens_, {.left = &sidebar_, .right = {&controls_}, .centre = {&canvas_}});
   }
   EndDockHost();

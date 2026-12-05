@@ -57,6 +57,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/sidebar_rows.h
         panels/sidebar_tree_model.cpp
         panels/sidebar_tree_model.h
+        registration_banner.cpp
+        registration_banner.h
         settings.cpp
         settings.h
         settings_directory.cpp

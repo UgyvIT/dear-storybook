@@ -28,4 +28,8 @@ struct ButtonColors {
 bool Button(const Tokens& tokens, std::string_view label, ButtonKind kind = ButtonKind::kSecondary,
             char32_t icon = 0);
 
+/// The width Button takes, for laying out a row before drawing it.
+[[nodiscard]] float ButtonWidth(const Tokens& tokens, std::string_view label,
+                                ButtonKind kind = ButtonKind::kSecondary, char32_t icon = 0);
+
 }  // namespace dsb::app_ui

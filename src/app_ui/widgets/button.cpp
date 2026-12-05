@@ -41,6 +41,27 @@ ButtonColors ButtonColorsOf(const Palette& p, ButtonKind kind) noexcept {
           .border = p.border_strong};
 }
 
+namespace {
+
+ImFont* FaceOf(const Tokens& tokens, ButtonKind kind) {
+  return kind == ButtonKind::kPrimary ? tokens.fonts.semibold : tokens.fonts.regular;
+}
+
+std::string CaptionOf(std::string_view label, char32_t icon) {
+  std::string text = icon == 0 ? std::string() : assets::IconUtf8(icon) + " ";
+  text.append(label);
+  return text;
+}
+
+}  // namespace
+
+float ButtonWidth(const Tokens& tokens, std::string_view label, ButtonKind kind, char32_t icon) {
+  const FontScope font(FaceOf(tokens, kind), type_size::kBody);
+  const std::string text = CaptionOf(label, icon);
+  return ImGui::CalcTextSize(text.c_str(), nullptr, true).x
+         + (2.0F * ImGui::GetStyle().FramePadding.x);
+}
+
 bool Button(const Tokens& tokens, std::string_view label, ButtonKind kind, char32_t icon) {
   const ButtonColors colors = ButtonColorsOf(*tokens.colors, kind);
   const ColorScope scope{{ImGuiCol_Button, colors.fill},
@@ -50,11 +71,8 @@ bool Button(const Tokens& tokens, std::string_view label, ButtonKind kind, char3
                          {ImGuiCol_Border, colors.border}};
   const StyleScope border(ImGuiStyleVar_FrameBorderSize,
                           colors.border.w > 0.0F ? tokens.Px(1.0F) : 0.0F);
-  const FontScope font(kind == ButtonKind::kPrimary ? tokens.fonts.semibold : tokens.fonts.regular,
-                       type_size::kBody);
-  std::string text = icon == 0 ? std::string() : assets::IconUtf8(icon) + " ";
-  text.append(label);
-  return ImGui::Button(text.c_str());
+  const FontScope font(FaceOf(tokens, kind), type_size::kBody);
+  return ImGui::Button(CaptionOf(label, icon).c_str());
 }
 
 }  // namespace dsb::app_ui

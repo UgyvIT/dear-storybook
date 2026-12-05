@@ -19,6 +19,7 @@ dsb_add_test(dsb_app_ui_tests
         input_widgets_test.cpp
         palette_model_test.cpp
         panel_test.cpp
+        registration_banner_test.cpp
         settings_directory_test.cpp
         settings_test.cpp
         shortcut_overlay_test.cpp

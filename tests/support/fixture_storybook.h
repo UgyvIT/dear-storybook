@@ -30,6 +30,8 @@ class FixtureStorybook {
   explicit FixtureStorybook(const std::filesystem::path& story_file);
 
   [[nodiscard]] const Registry& Get() const noexcept { return registry_; }
+  /// For tests that add to the registry, such as a registration error.
+  [[nodiscard]] Registry& Edit() noexcept { return registry_; }
 
  private:
   Registry registry_;

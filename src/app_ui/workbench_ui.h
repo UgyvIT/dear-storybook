@@ -40,6 +40,7 @@ class WorkbenchUi {
 
   [[nodiscard]] AppState& State() noexcept { return state_; }
   [[nodiscard]] const StoryHost& Story() const noexcept { return story_; }
+  [[nodiscard]] const AppContext& App() const noexcept { return app_; }
 
  private:
   // What a story is opened with, besides its id and props.
@@ -53,7 +54,9 @@ class WorkbenchUi {
   void Restore();
   void ApplyChromeTheme();
   void DrawBars();
-  void DrawPanels();
+  /// The registration banner while there is something to report; returns its height.
+  float DrawBanner();
+  void DrawPanels(float banner);
   void SyncStory();
   [[nodiscard]] SessionLook Look() const;
 
@@ -70,6 +73,7 @@ class WorkbenchUi {
   SidebarPanel sidebar_;
   CommandPalette palette_;
   ShortcutOverlay shortcuts_;
+  bool banner_dismissed_ = false;
   std::string opened_story_{};
   SessionLook opened_look_{};
 };

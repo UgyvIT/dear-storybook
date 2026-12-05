@@ -73,11 +73,17 @@ void EndStatusBar() {
   ImGui::End();
 }
 
-bool BeginDockHost(const Tokens& tokens) {
+float BelowToolbar(const Tokens& tokens) {
+  const Strip top = ToolbarStrip(tokens);
+  return top.pos.y + top.size.y;
+}
+
+bool BeginDockHost(const Tokens& tokens, float banner) {
   const Strip top = ToolbarStrip(tokens);
   const Strip bottom = StatusStrip(tokens);
-  ImGui::SetNextWindowPos(ImVec2(top.pos.x, top.pos.y + top.size.y));
-  ImGui::SetNextWindowSize(ImVec2(top.size.x, bottom.pos.y - top.pos.y - top.size.y));
+  const float y = BelowToolbar(tokens) + banner;
+  ImGui::SetNextWindowPos(ImVec2(top.pos.x, y));
+  ImGui::SetNextWindowSize(ImVec2(top.size.x, bottom.pos.y - y));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2());
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0F);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0F);
