@@ -3,6 +3,9 @@
 #include <string>
 #include <utility>
 
+#include "dsb/base/base64.h"
+#include "dsb/image/png.h"
+
 #include "support/json_schema_check.h"
 #include "support/mcp_client.h"
 
@@ -65,6 +68,25 @@ Json WorkbenchServerTest::ToolErrorOf(std::string_view name, Json arguments) {
   }
   EXPECT_FALSE(result.contains("structuredContent"));
   return Json::parse(result.at("content").at(0).at("text").get<std::string>()).at("error");
+}
+
+std::vector<Image> WorkbenchServerTest::ImagesOf(const Json& result) {
+  std::vector<Image> images;
+  for (const Json& block : result.at("content")) {
+    if (block.at("type") != "image") {
+      continue;
+    }
+    EXPECT_EQ(block.at("mimeType"), "image/png");
+    const Expected<std::vector<std::uint8_t>> bytes =
+        base64::Decode(block.at("data").get<std::string>());
+    Expected<Image> image = bytes ? DecodePng(*bytes) : Unexpected(bytes.error());
+    if (!image) {
+      ADD_FAILURE() << image.error().ToString();
+      continue;
+    }
+    images.push_back(std::move(image).value());
+  }
+  return images;
 }
 
 }  // namespace dsb::mcp_tools::testing

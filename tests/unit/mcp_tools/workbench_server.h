@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string_view>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -12,6 +13,7 @@
 
 #include "dsb/base/error.h"
 #include "dsb/base/json.h"
+#include "dsb/image/image.h"
 #include "dsb/mcp/server.h"
 #include "dsb/mcp_tools/workbench_tools.h"
 #include "dsb/services/workbench_service.h"
@@ -40,6 +42,8 @@ class WorkbenchServerTest : public ::testing::Test {
   [[nodiscard]] Json Structured(std::string_view name, Json arguments = Json::object());
   /// The error of a call the tool refused; the test fails if it succeeded.
   [[nodiscard]] Json ToolErrorOf(std::string_view name, Json arguments = Json::object());
+  /// The images of a tools/call result, decoded; the test fails on a block that is not a PNG.
+  [[nodiscard]] static std::vector<Image> ImagesOf(const Json& result);
 
   [[nodiscard]] mcp::Server& Server() { return server_; }
   [[nodiscard]] const std::filesystem::path& ProjectRoot() const { return temp_.Path(); }

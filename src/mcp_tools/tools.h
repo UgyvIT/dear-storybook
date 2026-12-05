@@ -11,5 +11,7 @@ namespace dsb::mcp_tools {
 [[nodiscard]] mcp::Tool ListComponentsTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool ListStoriesTool(const services::WorkbenchService& service);
 [[nodiscard]] mcp::Tool GetStoryTool(const services::WorkbenchService& service);
+[[nodiscard]] mcp::Tool RenderTool(const services::WorkbenchService& service);
+[[nodiscard]] mcp::Tool RenderMatrixTool(const services::WorkbenchService& service);
 
 }  // namespace dsb::mcp_tools

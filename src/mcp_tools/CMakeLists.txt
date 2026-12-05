@@ -5,16 +5,23 @@ dsb_add_library(dsb_mcp_tools
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/mcp_tools/workbench_tools.h"
     SOURCES
+        image_content.cpp
+        image_content.h
         register_tools.cpp
+        render_arguments.cpp
+        render_arguments.h
         schema_builder.cpp
         schema_builder.h
         schemas.h
         schemas_common.cpp
         schemas_discovery.cpp
+        schemas_render.cpp
         tool_arguments.cpp
         tool_arguments.h
         tool_get_story.cpp
         tool_list.cpp
+        tool_render.cpp
+        tool_render_matrix.cpp
         tool_result.h
         tools.h
     PUBLIC

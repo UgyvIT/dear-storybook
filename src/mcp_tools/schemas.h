@@ -4,6 +4,8 @@
 // The output schemas mirror the services' JSON writers (dsb/services/dto_json.h); the tests
 // check every tool result against its schema, so the two cannot drift apart.
 
+#include <string_view>
+
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
@@ -15,6 +17,11 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json SnapshotOptions();
 [[nodiscard]] Json ComponentSummary();
 [[nodiscard]] Json StorySummary();
+[[nodiscard]] Json Error();
+[[nodiscard]] Json ImageSize(std::string_view description);
+[[nodiscard]] Json Metrics();
+[[nodiscard]] Json LogEntry();
+[[nodiscard]] Json ActionRecord();
 
 // Discovery.
 [[nodiscard]] Json ListFilterInput();
@@ -22,5 +29,11 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json ListStoriesOutput();
 [[nodiscard]] Json StoryInput();
 [[nodiscard]] Json StoryInfoOutput();
+
+// Drawing.
+[[nodiscard]] Json RenderInput();
+[[nodiscard]] Json RenderOutput();
+[[nodiscard]] Json MatrixInput();
+[[nodiscard]] Json MatrixOutput();
 
 }  // namespace dsb::mcp_tools::schemas

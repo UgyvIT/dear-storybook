@@ -409,6 +409,478 @@
               "idempotentHint": true,
               "openWorldHint": false
             }
+          },
+          {
+            "name": "render",
+            "title": "Render a story",
+            "description": "Draws a story deterministically and returns its image with metrics, logs, actions and the args it was drawn with. Change args, mode, viewport, forced states or background to see a variant; the same arguments always give the same image.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string",
+                  "description": "Story id from list_stories"
+                },
+                "args": {
+                  "type": "object",
+                  "description": "Props to change, as get_story's schema describes them; the rest keep the story's values"
+                },
+                "mode": {
+                  "type": "string",
+                  "description": "e.g. \"light,compact,150\"; any axis left out keeps its default"
+                },
+                "viewport": {
+                  "type": "string",
+                  "description": "e.g. phone, 800x600 or auto; replaces the mode's viewport"
+                },
+                "state": {
+                  "type": "array",
+                  "description": "Interaction states to force onto the story's primary control",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "hover",
+                      "pressed",
+                      "focus",
+                      "disabled",
+                      "loading",
+                      "error"
+                    ]
+                  }
+                },
+                "background": {
+                  "type": "string",
+                  "description": "A background zone of the host, e.g. surface or sunken"
+                },
+                "maxImageSize": {
+                  "type": "integer",
+                  "description": "The image is scaled down to fit this many pixels; default: the project's mcpImageMaxSide",
+                  "minimum": 64,
+                  "maximum": 4096
+                }
+              },
+              "required": [
+                "story"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string",
+                  "description": "The canonical mode the story was drawn in"
+                },
+                "image": {
+                  "type": "object",
+                  "description": "The attached image, possibly scaled down",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                },
+                "metrics": {
+                  "type": "object",
+                  "properties": {
+                    "vertices": {
+                      "type": "integer",
+                      "description": "Of the captured frame",
+                      "minimum": 0
+                    },
+                    "indices": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "drawCommands": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "drawLists": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "renderTimeUs": {
+                      "type": "integer",
+                      "description": "Median wall-clock time of the render function",
+                      "minimum": 0
+                    },
+                    "imageWidth": {
+                      "type": "integer",
+                      "description": "Full size, before any scaling",
+                      "minimum": 0
+                    },
+                    "imageHeight": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "warningCount": {
+                      "type": "integer",
+                      "description": "Log entries at warn level or above",
+                      "minimum": 0
+                    },
+                    "skippedCallbacks": {
+                      "type": "integer",
+                      "description": "Custom draw callbacks the software renderer cannot run",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "vertices",
+                    "indices",
+                    "drawCommands",
+                    "drawLists",
+                    "renderTimeUs",
+                    "imageWidth",
+                    "imageHeight",
+                    "warningCount",
+                    "skippedCallbacks"
+                  ],
+                  "additionalProperties": false
+                },
+                "logs": {
+                  "type": "array",
+                  "description": "What the story and ImGui logged while drawing",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "trace",
+                          "debug",
+                          "info",
+                          "warn",
+                          "error"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "imgui-error",
+                          "imgui-assert",
+                          "story",
+                          "harness"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "frame": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "source",
+                      "message",
+                      "frame"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "description": "What the story reported through Ctx",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "What the story reported, e.g. clicked"
+                      },
+                      "payload": {
+                        "type": "string"
+                      },
+                      "frame": {
+                        "type": "integer"
+                      },
+                      "time": {
+                        "type": "number",
+                        "description": "Story time in seconds"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "payload",
+                      "frame",
+                      "time"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "args": {
+                  "type": "object",
+                  "description": "The args the story was drawn with, every field"
+                }
+              },
+              "required": [
+                "story",
+                "mode",
+                "image",
+                "metrics",
+                "logs",
+                "actions",
+                "args"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          },
+          {
+            "name": "render_matrix",
+            "title": "Render a story in many modes",
+            "description": "Draws a story in every mode of a matrix (themes, densities, scales, viewports, ...) and returns one contact sheet with a caption per mode, plus each mode's metrics. A mode the story fails in is reported in its cell; the others are still drawn. Use it to check a change across modes at a glance.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string",
+                  "description": "Story id from list_stories"
+                },
+                "modes": {
+                  "type": "array",
+                  "description": "Mode matrix expressions: tokens of one axis are alternatives, axes combine (\"dark,light\" with scales [\"100\",\"150\"] is 4 modes); default: the story's test modes",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "themes": {
+                  "type": "array",
+                  "description": "Themes to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "accents": {
+                  "type": "array",
+                  "description": "Accents to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "densities": {
+                  "type": "array",
+                  "description": "Densities to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "locales": {
+                  "type": "array",
+                  "description": "Locales to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scales": {
+                  "type": "array",
+                  "description": "Scales in percent to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "viewports": {
+                  "type": "array",
+                  "description": "Viewports to add to every expression",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "args": {
+                  "type": "object",
+                  "description": "Props to change, as get_story's schema describes them; the rest keep the story's values"
+                },
+                "state": {
+                  "type": "array",
+                  "description": "Interaction states to force onto the story's primary control",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "hover",
+                      "pressed",
+                      "focus",
+                      "disabled",
+                      "loading",
+                      "error"
+                    ]
+                  }
+                },
+                "background": {
+                  "type": "string",
+                  "description": "A background zone of the host, e.g. surface or sunken"
+                },
+                "columns": {
+                  "type": "integer",
+                  "description": "Columns of the contact sheet; 0: as square as possible",
+                  "minimum": 0
+                },
+                "maxImageSize": {
+                  "type": "integer",
+                  "description": "The image is scaled down to fit this many pixels; default: the project's mcpImageMaxSide",
+                  "minimum": 64,
+                  "maximum": 4096
+                }
+              },
+              "required": [
+                "story"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string"
+                },
+                "cells": {
+                  "type": "array",
+                  "description": "In the order of the sheet",
+                  "items": {
+                    "type": "object",
+                    "description": "One mode: its metrics, or why the story could not be drawn in it",
+                    "properties": {
+                      "mode": {
+                        "type": "string"
+                      },
+                      "metrics": {
+                        "type": "object",
+                        "properties": {
+                          "vertices": {
+                            "type": "integer",
+                            "description": "Of the captured frame",
+                            "minimum": 0
+                          },
+                          "indices": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "drawCommands": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "drawLists": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "renderTimeUs": {
+                            "type": "integer",
+                            "description": "Median wall-clock time of the render function",
+                            "minimum": 0
+                          },
+                          "imageWidth": {
+                            "type": "integer",
+                            "description": "Full size, before any scaling",
+                            "minimum": 0
+                          },
+                          "imageHeight": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "warningCount": {
+                            "type": "integer",
+                            "description": "Log entries at warn level or above",
+                            "minimum": 0
+                          },
+                          "skippedCallbacks": {
+                            "type": "integer",
+                            "description": "Custom draw callbacks the software renderer cannot run",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "vertices",
+                          "indices",
+                          "drawCommands",
+                          "drawLists",
+                          "renderTimeUs",
+                          "imageWidth",
+                          "imageHeight",
+                          "warningCount",
+                          "skippedCallbacks"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "error": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "description": "e.g. not_found, invalid_argument"
+                          },
+                          "message": {
+                            "type": "string",
+                            "description": "What went wrong and how to correct it"
+                          },
+                          "context": {
+                            "type": "string",
+                            "description": "The offending id, path or JSON pointer"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "mode"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "sheet": {
+                  "type": "object",
+                  "description": "The attached contact sheet",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "story",
+                "cells",
+                "sheet"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
           }
         ],
         "resultType": "complete",

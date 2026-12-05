@@ -1,0 +1,102 @@
+// Schemas of the drawing tools.
+
+#include "render_arguments.h"
+#include "schema_builder.h"
+#include "schemas.h"
+
+namespace dsb::mcp_tools::schemas {
+namespace {
+
+using schema::kOptional;
+
+Json StoryId() {
+  return schema::String("Story id from list_stories");
+}
+
+Json Args() {
+  return schema::AnyObject(
+      "Props to change, as get_story's schema describes them; the rest keep the story's values");
+}
+
+Json States() {
+  return schema::ArrayOf(schema::Enum(kForcedStates),
+                         "Interaction states to force onto the story's primary control");
+}
+
+Json Background() {
+  return schema::String("A background zone of the host, e.g. surface or sunken");
+}
+
+Json MaxImageSize() {
+  Json side = schema::IntegerFrom(kMinImageSide,
+                                  "The image is scaled down to fit this many pixels; default: the "
+                                  "project's mcpImageMaxSide");
+  side["maximum"] = kMaxImageSide;
+  return side;
+}
+
+Json AxisList(std::string_view axis) {
+  return schema::ArrayOf(schema::String(), axis);
+}
+
+}  // namespace
+
+Json RenderInput() {
+  return schema::Object(
+      {{"story", StoryId()},
+       {"args", Args(), kOptional},
+       {"mode", schema::String("e.g. \"light,compact,150\"; any axis left out keeps its default"),
+        kOptional},
+       {"viewport", schema::String("e.g. phone, 800x600 or auto; replaces the mode's viewport"),
+        kOptional},
+       {"state", States(), kOptional},
+       {"background", Background(), kOptional},
+       {"maxImageSize", MaxImageSize(), kOptional}});
+}
+
+Json RenderOutput() {
+  return schema::Object(
+      {{"story", schema::String()},
+       {"mode", schema::String("The canonical mode the story was drawn in")},
+       {"image", ImageSize("The attached image, possibly scaled down")},
+       {"metrics", Metrics()},
+       {"logs", schema::ArrayOf(LogEntry(), "What the story and ImGui logged while drawing")},
+       {"actions", schema::ArrayOf(ActionRecord(), "What the story reported through Ctx")},
+       {"args", schema::AnyObject("The args the story was drawn with, every field")}});
+}
+
+Json MatrixInput() {
+  return schema::Object(
+      {{"story", StoryId()},
+       {"modes",
+        schema::ArrayOf(schema::String(),
+                        "Mode matrix expressions: tokens of one axis are alternatives, axes "
+                        "combine (\"dark,light\" with scales [\"100\",\"150\"] is 4 modes); "
+                        "default: the story's test modes"),
+        kOptional},
+       {"themes", AxisList("Themes to add to every expression"), kOptional},
+       {"accents", AxisList("Accents to add to every expression"), kOptional},
+       {"densities", AxisList("Densities to add to every expression"), kOptional},
+       {"locales", AxisList("Locales to add to every expression"), kOptional},
+       {"scales", AxisList("Scales in percent to add to every expression"), kOptional},
+       {"viewports", AxisList("Viewports to add to every expression"), kOptional},
+       {"args", Args(), kOptional},
+       {"state", States(), kOptional},
+       {"background", Background(), kOptional},
+       {"columns", schema::IntegerFrom(0, "Columns of the contact sheet; 0: as square as possible"),
+        kOptional},
+       {"maxImageSize", MaxImageSize(), kOptional}});
+}
+
+Json MatrixOutput() {
+  const Json cell =
+      schema::Object({{"mode", schema::String()},
+                      {"metrics", Metrics(), kOptional},
+                      {"error", Error(), kOptional}},
+                     "One mode: its metrics, or why the story could not be drawn in it");
+  return schema::Object({{"story", schema::String()},
+                         {"cells", schema::ArrayOf(cell, "In the order of the sheet")},
+                         {"sheet", ImageSize("The attached contact sheet")}});
+}
+
+}  // namespace dsb::mcp_tools::schemas
