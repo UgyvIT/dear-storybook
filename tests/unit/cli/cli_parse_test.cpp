@@ -97,6 +97,19 @@ TEST(CliParse, PrintsTheHelpOfACommand) {
   EXPECT_NE(outcome.out.find("--components"), std::string::npos) << outcome.out;
 }
 
+TEST(CliParse, ReadsMcpSupervisedByDefault) {
+  EXPECT_EQ(Parsed({"mcp"}).command, Command(McpCommand{}));
+  EXPECT_EQ(Parsed({"mcp", "--no-supervisor", "--allow-write"}).command,
+            Command(McpCommand{.allow_write = true, .no_supervisor = true}));
+  EXPECT_EQ(Parsed({"mcp", "--worker"}).command, Command(McpCommand{.worker = true}));
+}
+
+TEST(CliParse, HidesTheWorkerFlagFromTheHelp) {
+  const ParseOutcome outcome = Parse({"mcp", "--help"});
+  EXPECT_NE(outcome.out.find("--no-supervisor"), std::string::npos) << outcome.out;
+  EXPECT_EQ(outcome.out.find("--worker"), std::string::npos) << outcome.out;
+}
+
 TEST(CliParse, ReadsScreenshotUiWithItsDefaults) {
   EXPECT_EQ(Parsed({"screenshot-ui", "-o", "ui.png"}).command,
             Command(ScreenshotUiCommand{.output = "ui.png"}));

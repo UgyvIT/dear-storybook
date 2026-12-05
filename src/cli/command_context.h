@@ -7,6 +7,8 @@
 
 #include "dsb/services/workbench_service.h"
 
+#include "commands.h"
+
 namespace dsb::cli {
 
 /// What a running command works with. Every pointer is set and outlives the command.
@@ -18,6 +20,7 @@ struct CommandContext {
   std::filesystem::path working_dir{};  ///< Absolute.
   bool colour = false;                  ///< See CliEnvironment::colour.
   std::string_view program{};           ///< The storybook's command, StorybookInfo::name.
+  GlobalOptions global{};               ///< As given, for a child of this program to inherit.
 };
 
 }  // namespace dsb::cli

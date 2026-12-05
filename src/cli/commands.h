@@ -79,7 +79,9 @@ struct TestCommand {
 
 /// `mcp [--allow-write]`
 struct McpCommand {
-  bool allow_write = false;  ///< Offer the tools that write files.
+  bool allow_write = false;    ///< Offer the tools that write files.
+  bool no_supervisor = false;  ///< Serve in this process: no reload, no crash recovery.
+  bool worker = false;         ///< Hidden: serve as the supervisor's worker.
 
   bool operator==(const McpCommand&) const = default;
 };

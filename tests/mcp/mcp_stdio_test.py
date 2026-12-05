@@ -27,8 +27,14 @@ SKILLS_EXTENSION = "io.modelcontextprotocol/skills"
 class Session:
     """One server process; every reply line is parsed and kept, so stray output fails."""
 
-    def __init__(self, *args):
+    def __init__(self, *args, config=None):
         self.workdir = tempfile.TemporaryDirectory()
+        if config is not None:
+            # Named explicitly: the demo's baked-in config would win over a search.
+            path = os.path.join(self.workdir.name, "dearstorybook.json")
+            with open(path, "w") as file:
+                json.dump(config, file)
+            args = ("--config", path, *args)
         self.process = subprocess.Popen(
             [STORYBOOK, "mcp", *args],
             stdin=subprocess.PIPE,
@@ -85,6 +91,11 @@ class Session:
         out, err = self.process.communicate(timeout=60)
         self.workdir.cleanup()
         return self.process.returncode, out.decode(), err.decode()
+
+
+def python_build(code):
+    """A project whose build runs `code` in this Python: no compiler needed."""
+    return {"build": {"command": [sys.executable, "-c", code]}}
 
 
 def png_size(data):
@@ -202,6 +213,47 @@ class McpStdioTest(unittest.TestCase):
         session = Session("--allow-write")
         tools = [tool["name"] for tool in session.result("tools/list")["tools"]]
         self.assertEqual(tools[-2:], ["accept_baseline", "save_story"])
+        self.assertClosedCleanly(session)
+
+    def test_without_the_supervisor_reload_is_not_offered(self):
+        session = Session("--no-supervisor")
+        tools = [tool["name"] for tool in session.result("tools/list")["tools"]]
+        self.assertIn("render", tools)
+        self.assertNotIn("reload", tools)
+        self.assertClosedCleanly(session)
+
+    def test_reload_rebuilds_and_restarts_the_worker(self):
+        session = Session(config=python_build("print('[1/1] Linking demo')"))
+        session.initialize()
+        tools = [tool["name"] for tool in session.result("tools/list")["tools"]]
+        self.assertIn("reload", tools)
+        reloaded = session.call_tool("reload")
+        self.assertFalse(reloaded.get("isError", False), reloaded)
+        self.assertEqual(reloaded["structuredContent"]["built"], True)
+        self.assertEqual(reloaded["structuredContent"]["restarted"], True)
+        # The new worker serves on, and the log kept what the old one said.
+        listed = session.call_tool("list_stories", {"filter": "actions-*"})
+        self.assertFalse(listed.get("isError", False), listed)
+        logs = session.call_tool("get_logs", {"minLevel": "info"})["structuredContent"]
+        messages = [entry["message"] for entry in logs["entries"]]
+        self.assertTrue(any(m.startswith("Started worker 1 ") for m in messages), messages)
+        self.assertTrue(any(m.startswith("Started worker 2 ") for m in messages), messages)
+        self.assertClosedCleanly(session)
+
+    def test_reload_reports_compiler_diagnostics_and_keeps_the_worker(self):
+        failing = "import sys; print('src/ui/Badge.cpp:3:5: error: boom'); sys.exit(1)"
+        session = Session(config=python_build(failing))
+        session.initialize()
+        reloaded = session.call_tool("reload")
+        self.assertTrue(reloaded["isError"], reloaded)
+        report = json.loads(reloaded["content"][0]["text"])
+        self.assertEqual(report["built"], False)
+        self.assertEqual(report["diagnostics"], [{"file": "src/ui/Badge.cpp", "line": 3,
+                                                  "column": 5, "severity": "error",
+                                                  "message": "boom"}])
+        logs = session.call_tool("get_logs", {"minLevel": "info"})["structuredContent"]
+        messages = [entry["message"] for entry in logs["entries"]]
+        self.assertFalse(any(m.startswith("Started worker 2 ") for m in messages), messages)
         self.assertClosedCleanly(session)
 
 

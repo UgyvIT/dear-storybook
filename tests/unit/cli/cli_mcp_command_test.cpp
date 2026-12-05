@@ -74,7 +74,8 @@ class CliMcpCommandTest : public ::testing::Test {
 
 TEST_F(CliMcpCommandTest, ServesTheStorybookUntilTheInputEnds) {
   const testing::CliRun run = cli_.RunWithInput(
-      {"mcp"}, Initialize() + Lines({CallTool(2, "list_stories", {{"filter", "layout-*"}})}));
+      {"mcp", "--no-supervisor"},
+      Initialize() + Lines({CallTool(2, "list_stories", {{"filter", "layout-*"}})}));
   EXPECT_EQ(run.exit_code, 0) << run.err;
   const std::vector<Json> replies = Replies(run.out);
   ASSERT_EQ(replies.size(), 2U) << run.out;
@@ -87,7 +88,8 @@ TEST_F(CliMcpCommandTest, ServesTheStorybookUntilTheInputEnds) {
 }
 
 TEST_F(CliMcpCommandTest, TellsTheModelWhereToStart) {
-  const testing::CliRun run = cli_.RunWithInput({"mcp"}, Initialize(), {.name = "demo_storybook"});
+  const testing::CliRun run =
+      cli_.RunWithInput({"mcp", "--no-supervisor"}, Initialize(), {.name = "demo_storybook"});
   const std::string instructions =
       Replies(run.out).at(0).at("result").at("instructions").get<std::string>();
   EXPECT_TRUE(
@@ -102,25 +104,29 @@ TEST_F(CliMcpCommandTest, TellsTheModelWhereToStart) {
 TEST_F(CliMcpCommandTest, OffersTheWriteToolsOnlyWhenAllowed) {
   const std::string input = Lines({Request(1, "tools/list")});
   const std::vector<std::string> read_only =
-      ToolNames(Replies(cli_.RunWithInput({"mcp"}, input).out).at(0));
+      ToolNames(Replies(cli_.RunWithInput({"mcp", "--no-supervisor"}, input).out).at(0));
   EXPECT_EQ(std::ranges::count(read_only, "accept_baseline"), 0);
-  const testing::CliRun writable = cli_.RunWithInput({"mcp", "--allow-write"}, input);
+  const testing::CliRun writable =
+      cli_.RunWithInput({"mcp", "--no-supervisor", "--allow-write"}, input);
   const std::vector<std::string> names = ToolNames(Replies(writable.out).at(0));
   EXPECT_EQ(names.back(), "save_story");
-  const Json hello = Replies(cli_.RunWithInput({"mcp", "--allow-write"}, Initialize()).out).at(0);
+  const Json hello =
+      Replies(cli_.RunWithInput({"mcp", "--no-supervisor", "--allow-write"}, Initialize()).out)
+          .at(0);
   EXPECT_NE(hello.at("result").at("instructions").get<std::string>().find("Writing is allowed"),
             std::string::npos);
 }
 
 TEST_F(CliMcpCommandTest, OffersOpenInGuiOnlyWhereTheBuildHasAWindow) {
-  const std::vector<std::string> names =
-      ToolNames(Replies(cli_.RunWithInput({"mcp"}, Lines({Request(1, "tools/list")})).out).at(0));
+  const std::vector<std::string> names = ToolNames(
+      Replies(cli_.RunWithInput({"mcp", "--no-supervisor"}, Lines({Request(1, "tools/list")})).out)
+          .at(0));
   EXPECT_EQ(std::ranges::count(names, "open_in_gui"), HasWindow() ? 1 : 0);
 }
 
 TEST_F(CliMcpCommandTest, LogsToStderrAndToGetLogs) {
-  const testing::CliRun run =
-      cli_.RunWithInput({"mcp"}, Lines({CallTool(1, "get_logs", {{"minLevel", "info"}})}));
+  const testing::CliRun run = cli_.RunWithInput(
+      {"mcp", "--no-supervisor"}, Lines({CallTool(1, "get_logs", {{"minLevel", "info"}})}));
   EXPECT_NE(run.err.find("[info] mcp: dearstorybook "), std::string::npos) << run.err;
   const Json logs = Replies(run.out).at(0).at("result").at("structuredContent");
   ASSERT_FALSE(logs.at("entries").empty());
@@ -131,7 +137,7 @@ TEST_F(CliMcpCommandTest, LogsToStderrAndToGetLogs) {
 
 TEST_F(CliMcpCommandTest, AnswersMalformedLinesAndKeepsServing) {
   const testing::CliRun run =
-      cli_.RunWithInput({"mcp"}, "{not json\n" + Lines({Request(2, "ping")}));
+      cli_.RunWithInput({"mcp", "--no-supervisor"}, "{not json\n" + Lines({Request(2, "ping")}));
   EXPECT_EQ(run.exit_code, 0);
   const std::vector<Json> replies = Replies(run.out);
   ASSERT_EQ(replies.size(), 2U);
@@ -140,7 +146,7 @@ TEST_F(CliMcpCommandTest, AnswersMalformedLinesAndKeepsServing) {
 }
 
 TEST_F(CliMcpCommandTest, EndsQuietlyWithoutInput) {
-  const testing::CliRun run = cli_.RunWithInput({"mcp"}, "");
+  const testing::CliRun run = cli_.RunWithInput({"mcp", "--no-supervisor"}, "");
   EXPECT_EQ(run.exit_code, 0) << run.err;
   EXPECT_EQ(run.out, "");
 }
@@ -151,14 +157,28 @@ TEST_F(CliMcpCommandTest, FailsWhenTheRepliesCannotBeWritten) {
   std::ostringstream out;
   out.setstate(std::ios::badbit);
   std::ostringstream err;
-  const int code = RunCli(std::vector<std::string>{"mcp"}, stories.Get(), {.name = "storybook"},
-                          {.in = &in, .out = &out, .err = &err, .working_dir = "."});
+  const int code =
+      RunCli(std::vector<std::string>{"mcp", "--no-supervisor"}, stories.Get(),
+             {.name = "storybook"}, {.in = &in, .out = &out, .err = &err, .working_dir = "."});
   EXPECT_EQ(code, ToInt(ExitCode::kRuntimeError));
   EXPECT_NE(err.str().find("error: "), std::string::npos) << err.str();
 }
 
+// In-process tests only: a supervised mcp would start this test program as its worker. The
+// supervisor itself is tested in dsb_mcp_tests and, with the real program, in Mcp.stdio.
+TEST_F(CliMcpCommandTest, ListsReloadOnlyInTheSupervisorsWorker) {
+  const std::string input = Lines({Request(1, "tools/list")});
+  const std::vector<std::string> in_process =
+      ToolNames(Replies(cli_.RunWithInput({"mcp", "--no-supervisor"}, input).out).at(0));
+  EXPECT_EQ(std::ranges::count(in_process, "reload"), 0);
+  const std::vector<std::string> worker =
+      ToolNames(Replies(cli_.RunWithInput({"mcp", "--worker"}, input).out).at(0));
+  EXPECT_EQ(std::ranges::count(worker, "reload"), 1);
+}
+
 TEST_F(CliMcpCommandTest, RefusesArguments) {
-  EXPECT_EQ(cli_.RunWithInput({"mcp", "now"}, "").exit_code, ToInt(ExitCode::kUsage));
+  EXPECT_EQ(cli_.RunWithInput({"mcp", "--no-supervisor", "now"}, "").exit_code,
+            ToInt(ExitCode::kUsage));
 }
 
 }  // namespace

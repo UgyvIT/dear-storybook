@@ -97,7 +97,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
                          .err = &err,
                          .working_dir = working_dir,
                          .colour = environment.colour,
-                         .program = info.name};
+                         .program = info.name,
+                         .global = line.global};
   if (!config) {
     return Fail(config.error(), context);
   }
