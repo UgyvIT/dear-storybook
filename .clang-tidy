@@ -30,6 +30,7 @@ Checks: >
   -modernize-use-trailing-return-type,
   -modernize-use-designated-initializers,
   performance-*,
+  -performance-enum-size,
   portability-*,
   -portability-avoid-pragma-once,
   readability-*,
@@ -61,6 +62,7 @@ CheckOptions:
   - { key: readability-identifier-naming.EnumConstantPrefix,         value: k }
   - { key: readability-identifier-naming.TemplateParameterCase,      value: CamelCase }
   - { key: readability-identifier-naming.TypeAliasCase,              value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasIgnoredRegexp,     value: '^(value_type|error_type|element_type|size_type|iterator|const_iterator)$' }
   - { key: readability-identifier-naming.FunctionCase,               value: CamelCase }
   - { key: readability-identifier-naming.MethodCase,                 value: CamelCase }
   - { key: readability-identifier-naming.MethodIgnoredRegexp,        value: '^(field|doc|range|step|unit|multiline|options|hidden|label|readonly|has_value|value|value_or|error|begin|end|size|empty|data|operator.*)$' }
