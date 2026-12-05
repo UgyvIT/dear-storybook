@@ -21,6 +21,7 @@ dsb_add_library(dsb_describe
         "${inc}/field_value.h"
         "${inc}/json_codec.h"
         "${inc}/reflector.h"
+        "${inc}/schema.h"
         "${inc}/type_traits.h"
     SOURCES
         arg_buffers.cpp
@@ -34,6 +35,7 @@ dsb_add_library(dsb_describe
         json_decode.cpp
         json_decode.h
         json_encode.cpp
+        schema.cpp
     PUBLIC
         dsb_base
         magic_enum::magic_enum)

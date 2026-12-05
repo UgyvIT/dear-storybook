@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Badge",
+  "description": "Sample props for the schema tests.",
+  "type": "object",
+  "properties": {
+    "text": {
+      "description": "The label; always text, never colour alone.",
+      "type": "string",
+      "default": "Received",
+      "x-dsb-cppType": "std::string_view",
+      "x-dsb-control": "text"
+    },
+    "tone": {
+      "description": "Semantic colour.",
+      "type": "string",
+      "enum": [
+        "Neutral",
+        "Info",
+        "Success",
+        "Warning",
+        "Danger"
+      ],
+      "default": "Info",
+      "x-dsb-cppType": "Tone",
+      "x-dsb-control": "combo"
+    },
+    "filled": {
+      "type": "boolean",
+      "default": true,
+      "x-dsb-cppType": "bool",
+      "x-dsb-control": "checkbox"
+    },
+    "maxWidth": {
+      "description": "0 = no limit.",
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 400.0,
+      "default": 0.0,
+      "x-dsb-cppType": "float",
+      "x-dsb-control": "slider",
+      "x-dsb-unit": "px"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 99,
+      "default": 3,
+      "x-dsb-cppType": "int",
+      "x-dsb-control": "slider"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 10,
+      "x-dsb-cppType": "unsigned int",
+      "x-dsb-control": "drag"
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 0.5,
+      "x-dsb-cppType": "double",
+      "x-dsb-control": "slider",
+      "x-dsb-step": 0.05
+    },
+    "note": {
+      "type": "string",
+      "default": "owned",
+      "x-dsb-cppType": "std::string",
+      "x-dsb-control": "multiline",
+      "x-dsb-multiline": true
+    },
+    "tooltip": {
+      "type": "string",
+      "examples": [
+        "Status of the order",
+        "Waiting"
+      ],
+      "default": "Status of the order",
+      "x-dsb-cppType": "const char*",
+      "x-dsb-control": "suggest"
+    }
+  },
+  "additionalProperties": false,
+  "x-dsb-cppType": "sample::BadgeProps"
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "Sample props for the schema tests.",
+  "type": "object",
+  "properties": {
+    "columns": {
+      "title": "Columns",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 12,
+      "multipleOf": 2,
+      "default": 4,
+      "x-dsb-cppType": "int",
+      "x-dsb-control": "slider"
+    },
+    "opacity": {
+      "description": "Alpha byte.",
+      "type": "integer",
+      "minimum": 0,
+      "default": 255,
+      "x-dsb-cppType": "unsigned char",
+      "x-dsb-control": "drag"
+    },
+    "id": {
+      "type": "string",
+      "default": "settings",
+      "x-dsb-cppType": "std::string_view",
+      "x-dsb-control": "text",
+      "x-dsb-hidden": true
+    },
+    "version": {
+      "type": "string",
+      "default": "1.0",
+      "readOnly": true,
+      "x-dsb-cppType": "std::string_view",
+      "x-dsb-control": "text"
+    },
+    "accent": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "Neutral",
+            "Info",
+            "Success",
+            "Warning",
+            "Danger"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "x-dsb-cppType": "std::optional<Tone>",
+      "x-dsb-control": "optional"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Neutral",
+          "Info",
+          "Success",
+          "Warning",
+          "Danger"
+        ]
+      },
+      "default": [
+        "Info"
+      ],
+      "x-dsb-cppType": "std::vector<Tone>",
+      "x-dsb-control": "list"
+    }
+  },
+  "additionalProperties": false,
+  "x-dsb-cppType": "sample::SettingsProps"
+}

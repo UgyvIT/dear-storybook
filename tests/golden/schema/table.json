@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Table",
+  "description": "Sample props for the schema tests.",
+  "type": "object",
+  "properties": {
+    "columns": {
+      "description": "Column definitions.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "default": "Column",
+            "x-dsb-cppType": "std::string_view",
+            "x-dsb-control": "text"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 600.0,
+            "default": 0.0,
+            "x-dsb-cppType": "float",
+            "x-dsb-control": "slider",
+            "x-dsb-unit": "px"
+          },
+          "sortable": {
+            "type": "boolean",
+            "default": true,
+            "x-dsb-cppType": "bool",
+            "x-dsb-control": "checkbox"
+          }
+        },
+        "additionalProperties": false
+      },
+      "default": [
+        {
+          "title": "Order",
+          "width": 120.0,
+          "sortable": true
+        },
+        {
+          "title": "Status",
+          "width": 0.0,
+          "sortable": false
+        }
+      ],
+      "x-dsb-cppType": "std::span<const Column>",
+      "x-dsb-control": "list"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "urgent",
+        "export"
+      ],
+      "x-dsb-cppType": "std::span<const std::string_view>",
+      "x-dsb-control": "list"
+    },
+    "weights": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "default": [
+        0.25,
+        0.75
+      ],
+      "x-dsb-cppType": "std::vector<float>",
+      "x-dsb-control": "list"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "A-1",
+        "B-2"
+      ],
+      "x-dsb-cppType": "std::vector<std::string>",
+      "x-dsb-control": "list"
+    },
+    "highlight": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "default": null,
+      "x-dsb-cppType": "std::optional<float>",
+      "x-dsb-control": "optional",
+      "x-dsb-unit": "%"
+    },
+    "footer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "primaryLabel": {
+          "description": "Main action.",
+          "type": "string",
+          "default": "Save",
+          "x-dsb-cppType": "std::string_view",
+          "x-dsb-control": "text"
+        },
+        "secondaryLabel": {
+          "type": "string",
+          "default": "Cancel",
+          "x-dsb-cppType": "std::string_view",
+          "x-dsb-control": "text"
+        }
+      },
+      "additionalProperties": false,
+      "default": {
+        "primaryLabel": "Save",
+        "secondaryLabel": "Cancel"
+      },
+      "x-dsb-cppType": "std::optional<CardFooter>",
+      "x-dsb-control": "optional"
+    }
+  },
+  "additionalProperties": false,
+  "x-dsb-cppType": "sample::TableProps"
+}

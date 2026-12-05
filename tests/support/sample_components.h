@@ -5,6 +5,7 @@
 // core, harness and controls tests.
 
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -118,6 +119,26 @@ void Describe(TableProps& p, V& v) {
   v.field("rows", p.rows);
   v.field("highlight", p.highlight).range(0, 100).unit("%");
   v.field("footer", p.footer);
+}
+
+/// Presentation metadata: labels, hidden and read-only fields, integer steps.
+struct SettingsProps {
+  int columns = 4;
+  std::uint8_t opacity = 255;
+  std::string_view id = "settings";
+  std::string_view version = "1.0";
+  std::optional<Tone> accent;
+  std::vector<Tone> history{Tone::Info};
+};
+
+template <class V>
+void Describe(SettingsProps& p, V& v) {
+  v.field("columns", p.columns).range(2, 12).step(2).label("Columns");
+  v.field("opacity", p.opacity).doc("Alpha byte.");
+  v.field("id", p.id).hidden();
+  v.field("version", p.version).readonly();
+  v.field("accent", p.accent);
+  v.field("history", p.history);
 }
 
 }  // namespace sample
