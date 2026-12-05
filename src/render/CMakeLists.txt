@@ -6,6 +6,10 @@ dsb_add_library(dsb_render DETERMINISTIC
         fixed_point.h
         sampler.cpp
         sampler.h
+        scissor.cpp
+        scissor.h
+        triangle_raster.cpp
+        triangle_raster.h
         triangle_setup.cpp
         triangle_setup.h
     PUBLIC

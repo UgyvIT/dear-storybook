@@ -3,5 +3,7 @@ dsb_add_test(dsb_render_tests
         blend_test.cpp
         edge_function_test.cpp
         sampler_test.cpp
+        scissor_test.cpp
+        triangle_raster_test.cpp
     LIBRARIES
         dsb_render_internals)

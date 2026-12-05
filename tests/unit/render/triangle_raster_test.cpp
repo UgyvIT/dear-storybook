@@ -1,0 +1,148 @@
+#include "triangle_raster.h"
+
+#include <array>
+#include <cstdint>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "support/image_matchers.h"
+
+namespace dsb::render {
+namespace {
+
+using testing::HasPixel;
+
+constexpr Rgba8 kBlack{0, 0, 0, 255};
+constexpr Rgba8 kWhite{255, 255, 255, 255};
+constexpr Rgba8 kRed{255, 0, 0, 255};
+constexpr Rgba8 kGreen{0, 255, 0, 255};
+constexpr Rgba8 kBlue{0, 0, 255, 255};
+
+// A 1x1 white texture: solid fills sample it, as ImGui's white pixel.
+class WhiteTexture {
+ public:
+  [[nodiscard]] TextureView View() const {
+    return {.pixels = texel_.data(), .width = 1, .height = 1};
+  }
+
+ private:
+  std::array<std::uint8_t, 4> texel_{255, 255, 255, 255};
+};
+
+RasterVertex Vertex(float x, float y, Rgba8 colour, float u = 0.5F, float v = 0.5F) {
+  return {.position = ToFixed(x, y), .u = u, .v = v, .colour = colour};
+}
+
+int CountPixels(const Image& image, Rgba8 colour) {
+  int count = 0;
+  for (const Rgba8 pixel : image.Pixels()) {
+    count += pixel == colour ? 1 : 0;
+  }
+  return count;
+}
+
+class TriangleRasterTest : public ::testing::Test {
+ protected:
+  void Draw(const std::array<RasterVertex, 3>& vertices, const Rect& clip) {
+    RasterizeTriangle(vertices, white_.View(), clip, target_, stats_);
+  }
+  void Draw(const std::array<RasterVertex, 3>& vertices) { Draw(vertices, target_.Bounds()); }
+
+  WhiteTexture white_;
+  Image target_{16, 16, kBlack};
+  RasterStats stats_;
+};
+
+TEST_F(TriangleRasterTest, FillsTheCoveredPixels) {
+  Draw({Vertex(0, 0, kRed), Vertex(8, 0, kRed), Vertex(0, 8, kRed)});
+  EXPECT_EQ(CountPixels(target_, kRed), 28);  // centres strictly below the hypotenuse x + y = 8
+  EXPECT_THAT(target_, HasPixel(0, 0, kRed));
+  EXPECT_THAT(target_, HasPixel(6, 0, kRed));
+  EXPECT_THAT(target_, HasPixel(7, 0, kBlack));  // centre (7.5, 0.5) is outside
+  EXPECT_EQ(stats_.triangles, 1);
+  EXPECT_EQ(stats_.pixels, 28);
+}
+
+TEST_F(TriangleRasterTest, DrawsBothWindingsIdentically) {
+  Draw({Vertex(1, 1, kRed), Vertex(13, 4, kRed), Vertex(5, 14, kRed)});
+  const Image clockwise = target_;
+  target_ = Image(16, 16, kBlack);
+  Draw({Vertex(1, 1, kRed), Vertex(5, 14, kRed), Vertex(13, 4, kRed)});
+  EXPECT_THAT(target_, testing::ImageEq(clockwise));
+}
+
+TEST_F(TriangleRasterTest, StaysInsideTheClipRectangle) {
+  Draw({Vertex(0, 0, kRed), Vertex(16, 0, kRed), Vertex(0, 16, kRed)}, {2, 3, 4, 2});
+  EXPECT_EQ(CountPixels(target_, kRed), 8);
+  EXPECT_THAT(target_, HasPixel(2, 3, kRed));
+  EXPECT_THAT(target_, HasPixel(5, 4, kRed));
+  EXPECT_THAT(target_, HasPixel(1, 3, kBlack));
+  EXPECT_THAT(target_, HasPixel(2, 5, kBlack));
+}
+
+TEST_F(TriangleRasterTest, SkipsDegenerateAndClippedAwayTriangles) {
+  Draw({Vertex(0, 0, kRed), Vertex(4, 4, kRed), Vertex(8, 8, kRed)});
+  Draw({Vertex(0, 0, kRed), Vertex(8, 0, kRed), Vertex(0, 8, kRed)}, {10, 10, 4, 4});
+  Draw({Vertex(-9, -9, kRed), Vertex(-1, -9, kRed), Vertex(-9, -1, kRed)});
+  EXPECT_EQ(CountPixels(target_, kBlack), 256);
+  EXPECT_EQ(stats_.triangles, 0);
+}
+
+TEST_F(TriangleRasterTest, InterpolatesVertexColours) {
+  // Vertices on pixel centres: those pixels get the exact vertex colour.
+  Draw({Vertex(0.5F, 0.5F, kRed), Vertex(12.5F, 0.5F, kGreen), Vertex(0.5F, 12.5F, kBlue)});
+  EXPECT_THAT(target_, HasPixel(0, 0, kRed));
+  EXPECT_THAT(target_, HasPixel(6, 0, (Rgba8{128, 128, 0, 255})));  // halfway red -> green
+  EXPECT_THAT(target_, HasPixel(4, 4, (Rgba8{85, 85, 85, 255})));   // the centroid
+}
+
+TEST_F(TriangleRasterTest, BlendsTranslucentColours) {
+  Draw({Vertex(0, 0, {255, 255, 255, 128}), Vertex(8, 0, {255, 255, 255, 128}),
+        Vertex(0, 8, {255, 255, 255, 128})});
+  EXPECT_THAT(target_, HasPixel(1, 1, (Rgba8{128, 128, 128, 255})));
+}
+
+TEST_F(TriangleRasterTest, CoversSharedEdgesOnce) {
+  // A translucent quad split along its diagonal: blending twice anywhere would show a seam.
+  const Rgba8 translucent{255, 255, 255, 100};
+  const RasterVertex a = Vertex(1.3F, 2.1F, translucent);
+  const RasterVertex b = Vertex(14.6F, 1.0F, translucent);
+  const RasterVertex c = Vertex(13.2F, 15.4F, translucent);
+  const RasterVertex d = Vertex(0.5F, 12.5F, translucent);
+  Draw({a, b, c});
+  Draw({a, c, d});
+  for (const Rgba8 pixel : target_.Pixels()) {
+    EXPECT_TRUE(pixel == kBlack || pixel == (Rgba8{100, 100, 100, 255}))
+        << ::testing::PrintToString(pixel);
+  }
+}
+
+TEST_F(TriangleRasterTest, MapsTexelsOntoPixels) {
+  // A 2x2 texture on a 2x2 pixel square: every pixel centre lands on a texel centre.
+  const std::array<std::uint8_t, 16> bytes{255, 0, 0,   255, 0,   255, 0,   255,
+                                           0,   0, 255, 255, 255, 255, 255, 255};
+  const TextureView texture{.pixels = bytes.data(), .width = 2, .height = 2};
+  const RasterVertex a = Vertex(4, 4, kWhite, 0, 0);
+  const RasterVertex b = Vertex(6, 4, kWhite, 1, 0);
+  const RasterVertex c = Vertex(6, 6, kWhite, 1, 1);
+  const RasterVertex d = Vertex(4, 6, kWhite, 0, 1);
+  RasterizeTriangle({a, b, c}, texture, target_.Bounds(), target_, stats_);
+  RasterizeTriangle({a, c, d}, texture, target_.Bounds(), target_, stats_);
+  EXPECT_THAT(target_, HasPixel(4, 4, kRed));
+  EXPECT_THAT(target_, HasPixel(5, 4, kGreen));
+  EXPECT_THAT(target_, HasPixel(4, 5, kBlue));
+  EXPECT_THAT(target_, HasPixel(5, 5, kWhite));
+  EXPECT_EQ(stats_.pixels, 4);
+}
+
+TEST_F(TriangleRasterTest, ModulatesTexelsByVertexColour) {
+  const std::array<std::uint8_t, 4> grey{128, 128, 128, 255};
+  const TextureView texture{.pixels = grey.data(), .width = 1, .height = 1};
+  RasterizeTriangle({Vertex(0, 0, kRed), Vertex(8, 0, kRed), Vertex(0, 8, kRed)}, texture,
+                    target_.Bounds(), target_, stats_);
+  EXPECT_THAT(target_, HasPixel(1, 1, (Rgba8{128, 0, 0, 255})));
+}
+
+}  // namespace
+}  // namespace dsb::render
