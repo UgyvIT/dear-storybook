@@ -28,7 +28,8 @@ class StoryContext {
   /// Applies `mode` again when the adapter last applied a mode in another context. Adapters
   /// often keep what ApplyMode sets up in globals (a theme with font pointers into the
   /// context's atlas), so after another session drew, those globals describe its context,
-  /// which may even be gone. Call with this context active, before the frame's host code.
+  /// which may even be gone. Makes this context current while it applies the mode; call it
+  /// before the frame's host code.
   void ReclaimMode(HostAdapter& adapter, const Mode& mode) const;
   [[nodiscard]] render::SoftwareRenderer& Renderer() noexcept { return renderer_; }
 

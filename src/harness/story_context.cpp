@@ -35,10 +35,12 @@ StoryContext::~StoryContext() {
 }
 
 void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
-  if (ModeOwner() != ImGui::GetCurrentContext()) {
-    adapter.ApplyMode(mode);
-    ModeOwner() = ImGui::GetCurrentContext();
+  if (ModeOwner() == scope_.Get()) {
+    return;
   }
+  const CurrentContextGuard active = scope_.Activate();
+  adapter.ApplyMode(mode);
+  ModeOwner() = scope_.Get();
 }
 
 }  // namespace dsb::harness
