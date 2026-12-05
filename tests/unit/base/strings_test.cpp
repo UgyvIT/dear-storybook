@@ -46,6 +46,10 @@ TEST(ToLowerAscii, LeavesNonAsciiBytesUntouched) {
   EXPECT_EQ(ToLowerAscii("Kijelzők/ÁLLAPOT"), "kijelzők/Állapot");
 }
 
+TEST(ToUpperAscii, LeavesNonAsciiBytesUntouched) {
+  EXPECT_EQ(ToUpperAscii("Kijelzők/állapot 2"), "KIJELZőK/áLLAPOT 2");
+}
+
 TEST(EqualsIgnoreCaseAscii, ComparesLettersCaseInsensitively) {
   EXPECT_TRUE(EqualsIgnoreCaseAscii("Dark", "dARK"));
   EXPECT_FALSE(EqualsIgnoreCaseAscii("dark", "darker"));

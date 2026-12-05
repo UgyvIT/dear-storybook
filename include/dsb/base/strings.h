@@ -32,6 +32,9 @@ template <class Range>
 /// Lower-cases ASCII letters; every other byte (including UTF-8 sequences) is kept as is.
 [[nodiscard]] std::string ToLowerAscii(std::string_view text);
 
+/// Upper-cases ASCII letters; every other byte (including UTF-8 sequences) is kept as is.
+[[nodiscard]] std::string ToUpperAscii(std::string_view text);
+
 /// Case-insensitive comparison for ASCII letters; other bytes must match exactly.
 [[nodiscard]] bool EqualsIgnoreCaseAscii(std::string_view a, std::string_view b) noexcept;
 

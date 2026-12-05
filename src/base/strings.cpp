@@ -14,6 +14,10 @@ constexpr char LowerAscii(char c) noexcept {
   return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
 }
 
+constexpr char UpperAscii(char c) noexcept {
+  return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c;
+}
+
 template <class T>
 std::optional<T> ParseNumber(std::string_view text) noexcept {
   T value{};
@@ -58,6 +62,14 @@ std::string ToLowerAscii(std::string_view text) {
     c = LowerAscii(c);
   }
   return lowered;
+}
+
+std::string ToUpperAscii(std::string_view text) {
+  std::string raised(text);
+  for (char& c : raised) {
+    c = UpperAscii(c);
+  }
+  return raised;
 }
 
 bool EqualsIgnoreCaseAscii(std::string_view a, std::string_view b) noexcept {
