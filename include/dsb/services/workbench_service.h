@@ -66,6 +66,21 @@ class WorkbenchService {
   /// write to the snapshot directory. Fails for an unknown story, a missing or invalid mode, a
   /// story without snapshot tests, a render that fails or draws nothing, and a failed write.
   [[nodiscard]] Expected<BaselineResult> AcceptBaseline(const AcceptBaselineParams& params) const;
+  /// Turns a story's args, with `params.args` applied over them, into the code of a new story
+  /// of the same component that inherits from it (see describe::BuildSavedStoryCode), and
+  /// appends the code to the component's story file when `params.apply` is set. The caller
+  /// decides whether writing is allowed (MCP's --allow-write, the GUI on canApply); the
+  /// service only ever appends, and only to the file that declares the component, which must
+  /// lie inside storiesDir. Without `apply`, a file that could not be appended to sets
+  /// canApply to false with the reason instead of failing.
+  ///
+  /// Fails for an unknown story (kNotFound); args that do not fit the props, and a name that is
+  /// empty, too long, not UTF-8, holds control characters or gives an id the component already
+  /// has (kInvalidArgument); props whose type the code cannot name (kUnsupported). With
+  /// `apply`, it also fails for a story file that is not set up, unknown or outside storiesDir,
+  /// or already holds the story (kFailedPrecondition), that does not exist (kNotFound), and
+  /// that cannot be read or written (kIo).
+  [[nodiscard]] Expected<SaveStoryResult> SaveStory(const SaveStoryParams& params) const;
 
   /// Makes GetLogs read `store`, which the front end has installed as the global log sink.
   void UseLogStore(std::shared_ptr<const LogStore> store) noexcept { logs_ = std::move(store); }

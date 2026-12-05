@@ -1,7 +1,9 @@
 #include "support/fixture_storybook.h"
 
+#include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <imgui.h>
 
@@ -80,6 +82,17 @@ FixtureStorybook::FixtureStorybook() {
   RegisterStories();
   if (!registry_.RegistrationErrors().empty()) {
     throw std::logic_error(registry_.RegistrationErrors().front().message);
+  }
+}
+
+FixtureStorybook::FixtureStorybook(const std::filesystem::path& story_file) {
+  const FixtureStorybook recorded;
+  for (const ComponentEntry* component : recorded.Get().Components()) {
+    ComponentEntry copy = *component;
+    copy.source_file = story_file.string();
+    if (Expected<void> added = registry_.Add(std::move(copy)); !added) {
+      throw std::logic_error(added.error().message);
+    }
   }
 }
 

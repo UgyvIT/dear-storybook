@@ -12,6 +12,7 @@
 #include "lookup.h"
 #include "matrix_service.h"
 #include "render_service.h"
+#include "save_story_service.h"
 #include "story_info_service.h"
 #include "test_service.h"
 
@@ -80,6 +81,11 @@ Expected<BaselineResult> WorkbenchService::AcceptBaseline(
 
 LogsResult WorkbenchService::GetLogs(const LogsQuery& query) const {
   return logs_ ? logs_->Recent(query) : LogsResult{};
+}
+
+Expected<SaveStoryResult> WorkbenchService::SaveStory(const SaveStoryParams& params) const {
+  return SaveNewStory({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
+                      params);
 }
 
 ModeSpace WorkbenchService::Modes() const {

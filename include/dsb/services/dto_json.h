@@ -59,6 +59,8 @@ void to_json(Json& json, const DiffReport& report);
 void to_json(Json& json, const BaselineResult& result);
 void to_json(Json& json, const LogItem& item);
 void to_json(Json& json, const LogsResult& result);
+/// Every member is present; the file is a string, empty when unknown.
+void to_json(Json& json, const SaveStoryResult& result);
 
 /// {"filter": "<globs>"}; both the object and the member are optional.
 [[nodiscard]] Expected<ListFilter> ListFilterFromJson(const Json& json);

@@ -9,12 +9,16 @@ dsb_add_test(dsb_services_tests
         log_store_test.cpp
         markdown_test.cpp
         project_config_test.cpp
+        story_file_append_test.cpp
         story_file_test.cpp
+        story_name_test.cpp
         workbench_baseline_test.cpp
         workbench_diff_test.cpp
         workbench_discovery_test.cpp
         workbench_matrix_test.cpp
         workbench_render_test.cpp
+        workbench_save_story_apply_test.cpp
+        workbench_save_story_test.cpp
         workbench_tests_test.cpp
     LIBRARIES
         dsb_services_internals

@@ -183,6 +183,23 @@ TEST(DtoJson, WritesLogs) {
       "category": "mcp", "message": "slow"}], "dropped": 3})"));
 }
 
+TEST(DtoJson, WritesASaveStoryResult) {
+  const Json json = SaveStoryResult{.story_id = "layout-card--wide",
+                                    .name = "Wide",
+                                    .code = "// dsb:saved-story layout-card--wide\n",
+                                    .file = "/p/stories/card.stories.cpp",
+                                    .can_apply = true,
+                                    .applied = true};
+  EXPECT_EQ(json, Json::parse(R"({"storyId": "layout-card--wide", "name": "Wide",
+      "code": "// dsb:saved-story layout-card--wide\n", "file": "/p/stories/card.stories.cpp",
+      "canApply": true, "blockedReason": "", "applied": true})"));
+  const Json blocked =
+      SaveStoryResult{.story_id = "layout-card--wide", .blocked_reason = "storiesDir is not set"};
+  EXPECT_EQ(blocked.at("file"), "");
+  EXPECT_EQ(blocked.at("canApply"), false);
+  EXPECT_EQ(blocked.at("blockedReason"), "storiesDir is not set");
+}
+
 TEST(DtoJson, ReadsAListFilter) {
   const Expected<ListFilter> filter = ListFilterFromJson(Json::parse(R"({"filter": "Display/*"})"));
   ASSERT_TRUE(filter) << filter.error().ToString();
