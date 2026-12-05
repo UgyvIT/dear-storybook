@@ -3,12 +3,21 @@
 # people (a self-contained HTML report).
 dsb_add_library(dsb_snapshot
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/html_report.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/junit_report.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/snapshot_store.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_runner.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_types.h"
     SOURCES
+        html_case.cpp
+        html_case.h
+        html_page.cpp
+        html_page.h
+        html_report.cpp
+        html_template.h
         junit_report.cpp
+        report_images.cpp
+        report_images.h
         smoke_check.cpp
         smoke_check.h
         snapshot_check.cpp

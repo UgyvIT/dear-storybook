@@ -102,6 +102,7 @@ void AddSmokeCases(snapshot::TestRunResult& run) {
   TestCaseResult broken = Case("snap-label--misconfigured", "Snap/Label/Misconfigured", "",
                                TestKind::kSmoke, TestStatus::kError, 0.0);
   broken.mode = "sepia";
+  broken.metrics = {};  // nothing was rendered
   broken.message = "Cannot read the story's modes: Unknown word 'sepia' (valid: dark, light)";
   run.Add(broken);
 

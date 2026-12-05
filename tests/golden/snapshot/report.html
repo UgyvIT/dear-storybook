@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DearStorybook test report: 5 problems in 9 cases</title>
+<style>
+:root {
+  color-scheme: dark light;
+  --bg-app: #0F1115; --bg-panel: #151821; --bg-sunken: #0B0D11; --bg-hover: #232838;
+  --border-subtle: #262B38; --border-strong: #353C4D;
+  --text-primary: #E6E9EF; --text-secondary: #A3ABBD; --text-muted: #6B7488;
+  --accent: #6C8CFF;
+  --success: #3FB984; --warning: #E5A63B; --danger: #EF5F6B; --info: #4DB5E8;
+  --checker-a: #1A1D26; --checker-b: #20242F;
+  --selected: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-app: #F4F5F8; --bg-panel: #FFFFFF; --bg-sunken: #ECEEF3; --bg-hover: #E9ECF3;
+    --border-subtle: #E1E4EB; --border-strong: #C9CEDA;
+    --text-primary: #1A1D26; --text-secondary: #4A5165; --text-muted: #8089A0;
+    --accent: #3D5AFE;
+    --success: #1F9D68; --warning: #B7791F; --danger: #D43D4B; --info: #1C8CC4;
+    --checker-a: #FFFFFF; --checker-b: #EEF0F4;
+    --selected: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg-app); color: var(--text-primary);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+code, pre {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+h1 { margin: 0; font-size: 24px; font-weight: 600; }
+.verdict { margin: 0; font-size: 16px; font-weight: 600; }
+.verdict.ok { color: var(--success); }
+.verdict.problems { color: var(--danger); }
+.meta { width: 100%; margin: 0; color: var(--text-muted); }
+.totals {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+.badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+}
+.badge.zero { opacity: 0.45; }
+.passed { --tone: var(--success); }
+.failed, .error { --tone: var(--danger); }
+.missing-baseline { --tone: var(--warning); }
+.updated { --tone: var(--info); }
+.skipped { --tone: var(--text-muted); }
+.toolbar {
+  position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 16px; margin: 0 0 16px; padding: 8px 0;
+  background: var(--bg-app); border-bottom: 1px solid var(--border-subtle);
+}
+.toolbar .label { color: var(--text-muted); font-size: 12px; }
+.segmented {
+  display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px;
+  background: var(--bg-sunken); border: 1px solid var(--border-subtle);
+}
+.segmented button {
+  padding: 3px 10px; border: 0; border-radius: 4px; cursor: pointer;
+  font: inherit; font-size: 13px; color: var(--text-secondary); background: transparent;
+}
+.segmented button:hover { color: var(--text-primary); background: var(--bg-hover); }
+.segmented button[aria-pressed="true"] { color: var(--text-primary); background: var(--selected); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.no-js .toolbar, .no-js .views { display: none; }
+.story {
+  margin-bottom: 12px; overflow: hidden; border-radius: 6px;
+  background: var(--bg-panel); border: 1px solid var(--border-subtle);
+}
+.story > h2 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0;
+  padding: 10px 16px; font-size: 14px; font-weight: 600;
+}
+.story > h2 code { color: var(--text-muted); font-weight: 400; }
+.case { padding: 10px 16px; border-top: 1px solid var(--border-subtle); }
+.case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.kind { min-width: 64px; color: var(--text-secondary); }
+.mode { color: var(--text-secondary); }
+.message { flex: 1 1 320px; overflow-wrap: anywhere; }
+.time, .metrics { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.metrics { margin: 2px 0 0; }
+details { margin-top: 6px; }
+summary { color: var(--text-secondary); cursor: pointer; }
+pre {
+  margin: 6px 0 0; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+  border-radius: 4px; background: var(--bg-sunken); border: 1px solid var(--border-subtle);
+}
+.log-warn { color: var(--warning); }
+.log-error { color: var(--danger); }
+.evidence { margin-top: 10px; }
+.views { margin-bottom: 8px; }
+.figures { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+figure { display: none; margin: 0; max-width: 100%; }
+.evidence[data-view="side"] figure,
+.evidence[data-view="baseline"] figure[data-role="baseline"],
+.evidence[data-view="actual"] figure[data-role="actual"],
+.evidence[data-view="diff"] figure[data-role="diff"] { display: block; }
+figcaption { margin-top: 4px; color: var(--text-muted); font-size: 12px; }
+.frame {
+  display: inline-block; max-width: 100%; overflow: auto; line-height: 0;
+  border: 1px solid var(--border-strong); border-radius: 4px;
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%)
+    0 0 / 16px 16px;
+}
+.frame img { display: block; image-rendering: pixelated; }
+.unavailable {
+  padding: 16px; color: var(--text-muted); font-size: 12px;
+  border: 1px dashed var(--border-strong); border-radius: 4px;
+}
+.empty {
+  padding: 32px; text-align: center; color: var(--text-muted);
+  background: var(--bg-panel); border: 1px dashed var(--border-strong); border-radius: 6px;
+}
+body[data-filter="problems"] .story:not(.problem),
+body[data-filter="problems"] .case:not(.problem) { display: none; }
+</style>
+</head>
+<body class="no-js" data-problems="5">
+<div class="page">
+<header class="top">
+<h1>DearStorybook test report</h1>
+<p class="verdict problems">5 problems in 9 cases</p>
+<p class="meta">Ran in 1.23 s</p>
+</header>
+<ul class="totals"><li class="badge passed">2 passed</li><li class="badge failed">3 failed</li><li class="badge missing-baseline">1 missing baseline</li><li class="badge updated">1 updated</li><li class="badge skipped">1 skipped</li><li class="badge error">1 error</li></ul>
+<nav class="toolbar" aria-label="Report view"><span class="label">Show</span><div class="segmented" id="filters" role="group" aria-label="Show"><button type="button" data-filter="problems" aria-pressed="false">Problems (5)</button><button type="button" data-filter="all" aria-pressed="true">All (9)</button></div><span class="label">Zoom</span><div class="segmented" id="zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="1" aria-pressed="true">1x</button><button type="button" data-zoom="2" aria-pressed="false">2x</button><button type="button" data-zoom="4" aria-pressed="false">4x</button></div></nav>
+<main>
+<section class="story">
+<h2>Kijelzők/Állapotcímke/Hosszú szöveg <code>kijelzok-allapotcimke--hosszu-szoveg</code></h2>
+<article class="case" data-status="passed">
+<div class="case-head"><span class="badge passed">Passed</span><span class="kind">smoke</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message"></span><span class="time">10.2 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+</article>
+</section>
+<section class="story problem">
+<h2>Snap/Label/Warning &lt;draft&gt; <code>snap-label--warning</code></h2>
+<article class="case problem" data-status="failed">
+<div class="case-head"><span class="badge failed">Failed</span><span class="kind">smoke</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message">Logged 2 warnings; the first: story: careful with &lt;b&gt; &amp; &quot;quotes&quot;</span><span class="time">8.0 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+<details open=""><summary>Log (3 entries)</summary><pre><span class="log-info">[info] story: rendered (frame 0)</span>
+<span class="log-warn">[warn] story: careful with &lt;b&gt; &amp; &quot;quotes&quot; (frame 1)</span>
+<span class="log-warn">[warn] imgui-error: Missing PopID()
+in window &#39;story&#39; (frame 2)</span>
+</pre></details>
+</article>
+</section>
+<section class="story problem">
+<h2>Snap/Label/Misconfigured <code>snap-label--misconfigured</code></h2>
+<article class="case problem" data-status="error">
+<div class="case-head"><span class="badge error">Error</span><span class="kind">smoke</span><code class="mode" title="sepia">sepia</code><span class="message">Cannot read the story&#39;s modes: Unknown word &#39;sepia&#39; (valid: dark, light)</span><span class="time">0.0 ms</span></div>
+</article>
+</section>
+<section class="story problem">
+<h2>Snap/Label/Throwing <code>snap-label--throwing</code></h2>
+<article class="case problem" data-status="failed">
+<div class="case-head"><span class="badge failed">Failed</span><span class="kind">smoke</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message">The story failed to render: The story threw: bad�byte �� end</span><span class="time">4.0 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+</article>
+</section>
+<section class="story problem">
+<h2>Snap/Label/Default <code>snap-label--default</code></h2>
+<article class="case problem" data-status="failed">
+<div class="case-head"><span class="badge failed">Failed</span><span class="kind">snapshot</span><code class="mode" title="mode light-compact-150">light-compact-150</code><span class="message">12 pixels differ (0.58% of 2048); 0 allowed</span><span class="time">3.5 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+<div class="evidence" data-view="side">
+<div class="segmented views" role="group" aria-label="Image"><button type="button" data-view="baseline" aria-pressed="false">Baseline</button><button type="button" data-view="actual" aria-pressed="false">Actual</button><button type="button" data-view="diff" aria-pressed="false">Diff</button><button type="button" data-view="side" aria-pressed="true">Side by side</button></div>
+<div class="figures">
+<figure data-role="baseline"><div class="frame"><img src="images/snap-label--default/light-compact-150.baseline.png" alt="Baseline of Snap/Label/Default in light-compact-150" loading="lazy"></div><figcaption>Baseline</figcaption></figure>
+<figure data-role="actual"><div class="frame"><img src="images/snap-label--default/light-compact-150.actual.png" alt="Actual of Snap/Label/Default in light-compact-150" loading="lazy"></div><figcaption>Actual</figcaption></figure>
+<figure data-role="diff"><div class="frame"><img src="images/snap-label--default/light-compact-150.diff.png" alt="Diff of Snap/Label/Default in light-compact-150" loading="lazy"></div><figcaption>Diff</figcaption></figure>
+</div></div>
+</article>
+</section>
+<section class="story problem">
+<h2>Snap/Label/Themed <code>snap-label--themed</code></h2>
+<article class="case problem" data-status="missing-baseline">
+<div class="case-head"><span class="badge missing-baseline">Missing baseline</span><span class="kind">snapshot</span><code class="mode" title="mode light-normal-100">light-normal-100</code><span class="message">No baseline yet: review the actual image and accept it as the baseline</span><span class="time">2.0 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+<div class="evidence" data-view="actual">
+<div class="figures">
+<figure data-role="actual"><div class="frame"><img src="images/snap-label--themed/light-normal-100.actual.png" alt="Actual of Snap/Label/Themed in light-normal-100" loading="lazy"></div><figcaption>Actual</figcaption></figure>
+</div></div>
+</article>
+</section>
+<section class="story">
+<h2>Snap/Label/Tolerant <code>snap-label--tolerant</code></h2>
+<article class="case" data-status="passed">
+<div class="case-head"><span class="badge passed">Passed</span><span class="kind">snapshot</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message">Within tolerance: 3 pixels differ (0.15% of 2048); 40 allowed</span><span class="time">1.0 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+</article>
+</section>
+<section class="story">
+<h2>Snap/Label/New <code>snap-label--new</code></h2>
+<article class="case" data-status="updated">
+<div class="case-head"><span class="badge updated">Updated</span><span class="kind">snapshot</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message">Baseline updated: 5 pixels differ (0.24% of 2048); 0 allowed</span><span class="time">1.5 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+<div class="evidence" data-view="side">
+<div class="segmented views" role="group" aria-label="Image"><button type="button" data-view="baseline" aria-pressed="false">New baseline</button><button type="button" data-view="diff" aria-pressed="false">Diff</button><button type="button" data-view="side" aria-pressed="true">Side by side</button></div>
+<div class="figures">
+<figure data-role="baseline"><div class="frame"><img src="images/snap-label--new/dark-normal-100.baseline.png" alt="New baseline of Snap/Label/New in dark-normal-100" loading="lazy"></div><figcaption>New baseline</figcaption></figure>
+<figure data-role="diff"><div class="frame"><img src="images/snap-label--new/dark-normal-100.diff.png" alt="Diff of Snap/Label/New in dark-normal-100" loading="lazy"></div><figcaption>Diff</figcaption></figure>
+</div></div>
+</article>
+</section>
+<section class="story">
+<h2>Snap/Label/Skipped <code>snap-label--skipped</code></h2>
+<article class="case" data-status="skipped">
+<div class="case-head"><span class="badge skipped">Skipped</span><span class="kind">snapshot</span><code class="mode" title="mode dark-normal-100">dark-normal-100</code><span class="message">Animated: &quot;spinner&quot; &amp; &#39;dots&#39; &lt;b&gt;</span><span class="time">0.0 ms</span></div>
+<p class="metrics">64×32 px · 120 vertices · 2 draw commands · 250 µs render</p>
+</article>
+</section>
+</main>
+</div>
+<script>
+(() => {
+  const body = document.body;
+  body.classList.remove("no-js");
+  const press = (group, pressed) => {
+    for (const button of group.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button === pressed));
+    }
+  };
+  const onPress = (group, handle) => {
+    group.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button) {
+        press(group, button);
+        handle(button);
+      }
+    });
+  };
+  const filters = document.getElementById("filters");
+  onPress(filters, (button) => { body.dataset.filter = button.dataset.filter; });
+  const initial = Number(body.dataset.problems) > 0 ? "problems" : "all";
+  filters.querySelector(`[data-filter="${initial}"]`).click();
+  const zoom = (factor) => {
+    for (const image of document.querySelectorAll(".frame img")) {
+      const apply = () => {
+        if (image.naturalWidth > 0) {
+          image.style.width = `${image.naturalWidth * factor}px`;
+        }
+      };
+      if (image.complete) {
+        apply();
+      } else {
+        image.addEventListener("load", apply, { once: true });
+      }
+    }
+  };
+  onPress(document.getElementById("zoom"), (button) => zoom(Number(button.dataset.zoom)));
+  zoom(1);
+  for (const evidence of document.querySelectorAll(".evidence")) {
+    const views = evidence.querySelector(".views");
+    if (views) {
+      onPress(views, (button) => { evidence.dataset.view = button.dataset.view; });
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 dsb_add_test(dsb_snapshot_tests
     SOURCES
+        html_case_test.cpp
+        html_report_test.cpp
         junit_report_test.cpp
         markup_checker.cpp
         markup_checker.h
