@@ -2,8 +2,16 @@
 # log and report. Every front end (snapshot tests, CLI, MCP, GUI canvas) renders through it.
 dsb_add_library(dsb_harness DETERMINISTIC
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/harness/default_host_adapter.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/log_capture.h"
     SOURCES
+        default_fonts.cpp
+        default_fonts.h
+        default_host_adapter.cpp
+        default_palette.cpp
+        default_palette.h
+        default_theme.cpp
+        default_theme.h
         imgui_assert_trap.cpp
         imgui_assert_trap.h
         imgui_context_scope.cpp
@@ -13,6 +21,7 @@ dsb_add_library(dsb_harness DETERMINISTIC
         dsb_core
         dsb_imgui
     PRIVATE
+        dsb_assets
         dsb_imgui_config)
 
 # White-box access to the harness internals for their unit tests; no library links this.
