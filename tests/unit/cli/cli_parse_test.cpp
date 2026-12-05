@@ -200,15 +200,14 @@ TEST(CliParse, AcceptsGlobalOptionsAfterTheTestCommand) {
 }
 
 TEST(CliParse, OpensTheWorkbenchWithoutACommandWhereTheBuildHasAWindow) {
-  const ParseOutcome outcome = Parse({"--config", "project.json"});
   if (!HasWindow()) {
+    const ParseOutcome outcome = Parse({"--config", "project.json"});
     EXPECT_FALSE(outcome.command_line.has_value());
     EXPECT_EQ(outcome.exit_code, ToInt(ExitCode::kUsage));
     return;
   }
-  ASSERT_TRUE(outcome.command_line.has_value()) << outcome.err;
-  EXPECT_EQ(outcome.command_line->command, Command(GuiCommand{}));
-  EXPECT_EQ(outcome.command_line->global.config, "project.json");
+  EXPECT_EQ(Parsed({"--config", "project.json"}),
+            (CommandLine{.global = {.config = "project.json"}, .command = GuiCommand{}}));
 }
 
 class CliUsageError : public ::testing::TestWithParam<std::vector<std::string>> {};
