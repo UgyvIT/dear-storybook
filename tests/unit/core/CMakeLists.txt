@@ -1,6 +1,7 @@
 dsb_add_test(dsb_core_tests
     SOURCES
         ctx_test.cpp
+        host_adapter_test.cpp
         mode_format_test.cpp
         mode_matrix_test.cpp
         mode_parser_test.cpp

@@ -6,11 +6,13 @@ dsb_add_library(dsb_core
     HEADERS
         "${inc}/ctx.h"
         "${inc}/forced_state.h"
+        "${inc}/host_adapter.h"
         "${inc}/mode.h"
         "${inc}/mode_matrix.h"
         "${inc}/mode_parser.h"
     SOURCES
         forced_state.cpp
+        host_adapter.cpp
         mode.cpp
         mode_format.cpp
         mode_matrix.cpp
