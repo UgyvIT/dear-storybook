@@ -2,4 +2,5 @@
 add_subdirectory(base)
 add_subdirectory(describe)
 add_subdirectory(core)
+add_subdirectory(image)
 add_subdirectory(support)
