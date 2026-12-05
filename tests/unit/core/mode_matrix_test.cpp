@@ -106,5 +106,16 @@ TEST(ExpandModeMatrix, RefusesMatricesThatAreTooLarge) {
   EXPECT_NE(modes.error().message.find("more than 256 modes"), std::string::npos);
 }
 
+TEST(ExpandModeMatrix, StartsFromTheHostsDefaultMode) {
+  ModeSpace space;
+  space.themes = {"day", "night"};
+  space.accents = {"brand"};
+  space.locales = {"hu"};
+  EXPECT_EQ(
+      Ids({"day;night"}, {}, space),
+      (std::vector<std::string>{"day-normal-100-a.brand-l.hu", "night-normal-100-a.brand-l.hu"}));
+  EXPECT_EQ(Ids({}, {}, space), (std::vector<std::string>{"day-normal-100-a.brand-l.hu"}));
+}
+
 }  // namespace
 }  // namespace dsb

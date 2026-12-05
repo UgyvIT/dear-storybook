@@ -143,4 +143,9 @@ Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expres
   return modes;
 }
 
+Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expressions,
+                                             const ModeSpace& space, const ModeAxisLists& lists) {
+  return ExpandModeMatrix(expressions, space, lists, DefaultMode(space));
+}
+
 }  // namespace dsb

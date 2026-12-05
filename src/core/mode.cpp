@@ -6,6 +6,7 @@
 #include <span>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "dsb/base/strings.h"
@@ -44,6 +45,18 @@ const Viewport* ModeSpace::FindViewport(std::string_view preset) const {
     return EqualsIgnoreCaseAscii(viewport.preset, preset);
   });
   return match == viewports.end() ? nullptr : &*match;
+}
+
+Mode DefaultMode(const ModeSpace& space) {
+  Mode mode;
+  for (const auto& [value, offered] :
+       {std::pair{&mode.theme, &space.themes}, std::pair{&mode.accent, &space.accents},
+        std::pair{&mode.density, &space.densities}, std::pair{&mode.locale, &space.locales}}) {
+    if (!offered->empty() && std::ranges::find(*offered, *value) == offered->end()) {
+      *value = offered->front();
+    }
+  }
+  return mode;
 }
 
 Expected<void> ValidateMode(const Mode& mode, const ModeSpace& space) {

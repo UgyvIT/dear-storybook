@@ -22,10 +22,13 @@ namespace dsb {
 /// Unknown and ambiguous words, an axis given twice, and out-of-bounds numbers are errors whose
 /// message lists the valid values. Names are stored in the spelling `space` uses.
 [[nodiscard]] Expected<Mode> ParseMode(std::string_view text, const ModeSpace& space,
-                                       const Mode& base = {});
+                                       const Mode& base);
+
+/// ParseMode on top of DefaultMode(space).
+[[nodiscard]] Expected<Mode> ParseMode(std::string_view text, const ModeSpace& space);
 
 /// The canonical mode string: theme, density and scale always, then every other axis that
-/// differs from Mode{}. ParseMode(FormatMode(m, space), space) == m.
+/// differs from DefaultMode(space). ParseMode(FormatMode(m, space), space) == m.
 [[nodiscard]] std::string FormatMode(const Mode& mode, const ModeSpace& space);
 
 /// A file-name-safe id for snapshot files: "<theme>-<density>-<scale>", then "-a.<accent>",

@@ -79,6 +79,23 @@ TEST(ValidateMode, ChecksEveryNamedAxis) {
   EXPECT_FALSE(ValidateMode(locale, space));
 }
 
+TEST(DefaultMode, IsTheDefaultModeForTheDefaultSpace) {
+  EXPECT_EQ(DefaultMode(ModeSpace{}), Mode{});
+}
+
+TEST(DefaultMode, TakesTheHostsFirstNameWhereTheHostLacksTheDefault) {
+  ModeSpace space;
+  space.themes = {"day", "night"};
+  space.accents = {"brand"};
+  space.densities = {"cozy", "normal"};  // offers Mode{}'s density, which is kept
+  const Mode mode = DefaultMode(space);
+  EXPECT_EQ(mode.theme, "day");
+  EXPECT_EQ(mode.accent, "brand");
+  EXPECT_EQ(mode.density, "normal");
+  EXPECT_EQ(mode.locale, "en");
+  EXPECT_TRUE(ValidateMode(mode, space));
+}
+
 TEST(ValidateMode, RejectsOutOfBoundsNumbers) {
   const ModeSpace space;
   Mode tiny;

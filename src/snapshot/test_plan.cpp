@@ -47,7 +47,7 @@ Expected<std::vector<Mode>> TestModesFor(const StoryEntry& story, const TestRunO
     return UniqueByModeId(std::move(expanded).value());
   }
   if (options.modes.empty()) {
-    return std::vector<Mode>{Mode{}};
+    return std::vector<Mode>{DefaultMode(space)};
   }
   return UniqueByModeId(options.modes);
 }

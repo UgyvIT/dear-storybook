@@ -60,6 +60,12 @@ struct ModeSpace {
   [[nodiscard]] const Viewport* FindViewport(std::string_view preset) const;
 };
 
+/// The mode that mode strings and matrices start from: Mode{}, except that each named axis
+/// (theme, accent, density, locale) whose Mode{} value `space` does not offer takes the first
+/// value `space` lists for it. With the default ModeSpace it is Mode{}; for a host whose themes
+/// are "day" and "night" it is "day".
+[[nodiscard]] Mode DefaultMode(const ModeSpace& space);
+
 /// Fails when an axis of `mode` holds a value `space` does not offer, or a number is out of
 /// bounds. The message names the axis and lists the valid values.
 [[nodiscard]] Expected<void> ValidateMode(const Mode& mode, const ModeSpace& space);

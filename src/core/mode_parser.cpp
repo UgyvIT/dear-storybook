@@ -41,4 +41,8 @@ Expected<Mode> ParseMode(std::string_view text, const ModeSpace& space, const Mo
   return mode;
 }
 
+Expected<Mode> ParseMode(std::string_view text, const ModeSpace& space) {
+  return ParseMode(text, space, DefaultMode(space));
+}
+
 }  // namespace dsb

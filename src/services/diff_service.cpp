@@ -30,7 +30,7 @@ Expected<Mode> DiffMode(const ProjectContext& project, const StoryEntry& story,
   if (!modes) {
     return Unexpected(std::move(modes).error());
   }
-  return modes->empty() ? Mode{} : modes->front();
+  return modes->empty() ? DefaultMode(space) : modes->front();
 }
 
 Expected<Image> LoadBaseline(const ProjectContext& project, const StoryEntry& story,

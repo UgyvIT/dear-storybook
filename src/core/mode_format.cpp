@@ -46,7 +46,7 @@ std::string ViewportToken(const Viewport& viewport, const ModeSpace& space) {
 }  // namespace
 
 std::string FormatMode(const Mode& mode, const ModeSpace& space) {
-  const Mode defaults;
+  const Mode defaults = DefaultMode(space);
   std::vector<std::string> tokens{NameToken(ModeAxis::kTheme, mode.theme, space),
                                   NameToken(ModeAxis::kDensity, mode.density, space),
                                   std::to_string(mode.scale_percent)};

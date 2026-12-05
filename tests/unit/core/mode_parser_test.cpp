@@ -72,6 +72,26 @@ TEST(ParseMode, ReadsExplicitAxes) {
   EXPECT_EQ(mode.viewport.preset, "tablet");
 }
 
+// A host whose names share nothing with Mode{}.
+ModeSpace OwnNamesSpace() {
+  ModeSpace space;
+  space.themes = {"day", "night"};
+  space.accents = {"brand"};
+  space.densities = {"cozy", "roomy"};
+  space.locales = {"hu"};
+  return space;
+}
+
+TEST(ParseMode, StartsFromTheHostsDefaultMode) {
+  const Expected<Mode> mode = ParseMode("night,150", OwnNamesSpace());
+  ASSERT_TRUE(mode) << mode.error().ToString();
+  EXPECT_EQ(mode->theme, "night");
+  EXPECT_EQ(mode->accent, "brand");
+  EXPECT_EQ(mode->density, "cozy");
+  EXPECT_EQ(mode->locale, "hu");
+  EXPECT_EQ(mode->scale_percent, 150);
+}
+
 TEST(ParseMode, AppliesTokensOnTopOfTheBase) {
   Mode base;
   base.density = "compact";

@@ -37,7 +37,12 @@ inline constexpr std::size_t kMaxModeMatrixSize = 256;
 /// fastest. No expressions and no lists yield just `base`.
 [[nodiscard]] Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expressions,
                                                            const ModeSpace& space,
-                                                           const ModeAxisLists& lists = {},
-                                                           const Mode& base = {});
+                                                           const ModeAxisLists& lists,
+                                                           const Mode& base);
+
+/// ExpandModeMatrix on top of DefaultMode(space).
+[[nodiscard]] Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expressions,
+                                                           const ModeSpace& space,
+                                                           const ModeAxisLists& lists = {});
 
 }  // namespace dsb

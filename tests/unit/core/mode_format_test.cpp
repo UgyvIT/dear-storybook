@@ -47,6 +47,16 @@ TEST(FormatMode, RoundTripsThroughParseMode) {
   }
 }
 
+TEST(FormatMode, LeavesOutWhatTheHostsDefaultModeHas) {
+  ModeSpace space;
+  space.themes = {"day", "night"};
+  space.accents = {"brand"};
+  space.locales = {"hu"};
+  const Mode mode = Make("night,compact", space);
+  EXPECT_EQ(FormatMode(mode, space), "night,compact,100");
+  EXPECT_EQ(Make(FormatMode(mode, space), space), mode);
+}
+
 TEST(ModeId, MatchesTheDocumentedExamples) {
   EXPECT_EQ(ModeId(Mode{}), "dark-normal-100");
   EXPECT_EQ(ModeId(Make("light,compact,150")), "light-compact-150");
