@@ -30,7 +30,25 @@ struct TextureView {
 /// so that 0 is the centre of texel 0.
 [[nodiscard]] std::int64_t ToTexelCoordinate(double uv, int size) noexcept;
 
-/// The bilinear sample at (u, v) in [0, 1] texture space; requires texture.Valid().
+/// One axis of a bilinear lookup: the two neighbouring texels, clamped to the texture, and the
+/// weight of the second.
+struct TexelTap {
+  int first = 0;
+  int second = 0;
+  std::uint32_t weight = 0;  ///< 0..255 of 256
+
+  bool operator==(const TexelTap&) const = default;
+};
+
+/// The tap for texture coordinate `uv` along an axis of `size` texels.
+[[nodiscard]] TexelTap MakeTexelTap(double uv, int size) noexcept;
+
+/// Mixes the four texels two taps select; requires texture.Valid().
+[[nodiscard]] Rgba8 SampleTaps(const TextureView& texture, const TexelTap& x,
+                               const TexelTap& y) noexcept;
+
+/// The bilinear sample at (u, v) in [0, 1] texture space: SampleTaps of the two axes' taps.
+/// Requires texture.Valid().
 [[nodiscard]] Rgba8 SampleBilinear(const TextureView& texture, double u, double v) noexcept;
 
 }  // namespace dsb::render

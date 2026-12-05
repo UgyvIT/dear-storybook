@@ -1,12 +1,14 @@
 #include "dsb/render/software_renderer.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <span>
 
 #include <imgui.h>
 
+#include "quad_raster.h"
 #include "scissor.h"
 #include "texture_registry.h"
 #include "triangle_raster.h"
@@ -29,6 +31,12 @@ void SetSamplerNearest(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/)
 bool IsStandardCallback(ImDrawCallback callback) {
   return callback == &ResetRenderState || callback == &SetSamplerLinear
          || callback == &SetSamplerNearest;
+}
+
+// Whether the six indices at `i` are triangles (a, b, c) and (a, c, d), as ImGui emits
+// rectangles.
+bool IsRectanglePattern(std::span<const ImDrawIdx> indices, std::size_t i) {
+  return i + 5 < indices.size() && indices[i + 3] == indices[i] && indices[i + 4] == indices[i + 2];
 }
 
 std::uint8_t Channel(ImU32 colour, unsigned shift) {
@@ -62,6 +70,7 @@ class FrameRenderer {
   [[nodiscard]] RenderStats Stats() const {
     RenderStats stats = stats_;
     stats.triangles = raster_.triangles;
+    stats.quads_fast_path = raster_.quads;
     stats.pixels_shaded = raster_.pixels;
     return stats;
   }
@@ -85,10 +94,21 @@ class FrameRenderer {
       ++stats_.unknown_textures;
       return;
     }
-    for (std::size_t i = 0; i + 2 < indices.size(); i += 3) {
-      RasterizeTriangle({ToRaster(vertices[indices[i]]), ToRaster(vertices[indices[i + 1]]),
-                         ToRaster(vertices[indices[i + 2]])},
-                        *texture, clip, *target_, raster_);
+    const auto vertex = [&](std::size_t i) { return ToRaster(vertices[indices[i]]); };
+    std::size_t i = 0;
+    while (i + 2 < indices.size()) {
+      const std::array<RasterVertex, 3> triangle{vertex(i), vertex(i + 1), vertex(i + 2)};
+      if (IsRectanglePattern(indices, i)) {
+        const std::optional<QuadSetup> quad =
+            SetupQuad({triangle[0], triangle[1], triangle[2], vertex(i + 5)});
+        if (quad) {
+          RasterizeQuad(*quad, *texture, clip, *target_, raster_);
+          i += 6;
+          continue;
+        }
+      }
+      RasterizeTriangle(triangle, *texture, clip, *target_, raster_);
+      i += 3;
     }
   }
 

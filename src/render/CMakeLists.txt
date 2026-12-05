@@ -7,6 +7,8 @@ dsb_add_library(dsb_render DETERMINISTIC
         attribute_plane.h
         blend.h
         fixed_point.h
+        quad_raster.cpp
+        quad_raster.h
         sampler.cpp
         sampler.h
         scissor.cpp

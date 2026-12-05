@@ -66,8 +66,19 @@ TEST(SoftwareRenderer, DrawsSolidRectanglesExactly) {
   EXPECT_THAT(image, HasPixel(10, 10, kOrange));
   EXPECT_THAT(image, HasPixel(29, 19, kOrange));
   EXPECT_THAT(image, HasPixel(30, 19, kBlack));
-  EXPECT_EQ(stats.triangles, 2);
+  EXPECT_EQ(stats.quads_fast_path, 1);  // both triangles at once
+  EXPECT_EQ(stats.triangles, 0);
   EXPECT_EQ(stats.pixels_shaded, 200);
+}
+
+TEST(SoftwareRenderer, DrawsOtherShapesAsTriangles) {
+  ImGuiFixture imgui(64, 32);
+  imgui.Frames(
+      [] { ImGui::GetBackgroundDrawList()->AddCircleFilled({16, 16}, 10.0F, IM_COL32_WHITE); });
+  RenderStats stats;
+  (void)imgui.Render(kBlack, &stats);
+  EXPECT_GT(stats.triangles, 8);
+  EXPECT_EQ(stats.quads_fast_path, 0);
 }
 
 TEST(SoftwareRenderer, SubtractsTheDisplayPosition) {

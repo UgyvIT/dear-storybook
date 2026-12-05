@@ -14,6 +14,7 @@ namespace dsb::render {
 /// What one Render call did.
 struct RenderStats {
   std::int64_t triangles = 0;           ///< Triangles that reached their clip rectangle.
+  std::int64_t quads_fast_path = 0;     ///< Rectangles drawn without triangle setup.
   std::int64_t pixels_shaded = 0;       ///< Pixels blended.
   std::int64_t skipped_callbacks = 0;   ///< User callbacks a software renderer cannot run.
   std::int64_t unknown_textures = 0;    ///< Draw commands whose texture this renderer never saw.

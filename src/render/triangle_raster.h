@@ -23,6 +23,7 @@ struct RasterVertex {
 
 struct RasterStats {
   std::int64_t triangles = 0;  ///< Triangles that reached at least the clip rectangle.
+  std::int64_t quads = 0;      ///< Rectangles the quad fast path drew (see quad_raster.h).
   std::int64_t pixels = 0;     ///< Pixels shaded and blended.
 };
 

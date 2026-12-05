@@ -12,21 +12,6 @@ namespace {
 constexpr std::int64_t kWeightOne = 256;  // 8 fractional bits
 constexpr double kMaxTexelCoordinate = 1.0e12;
 
-struct Tap {
-  int first = 0;             ///< Left (or top) texel, clamped.
-  int second = 0;            ///< Right (or bottom) texel, clamped.
-  std::uint32_t weight = 0;  ///< Weight of `second`, 0..255.
-};
-
-Tap MakeTap(std::int64_t coordinate, int size) {
-  const std::int64_t index = FloorDiv(coordinate, kWeightOne);
-  const auto clamp = [size](std::int64_t i) {
-    return static_cast<int>(std::clamp<std::int64_t>(i, 0, size - 1));
-  };
-  return {clamp(index), clamp(index + 1),
-          static_cast<std::uint32_t>(coordinate - (index * kWeightOne))};
-}
-
 std::uint8_t Mix(std::uint32_t c00, std::uint32_t c10, std::uint32_t c01, std::uint32_t c11,
                  std::uint32_t wx, std::uint32_t wy) {
   const std::uint32_t ix = 256U - wx;
@@ -58,9 +43,22 @@ std::int64_t ToTexelCoordinate(double uv, int size) noexcept {
   return static_cast<std::int64_t>(std::floor(scaled + 0.5)) - (kWeightOne / 2);
 }
 
+TexelTap MakeTexelTap(double uv, int size) noexcept {
+  const std::int64_t coordinate = ToTexelCoordinate(uv, size);
+  const std::int64_t index = FloorDiv(coordinate, kWeightOne);
+  const auto clamp = [size](std::int64_t i) {
+    return static_cast<int>(std::clamp<std::int64_t>(i, 0, size - 1));
+  };
+  return {.first = clamp(index),
+          .second = clamp(index + 1),
+          .weight = static_cast<std::uint32_t>(coordinate - (index * kWeightOne))};
+}
+
 Rgba8 SampleBilinear(const TextureView& texture, double u, double v) noexcept {
-  const Tap x = MakeTap(ToTexelCoordinate(u, texture.width), texture.width);
-  const Tap y = MakeTap(ToTexelCoordinate(v, texture.height), texture.height);
+  return SampleTaps(texture, MakeTexelTap(u, texture.width), MakeTexelTap(v, texture.height));
+}
+
+Rgba8 SampleTaps(const TextureView& texture, const TexelTap& x, const TexelTap& y) noexcept {
   if (x.weight == 0 && y.weight == 0) {
     return texture.Texel(x.first, y.first);
   }

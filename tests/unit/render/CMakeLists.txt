@@ -3,6 +3,7 @@ dsb_add_test(dsb_render_tests
         attribute_plane_test.cpp
         blend_test.cpp
         edge_function_test.cpp
+        quad_fast_path_test.cpp
         sampler_test.cpp
         scissor_test.cpp
         software_renderer_golden_test.cpp

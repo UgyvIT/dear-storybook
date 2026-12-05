@@ -80,6 +80,26 @@ TEST(ToTexelCoordinate, SurvivesNonFiniteInput) {
   EXPECT_GT(ToTexelCoordinate(std::numeric_limits<double>::infinity(), 8), 0);
 }
 
+TEST(MakeTexelTap, SplitsCoordinatesIntoTexelsAndAWeight) {
+  EXPECT_EQ(MakeTexelTap(Centre(2, 8), 8), (TexelTap{.first = 2, .second = 3, .weight = 0}));
+  EXPECT_EQ(MakeTexelTap((2.5 + 0.25) / 8, 8), (TexelTap{.first = 2, .second = 3, .weight = 64}));
+}
+
+TEST(MakeTexelTap, ClampsBothTexelsToTheTexture) {
+  EXPECT_EQ(MakeTexelTap(0.0, 8), (TexelTap{.first = 0, .second = 0, .weight = 128}));
+  EXPECT_EQ(MakeTexelTap(1.0, 8), (TexelTap{.first = 7, .second = 7, .weight = 128}));
+}
+
+TEST(SampleTaps, MatchesSampleBilinear) {
+  const TestTexture texture(3, 2, {kRed, kBlue, kWhite, kClear, kRed, kBlue});
+  for (const double u : {0.1, 0.37, 0.5, 0.93}) {
+    for (const double v : {0.2, 0.5, 0.81}) {
+      EXPECT_EQ(SampleTaps(texture.View(), MakeTexelTap(u, 3), MakeTexelTap(v, 2)),
+                SampleBilinear(texture.View(), u, v));
+    }
+  }
+}
+
 TEST(SampleBilinear, ReturnsTexelsAtTheirCentres) {
   const TestTexture texture(3, 2, {kRed, kBlue, kWhite, kClear, kRed, kBlue});
   for (int y = 0; y < 2; ++y) {
