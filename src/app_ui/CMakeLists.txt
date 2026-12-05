@@ -18,6 +18,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         deep_link.h
         fuzzy_match.cpp
         fuzzy_match.h
+        imgui_flags.h
         panel.cpp
         panel.h
         panels/canvas_messages.cpp
@@ -39,6 +40,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         settings_json.cpp
         shortcuts.cpp
         shortcuts.h
+        status_bar.cpp
+        status_bar.h
         story_host.cpp
         story_host.h
         theme/apply_colors.cpp
@@ -75,6 +78,16 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/text.h
         widgets/tooltip.cpp
         widgets/tooltip.h
+        workbench_bars.cpp
+        workbench_bars.h
+        workbench_commands.cpp
+        workbench_commands.h
+        workbench_layout.cpp
+        workbench_layout.h
+        workbench_toolbar.cpp
+        workbench_toolbar.h
+        workbench_ui.cpp
+        workbench_ui.h
     # Public because the module's headers speak in modes, JSON, live sessions and images.
     PUBLIC
         dsb_base
