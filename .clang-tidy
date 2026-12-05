@@ -1,0 +1,80 @@
+# DearStorybook static-analysis profile. Enable with -DDSB_ENABLE_CLANG_TIDY=ON or the `tidy` preset.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  cert-dcl58-cpp,
+  cert-err34-c,
+  cert-flp30-c,
+  cert-oop58-cpp,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-avoid-do-while,
+  misc-*,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  -misc-non-private-member-variables-in-classes,
+  -misc-use-anonymous-namespace,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  -modernize-use-designated-initializers,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-uppercase-literal-suffix,
+  -readability-redundant-member-init,
+  -readability-math-missing-parentheses
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/(include/dsb|src|tests/support)/.*'
+FormatStyle: file
+
+CheckOptions:
+  - { key: readability-function-size.LineThreshold,                  value: 60 }
+  - { key: readability-function-size.StatementThreshold,             value: 80 }
+  - { key: readability-function-cognitive-complexity.Threshold,      value: 25 }
+  - { key: readability-implicit-bool-conversion.AllowPointerConditions, value: true }
+  - { key: misc-const-correctness.AnalyzeValues,                     value: false }
+  - { key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor, value: true }
+  # Naming: PascalCase types and functions, snake_case variables, trailing underscore for
+  # private members, kPascalCase constants. The Describe visitor chain (field, doc, range ...)
+  # and the std-like Expected accessors are intentionally lower case.
+  - { key: readability-identifier-naming.NamespaceCase,              value: lower_case }
+  - { key: readability-identifier-naming.ClassCase,                  value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,                 value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,                   value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,           value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantPrefix,         value: k }
+  - { key: readability-identifier-naming.TemplateParameterCase,      value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase,              value: CamelCase }
+  - { key: readability-identifier-naming.FunctionCase,               value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase,                 value: CamelCase }
+  - { key: readability-identifier-naming.MethodIgnoredRegexp,        value: '^(field|doc|range|step|unit|multiline|options|hidden|label|readonly|has_value|value|value_or|error|begin|end|size|empty|data|operator.*)$' }
+  - { key: readability-identifier-naming.FunctionIgnoredRegexp,      value: '^(to_json|from_json|operator.*)$' }
+  - { key: readability-identifier-naming.VariableCase,               value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,              value: lower_case }
+  - { key: readability-identifier-naming.MemberCase,                 value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberCase,          value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberSuffix,        value: _ }
+  - { key: readability-identifier-naming.ProtectedMemberCase,        value: lower_case }
+  - { key: readability-identifier-naming.ProtectedMemberSuffix,      value: _ }
+  - { key: readability-identifier-naming.ConstexprVariableCase,      value: CamelCase }
+  - { key: readability-identifier-naming.ConstexprVariablePrefix,    value: k }
+  - { key: readability-identifier-naming.GlobalConstantCase,         value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantPrefix,       value: k }
+  - { key: readability-identifier-naming.StaticConstantCase,         value: CamelCase }
+  - { key: readability-identifier-naming.StaticConstantPrefix,       value: k }
+  - { key: readability-identifier-naming.MacroDefinitionCase,        value: UPPER_CASE }

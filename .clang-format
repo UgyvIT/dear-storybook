@@ -1,0 +1,42 @@
+# DearStorybook source formatting. Run `cmake --build <dir> --target format`.
+BasedOnStyle: Google
+Language: Cpp
+Standard: c++20
+ColumnLimit: 100
+IndentWidth: 2
+ContinuationIndentWidth: 4
+AccessModifierOffset: -1
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+BreakBeforeBinaryOperators: NonAssignment
+BinPackArguments: true
+BinPackParameters: true
+Cpp11BracedListStyle: true
+FixNamespaceComments: true
+InsertBraces: false
+SeparateDefinitionBlocks: Leave
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # The matching header of a .cpp file stays first (handled by IncludeIsMainRegex).
+  # C++ standard library
+  - Regex: '^<[a-z_]+>$'
+    Priority: 2
+  # C system headers
+  - Regex: '^<[a-z_/]+\.h>$'
+    Priority: 3
+  # Third-party libraries
+  - Regex: '^<(imgui|SDL3|nlohmann|magic_enum|CLI|gtest|gmock|md4c|stb_)'
+    Priority: 4
+  # DearStorybook public headers
+  - Regex: '^[<"]dsb/'
+    Priority: 5
+  # Everything else (module-private headers, demo headers)
+  - Regex: '.*'
+    Priority: 6
+IncludeIsMainRegex: '(_test)?$'
