@@ -4,7 +4,10 @@
 dsb_add_storybook(demo_storybook
     STORIES
         stories/Button.stories.cpp
+        stories/Checkbox.stories.cpp
+        stories/RadioGroup.stories.cpp
         stories/StatusBadge.stories.cpp
+        stories/Switch.stories.cpp
     ADAPTER
         DemoAdapter.cpp
         DemoFonts.cpp

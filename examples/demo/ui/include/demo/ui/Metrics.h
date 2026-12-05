@@ -27,6 +27,36 @@ struct BadgeMetrics {
   float fontSize = 0.0F;  ///< Unscaled.
 };
 
+/// The type scale. Font sizes are unscaled, because Dear ImGui scales fonts itself.
+struct TypeScale {
+  float caption = 0.0F;  ///< Badges and hints.
+  float small = 0.0F;    ///< Field labels, descriptions and helper text.
+  float body = 0.0F;
+  float large = 0.0F;  ///< Titles.
+};
+
+/// The track of a switch of one Size.
+struct SwitchMetrics {
+  float width = 0.0F;
+  float height = 0.0F;
+};
+
+/// The measurements of checkboxes, radio buttons and switches.
+struct ToggleMetrics {
+  float box = 0.0F;  ///< The side of a checkbox and the diameter of a radio button.
+  float gap = 0.0F;  ///< Between the control and its label.
+  std::array<SwitchMetrics, kSizeCount> switches{};
+
+  [[nodiscard]] const SwitchMetrics& ForSize(Size size) const noexcept {
+    return switches[static_cast<std::size_t>(size)];
+  }
+};
+
+/// The measurements of form fields: text fields, selects, sliders and radio groups.
+struct FieldMetrics {
+  float labelGap = 0.0F;  ///< Between the label above a field and the field.
+};
+
 /// Every size of a theme at its density and scale.
 struct Metrics {
   float spacing = 0.0F;      ///< Between neighbouring components.
@@ -34,6 +64,9 @@ struct Metrics {
   float borderWidth = 0.0F;  ///< Control outlines.
   std::array<ControlMetrics, kSizeCount> controls{};
   BadgeMetrics badge{};
+  TypeScale type{};
+  ToggleMetrics toggle{};
+  FieldMetrics field{};
 
   [[nodiscard]] const ControlMetrics& ForSize(Size size) const noexcept {
     return controls[static_cast<std::size_t>(size)];

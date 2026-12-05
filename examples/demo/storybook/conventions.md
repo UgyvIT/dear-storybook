@@ -38,7 +38,8 @@ component.
 
 ### Stories
 
-- The first story is `Default`, with the props' defaults. Then one story per variant and per
+- The first story shows the props' defaults and sets no args. Call it `Default`, or after the
+  state the defaults show ("Unchecked", "Off", "Empty"). Then one story per variant and per
   state, named after it ("Secondary", "Loading", "Disabled").
 - One overview story with a custom render shows every variant ("All variants", "All tones").
   Loop with `dsb::EnumValues<E>()`, give each item `dsb::Id(value)`, and copy the props before
@@ -46,6 +47,8 @@ component.
 - Map the workbench's forced `loading` and `error` states onto the matching props in the
   component's render function.
 - Report what a user does with `ctx.Action("clicked", ...)`.
+- Controlled components (checkbox, switch, inputs) return the new value in their result; the
+  render function writes it back into the live props, so the canvas and the controls agree.
 - Every story is tested in the default modes of `dearstorybook.json`: dark, light,
   high-contrast, dark compact, dark spacious, and dark at 150 % and 200 %. Review new baselines
   as images before committing them (`cmake --build --preset dev-headless --target

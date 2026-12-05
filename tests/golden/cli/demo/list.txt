@@ -13,4 +13,17 @@ display-status-badge--warning              Display/Status badge/Warning
 display-status-badge--truncated-long-text  Display/Status badge/Truncated long text
 display-status-badge--all-tones            Display/Status badge/All tones
 display-status-badge--outline              Display/Status badge/Outline
-14 stories
+inputs-checkbox--unchecked                 Inputs/Checkbox/Unchecked
+inputs-checkbox--checked                   Inputs/Checkbox/Checked
+inputs-checkbox--indeterminate             Inputs/Checkbox/Indeterminate
+inputs-checkbox--disabled                  Inputs/Checkbox/Disabled
+inputs-checkbox--with-description          Inputs/Checkbox/With description
+inputs-radio-group--vertical               Inputs/Radio group/Vertical
+inputs-radio-group--horizontal             Inputs/Radio group/Horizontal
+inputs-radio-group--disabled               Inputs/Radio group/Disabled
+inputs-radio-group--many-options           Inputs/Radio group/Many options
+inputs-switch--off                         Inputs/Switch/Off
+inputs-switch--on                          Inputs/Switch/On
+inputs-switch--disabled                    Inputs/Switch/Disabled
+inputs-switch--small                       Inputs/Switch/Small
+27 stories

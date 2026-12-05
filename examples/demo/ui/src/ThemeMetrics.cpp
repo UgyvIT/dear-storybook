@@ -50,6 +50,19 @@ float Px(float logical, float scale) noexcept {
   return std::round(logical * scale);
 }
 
+// Selection controls keep their size at every density: the rows they sit in follow the
+// density instead, through the small control height.
+ToggleMetrics MakeToggle(float scale) noexcept {
+  return {
+      .box = Px(t::kToggleSize, scale),
+      .gap = Px(t::kToggleGap, scale),
+      .switches = {{
+          {.width = Px(t::kSwitchWidthSmall, scale), .height = Px(t::kSwitchHeightSmall, scale)},
+          {.width = Px(t::kSwitchWidthMedium, scale), .height = Px(t::kSwitchHeightMedium, scale)},
+          {.width = Px(t::kSwitchWidthLarge, scale), .height = Px(t::kSwitchHeightLarge, scale)},
+      }}};
+}
+
 }  // namespace
 
 Metrics MakeMetrics(Density density, float scale, ColorScheme scheme) noexcept {
@@ -69,7 +82,13 @@ Metrics MakeMetrics(Density density, float scale, ColorScheme scheme) noexcept {
                             .paddingX = padded(t::kBadgePadding),
                             .dotSize = Px(t::kStatusDotSize, scale),
                             .gap = Px(t::kStatusDotGap, scale),
-                            .fontSize = t::kFontSizeCaption}};
+                            .fontSize = t::kFontSizeCaption},
+                  .type = {.caption = t::kFontSizeCaption,
+                           .small = t::kFontSizeSmall,
+                           .body = t::kFontSizeBody,
+                           .large = t::kFontSizeLarge},
+                  .toggle = MakeToggle(scale),
+                  .field = {.labelGap = Px(t::kFieldLabelGap, scale)}};
   for (std::size_t size = 0; size < kSizeCount; ++size) {
     const ControlTokens& base = kControls[size];
     metrics.controls[size] = {.height = Px(base.height + height_step, scale),

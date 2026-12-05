@@ -39,6 +39,19 @@ inline constexpr float kBadgePadding = 8.0F;
 inline constexpr float kStatusDotSize = 6.0F;
 inline constexpr float kStatusDotGap = 6.0F;
 
+// Selection controls: checkboxes, radio buttons and switches.
+inline constexpr float kToggleSize = 16.0F;  ///< The side of a checkbox, a radio button's diameter.
+inline constexpr float kToggleGap = 8.0F;    ///< Between the control and its label.
+inline constexpr float kSwitchWidthSmall = 28.0F;
+inline constexpr float kSwitchWidthMedium = 36.0F;
+inline constexpr float kSwitchWidthLarge = 44.0F;
+inline constexpr float kSwitchHeightSmall = 16.0F;
+inline constexpr float kSwitchHeightMedium = 20.0F;
+inline constexpr float kSwitchHeightLarge = 24.0F;
+
+// Form fields.
+inline constexpr float kFieldLabelGap = 6.0F;  ///< Between a field's label and the field.
+
 // Density: compact and spacious move control heights by one 4 px step and scale paddings.
 inline constexpr float kDensityHeightStep = 4.0F;
 inline constexpr float kCompactPaddingFactor = 0.75F;

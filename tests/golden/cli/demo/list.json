@@ -83,6 +83,84 @@
       "component": "display-status-badge",
       "name": "Outline",
       "hasPlay": false
+    },
+    {
+      "id": "inputs-checkbox--unchecked",
+      "component": "inputs-checkbox",
+      "name": "Unchecked",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-checkbox--checked",
+      "component": "inputs-checkbox",
+      "name": "Checked",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-checkbox--indeterminate",
+      "component": "inputs-checkbox",
+      "name": "Indeterminate",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-checkbox--disabled",
+      "component": "inputs-checkbox",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-checkbox--with-description",
+      "component": "inputs-checkbox",
+      "name": "With description",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-radio-group--vertical",
+      "component": "inputs-radio-group",
+      "name": "Vertical",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-radio-group--horizontal",
+      "component": "inputs-radio-group",
+      "name": "Horizontal",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-radio-group--disabled",
+      "component": "inputs-radio-group",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-radio-group--many-options",
+      "component": "inputs-radio-group",
+      "name": "Many options",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-switch--off",
+      "component": "inputs-switch",
+      "name": "Off",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-switch--on",
+      "component": "inputs-switch",
+      "name": "On",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-switch--disabled",
+      "component": "inputs-switch",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-switch--small",
+      "component": "inputs-switch",
+      "name": "Small",
+      "hasPlay": false
     }
   ]
 }
