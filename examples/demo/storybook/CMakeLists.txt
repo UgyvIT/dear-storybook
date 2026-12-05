@@ -8,6 +8,9 @@ dsb_add_storybook(demo_storybook
         stories/Button.stories.cpp
         stories/Card.stories.cpp
         stories/Checkbox.stories.cpp
+        stories/DataTable.stories.cpp
+        stories/DataTableRows.cpp
+        stories/DataTableRows.h
         stories/EmptyState.stories.cpp
         stories/ProgressBar.stories.cpp
         stories/RadioGroup.stories.cpp

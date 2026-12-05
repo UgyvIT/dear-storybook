@@ -8,6 +8,7 @@ dsb_add_test(demo_ui_tests
         card_test.cpp
         checkbox_test.cpp
         component_harness.h
+        data_table_test.cpp
         empty_state_test.cpp
         progress_bar_test.cpp
         radio_group_test.cpp

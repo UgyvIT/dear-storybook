@@ -55,6 +55,48 @@
       "hasPlay": false
     },
     {
+      "id": "data-data-table--ten-rows",
+      "component": "data-data-table",
+      "name": "Ten rows",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--empty",
+      "component": "data-data-table",
+      "name": "Empty",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--loading-skeleton",
+      "component": "data-data-table",
+      "name": "Loading (skeleton)",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--error",
+      "component": "data-data-table",
+      "name": "Error",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--striped-compact",
+      "component": "data-data-table",
+      "name": "Striped compact",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--selectable",
+      "component": "data-data-table",
+      "name": "Selectable",
+      "hasPlay": false
+    },
+    {
+      "id": "data-data-table--phone-viewport",
+      "component": "data-data-table",
+      "name": "Phone viewport",
+      "hasPlay": false
+    },
+    {
       "id": "display-avatar--default",
       "component": "display-avatar",
       "name": "Default",

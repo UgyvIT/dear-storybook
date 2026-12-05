@@ -10,6 +10,9 @@ add_library(demo_ui STATIC
     src/Checkbox.cpp
     src/Color.cpp
     src/Color.h
+    src/DataTable.cpp
+    src/DataTableParts.cpp
+    src/DataTableParts.h
     src/Draw.cpp
     src/Draw.h
     src/EmptyState.cpp
@@ -44,6 +47,7 @@ target_sources(demo_ui PUBLIC
         include/demo/ui/Button.h
         include/demo/ui/Card.h
         include/demo/ui/Checkbox.h
+        include/demo/ui/DataTable.h
         include/demo/ui/Density.h
         include/demo/ui/EmptyState.h
         include/demo/ui/Metrics.h

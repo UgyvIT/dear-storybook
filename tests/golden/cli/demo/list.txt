@@ -8,6 +8,13 @@ actions-button--loading                    Actions/Button/Loading
 actions-button--disabled                   Actions/Button/Disabled
 actions-button--all-variants               Actions/Button/All variants
 actions-button--long-label                 Actions/Button/Long label
+data-data-table--ten-rows                  Data/Data table/Ten rows
+data-data-table--empty                     Data/Data table/Empty
+data-data-table--loading-skeleton          Data/Data table/Loading (skeleton)
+data-data-table--error                     Data/Data table/Error
+data-data-table--striped-compact           Data/Data table/Striped compact
+data-data-table--selectable                Data/Data table/Selectable
+data-data-table--phone-viewport            Data/Data table/Phone viewport
 display-avatar--default                    Display/Avatar/Default
 display-avatar--sizes                      Display/Avatar/Sizes
 display-avatar--square                     Display/Avatar/Square
@@ -66,4 +73,4 @@ navigation-tabs--two-tabs                  Navigation/Tabs/Two tabs
 navigation-tabs--many-tabs                 Navigation/Tabs/Many tabs
 navigation-tabs--with-badges               Navigation/Tabs/With badges
 navigation-tabs--disabled-tab              Navigation/Tabs/Disabled tab
-67 stories
+74 stories

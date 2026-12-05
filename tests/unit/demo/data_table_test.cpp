@@ -1,0 +1,103 @@
+#include <array>
+#include <string_view>
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+
+#include "component_harness.h"
+#include "demo/ui/DataTable.h"
+#include "demo/ui/Theme.h"
+
+namespace demo::ui {
+namespace {
+
+using testing::ComponentHarness;
+
+TEST(DataTableNaturalOrder, ComparesNumbersByValue) {
+  EXPECT_TRUE(NaturalLess("$980", "$1,240"));
+  EXPECT_FALSE(NaturalLess("$1,240", "$980"));
+  EXPECT_TRUE(NaturalLess("item 9", "item 10"));
+  EXPECT_TRUE(NaturalLess("007", "8"));
+}
+
+TEST(DataTableNaturalOrder, IgnoresCaseAndPutsPrefixesFirst) {
+  EXPECT_TRUE(NaturalLess("alpine", "Contoso"));
+  EXPECT_TRUE(NaturalLess("Team", "Teams"));
+  EXPECT_FALSE(NaturalLess("Team", "team"));
+  EXPECT_FALSE(NaturalLess("team", "Team"));
+}
+
+constexpr std::array<std::string_view, 2> kFirst{"Contoso Labs", "$980"};
+constexpr std::array<std::string_view, 2> kSecond{"Alpine Toys", "$1,240"};
+constexpr std::array<DataRow, 2> kRows{{{.cells = kFirst}, {.cells = kSecond}}};
+constexpr std::array<Column, 2> kColumns{
+    {{.title = "Customer", .sortable = true}, {.title = "MRR", .width = 90.0F, .sortable = true}}};
+
+class DataTableTest : public ::testing::Test {
+ protected:
+  DataTableTest() : harness_([this] { Draw(); }) {
+    props_.columns = kColumns;
+    props_.rows = kRows;
+  }
+
+  // The table's sort is controlled: written back here, as a caller does.
+  void Draw() {
+    origin_ = ImGui::GetCursorScreenPos();
+    const DataTableResult result = DataTable("##table", props_);
+    if (result.sortChanged) {
+      props_.sortColumn = result.sortColumn;
+      props_.sortAscending = result.sortAscending;
+    }
+    if (result.clickedRow >= 0) {
+      clicked_ = result.clickedRow;
+    }
+    selected_ = result.selectedCount;
+  }
+
+  // A point in the row shown at `row` (0 is the header), `x` pixels into the table.
+  [[nodiscard]] ImVec2 RowPoint(int row, float x = 40.0F) const {
+    const float height = CurrentTheme().metrics.ForSize(Size::Medium).height;
+    return {origin_.x + x, origin_.y + (height * (static_cast<float>(row) + 0.5F))};
+  }
+
+  DataTableProps props_;
+  ImVec2 origin_{};
+  int clicked_ = -1;
+  int selected_ = 0;
+  ComponentHarness harness_;
+};
+
+TEST_F(DataTableTest, ReportsAClickedRowByItsIndexInTheRows) {
+  props_.sortColumn = 0;  // "Alpine Toys", the second row, comes first
+  harness_.Input().Frames(2);
+  harness_.Input().Click(RowPoint(1));
+  EXPECT_EQ(clicked_, 1);
+}
+
+TEST_F(DataTableTest, SortsByAClickedHeaderAscendingFirstThenFlips) {
+  harness_.Input().Frames(2);
+  harness_.Input().Click(RowPoint(0));
+  EXPECT_EQ(props_.sortColumn, 0);
+  EXPECT_TRUE(props_.sortAscending);
+  harness_.Input().Click(RowPoint(0));
+  EXPECT_FALSE(props_.sortAscending);
+}
+
+TEST_F(DataTableTest, SelectsEveryRowFromTheHeader) {
+  props_.selectable = true;
+  harness_.Input().Frames(2);
+  const Metrics& m = CurrentTheme().metrics;
+  harness_.Input().Click(RowPoint(0, m.spacing + (m.toggle.box * 0.5F)));
+  EXPECT_EQ(selected_, 2);
+}
+
+TEST_F(DataTableTest, ShowsTheEmptyTextUnderTheHeader) {
+  props_.rows = {};
+  harness_.Input().Frames(1);
+  // The last item is the empty state below the header, not the table itself.
+  const float header = CurrentTheme().metrics.ForSize(Size::Medium).height;
+  EXPECT_GE(harness_.LastItem().min.y, origin_.y + header);
+}
+
+}  // namespace
+}  // namespace demo::ui
