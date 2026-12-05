@@ -1,0 +1,36 @@
+#pragma once
+
+#include <string>
+#include <string_view>
+
+#include "app_context.h"
+
+namespace dsb::app_ui {
+
+/// One dockable panel of the workbench (Sidebar, Canvas, Controls, ...). The workbench owns
+/// the window: it begins it with WindowName(), calls Draw for its body and ends it, so a panel
+/// only draws content and the dock layout can refer to it by id.
+class Panel {
+ public:
+  Panel() = default;
+  Panel(const Panel&) = delete;
+  Panel& operator=(const Panel&) = delete;
+  Panel(Panel&&) = delete;
+  Panel& operator=(Panel&&) = delete;
+  virtual ~Panel() = default;
+
+  /// Stable and unique: the ImGui window id and the key of the saved layout ("canvas").
+  [[nodiscard]] virtual std::string_view Id() const = 0;
+  /// The tab's text ("Canvas").
+  [[nodiscard]] virtual std::string_view Title() const = 0;
+  /// The tab's Lucide icon.
+  [[nodiscard]] virtual char32_t Icon() const = 0;
+  /// Draws the body; called between the window's Begin and End.
+  virtual void Draw(AppContext& app) = 0;
+};
+
+/// "<icon> Title###id": the tab shows the icon and title while ImGui identifies the window by
+/// the id alone, so renaming a title never loses the saved layout.
+[[nodiscard]] std::string WindowName(const Panel& panel);
+
+}  // namespace dsb::app_ui

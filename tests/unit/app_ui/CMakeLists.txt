@@ -13,6 +13,7 @@ dsb_add_test(dsb_app_ui_tests
         fuzzy_match_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
+        panel_test.cpp
         settings_directory_test.cpp
         settings_test.cpp
         shortcuts_test.cpp

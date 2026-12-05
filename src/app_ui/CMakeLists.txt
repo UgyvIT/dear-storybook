@@ -3,6 +3,7 @@
 # headlessly in the UI snapshot tests (software renderer, deterministic floating point).
 dsb_add_library(dsb_app_ui DETERMINISTIC
     SOURCES
+        app_context.h
         app_state.cpp
         app_state.h
         canvas_input.cpp
@@ -15,6 +16,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         deep_link.h
         fuzzy_match.cpp
         fuzzy_match.h
+        panel.cpp
+        panel.h
         panels/controls_panel.cpp
         panels/controls_panel.h
         panels/save_story_dialog.cpp
