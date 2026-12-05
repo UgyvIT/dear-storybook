@@ -27,8 +27,9 @@ void ApplySurfaces(const Palette& p, Slots c) {
   c[ImGuiCol_MenuBarBg] = p.bg_panel;
   c[ImGuiCol_Border] = p.border_subtle;
   c[ImGuiCol_BorderShadow] = Clear(p);
-  c[ImGuiCol_TitleBg] = p.bg_panel;
-  c[ImGuiCol_TitleBgActive] = p.bg_panel;
+  // Also the dock's tab bars: the app colour, so the selected tab alone joins its panel.
+  c[ImGuiCol_TitleBg] = p.bg_app;
+  c[ImGuiCol_TitleBgActive] = p.bg_app;
   c[ImGuiCol_TitleBgCollapsed] = p.bg_panel;
   c[ImGuiCol_ModalWindowDimBg] = WithAlpha(p.shadow, 0.5F);
   c[ImGuiCol_NavWindowingDimBg] = WithAlpha(p.shadow, 0.5F);
@@ -41,8 +42,10 @@ void ApplyControls(const Palette& p, Slots c) {
   c[ImGuiCol_FrameBgActive] = p.bg_hover;
   c[ImGuiCol_CheckMark] = p.text_on_accent;
   c[ImGuiCol_CheckboxSelectedBg] = p.accent;
-  c[ImGuiCol_SliderGrab] = p.accent;
-  c[ImGuiCol_SliderGrabActive] = p.accent_hover;
+  // The value is printed across the grab, so the grab is a mid grey that the text stays
+  // readable on, not the light accent.
+  c[ImGuiCol_SliderGrab] = p.text_muted;
+  c[ImGuiCol_SliderGrabActive] = p.text_secondary;
   c[ImGuiCol_Button] = p.bg_raised;
   c[ImGuiCol_ButtonHovered] = p.bg_hover;
   c[ImGuiCol_ButtonActive] = p.bg_selected;
@@ -65,15 +68,16 @@ void ApplyEdges(const Palette& p, Slots c) {
   c[ImGuiCol_ScrollbarGrabActive] = p.text_secondary;
 }
 
-// Tabs share the panel colour; only the overline tells the selected one apart.
+// The selected tab takes its panel's colour and joins the panel below; the others sit back in
+// the app colour. No overline: a coloured strip over the tab is noise.
 void ApplyTabs(const Palette& p, Slots c) {
-  c[ImGuiCol_Tab] = p.bg_panel;
+  c[ImGuiCol_Tab] = p.bg_app;
   c[ImGuiCol_TabHovered] = p.bg_hover;
   c[ImGuiCol_TabSelected] = p.bg_panel;
-  c[ImGuiCol_TabSelectedOverline] = p.accent;
-  c[ImGuiCol_TabDimmed] = p.bg_panel;
+  c[ImGuiCol_TabSelectedOverline] = Clear(p);
+  c[ImGuiCol_TabDimmed] = p.bg_app;
   c[ImGuiCol_TabDimmedSelected] = p.bg_panel;
-  c[ImGuiCol_TabDimmedSelectedOverline] = p.border_strong;
+  c[ImGuiCol_TabDimmedSelectedOverline] = Clear(p);
   c[ImGuiCol_DockingPreview] = WithAlpha(p.accent, 0.3F);
   c[ImGuiCol_DockingEmptyBg] = p.bg_app;
 }

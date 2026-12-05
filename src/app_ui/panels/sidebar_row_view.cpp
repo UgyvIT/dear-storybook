@@ -24,7 +24,6 @@ namespace {
 constexpr float kRowPadding = 4.0F;
 constexpr float kChevronSize = 12.0F;
 constexpr float kIconGap = 6.0F;
-constexpr float kAccentBar = 2.0F;
 constexpr float kStarSize = 22.0F;
 constexpr float kGap = 8.0F;  // between a name and the badge or star after it
 
@@ -53,11 +52,8 @@ void DrawBackground(ImDrawList& list, const Tokens& t, const RowRect& row, bool 
                     bool hovered) {
   const float radius = t.Px(metrics::kRadiusControl);
   if (selected) {
-    // Square on the left, where the accent bar marks the row.
-    list.AddRectFilled(row.min, row.max, ToU32(t.colors->bg_selected), radius,
-                       ImDrawFlags_RoundRight);
-    list.AddRectFilled(row.min, ImVec2(row.min.x + t.Px(kAccentBar), row.max.y),
-                       ToU32(t.colors->accent));
+    // A neutral fill alone marks the row: no coloured bar beside it.
+    list.AddRectFilled(row.min, row.max, ToU32(t.colors->bg_selected), radius);
   } else if (hovered) {
     list.AddRectFilled(row.min, row.max, ToU32(t.colors->bg_hover), radius);
   }

@@ -30,7 +30,7 @@ void ApplyMetrics(ImGuiStyle& style) {
   style.FrameBorderSize = 0.0F;
   style.TabBorderSize = 0.0F;
   style.TabBarBorderSize = 1.0F;
-  style.TabBarOverlineSize = 2.0F;
+  style.TabBarOverlineSize = 0.0F;  // no coloured strip over the selected tab
 
   style.WindowRounding = metrics::kRadiusPanel;
   style.ChildRounding = metrics::kRadiusPanel;

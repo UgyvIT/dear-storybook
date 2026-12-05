@@ -31,7 +31,10 @@ TEST(ApplyTheme, UsesTheDesignsSizesAndColours) {
   EXPECT_EQ(style.WindowMenuButtonPosition, ImGuiDir_None);
   const ImVec4& panel = style.Colors[ImGuiCol_WindowBg];
   EXPECT_EQ(panel.x, tokens.colors->bg_panel.x);
-  EXPECT_EQ(style.Colors[ImGuiCol_TabSelectedOverline].z, tokens.colors->accent.z);
+  // The selected tab joins its panel; no coloured strip marks it.
+  EXPECT_EQ(style.TabBarOverlineSize, 0.0F);
+  EXPECT_EQ(style.Colors[ImGuiCol_TabSelected].x, tokens.colors->bg_panel.x);
+  EXPECT_EQ(style.Colors[ImGuiCol_TabSelectedOverline].w, 0.0F);
 }
 
 TEST(ApplyTheme, ScalesForHighDensityDisplays) {
