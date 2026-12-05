@@ -12,6 +12,7 @@
 #include "dsb/version.h"
 
 #include "cli_harness.h"
+#include "gui_launcher.h"
 #include "support/fixture_storybook.h"
 
 namespace dsb::cli {
@@ -109,6 +110,12 @@ TEST_F(CliMcpCommandTest, OffersTheWriteToolsOnlyWhenAllowed) {
   const Json hello = Replies(cli_.RunWithInput({"mcp", "--allow-write"}, Initialize()).out).at(0);
   EXPECT_NE(hello.at("result").at("instructions").get<std::string>().find("Writing is allowed"),
             std::string::npos);
+}
+
+TEST_F(CliMcpCommandTest, OffersOpenInGuiOnlyWhereTheBuildHasAWindow) {
+  const std::vector<std::string> names =
+      ToolNames(Replies(cli_.RunWithInput({"mcp"}, Lines({Request(1, "tools/list")})).out).at(0));
+  EXPECT_EQ(std::ranges::count(names, "open_in_gui"), HasWindow() ? 1 : 0);
 }
 
 TEST_F(CliMcpCommandTest, LogsToStderrAndToGetLogs) {

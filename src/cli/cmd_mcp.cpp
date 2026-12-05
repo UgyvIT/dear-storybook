@@ -1,13 +1,16 @@
 // `mcp`: serves the storybook to an AI agent over MCP on stdin and stdout.
 
+#include <filesystem>
 #include <format>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include <CLI/CLI.hpp>
 
 #include "dsb/base/log.h"
+#include "dsb/base/process.h"
 #include "dsb/mcp/server.h"
 #include "dsb/mcp/transport.h"
 #include "dsb/mcp_tools/workbench_tools.h"
@@ -17,6 +20,7 @@
 #include "broken_pipe.h"
 #include "cli_output.h"
 #include "command_set.h"
+#include "gui_launcher.h"
 
 namespace dsb::cli {
 namespace {
@@ -36,6 +40,19 @@ mcp::ServerInfo Info(const mcp_tools::WorkbenchToolOptions& options) {
           .title = std::format("{} (DearStorybook)", options.program),
           .version = std::string(kVersion),
           .instructions = mcp_tools::WorkbenchInstructions(options)};
+}
+
+// open_in_gui starts this very program with the gui command, where the build has the window.
+std::optional<mcp_tools::GuiLauncher> WindowLauncher() {
+  if (!HasWindow()) {
+    return std::nullopt;
+  }
+  Expected<std::filesystem::path> self = CurrentExecutable();
+  if (!self) {
+    LogWarn("mcp", "open_in_gui is not offered: {}", self.error().message);
+    return std::nullopt;
+  }
+  return mcp_tools::GuiLauncher{.executable = std::move(self).value()};
 }
 
 }  // namespace
@@ -59,7 +76,8 @@ int RunMcpCommand(const McpCommand& command, const CommandContext& context) {
   context.service->UseLogStore(logs);
 
   const mcp_tools::WorkbenchToolOptions options{.allow_write = command.allow_write,
-                                                .program = std::string(context.program)};
+                                                .program = std::string(context.program),
+                                                .gui = WindowLauncher()};
   mcp::Server server(Info(options));
   if (Expected<void> registered = mcp_tools::RegisterWorkbench(server, *context.service, options);
       !registered) {

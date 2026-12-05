@@ -4,6 +4,10 @@
 
 namespace dsb::cli {
 
+bool HasWindow() noexcept {
+  return false;
+}
+
 Expected<int> LaunchWorkbench(const services::WorkbenchService& /*service*/,
                               const app_ui::WorkbenchOptions& /*options*/,
                               int /*quit_after_frames*/) {

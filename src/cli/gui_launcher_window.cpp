@@ -28,6 +28,10 @@ class WorkbenchClient final : public app_platform::PlatformClient {
 
 }  // namespace
 
+bool HasWindow() noexcept {
+  return true;
+}
+
 Expected<int> LaunchWorkbench(const services::WorkbenchService& service,
                               const app_ui::WorkbenchOptions& options, int quit_after_frames) {
   const std::string title = options.program.empty()
