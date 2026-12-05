@@ -18,6 +18,7 @@ target_include_directories(dsb_config INTERFACE
 
 include(DsbLibrary)
 include(DsbJson)
+include(DsbMagicEnum)
 
 add_subdirectory(base)
 add_subdirectory(describe)
