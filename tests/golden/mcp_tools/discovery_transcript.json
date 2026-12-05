@@ -881,6 +881,617 @@
               "idempotentHint": true,
               "openWorldHint": false
             }
+          },
+          {
+            "name": "run_tests",
+            "title": "Run the tests",
+            "description": "Runs the smoke tests (the story draws without errors or warnings) and the snapshot tests (the image matches its baseline) over the stories and modes. Returns the counts and the failing cases, with pictures of the first failures. Never writes baselines: accept intended changes with accept_baseline.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string",
+                  "description": "Comma-separated globs on story ids and paths; default: all"
+                },
+                "kinds": {
+                  "type": "array",
+                  "description": "default: both",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "smoke",
+                      "snapshot"
+                    ]
+                  }
+                },
+                "modes": {
+                  "type": "array",
+                  "description": "Mode matrix expressions for every story; default: each story's own test modes, else the project's",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "failFast": {
+                  "type": "boolean",
+                  "description": "Stop at the first problem"
+                },
+                "includePassed": {
+                  "type": "boolean",
+                  "description": "List passed, skipped and updated cases too; default: only problems"
+                },
+                "maxImages": {
+                  "type": "integer",
+                  "description": "Failure images to attach; default 4",
+                  "minimum": 0,
+                  "maximum": 16
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "succeeded": {
+                  "type": "boolean",
+                  "description": "No case failed, missed its baseline or had an error"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "missing": {
+                  "type": "integer",
+                  "description": "Cases without a baseline",
+                  "minimum": 0
+                },
+                "updated": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "skipped": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "stoppedEarly": {
+                  "type": "boolean"
+                },
+                "durationMs": {
+                  "type": "number"
+                },
+                "cases": {
+                  "type": "array",
+                  "description": "In run order; see includePassed",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "story": {
+                        "type": "string"
+                      },
+                      "storyPath": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "type": "string"
+                      },
+                      "modeId": {
+                        "type": "string",
+                        "description": "The baseline's file name stem"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "smoke",
+                          "snapshot"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "passed",
+                          "failed",
+                          "missing-baseline",
+                          "updated",
+                          "skipped",
+                          "error"
+                        ]
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Why it failed, was skipped or what was tolerated"
+                      },
+                      "metrics": {
+                        "type": "object",
+                        "properties": {
+                          "vertices": {
+                            "type": "integer",
+                            "description": "Of the captured frame",
+                            "minimum": 0
+                          },
+                          "indices": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "drawCommands": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "drawLists": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "renderTimeUs": {
+                            "type": "integer",
+                            "description": "Median wall-clock time of the render function",
+                            "minimum": 0
+                          },
+                          "imageWidth": {
+                            "type": "integer",
+                            "description": "Full size, before any scaling",
+                            "minimum": 0
+                          },
+                          "imageHeight": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "warningCount": {
+                            "type": "integer",
+                            "description": "Log entries at warn level or above",
+                            "minimum": 0
+                          },
+                          "skippedCallbacks": {
+                            "type": "integer",
+                            "description": "Custom draw callbacks the software renderer cannot run",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "vertices",
+                          "indices",
+                          "drawCommands",
+                          "drawLists",
+                          "renderTimeUs",
+                          "imageWidth",
+                          "imageHeight",
+                          "warningCount",
+                          "skippedCallbacks"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "logs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": "string",
+                              "enum": [
+                                "trace",
+                                "debug",
+                                "info",
+                                "warn",
+                                "error"
+                              ]
+                            },
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "imgui-error",
+                                "imgui-assert",
+                                "story",
+                                "harness"
+                              ]
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "frame": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "source",
+                            "message",
+                            "frame"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "durationMs": {
+                        "type": "number"
+                      },
+                      "diff": {
+                        "type": "object",
+                        "properties": {
+                          "identical": {
+                            "type": "boolean",
+                            "description": "Not a single pixel differs"
+                          },
+                          "passed": {
+                            "type": "boolean",
+                            "description": "Within the story's tolerance"
+                          },
+                          "sizeMismatch": {
+                            "type": "boolean",
+                            "description": "The sizes differ, which always fails"
+                          },
+                          "diffPixels": {
+                            "type": "integer",
+                            "description": "Pixels beyond the colour threshold",
+                            "minimum": 0
+                          },
+                          "antialiasedPixels": {
+                            "type": "integer",
+                            "description": "Differing pixels tolerated as antialiasing",
+                            "minimum": 0
+                          },
+                          "totalPixels": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "diffRatio": {
+                            "type": "number",
+                            "description": "diffPixels / totalPixels"
+                          },
+                          "diffBounds": {
+                            "type": "object",
+                            "description": "The rectangle around the differing pixels",
+                            "properties": {
+                              "x": {
+                                "type": "integer"
+                              },
+                              "y": {
+                                "type": "integer"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "height": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "identical",
+                          "passed",
+                          "sizeMismatch",
+                          "diffPixels",
+                          "antialiasedPixels",
+                          "totalPixels",
+                          "diffRatio",
+                          "diffBounds"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "baselinePath": {
+                        "type": "string"
+                      },
+                      "actualPath": {
+                        "type": "string",
+                        "description": "The image the story draws now"
+                      },
+                      "diffPath": {
+                        "type": "string",
+                        "description": "Where it differs from the baseline"
+                      }
+                    },
+                    "required": [
+                      "story",
+                      "storyPath",
+                      "mode",
+                      "modeId",
+                      "kind",
+                      "status",
+                      "message",
+                      "metrics",
+                      "logs",
+                      "durationMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "succeeded",
+                "total",
+                "passed",
+                "failed",
+                "missing",
+                "updated",
+                "skipped",
+                "errors",
+                "stoppedEarly",
+                "durationMs",
+                "cases"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          },
+          {
+            "name": "diff",
+            "title": "Compare with the baseline",
+            "description": "Draws a story as its snapshot test does and compares it with its baseline: pixel counts, the changed region, whether it passes the story's tolerance, and one image with baseline, actual and diff side by side. Use it to judge whether a visual change is intended.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string",
+                  "description": "Story id from list_stories"
+                },
+                "mode": {
+                  "type": "string",
+                  "description": "The mode to compare in; default: the story's first test mode"
+                }
+              },
+              "required": [
+                "story"
+              ],
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "story": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "modeId": {
+                  "type": "string"
+                },
+                "baselinePath": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "object",
+                  "description": "The tolerance the story is compared with",
+                  "properties": {
+                    "threshold": {
+                      "type": "number",
+                      "description": "Per-pixel colour distance, 0 to 1"
+                    },
+                    "ignoreAntialiasing": {
+                      "type": "boolean"
+                    },
+                    "maxDiffRatio": {
+                      "type": "number"
+                    },
+                    "maxDiffPixels": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "threshold",
+                    "ignoreAntialiasing",
+                    "maxDiffRatio",
+                    "maxDiffPixels"
+                  ],
+                  "additionalProperties": false
+                },
+                "diff": {
+                  "type": "object",
+                  "properties": {
+                    "identical": {
+                      "type": "boolean",
+                      "description": "Not a single pixel differs"
+                    },
+                    "passed": {
+                      "type": "boolean",
+                      "description": "Within the story's tolerance"
+                    },
+                    "sizeMismatch": {
+                      "type": "boolean",
+                      "description": "The sizes differ, which always fails"
+                    },
+                    "diffPixels": {
+                      "type": "integer",
+                      "description": "Pixels beyond the colour threshold",
+                      "minimum": 0
+                    },
+                    "antialiasedPixels": {
+                      "type": "integer",
+                      "description": "Differing pixels tolerated as antialiasing",
+                      "minimum": 0
+                    },
+                    "totalPixels": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "diffRatio": {
+                      "type": "number",
+                      "description": "diffPixels / totalPixels"
+                    },
+                    "diffBounds": {
+                      "type": "object",
+                      "description": "The rectangle around the differing pixels",
+                      "properties": {
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "identical",
+                    "passed",
+                    "sizeMismatch",
+                    "diffPixels",
+                    "antialiasedPixels",
+                    "totalPixels",
+                    "diffRatio",
+                    "diffBounds"
+                  ],
+                  "additionalProperties": false
+                },
+                "triptych": {
+                  "type": "object",
+                  "description": "The attached baseline / actual / diff image",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "story",
+                "mode",
+                "modeId",
+                "baselinePath",
+                "options",
+                "diff",
+                "triptych"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
+          },
+          {
+            "name": "get_logs",
+            "title": "Read the server's log",
+            "description": "Returns what the workbench logged recently (its stderr is hidden from you): refused messages, failing tools and other diagnostics. Look here when a tool behaves unexpectedly.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "limit": {
+                  "type": "integer",
+                  "description": "The most recent this many; default 50",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "minLevel": {
+                  "type": "string",
+                  "description": "Only messages at this level or above",
+                  "enum": [
+                    "trace",
+                    "debug",
+                    "info",
+                    "warn",
+                    "error"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "entries": {
+                  "type": "array",
+                  "description": "Oldest first",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sequence": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "trace",
+                          "debug",
+                          "info",
+                          "warn",
+                          "error"
+                        ]
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sequence",
+                      "level",
+                      "category",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "dropped": {
+                  "type": "integer",
+                  "description": "Older matching messages the server no longer keeps",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "entries",
+                "dropped"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": false
+            }
           }
         ],
         "resultType": "complete",

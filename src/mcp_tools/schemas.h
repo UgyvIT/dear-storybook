@@ -36,4 +36,12 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json MatrixInput();
 [[nodiscard]] Json MatrixOutput();
 
+// Testing and diagnostics.
+[[nodiscard]] Json RunTestsInput();
+[[nodiscard]] Json RunTestsOutput();
+[[nodiscard]] Json DiffInput();
+[[nodiscard]] Json DiffOutput();
+[[nodiscard]] Json LogsInput();
+[[nodiscard]] Json LogsOutput();
+
 }  // namespace dsb::mcp_tools::schemas

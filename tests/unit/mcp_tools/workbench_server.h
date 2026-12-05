@@ -48,6 +48,7 @@ class WorkbenchServerTest : public ::testing::Test {
   [[nodiscard]] mcp::Server& Server() { return server_; }
   [[nodiscard]] const std::filesystem::path& ProjectRoot() const { return temp_.Path(); }
   [[nodiscard]] const services::WorkbenchService& Service() const { return *service_; }
+  [[nodiscard]] services::WorkbenchService& MutableService() { return *service_; }
 
  private:
   dsb::testing::TempDir temp_;

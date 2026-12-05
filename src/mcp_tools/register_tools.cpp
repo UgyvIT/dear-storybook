@@ -8,8 +8,7 @@
 namespace dsb::mcp_tools {
 namespace {
 
-// The tools in the order clients list them: discovery first, as a model explores, then
-// drawing.
+// The tools in the order clients list them, as a model works: explore, draw, test, diagnose.
 std::vector<mcp::Tool> ReadTools(const services::WorkbenchService& service) {
   std::vector<mcp::Tool> tools;
   tools.push_back(ListComponentsTool(service));
@@ -17,6 +16,9 @@ std::vector<mcp::Tool> ReadTools(const services::WorkbenchService& service) {
   tools.push_back(GetStoryTool(service));
   tools.push_back(RenderTool(service));
   tools.push_back(RenderMatrixTool(service));
+  tools.push_back(RunTestsTool(service));
+  tools.push_back(DiffTool(service));
+  tools.push_back(GetLogsTool(service));
   return tools;
 }
 

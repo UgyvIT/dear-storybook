@@ -16,12 +16,19 @@ dsb_add_library(dsb_mcp_tools
         schemas_common.cpp
         schemas_discovery.cpp
         schemas_render.cpp
+        schemas_test.cpp
+        test_arguments.h
+        test_images.cpp
+        test_images.h
         tool_arguments.cpp
         tool_arguments.h
+        tool_diff.cpp
+        tool_get_logs.cpp
         tool_get_story.cpp
         tool_list.cpp
         tool_render.cpp
         tool_render_matrix.cpp
+        tool_run_tests.cpp
         tool_result.h
         tools.h
     PUBLIC
