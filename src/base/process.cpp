@@ -19,6 +19,7 @@ namespace dsb {
 namespace {
 
 using process_native::Stream;
+using process_pump::kDrainGrace;
 using process_pump::kKillWait;
 using process_pump::PollUntil;
 using process_pump::Pump;
@@ -67,11 +68,43 @@ struct ChildProcess::State {
   }
 
   void AddError(std::string_view bytes) {
-    const std::scoped_lock lock(error_mutex);
-    error_tail += bytes;
-    if (error_tail.size() > kErrorTailBytes) {
-      error_tail.erase(0, error_tail.size() - kErrorTailBytes);
+    {
+      const std::scoped_lock lock(error_mutex);
+      error_tail += bytes;
+      if (error_tail.size() > kErrorTailBytes) {
+        error_tail.erase(0, error_tail.size() - kErrorTailBytes);
+      }
     }
+    if (!error_sink) {
+      return;
+    }
+    error_partial += bytes;  // only the stderr pump touches it
+    std::size_t start = 0;
+    for (std::size_t end = 0; (end = error_partial.find('\n', start)) != std::string::npos;
+         start = end + 1) {
+      std::string line = error_partial.substr(start, end - start);
+      StripCarriageReturn(line);
+      error_sink(line);
+    }
+    error_partial.erase(0, start);
+  }
+
+  void CloseError() {
+    if (error_sink && !error_partial.empty()) {
+      StripCarriageReturn(error_partial);
+      error_sink(std::exchange(error_partial, {}));
+    }
+    {
+      const std::scoped_lock lock(error_mutex);
+      error_closed = true;
+    }
+    error_ended.notify_all();
+  }
+
+  // Waits, at most `timeout`, until stderr has been read to its end.
+  void AwaitErrorEnd(std::chrono::milliseconds timeout) {
+    std::unique_lock lock(error_mutex);
+    error_ended.wait_for(lock, timeout, [this] { return error_closed; });
   }
 
   // The exit code once the child has exited; reaps it at most once.
@@ -107,6 +140,10 @@ struct ChildProcess::State {
 
   mutable std::mutex error_mutex;
   std::string error_tail;
+  std::condition_variable error_ended;
+  bool error_closed = false;
+  ErrorLineSink error_sink;
+  std::string error_partial;
 
   std::mutex input_mutex;
 
@@ -118,7 +155,7 @@ struct ChildProcess::State {
   std::jthread error_pump;
 };
 
-Expected<ChildProcess> ChildProcess::Spawn(const ProcessSpec& spec) {
+Expected<ChildProcess> ChildProcess::Spawn(const ProcessSpec& spec, ErrorLineSink on_error_line) {
   const Expected<ProcessSpec> prepared = process_native::Prepare(spec);
   if (!prepared) {
     return Unexpected(prepared.error());
@@ -128,13 +165,14 @@ Expected<ChildProcess> ChildProcess::Spawn(const ProcessSpec& spec) {
     return Unexpected(std::move(spawned).error());
   }
   auto state = std::make_unique<State>(std::move(spawned).value());
+  state->error_sink = std::move(on_error_line);
   State* const shared = state.get();
   state->output_pump = Pump(
       *shared->native, Stream::kOut, [shared](std::string_view bytes) { shared->AddOutput(bytes); },
       [shared] { shared->CloseOutput(); });
   state->error_pump = Pump(
       *shared->native, Stream::kErr, [shared](std::string_view bytes) { shared->AddError(bytes); },
-      [] {});
+      [shared] { shared->CloseError(); });
   return ChildProcess(std::move(state));
 }
 
@@ -185,11 +223,17 @@ bool ChildProcess::IsAlive() {
 }
 
 std::optional<int> ChildProcess::Wait(std::chrono::milliseconds timeout) {
-  return PollUntil([this] { return state_->Poll(); }, timeout);
+  const std::optional<int> code = PollUntil([this] { return state_->Poll(); }, timeout);
+  if (code) {
+    state_->AwaitErrorEnd(kDrainGrace);
+  }
+  return code;
 }
 
 int ChildProcess::Kill() noexcept {
-  return state_->Kill();
+  const int code = state_->Kill();
+  state_->AwaitErrorEnd(kDrainGrace);
+  return code;
 }
 
 }  // namespace dsb

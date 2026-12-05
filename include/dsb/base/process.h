@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -71,9 +72,14 @@ struct LineRead {
   std::string line{};
 };
 
+/// Receives a child's stderr line by line, on a background thread: each line without its "\n"
+/// or "\r\n", and an unterminated last line when stderr closes.
+using ErrorLineSink = std::function<void(std::string_view line)>;
+
 /// A running child with piped stdin, stdout and stderr, for line protocols such as MCP over
 /// stdio. Background threads drain both output pipes, so a child never blocks on a full pipe:
-/// stdout is split into lines for ReadLine, stderr is kept as a bounded tail.
+/// stdout is split into lines for ReadLine, stderr is kept as a bounded tail and, on request,
+/// passed on line by line.
 ///
 /// WriteLine and CloseInput may be called from one thread while ReadLine is called from
 /// another. Destroying a running child kills it and waits for it.
@@ -82,8 +88,10 @@ class ChildProcess {
   /// The most stderr kept, in bytes; older output is dropped.
   static constexpr std::size_t kErrorTailBytes = std::size_t{64} * 1024;
 
-  /// Starts `spec`. Fails as RunProcess does.
-  [[nodiscard]] static Expected<ChildProcess> Spawn(const ProcessSpec& spec);
+  /// Starts `spec`; `on_error_line`, when given, also receives each line of stderr, e.g. to
+  /// relay a worker's log. Fails as RunProcess does.
+  [[nodiscard]] static Expected<ChildProcess> Spawn(const ProcessSpec& spec,
+                                                    ErrorLineSink on_error_line = {});
 
   ChildProcess(ChildProcess&&) noexcept;
   ChildProcess& operator=(ChildProcess&&) noexcept;
@@ -111,11 +119,13 @@ class ChildProcess {
   [[nodiscard]] bool IsAlive();
 
   /// Waits for the child to exit, at most `timeout`; its exit code (see ProcessResult), or
-  /// nullopt if it is still running.
+  /// nullopt if it is still running. Once it returns a code, stderr has been read to its end:
+  /// ErrorTail and the error sink have all of it (unless a grandchild holds stderr open, which
+  /// is waited for at most a second).
   [[nodiscard]] std::optional<int> Wait(std::chrono::milliseconds timeout);
 
-  /// Kills the child (SIGKILL, TerminateProcess) and waits for it; its exit code. Returns the
-  /// code at once if it had already exited.
+  /// Kills the child (SIGKILL, TerminateProcess) and waits for it and its stderr as Wait does;
+  /// its exit code. Returns the code at once if it had already exited.
   int Kill() noexcept;
 
  private:

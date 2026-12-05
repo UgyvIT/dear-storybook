@@ -7,6 +7,7 @@
 #include <chrono>
 #include <filesystem>
 #include <format>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -180,11 +181,22 @@ TEST(ChildProcess, KeepsTheTailOfStderr) {
   while (child.ReadLine(10s).status != Status::kClosed) {
   }
   ASSERT_EQ(child.Wait(10s), 0);
-  // The stderr pump may trail the exit by a moment.
-  for (int i = 0; i < 200 && child.ErrorTail().size() < ChildProcess::kErrorTailBytes; ++i) {
-    std::this_thread::sleep_for(10ms);
-  }
   EXPECT_EQ(child.ErrorTail(), std::string(ChildProcess::kErrorTailBytes, 'x'));
+}
+
+TEST(ChildProcess, PassesStderrOnLineByLine) {
+  std::mutex mutex;
+  std::vector<std::string> lines;
+  Expected<ChildProcess> child = ChildProcess::Spawn(
+      Child({"stderr", "first\r\nsecond\nunfinished"}), [&](std::string_view line) {
+        const std::scoped_lock lock(mutex);
+        lines.emplace_back(line);
+      });
+  ASSERT_TRUE(child) << child.error().ToString();
+  ASSERT_EQ(child->Wait(10s), 0);  // returns once stderr is read to its end
+  const std::scoped_lock lock(mutex);
+  EXPECT_EQ(lines, (std::vector<std::string>{"first", "second", "unfinished"}));
+  EXPECT_EQ(child->ErrorTail(), "first\r\nsecond\nunfinished");
 }
 
 TEST(ChildProcess, KillsAndReportsTheCode) {
