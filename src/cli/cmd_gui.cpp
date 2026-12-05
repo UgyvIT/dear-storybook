@@ -5,6 +5,8 @@
 
 #include <CLI/CLI.hpp>
 
+#include "dsb/cli/cli.h"
+
 #include "cli_output.h"
 #include "command_set.h"
 #include "gui_launcher.h"
@@ -30,6 +32,15 @@ int RunGuiCommand(const GuiCommand& command, const CommandContext& context) {
       {.story = command.story, .mode = command.mode, .args = command.args}, context);
   if (!options) {
     return Fail(options.error(), context);
+  }
+  if (!HasWindow()) {
+    // After the arguments, so that a mistake in them is reported the same in every build.
+    static_cast<void>(
+        Fail(Error{.code = ErrorCode::kUnsupported,
+                   .message = "This storybook was built without the GUI; configure it with "
+                              "-DDSB_BUILD_GUI=ON (the 'dev' preset does)"},
+             context));
+    return ToInt(ExitCode::kUnavailable);
   }
   const Expected<int> code =
       LaunchWorkbench(*context.service, std::move(options).value(), command.quit_after_frames);

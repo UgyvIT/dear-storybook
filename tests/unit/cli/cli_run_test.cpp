@@ -9,6 +9,7 @@
 #include "dsb/core/component.h"
 
 #include "cli_harness.h"
+#include "gui_launcher.h"
 #include "support/golden.h"
 #include "support/sample_components.h"
 
@@ -95,6 +96,15 @@ TEST_F(CliRunTest, NamesTheStorybookInTheVersion) {
   const testing::CliRun run = cli_.Run({"--version"}, {.name = "demo_storybook"});
   EXPECT_EQ(run.exit_code, 0);
   EXPECT_TRUE(run.out.starts_with("demo_storybook ")) << run.out;
+}
+
+TEST_F(CliRunTest, SaysTheWindowIsNotPartOfAHeadlessBuild) {
+  if (HasWindow()) {
+    GTEST_SKIP() << "this build has the window; Cli.GuiOpensAndCloses covers it";
+  }
+  const testing::CliRun run = cli_.Run({"gui"});
+  EXPECT_EQ(run.exit_code, ToInt(ExitCode::kUnavailable));
+  EXPECT_NE(run.err.find("built without the GUI"), std::string::npos) << run.err;
 }
 
 TEST(CliRegistration, RefusesToRunOnConflictingRegistrations) {
