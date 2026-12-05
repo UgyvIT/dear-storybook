@@ -5,6 +5,7 @@
 #include <imgui_internal.h>
 
 #include "panels/canvas_panel.h"
+#include "panels/code_panel.h"
 #include "panels/controls_panel.h"
 #include "panels/logs_panel.h"
 #include "settings.h"
@@ -131,6 +132,29 @@ TEST_F(WorkbenchUiSettingsTest, RemembersTheStoryThemeAndFavourites) {
   EXPECT_EQ(restored.selected_story_id, "layout-card--default");
   EXPECT_EQ(restored.chrome_theme, ChromeTheme::kLight);
   EXPECT_TRUE(IsFavourite(restored, "display-status-badge--warning"));
+}
+
+// Whether the panel's window is the showing tab of its dock node.
+bool Shows(const Panel& panel);
+
+TEST_F(WorkbenchUiTest, NumberKeysBringTheTabsForward) {
+  input_.Frames(3);
+  input_.Press(ImGuiKey_2);
+  input_.Frames(2);
+  EXPECT_TRUE(Shows(CodePanel("")));
+  input_.Press(dsb::testing::WithAlt(ImGuiKey_3));
+  input_.Frames(2);
+  EXPECT_TRUE(Shows(LogsPanel()));
+  input_.Press(ImGuiKey_1);
+  input_.Frames(2);
+  EXPECT_TRUE(Shows(CanvasPanel()));
+}
+
+TEST_F(WorkbenchUiTest, ShowWarningsFiltersTheLogs) {
+  input_.Frames(3);
+  ASSERT_TRUE(workbench_.App().commands->Run("logs.show-warnings"));
+  input_.Frames(2);
+  EXPECT_TRUE(Shows(LogsPanel()));
 }
 
 // Whether the panel's window is the showing tab of its dock node.

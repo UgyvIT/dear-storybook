@@ -130,6 +130,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         workbench_toolbar.h
         workbench_ui.cpp
         workbench_ui.h
+        workbench_view_commands.cpp
+        workbench_view_commands.h
     # Public because the module's headers speak in modes, JSON, live sessions and images.
     PUBLIC
         dsb_base

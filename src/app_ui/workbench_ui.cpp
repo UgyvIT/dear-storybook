@@ -21,6 +21,7 @@
 #include "workbench_commands.h"
 #include "workbench_layout.h"
 #include "workbench_toolbar.h"
+#include "workbench_view_commands.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -51,6 +52,12 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
                                         .sidebar = &sidebar_,
                                         .palette = &palette_,
                                         .shortcuts = &shortcuts_});
+  const DefaultLayout layout = Layout();
+  RegisterViewCommands(commands_, {.centre = layout.centre,
+                                   .right = layout.right,
+                                   .actions = &actions_,
+                                   .logs = &logs_,
+                                   .story = &story_});
 }
 
 // The saved settings first, then what the command line asks for over them.
