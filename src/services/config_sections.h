@@ -1,8 +1,6 @@
 #pragma once
 
 #include <filesystem>
-#include <span>
-#include <string>
 #include <string_view>
 
 #include "dsb/base/expected.h"
@@ -13,11 +11,6 @@ namespace dsb::services {
 
 // Readers for dearstorybook.json. Each reads one member of the root object into its out
 // parameter, keeps the default when the member is missing, and fails like ParseProjectConfig.
-
-/// The reader of `object` at `pointer`, after checking that it is an object with no members
-/// outside `known`.
-[[nodiscard]] Expected<JsonObjectReader> ObjectAt(const Json& object, std::string pointer,
-                                                  std::span<const std::string_view> known);
 
 /// A path member resolved against `base` and normalized; empty stays empty.
 [[nodiscard]] Expected<void> ReadPath(const JsonObjectReader& reader, std::string_view key,

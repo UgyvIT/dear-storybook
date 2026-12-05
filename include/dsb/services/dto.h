@@ -1,0 +1,5 @@
+#pragma once
+
+// The request and result types of WorkbenchService. Their JSON form is in dto_json.h.
+
+#include "dsb/services/dto_discovery.h"  // IWYU pragma: export

@@ -2,16 +2,34 @@
 # ends only parse, print and transport.
 dsb_add_library(dsb_services
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_discovery.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/project_config.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/workbench_service.h"
     SOURCES
         config_locator.cpp
         config_locator.h
         config_sections.cpp
         config_sections.h
+        dto_json.cpp
+        list_service.cpp
+        list_service.h
+        lookup.cpp
+        lookup.h
         project_config.cpp
+        story_info_service.cpp
+        story_info_service.h
+        strict_object.cpp
+        strict_object.h
+        workbench_service.cpp
     PUBLIC
         dsb_base
-        dsb_image)
+        dsb_core
+        dsb_describe
+        dsb_image
+    PRIVATE
+        dsb_harness)
 
 # The private headers, for white-box tests.
 add_library(dsb_services_internals INTERFACE)

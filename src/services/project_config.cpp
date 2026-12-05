@@ -10,6 +10,7 @@
 
 #include "config_locator.h"
 #include "config_sections.h"
+#include "strict_object.h"
 
 namespace dsb::services {
 namespace {

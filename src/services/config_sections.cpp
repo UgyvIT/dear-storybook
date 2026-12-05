@@ -8,6 +8,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "strict_object.h"
+
 namespace dsb::services {
 namespace {
 
@@ -89,18 +91,6 @@ Expected<void> FirstFailure(std::initializer_list<Expected<void>> steps) {
 }
 
 }  // namespace
-
-Expected<JsonObjectReader> ObjectAt(const Json& object, std::string pointer,
-                                    std::span<const std::string_view> known) {
-  JsonObjectReader reader(object, std::move(pointer));
-  if (Expected<void> valid = reader.RequireObject(); !valid) {
-    return Unexpected(std::move(valid).error());
-  }
-  if (Expected<void> valid = reader.RejectUnknownKeys(known); !valid) {
-    return Unexpected(std::move(valid).error());
-  }
-  return reader;
-}
 
 Expected<void> ReadPath(const JsonObjectReader& reader, std::string_view key,
                         const std::filesystem::path& base, std::filesystem::path& path) {
