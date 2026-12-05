@@ -1,0 +1,88 @@
+{
+  "stories": [
+    {
+      "id": "actions-button--default",
+      "component": "actions-button",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--secondary",
+      "component": "actions-button",
+      "name": "Secondary",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--ghost",
+      "component": "actions-button",
+      "name": "Ghost",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--danger",
+      "component": "actions-button",
+      "name": "Danger",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--with-icon",
+      "component": "actions-button",
+      "name": "With icon",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--loading",
+      "component": "actions-button",
+      "name": "Loading",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--disabled",
+      "component": "actions-button",
+      "name": "Disabled",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--all-variants",
+      "component": "actions-button",
+      "name": "All variants",
+      "hasPlay": false
+    },
+    {
+      "id": "actions-button--long-label",
+      "component": "actions-button",
+      "name": "Long label",
+      "hasPlay": false
+    },
+    {
+      "id": "display-status-badge--default",
+      "component": "display-status-badge",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "display-status-badge--warning",
+      "component": "display-status-badge",
+      "name": "Warning",
+      "hasPlay": false
+    },
+    {
+      "id": "display-status-badge--truncated-long-text",
+      "component": "display-status-badge",
+      "name": "Truncated long text",
+      "hasPlay": false
+    },
+    {
+      "id": "display-status-badge--all-tones",
+      "component": "display-status-badge",
+      "name": "All tones",
+      "hasPlay": false
+    },
+    {
+      "id": "display-status-badge--outline",
+      "component": "display-status-badge",
+      "name": "Outline",
+      "hasPlay": false
+    }
+  ]
+}

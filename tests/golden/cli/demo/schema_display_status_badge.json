@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Display/Status badge",
+  "description": "A status badge names the state of something, such as an order or a build, in a few words. The\ntone colours the dot and the text, but the words carry the meaning, so the badge reads the same\nwithout colour.\n\nBadges are filled with a quiet tint by default; outlined badges suit dense tables where many\ntints would be loud. Set `maxWidth` where space is tight: longer text ends in an ellipsis and\nshows in full in a tooltip.\n\n```cpp\ndemo::ui::StatusBadge(\"##status\", {.text = \"Waiting for truck\", .tone = demo::ui::Tone::Warning});\n```\n",
+  "type": "object",
+  "properties": {
+    "text": {
+      "description": "The status in words; colour alone never carries the meaning.",
+      "type": "string",
+      "default": "Received",
+      "x-dsb-cppType": "std::string_view",
+      "x-dsb-control": "text"
+    },
+    "tone": {
+      "description": "The semantic colour.",
+      "type": "string",
+      "enum": [
+        "Neutral",
+        "Info",
+        "Success",
+        "Warning",
+        "Danger"
+      ],
+      "default": "Info",
+      "x-dsb-cppType": "Tone",
+      "x-dsb-control": "combo"
+    },
+    "filled": {
+      "description": "A tinted background; off draws an outline.",
+      "type": "boolean",
+      "default": true,
+      "x-dsb-cppType": "bool",
+      "x-dsb-control": "checkbox"
+    },
+    "bold": {
+      "description": "Semibold text, for statuses that need attention.",
+      "type": "boolean",
+      "default": false,
+      "x-dsb-cppType": "bool",
+      "x-dsb-control": "checkbox"
+    },
+    "maxWidth": {
+      "description": "Longer text ends in an ellipsis; 0 is no limit.",
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 400.0,
+      "default": 0.0,
+      "x-dsb-cppType": "float",
+      "x-dsb-control": "slider",
+      "x-dsb-unit": "px"
+    }
+  },
+  "additionalProperties": false,
+  "x-dsb-cppType": "demo::ui::StatusBadgeProps"
+}
