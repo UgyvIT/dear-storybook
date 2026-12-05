@@ -22,3 +22,4 @@ include(DsbMagicEnum)
 
 add_subdirectory(base)
 add_subdirectory(describe)
+add_subdirectory(core)
