@@ -1,0 +1,43 @@
+#pragma once
+
+#include <optional>
+#include <string>
+
+#include "dsb/base/error.h"
+#include "dsb/base/json.h"
+#include "dsb/services/workbench_service.h"
+
+#include "theme/tokens.h"
+
+namespace dsb::app_ui {
+
+/// The "Save as story" dialog: a name, the generated C++ block as a live preview, "Copy code"
+/// and, when the story file accepts it, "Append to file". Saving needs a rebuild before the new
+/// story shows up, so the dialog only reports what it wrote.
+class SaveStoryDialog {
+ public:
+  /// Opens the dialog for `story_id` with `args`, the overrides to save.
+  void Open(std::string story_id, Json args);
+
+  /// Draws the dialog while it is open; call every frame from the panel that opened it.
+  void Draw(const Tokens& tokens, const services::WorkbenchService& service);
+
+  /// What the last "Append to file" did, for the panel to show; empty before any.
+  [[nodiscard]] const std::string& LastSaved() const noexcept { return last_saved_; }
+
+ private:
+  void Refresh(const services::WorkbenchService& service);
+  void DrawPreview(const Tokens& tokens) const;
+  void DrawButtons(const Tokens& tokens, const services::WorkbenchService& service);
+  void Append(const services::WorkbenchService& service);
+
+  bool open_requested_ = false;
+  std::string story_;
+  Json args_;
+  std::string name_;
+  std::optional<services::SaveStoryResult> preview_;
+  std::optional<Error> error_;
+  std::string last_saved_;
+};
+
+}  // namespace dsb::app_ui

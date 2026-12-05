@@ -9,6 +9,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         canvas_texture.h
         fuzzy_match.cpp
         fuzzy_match.h
+        panels/controls_panel.cpp
+        panels/controls_panel.h
+        panels/save_story_dialog.cpp
+        panels/save_story_dialog.h
         panels/sidebar_tree_model.cpp
         panels/sidebar_tree_model.h
         story_host.cpp
@@ -54,7 +58,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         dsb_services
     PRIVATE
         dsb_assets
-        dsb_base)
+        dsb_base
+        dsb_controls)
 
 # The private headers, for white-box tests.
 add_library(dsb_app_ui_internals INTERFACE)
