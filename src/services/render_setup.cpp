@@ -10,7 +10,6 @@
 #include "dsb/core/mode_parser.h"
 
 namespace dsb::services {
-namespace {
 
 Expected<void> CheckBackground(std::string_view zone, const ModeSpace& space) {
   if (zone.empty()) {
@@ -31,8 +30,6 @@ Expected<void> CheckBackground(std::string_view zone, const ModeSpace& space) {
                           .message = std::move(message),
                           .context = std::string(zone)});
 }
-
-}  // namespace
 
 Expected<Mode> ResolveMode(std::string_view mode, std::string_view viewport,
                            const ModeSpace& space) {

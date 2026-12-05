@@ -13,6 +13,7 @@
 #include "matrix_service.h"
 #include "render_service.h"
 #include "save_story_service.h"
+#include "session_service.h"
 #include "story_info_service.h"
 #include "test_service.h"
 
@@ -86,6 +87,11 @@ LogsResult WorkbenchService::GetLogs(const LogsQuery& query) const {
 Expected<SaveStoryResult> WorkbenchService::SaveStory(const SaveStoryParams& params) const {
   return SaveNewStory({.registry = registry_, .adapter = adapter_.get(), .config = &config_},
                       params);
+}
+
+Expected<std::unique_ptr<harness::StorySession>> WorkbenchService::OpenSession(
+    const SessionParams& params) const {
+  return OpenStorySession(*registry_, *adapter_, params);
 }
 
 ModeSpace WorkbenchService::Modes() const {

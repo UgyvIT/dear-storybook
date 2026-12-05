@@ -10,6 +10,7 @@ dsb_add_library(dsb_services
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_json.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_render.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_save_story.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_session.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/dto_test.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/log_store.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/services/project_config.h"
@@ -50,6 +51,8 @@ dsb_add_library(dsb_services
         render_setup.h
         save_story_service.cpp
         save_story_service.h
+        session_service.cpp
+        session_service.h
         snapshot_render.cpp
         snapshot_render.h
         story_args.cpp

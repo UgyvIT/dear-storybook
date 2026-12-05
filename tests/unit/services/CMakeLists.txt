@@ -19,6 +19,7 @@ dsb_add_test(dsb_services_tests
         workbench_render_test.cpp
         workbench_save_story_apply_test.cpp
         workbench_save_story_test.cpp
+        workbench_session_test.cpp
         workbench_tests_test.cpp
     LIBRARIES
         dsb_services_internals

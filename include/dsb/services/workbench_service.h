@@ -10,6 +10,7 @@
 #include "dsb/core/host_adapter.h"
 #include "dsb/core/mode.h"
 #include "dsb/core/registry.h"
+#include "dsb/harness/story_session.h"
 #include "dsb/services/dto.h"
 #include "dsb/services/log_store.h"
 #include "dsb/services/project_config.h"
@@ -81,6 +82,13 @@ class WorkbenchService {
   /// or already holds the story (kFailedPrecondition), that does not exist (kNotFound), and
   /// that cannot be read or written (kIo).
   [[nodiscard]] Expected<SaveStoryResult> SaveStory(const SaveStoryParams& params) const;
+
+  /// A live session of one story, drawn by this service's host adapter, for front ends that
+  /// step it every frame with user input (the GUI). Fails like Render for an unknown story, a
+  /// mode or background the host does not offer, or args that do not fit. The session borrows
+  /// the adapter, so it must not outlive the service.
+  [[nodiscard]] Expected<std::unique_ptr<harness::StorySession>> OpenSession(
+      const SessionParams& params) const;
 
   /// Makes GetLogs read `store`, which the front end has installed as the global log sink.
   void UseLogStore(std::shared_ptr<const LogStore> store) noexcept { logs_ = std::move(store); }
