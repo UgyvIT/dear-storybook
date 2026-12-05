@@ -9,6 +9,7 @@ Checks: >
   cert-flp30-c,
   cert-oop58-cpp,
   clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
   concurrency-*,
   cppcoreguidelines-*,
   -cppcoreguidelines-avoid-magic-numbers,

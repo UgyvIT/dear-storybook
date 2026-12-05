@@ -75,6 +75,13 @@ TEST(FieldGet, ReadsLiveValuesInTheirCanonicalForm) {
   EXPECT_EQ(std::get<std::string>(tree.Find("/tooltip")->Get()), "Status of the order");
 }
 
+TEST(FieldGet, ReadsFloatsAsTheShortestDecimal) {
+  BadgeProps props;
+  props.maxWidth = 0.42F;
+  const FieldTree tree = Reflect(props);
+  EXPECT_EQ(std::get<double>(tree.Find("/maxWidth")->Get()), 0.42);
+}
+
 TEST(FieldGet, TreatsNullCStringsAsEmpty) {
   BadgeProps props;
   props.tooltip = nullptr;

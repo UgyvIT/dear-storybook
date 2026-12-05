@@ -1,0 +1,100 @@
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <variant>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/describe/detail/float_format.h"
+#include "dsb/describe/enum_traits.h"
+#include "dsb/describe/json_codec.h"
+
+namespace dsb::describe {
+namespace {
+
+struct ValueToJson {
+  Json operator()(std::monostate /*unused*/) const { return nullptr; }
+  Json operator()(bool value) const { return value; }
+  Json operator()(std::int64_t value) const { return value; }
+  Json operator()(std::uint64_t value) const { return value; }
+  Json operator()(double value) const { return value; }
+  Json operator()(const std::string& value) const { return value; }
+  Json operator()(const Color4& c) const {
+    return Json::array({detail::ShortestFloat(c.r), detail::ShortestFloat(c.g),
+                        detail::ShortestFloat(c.b), detail::ShortestFloat(c.a)});
+  }
+  Json operator()(const Vec2& v) const {
+    return Json::array({detail::ShortestFloat(v.x), detail::ShortestFloat(v.y)});
+  }
+};
+
+Json EnumToJson(const Field& field) {
+  const auto value = std::get<std::int64_t>(field.Get());
+  if (field.enum_info != nullptr) {
+    if (const EnumEntry* entry = field.enum_info->FindByValue(value)) {
+      return std::string(entry->name);
+    }
+  }
+  return value;  // a combination of flags, or a value without an enumerator
+}
+
+Json MembersToJson(std::span<const Field> fields) {
+  Json object = Json::object();
+  for (const Field& field : fields) {
+    object[field.name] = FieldToJson(field);
+  }
+  return object;
+}
+
+Json DiffMembers(std::span<const Field> current, std::span<const Field> defaults) {
+  Json diff = Json::object();
+  const std::size_t count = std::min(current.size(), defaults.size());
+  for (std::size_t i = 0; i < count; ++i) {
+    const Field& field = current[i];
+    if (field.kind == FieldKind::kGroup) {
+      Json nested = DiffMembers(field.children, defaults[i].children);
+      if (!nested.empty()) {
+        diff[field.name] = std::move(nested);
+      }
+      continue;
+    }
+    Json value = FieldToJson(field);
+    if (value != FieldToJson(defaults[i])) {
+      diff[field.name] = std::move(value);
+    }
+  }
+  return diff;
+}
+
+}  // namespace
+
+Json FieldToJson(const Field& field) {
+  switch (field.kind) {
+    case FieldKind::kGroup:
+      return MembersToJson(field.children);
+    case FieldKind::kOptional:
+      return field.children.empty() ? Json(nullptr) : FieldToJson(field.children.front());
+    case FieldKind::kList: {
+      Json array = Json::array();
+      for (const Field& element : field.children) {
+        array.push_back(FieldToJson(element));
+      }
+      return array;
+    }
+    case FieldKind::kEnum:
+      return EnumToJson(field);
+    default:
+      return std::visit(ValueToJson{}, field.Get());
+  }
+}
+
+Json ToJson(const FieldTree& tree) {
+  return MembersToJson(tree.fields);
+}
+
+Json ToJsonDiff(const FieldTree& current, const FieldTree& defaults) {
+  return DiffMembers(current.fields, defaults.fields);
+}
+
+}  // namespace dsb::describe

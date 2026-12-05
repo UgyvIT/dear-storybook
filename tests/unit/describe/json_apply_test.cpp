@@ -1,0 +1,165 @@
+#include <string>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/describe/arg_buffers.h"
+#include "dsb/describe/json_codec.h"
+#include "dsb/describe/reflector.h"
+
+#include "support/sample_components.h"
+
+namespace dsb::describe {
+namespace {
+
+using sample::BadgeProps;
+using sample::CardProps;
+using sample::TableProps;
+using sample::Tone;
+
+Json Parse(std::string_view text) {
+  return ParseJson(text).value();
+}
+
+TEST(ApplyJson, OverridesOnlyTheNamedMembers) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(
+      ApplyJson(tree, Parse(R"({"text":"Waiting","tone":"Warning","maxWidth":140})"), buffers));
+  EXPECT_EQ(props.text, "Waiting");
+  EXPECT_EQ(props.tone, Tone::Warning);
+  EXPECT_FLOAT_EQ(props.maxWidth, 140.0F);
+  EXPECT_TRUE(props.filled);  // untouched
+  EXPECT_EQ(props.count, 3);
+}
+
+TEST(ApplyJson, RoundTripsEveryKind) {
+  TableProps changed;
+  changed.weights = {0.1F, 0.2F, 0.3F};
+  changed.highlight = 42.5F;
+  changed.footer.reset();
+  changed.rows = {"x"};
+  const Json expected = ToJson(Reflect(changed));
+
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, expected, buffers));
+  EXPECT_EQ(ToJson(tree), expected);
+  EXPECT_EQ(ToJson(Reflect(props)), expected);  // the tree was kept in step with the props
+}
+
+TEST(ApplyJson, ReplacesListsWithValueInitializedElements) {
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"columns":[{"title":"Id"},{"width":40}]})"), buffers));
+  ASSERT_EQ(props.columns.size(), 2U);
+  EXPECT_EQ(props.columns[0].title, "Id");
+  EXPECT_FLOAT_EQ(props.columns[0].width, 0.0F);
+  EXPECT_EQ(props.columns[1].title, "Column");  // the member's default initializer
+  EXPECT_FLOAT_EQ(props.columns[1].width, 40.0F);
+  EXPECT_EQ(sample::kDefaultColumns[0].title, "Order");  // static defaults untouched
+}
+
+TEST(ApplyJson, EngagesUpdatesAndResetsOptionals) {
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(
+      ApplyJson(tree, Parse(R"({"highlight":12,"footer":{"primaryLabel":"Go"}})"), buffers));
+  EXPECT_EQ(props.highlight, std::optional<float>(12.0F));
+  ASSERT_TRUE(props.footer.has_value());
+  EXPECT_EQ(props.footer.value_or(sample::CardFooter{}).primaryLabel, "Go");
+  EXPECT_EQ(props.footer.value_or(sample::CardFooter{}).secondaryLabel, "Cancel");
+
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"footer":null})"), buffers));
+  EXPECT_FALSE(props.footer.has_value());
+  EXPECT_TRUE(tree.Find("/footer")->children.empty());
+}
+
+TEST(ApplyJson, AcceptsLenientInputForms) {
+  CardProps card;
+  BadgeProps badge;
+  ArgBuffers buffers;
+  FieldTree card_tree = Reflect(card, buffers);
+  FieldTree badge_tree = Reflect(badge, buffers);
+  ASSERT_TRUE(ApplyJson(card_tree, Parse(R"({"accent":"#FF000080","padding":[1,2]})"), buffers));
+  EXPECT_FLOAT_EQ(card.accent.x, 1.0F);
+  EXPECT_NEAR(card.accent.w, 0.5F, 0.003F);
+  ASSERT_TRUE(ApplyJson(card_tree, Parse(R"({"accent":[0.1,0.2,0.3]})"), buffers));
+  EXPECT_FLOAT_EQ(card.accent.w, 1.0F);
+  ASSERT_TRUE(ApplyJson(badge_tree, Parse(R"({"count":7.0,"tone":3,"limit":5.0})"), buffers));
+  EXPECT_EQ(badge.count, 7);
+  EXPECT_EQ(badge.tone, Tone::Warning);
+  EXPECT_EQ(badge.limit, 5U);
+}
+
+TEST(ApplyJson, SuggestsTheClosestNameForUnknownFields) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(R"({"maxWidht":1})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message, "Unknown field 'maxWidht'; did you mean 'maxWidth'?");
+  EXPECT_EQ(result.error().context, "/maxWidht");
+}
+
+TEST(ApplyJson, ListsTheFieldsWhenNothingIsClose) {
+  CardProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(R"({"footer":{"zzz":1}})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message, "Unknown field 'zzz' (fields: primaryLabel, secondaryLabel)");
+  EXPECT_EQ(result.error().context, "/footer/zzz");
+}
+
+TEST(ApplyJson, ReportsUnknownEnumeratorsWithTheChoices) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(R"({"tone":"Warnign"})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message,
+            "'tone' has no enumerator 'Warnign'; did you mean 'Warning'? "
+            "(one of: Neutral, Info, Success, Warning, Danger)");
+}
+
+TEST(ApplyJson, ReportsWrongTypesWithTheNestedPointer) {
+  TableProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result =
+      ApplyJson(tree, Parse(R"({"columns":[{"title":"A"},{"width":"wide"}]})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message, R"('width' expects a number, got string "wide")");
+  EXPECT_EQ(result.error().context, "/columns/1/width");
+}
+
+TEST(ApplyJson, RejectsValuesThatDoNotFit) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"limit":-1})"), buffers));
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"count":1.5})"), buffers));
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"count":99999999999})"), buffers));
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"maxWidth":1e300})"), buffers));
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"filled":1})"), buffers));
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"([1])"), buffers));
+}
+
+TEST(ApplyJson, RejectsReadOnlyFields) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  tree.Find("/note")->meta.read_only = true;
+  const Expected<void> result = ApplyJson(tree, Parse(R"({"note":"x"})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message, "'note' is read-only");
+}
+
+}  // namespace
+}  // namespace dsb::describe

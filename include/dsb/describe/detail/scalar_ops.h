@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -9,6 +11,7 @@
 
 #include "dsb/base/expected.h"
 #include "dsb/describe/arg_buffers.h"
+#include "dsb/describe/detail/float_format.h"
 #include "dsb/describe/field.h"
 #include "dsb/describe/type_traits.h"
 
@@ -39,6 +42,22 @@ template <class Target, class Source>
   return {};
 }
 
+template <class Target>
+[[nodiscard]] Expected<void> AssignFloating(const Field& field, Target& target, double value) {
+  if constexpr (sizeof(Target) < sizeof(double)) {
+    // Converting a finite double outside the target's range is undefined behaviour.
+    if (std::isfinite(value)
+        && std::abs(value) > static_cast<double>(std::numeric_limits<Target>::max())) {
+      return MakeError(
+          ErrorCode::kInvalidArgument,
+          std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
+          field.path);
+    }
+  }
+  target = static_cast<Target>(value);
+  return {};
+}
+
 /// FieldOps::get for bool, integers, floating point, enums and strings.
 template <class T>
 [[nodiscard]] FieldValue GetScalar(const Field& field) {
@@ -49,6 +68,8 @@ template <class T>
     return static_cast<std::int64_t>(value);
   } else if constexpr (UnsignedInteger<T>) {
     return static_cast<std::uint64_t>(value);
+  } else if constexpr (std::same_as<T, float>) {
+    return ShortestFloat(value);
   } else if constexpr (Floating<T>) {
     return static_cast<double>(value);
   } else if constexpr (Enumeration<T>) {
@@ -90,7 +111,7 @@ template <class T>
         field, value, [&](std::uint64_t v) { return AssignInteger(field, target, v); });
   } else if constexpr (Floating<T>) {
     return WithAlternative<double>(field, value,
-                                   [&](double v) { return store(static_cast<T>(v)); });
+                                   [&](double v) { return AssignFloating(field, target, v); });
   } else if constexpr (Enumeration<T>) {
     return WithAlternative<std::int64_t>(field, value, [&](std::int64_t v) -> Expected<void> {
       std::underlying_type_t<T> raw{};

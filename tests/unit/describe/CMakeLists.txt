@@ -1,9 +1,13 @@
 dsb_add_test(dsb_describe_tests
     SOURCES
         arg_buffers_test.cpp
+        color_text_test.cpp
         enum_traits_test.cpp
         field_builder_test.cpp
         field_test.cpp
+        float_format_test.cpp
+        json_apply_test.cpp
+        json_encode_test.cpp
         reflector_composite_test.cpp
         reflector_container_test.cpp
         reflector_test.cpp
