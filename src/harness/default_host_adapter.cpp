@@ -8,7 +8,8 @@
 
 #include <imgui.h>
 
-#include "default_fonts.h"
+#include "dsb/harness/default_fonts.h"
+
 #include "default_palette.h"
 #include "default_theme.h"
 

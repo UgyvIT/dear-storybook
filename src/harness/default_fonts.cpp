@@ -1,4 +1,4 @@
-#include "default_fonts.h"
+#include "dsb/harness/default_fonts.h"
 
 #include <algorithm>
 #include <array>

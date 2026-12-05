@@ -14,6 +14,9 @@ inline constexpr float kMonospaceFontSize = 13.0F;
 /// Adds the DefaultFont fonts to `atlas`, kBody first so it becomes the default font. Each
 /// merges the Lucide icons, which take precedence over the text font's own private-use glyphs
 /// (Inter has some in the same range). The embedded font bytes stay owned by dsb_assets.
+///
+/// The default host adapter loads them into every story context, and the workbench into its
+/// own, so the chrome and the stories it hosts share one typeface and one set of icons.
 void AddDefaultFonts(ImFontAtlas& atlas);
 
 /// `font` in `atlas` as added by AddDefaultFonts, or null.

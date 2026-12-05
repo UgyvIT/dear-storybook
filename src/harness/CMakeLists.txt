@@ -4,6 +4,7 @@ dsb_add_library(dsb_harness DETERMINISTIC
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/action_log.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/contact_sheet.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/harness/default_fonts.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/default_host_adapter.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/frame_input.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/log_capture.h"
@@ -25,7 +26,6 @@ dsb_add_library(dsb_harness DETERMINISTIC
         ctx_sink.cpp
         ctx_sink.h
         default_fonts.cpp
-        default_fonts.h
         default_host_adapter.cpp
         default_palette.cpp
         default_palette.h
