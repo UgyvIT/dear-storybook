@@ -5,7 +5,8 @@
 *.cmd  text eol=crlf
 *.ps1  text eol=crlf
 
-# Binary assets
+# Binary assets and test data
+*.bin  binary
 *.png  binary
 *.ttf  binary
 *.otf  binary

@@ -18,6 +18,7 @@ include(DsbOptions)
 include(DsbSanitizers)
 include(DsbDeterminism)
 include(DsbTargetDefaults)
+include(DsbEmbed)
 include(FeatureSummary)
 include(GNUInstallDirs)
 
