@@ -23,8 +23,8 @@
 
 namespace dsb::mcp_tools::testing {
 
-/// The project of the tests: baselines and output in a temporary directory, the fixture
-/// stories tested in dark and light.
+/// The project of the tests: baselines, output and stories in a temporary directory, the
+/// fixture stories tested in dark and light.
 [[nodiscard]] services::ProjectConfig TestProject(const std::filesystem::path& root);
 
 class WorkbenchServerTest : public ::testing::Test {
@@ -47,6 +47,10 @@ class WorkbenchServerTest : public ::testing::Test {
 
   [[nodiscard]] mcp::Server& Server() { return server_; }
   [[nodiscard]] const std::filesystem::path& ProjectRoot() const { return temp_.Path(); }
+  /// Where the fixture components say they are declared: under storiesDir, so that saved
+  /// stories can be appended to it. It starts as kStoryFileText.
+  [[nodiscard]] std::filesystem::path StoryFile() const;
+  static constexpr std::string_view kStoryFileText = "// The fixture stories\n";
   [[nodiscard]] const services::WorkbenchService& Service() const { return *service_; }
   [[nodiscard]] services::WorkbenchService& MutableService() { return *service_; }
 

@@ -7,7 +7,6 @@
 #include "dsb/base/strings.h"
 
 namespace dsb::mcp_tools {
-namespace {
 
 Expected<Json> ReadArgs(const Json& arguments, const JsonObjectReader& reader) {
   if (!reader.Has("args")) {
@@ -23,8 +22,6 @@ Expected<Json> ReadArgs(const Json& arguments, const JsonObjectReader& reader) {
   }
   return args;
 }
-
-}  // namespace
 
 Expected<std::string> ReadJoinedList(const JsonObjectReader& reader, std::string_view key) {
   Expected<std::vector<std::string>> items = reader.StringArray(key);

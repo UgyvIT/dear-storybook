@@ -21,6 +21,9 @@ inline constexpr std::array<std::string_view, 6> kForcedStates{"hover",    "pres
 inline constexpr long long kMinImageSide = 64;
 inline constexpr long long kMaxImageSide = 4096;
 
+/// "args": an object of partial overrides of a story's args; null when absent.
+[[nodiscard]] Expected<Json> ReadArgs(const Json& arguments, const JsonObjectReader& reader);
+
 /// "args" (an object of partial overrides), "state" (a list of kForcedStates) and
 /// "background" of `arguments`, read through `reader`. The services validate the values.
 [[nodiscard]] Expected<services::RenderSetup> ReadRenderSetup(const Json& arguments,

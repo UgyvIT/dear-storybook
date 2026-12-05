@@ -25,7 +25,7 @@ Json ListStoriesOutput() {
 }
 
 Json StoryInput() {
-  return schema::Object({{"story", schema::String("Story id from list_stories")}});
+  return schema::Object({{"story", StoryId()}});
 }
 
 Json StoryInfoOutput() {

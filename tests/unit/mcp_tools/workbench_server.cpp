@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "dsb/base/base64.h"
+#include "dsb/base/file_io.h"
 #include "dsb/image/png.h"
 
 #include "support/json_schema_check.h"
@@ -16,16 +17,24 @@ services::ProjectConfig TestProject(const std::filesystem::path& root) {
   config.root = root;
   config.snapshot_dir = root / "snapshots";
   config.output_dir = root / "out";
+  config.stories_dir = root / "stories";
   config.default_modes = {"dark", "light"};
   return config;
 }
 
 WorkbenchServerTest::WorkbenchServerTest(WorkbenchToolOptions options)
-    : service_(std::make_unique<services::WorkbenchService>(stories_.Get(), nullptr,
+    : stories_(StoryFile()),  // temp_ comes first, so StoryFile() can be asked here
+      service_(std::make_unique<services::WorkbenchService>(stories_.Get(), nullptr,
                                                             TestProject(temp_.Path()))),
       server_(mcp::testing::TestServerInfo()) {
+  std::filesystem::create_directories(StoryFile().parent_path());
+  EXPECT_TRUE(WriteFileAtomic(StoryFile(), kStoryFileText));
   const Expected<void> registered = RegisterWorkbench(server_, *service_, options);
   EXPECT_TRUE(registered) << (registered ? "" : registered.error().ToString());
+}
+
+std::filesystem::path WorkbenchServerTest::StoryFile() const {
+  return temp_.Path() / "stories" / "fixture.stories.cpp";
 }
 
 Json WorkbenchServerTest::ListedTools() {

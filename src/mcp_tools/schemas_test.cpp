@@ -100,7 +100,7 @@ Json RunTestsOutput() {
 
 Json DiffInput() {
   return schema::Object(
-      {{"story", schema::String("Story id from list_stories")},
+      {{"story", StoryId()},
        {"mode", schema::String("The mode to compare in; default: the story's first test mode"),
         kOptional}});
 }

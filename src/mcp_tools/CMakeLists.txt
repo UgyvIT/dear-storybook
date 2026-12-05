@@ -23,9 +23,11 @@ dsb_add_library(dsb_mcp_tools
         schemas_discovery.cpp
         schemas_render.cpp
         schemas_test.cpp
+        schemas_write.cpp
         test_arguments.h
         test_images.cpp
         test_images.h
+        tool_accept_baseline.cpp
         tool_arguments.cpp
         tool_arguments.h
         tool_diff.cpp
@@ -35,6 +37,7 @@ dsb_add_library(dsb_mcp_tools
         tool_render.cpp
         tool_render_matrix.cpp
         tool_run_tests.cpp
+        tool_save_story.cpp
         tool_result.h
         tools.h
     PUBLIC

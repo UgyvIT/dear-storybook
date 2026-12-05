@@ -18,6 +18,9 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json ComponentSummary();
 [[nodiscard]] Json StorySummary();
 [[nodiscard]] Json Error();
+[[nodiscard]] Json StoryId(std::string_view description = "Story id from list_stories");
+/// Partial overrides of a story's args.
+[[nodiscard]] Json Args();
 [[nodiscard]] Json ImageSize(std::string_view description);
 [[nodiscard]] Json Metrics();
 [[nodiscard]] Json LogEntry();
@@ -43,5 +46,11 @@ namespace dsb::mcp_tools::schemas {
 [[nodiscard]] Json DiffOutput();
 [[nodiscard]] Json LogsInput();
 [[nodiscard]] Json LogsOutput();
+
+// Writing, offered only with --allow-write.
+[[nodiscard]] Json AcceptBaselineInput();
+[[nodiscard]] Json AcceptBaselineOutput();
+[[nodiscard]] Json SaveStoryInput();
+[[nodiscard]] Json SaveStoryOutput();
 
 }  // namespace dsb::mcp_tools::schemas

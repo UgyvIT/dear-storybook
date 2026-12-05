@@ -9,15 +9,6 @@ namespace {
 
 using schema::kOptional;
 
-Json StoryId() {
-  return schema::String("Story id from list_stories");
-}
-
-Json Args() {
-  return schema::AnyObject(
-      "Props to change, as get_story's schema describes them; the rest keep the story's values");
-}
-
 Json States() {
   return schema::ArrayOf(schema::Enum(kForcedStates),
                          "Interaction states to force onto the story's primary control");

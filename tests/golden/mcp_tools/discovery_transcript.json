@@ -887,7 +887,7 @@
           {
             "name": "run_tests",
             "title": "Run the tests",
-            "description": "Runs the smoke tests (the story draws without errors or warnings) and the snapshot tests (the image matches its baseline) over the stories and modes. Returns the counts and the failing cases, with pictures of the first failures. Never writes baselines: accept intended changes with accept_baseline.",
+            "description": "Runs the smoke tests (the story draws without errors or warnings) and the snapshot tests (the image matches its baseline) over the stories and modes. Returns the counts and the failing cases, with pictures of the first failures. Never writes baselines: the user accepts intended changes with `dearstorybook test --update-baselines`.",
             "inputSchema": {
               "type": "object",
               "properties": {

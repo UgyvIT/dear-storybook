@@ -43,6 +43,15 @@ Json StorySummary() {
                          {"hasPlay", schema::Boolean("The story has an interaction script")}});
 }
 
+Json StoryId(std::string_view description) {
+  return schema::String(description);
+}
+
+Json Args() {
+  return schema::AnyObject(
+      "Props to change, as get_story's schema describes them; the rest keep the story's values");
+}
+
 Json Error() {
   return schema::Object(
       {{"code", schema::String("e.g. not_found, invalid_argument")},
