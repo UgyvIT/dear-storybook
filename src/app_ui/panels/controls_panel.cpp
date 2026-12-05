@@ -30,8 +30,9 @@ void DrawEditor(StoryHost& story) {
 
 }  // namespace
 
-void ControlsPanel::Draw(const Tokens& tokens, StoryHost& story,
-                         const services::WorkbenchService& service) {
+void ControlsPanel::Draw(AppContext& app) {
+  const Tokens& tokens = *app.tokens;
+  StoryHost& story = *app.story;
   harness::StorySession* session = story.Session();
   if (session == nullptr) {
     static_cast<void>(
@@ -56,7 +57,7 @@ void ControlsPanel::Draw(const Tokens& tokens, StoryHost& story,
   if (!save_dialog_.LastSaved().empty()) {
     WrappedText(tokens, save_dialog_.LastSaved(), TextTone::kSuccess);
   }
-  save_dialog_.Draw(tokens, service);
+  save_dialog_.Draw(tokens, *app.service);
 }
 
 }  // namespace dsb::app_ui

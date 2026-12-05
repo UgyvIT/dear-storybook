@@ -1,20 +1,21 @@
 #pragma once
 
-#include "dsb/services/workbench_service.h"
+#include "dsb/assets/icons_lucide.h"
 
+#include "panel.h"
 #include "panels/save_story_dialog.h"
-#include "story_host.h"
-#include "theme/tokens.h"
 
 namespace dsb::app_ui {
 
 /// The Controls panel: an editor for every prop of the live story (dsb::controls), "Reset all"
 /// and "Save as story". Edits go straight into the story's args, so the canvas shows them on
 /// the next frame.
-class ControlsPanel {
+class ControlsPanel final : public Panel {
  public:
-  /// Draws the panel body into the current window.
-  void Draw(const Tokens& tokens, StoryHost& story, const services::WorkbenchService& service);
+  [[nodiscard]] std::string_view Id() const override { return "controls"; }
+  [[nodiscard]] std::string_view Title() const override { return "Controls"; }
+  [[nodiscard]] char32_t Icon() const override { return icons::kSlidersHorizontal; }
+  void Draw(AppContext& app) override;
 
  private:
   SaveStoryDialog save_dialog_;

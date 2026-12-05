@@ -33,7 +33,12 @@ class ControlsPanelTest : public ::testing::TestWithParam<ChromeTheme> {
         host_(service_),
         input_(ui_.Fixture(), UiHarness::InPanel([this] {
                  host_.Tick({});
-                 panel_.Draw(ui_.Get(), host_, service_);
+                 AppContext app{.state = &state_,
+                                .service = &service_,
+                                .story = &host_,
+                                .commands = &commands_,
+                                .tokens = &ui_.Get()};
+                 panel_.Draw(app);
                  popup_open_ = AnyPopupOpen();
                })) {
     host_.Open({.story = "display-status-badge--warning"});
@@ -48,6 +53,8 @@ class ControlsPanelTest : public ::testing::TestWithParam<ChromeTheme> {
   dsb::testing::FixtureStorybook stories_;
   services::WorkbenchService service_;
   StoryHost host_;
+  AppState state_;
+  CommandRegistry commands_;
   ControlsPanel panel_;
   bool popup_open_ = false;
   ScriptedInput input_;
@@ -79,7 +86,16 @@ TEST(ControlsPanel, ShowsAnEmptyStateWithoutAStory) {
   services::WorkbenchService service(stories.Get(), nullptr, services::ProjectConfig{});
   StoryHost host(service);
   ControlsPanel panel;
-  ui.Frames([&] { panel.Draw(ui.Get(), host, service); });
+  AppState state;
+  CommandRegistry commands;
+  ui.Frames([&] {
+    AppContext app{.state = &state,
+                   .service = &service,
+                   .story = &host,
+                   .commands = &commands,
+                   .tokens = &ui.Get()};
+    panel.Draw(app);
+  });
   SUCCEED();  // the golden of the full workbench shows it; here it must simply draw
 }
 
