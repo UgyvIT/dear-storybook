@@ -1,0 +1,84 @@
+#include "dsb/base/file_io.h"
+
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "support/temp_dir.h"
+
+namespace dsb {
+namespace {
+
+using testing::TempDir;
+
+TEST(FileIo, WritesAndReadsTextRoundTrip) {
+  const TempDir dir;
+  const auto path = dir.Path() / "a.txt";
+  ASSERT_TRUE(WriteFileAtomic(path, std::string_view("line 1\nline 2\n")));
+  const Expected<std::string> text = ReadTextFile(path);
+  ASSERT_TRUE(text) << text.error().ToString();
+  EXPECT_EQ(*text, "line 1\nline 2\n");
+}
+
+TEST(FileIo, WritesAndReadsBinaryRoundTrip) {
+  const TempDir dir;
+  const auto path = dir.Path() / "image.bin";
+  const std::vector<std::uint8_t> bytes{0x89, 'P', 'N', 'G', 0x00, 0xFF, '\r', '\n'};
+  ASSERT_TRUE(WriteFileAtomic(path, bytes));
+  const auto read = ReadBinaryFile(path);
+  ASSERT_TRUE(read);
+  EXPECT_EQ(*read, bytes);
+}
+
+TEST(FileIo, CreatesMissingParentDirectories) {
+  const TempDir dir;
+  const auto path = dir.Path() / "deep" / "nested" / "file.txt";
+  ASSERT_TRUE(WriteFileAtomic(path, std::string_view("x")));
+  EXPECT_TRUE(std::filesystem::is_regular_file(path));
+}
+
+TEST(FileIo, ReplacesExistingFilesAndLeavesNoTemporaries) {
+  const TempDir dir;
+  const auto path = dir.Path() / "baseline.png";
+  ASSERT_TRUE(WriteFileAtomic(path, std::string_view("old content")));
+  ASSERT_TRUE(WriteFileAtomic(path, std::string_view("new")));
+  EXPECT_EQ(ReadTextFile(path).value(), "new");
+  const auto entries = std::distance(std::filesystem::directory_iterator(dir.Path()),
+                                     std::filesystem::directory_iterator());
+  EXPECT_EQ(entries, 1);
+}
+
+TEST(FileIo, ReportsMissingFilesAsNotFound) {
+  const TempDir dir;
+  const auto missing = dir.Path() / "missing.json";
+  const Expected<std::string> text = ReadTextFile(missing);
+  ASSERT_FALSE(text);
+  EXPECT_EQ(text.error().code, ErrorCode::kNotFound);
+  EXPECT_EQ(text.error().context, missing.generic_string());
+}
+
+TEST(FileIo, EnsureDirectoryIsIdempotentAndFailsOnFiles) {
+  const TempDir dir;
+  const auto sub = dir.Path() / "a" / "b";
+  EXPECT_TRUE(EnsureDirectory(sub));
+  EXPECT_TRUE(EnsureDirectory(sub));
+  const auto file = dir.Path() / "file";
+  ASSERT_TRUE(WriteFileAtomic(file, std::string_view("x")));
+  const Expected<void> result = EnsureDirectory(file);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kIo);
+}
+
+TEST(FileIo, WriteFailsWhenTheParentIsAFile) {
+  const TempDir dir;
+  const auto blocker = dir.Path() / "blocker";
+  ASSERT_TRUE(WriteFileAtomic(blocker, std::string_view("x")));
+  EXPECT_FALSE(WriteFileAtomic(blocker / "child.txt", std::string_view("y")));
+}
+
+}  // namespace
+}  // namespace dsb

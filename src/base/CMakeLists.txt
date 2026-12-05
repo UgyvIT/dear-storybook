@@ -3,8 +3,10 @@ set(inc "${PROJECT_SOURCE_DIR}/include/dsb/base")
 
 dsb_add_library(dsb_base
     HEADERS
+        "${inc}/base64.h"
         "${inc}/error.h"
         "${inc}/expected.h"
+        "${inc}/file_io.h"
         "${inc}/glob.h"
         "${inc}/json.h"
         "${inc}/log.h"
@@ -13,8 +15,10 @@ dsb_add_library(dsb_base
         "${inc}/suggest.h"
         "${inc}/utf8.h"
     SOURCES
+        base64.cpp
         error.cpp
         expected.cpp
+        file_io.cpp
         glob.cpp
         json.cpp
         json_object_reader.cpp

@@ -1,7 +1,9 @@
 dsb_add_test(dsb_base_tests
     SOURCES
+        base64_test.cpp
         error_test.cpp
         expected_test.cpp
+        file_io_test.cpp
         glob_test.cpp
         json_object_reader_test.cpp
         json_test.cpp
