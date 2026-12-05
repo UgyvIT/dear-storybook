@@ -3,10 +3,12 @@
 # people (a self-contained HTML report).
 dsb_add_library(dsb_snapshot
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/junit_report.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/snapshot_store.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_runner.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/snapshot/test_types.h"
     SOURCES
+        junit_report.cpp
         smoke_check.cpp
         smoke_check.h
         snapshot_check.cpp
@@ -15,6 +17,8 @@ dsb_add_library(dsb_snapshot
         test_plan.cpp
         test_runner.cpp
         test_types.cpp
+        xml_escape.cpp
+        xml_escape.h
     PUBLIC
         dsb_core
         dsb_harness

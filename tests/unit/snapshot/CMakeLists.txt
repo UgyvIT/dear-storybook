@@ -1,7 +1,13 @@
 dsb_add_test(dsb_snapshot_tests
     SOURCES
+        junit_report_test.cpp
+        markup_checker.cpp
+        markup_checker.h
+        markup_checker_test.cpp
         runner_fixture.cpp
         runner_fixture.h
+        sample_run.cpp
+        sample_run.h
         smoke_check_test.cpp
         snapshot_check_test.cpp
         snapshot_stories.cpp
@@ -12,6 +18,7 @@ dsb_add_test(dsb_snapshot_tests
         test_runner_snapshot_test.cpp
         test_runner_test.cpp
         test_types_test.cpp
+        xml_escape_test.cpp
     LIBRARIES
         dsb_imgui
         dsb_snapshot_internals)

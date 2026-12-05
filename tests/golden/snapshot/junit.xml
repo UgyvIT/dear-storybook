@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="DearStorybook" tests="9" failures="4" errors="1" skipped="1" time="1.234">
+  <testsuite name="smoke" tests="4" failures="2" errors="1" skipped="0" time="0.022">
+    <testcase name="dark-normal-100" classname="kijelzok-allapotcimke--hosszu-szoveg" time="0.010"/>
+    <testcase name="dark-normal-100" classname="snap-label--warning" time="0.008">
+      <failure message="Logged 2 warnings; the first: story: careful with &lt;b&gt; &amp; &quot;quotes&quot;" type="smoke">Logged 2 warnings; the first: story: careful with &lt;b&gt; &amp; &quot;quotes&quot;
+[info] story: rendered (frame 0)
+[warn] story: careful with &lt;b&gt; &amp; &quot;quotes&quot; (frame 1)
+[warn] imgui-error: Missing PopID()
+in window &#39;story&#39; (frame 2)</failure>
+    </testcase>
+    <testcase name="sepia" classname="snap-label--misconfigured" time="0.000">
+      <error message="Cannot read the story&#39;s modes: Unknown word &#39;sepia&#39; (valid: dark, light)" type="error">Cannot read the story&#39;s modes: Unknown word &#39;sepia&#39; (valid: dark, light)</error>
+    </testcase>
+    <testcase name="dark-normal-100" classname="snap-label--throwing" time="0.004">
+      <failure message="The story failed to render: The story threw: bad�byte �� end" type="smoke">The story failed to render: The story threw: bad�byte �� end</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="snapshot" tests="5" failures="2" errors="0" skipped="1" time="0.008">
+    <testcase name="light-compact-150" classname="snap-label--default" time="0.004">
+      <failure message="12 pixels differ (0.58% of 2048); 0 allowed" type="snapshot">12 pixels differ (0.58% of 2048); 0 allowed
+baseline: baselines/snap-label--default/light-compact-150.png
+actual: dsb-out/snap-label--default/light-compact-150.actual.png
+diff: dsb-out/snap-label--default/light-compact-150.diff.png</failure>
+    </testcase>
+    <testcase name="light-normal-100" classname="snap-label--themed" time="0.002">
+      <failure message="No baseline yet: review the actual image and accept it as the baseline" type="missing-baseline">No baseline yet: review the actual image and accept it as the baseline
+baseline: baselines/snap-label--themed/light-normal-100.png
+actual: dsb-out/snap-label--themed/light-normal-100.actual.png</failure>
+    </testcase>
+    <testcase name="dark-normal-100" classname="snap-label--tolerant" time="0.001">
+      <system-out>Within tolerance: 3 pixels differ (0.15% of 2048); 40 allowed
+baseline: baselines/snap-label--tolerant/dark-normal-100.png</system-out>
+    </testcase>
+    <testcase name="dark-normal-100" classname="snap-label--new" time="0.002">
+      <system-out>Baseline updated: 5 pixels differ (0.24% of 2048); 0 allowed
+baseline: baselines/snap-label--new/dark-normal-100.png
+diff: dsb-out/snap-label--new/dark-normal-100.diff.png</system-out>
+    </testcase>
+    <testcase name="dark-normal-100" classname="snap-label--skipped" time="0.000">
+      <skipped message="Animated: &quot;spinner&quot; &amp; &#39;dots&#39; &lt;b&gt;"/>
+    </testcase>
+  </testsuite>
+</testsuites>
