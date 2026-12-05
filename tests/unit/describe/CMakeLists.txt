@@ -11,5 +11,6 @@ dsb_add_test(dsb_describe_tests
         reflector_composite_test.cpp
         reflector_container_test.cpp
         reflector_test.cpp
+        type_traits_test.cpp
     LIBRARIES
         dsb_describe)

@@ -17,11 +17,12 @@ namespace dsb::describe {
 template <class T>
 concept Boolean = std::same_as<T, bool>;
 
+/// Character types are text, not numbers, and are not reflected. signed char and unsigned char
+/// are std::int8_t and std::uint8_t in practice, so they count as integers.
 template <class T>
 concept CharacterType =
-    std::same_as<T, char> || std::same_as<T, signed char> || std::same_as<T, unsigned char>
-    || std::same_as<T, char8_t> || std::same_as<T, char16_t> || std::same_as<T, char32_t>
-    || std::same_as<T, wchar_t>;
+    std::same_as<T, char> || std::same_as<T, char8_t> || std::same_as<T, char16_t>
+    || std::same_as<T, char32_t> || std::same_as<T, wchar_t>;
 
 template <class T>
 concept SignedInteger = std::signed_integral<T> && !CharacterType<T>;
