@@ -5,8 +5,10 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <imgui.h>
 
 #include "shortcuts.h"
+#include "ui_harness.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -72,6 +74,16 @@ TEST_F(ShortcutSheetTest, AddsTheKeysPanelsHandleThemselves) {
   EXPECT_EQ(canvas.lines.back(),
             (ShortcutLine{.action = "Take the keyboard back", .keys = {"Esc"}}));
   EXPECT_EQ(Group("Story tree").lines.size(), 3U);
+}
+
+TEST_F(ShortcutSheetTest, NamesTheWheelsModifierAMacPresses) {
+  testing::UiHarness ui;
+  ImGui::GetIO().ConfigMacOSXBehaviors = true;
+  const ShortcutGroup canvas = Group("Canvas");
+  ImGui::GetIO().ConfigMacOSXBehaviors = false;
+  EXPECT_TRUE(std::ranges::any_of(canvas.lines, [](const ShortcutLine& line) {
+    return line.keys == std::vector<std::string>{"Cmd+Wheel"};
+  }));
 }
 
 TEST(SplitColumns, BalancesTheColumnsByLines) {

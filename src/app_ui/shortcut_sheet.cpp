@@ -56,7 +56,8 @@ void AddPanelKeys(std::vector<ShortcutGroup>& groups) {
        .keys = {FormatChord(shortcut::kTreeCollapse), FormatChord(shortcut::kTreeExpand)}});
   tree.lines.push_back({.action = "Open", .keys = {FormatChord(shortcut::kTreeOpen)}});
   ShortcutGroup& canvas = GroupFor(groups, "Canvas");
-  canvas.lines.push_back({.action = "Zoom at the pointer", .keys = {"Ctrl+Wheel"}});
+  canvas.lines.push_back(
+      {.action = "Zoom at the pointer", .keys = {FormatChord(ImGuiMod_Ctrl) + "+Wheel"}});
   canvas.lines.push_back({.action = "Pan", .keys = {"Middle drag"}});
   canvas.lines.push_back({.action = "Give the story the keyboard", .keys = {"Click"}});
   canvas.lines.push_back(

@@ -61,7 +61,9 @@ void DrawHandle(const ElementSlot& slot, const DrawContext& ctx) {
   DrawIcon(*ImGui::GetWindowDrawList(), Icon::kGrip, rect.GetCenter(), size.y,
            ImGui::GetColorU32(lit ? ImGuiCol_Text : ImGuiCol_TextDisabled));
   ImGui::RenderNavCursor(rect, ImGui::GetItemID());
-  ImGui::SetItemTooltip("Drag to reorder, or Ctrl+Up / Ctrl+Down");
+  // ImGui's Mac behaviour has Cmd press the Ctrl chords that HandleKeys listens for.
+  const char* ctrl = ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd" : "Ctrl";
+  ImGui::SetItemTooltip("Drag to reorder, or %s+Up / %s+Down", ctrl, ctrl);
   if (ImGui::BeginDragDropSource()) {
     const ElementPayload payload{.list = ListId(slot), .index = slot.index};
     ImGui::SetDragDropPayload(kPayloadType, &payload, sizeof(payload));
