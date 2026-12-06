@@ -88,6 +88,19 @@ TEST(ActionsPanel, ARestartedOrReopenedStoryStartsOver) {
   EXPECT_EQ(Shown(scene), 10U);
 }
 
+// A restart while the panel's tab was hidden: the story reports more than it had at the Clear
+// before the panel draws again, which a count alone cannot tell from more of the same run.
+TEST(ActionsPanel, ARestartWhileHiddenStartsOverToo) {
+  ActionsScene scene(ChromeTheme::kDark, 340, 300);
+  scene.Open({.story = kLongText}, 5);
+  scene.panel.Clear(*scene.host.Session());
+  scene.host.Restart();
+  for (int frame = 0; frame < 8; ++frame) {
+    ASSERT_TRUE(scene.host.Session()->Frame());  // the story runs on; the panel does not draw
+  }
+  EXPECT_EQ(Shown(scene), 8U);
+}
+
 TEST(ActionsPanel, ClearCountsTheActionsTheLogDropped) {
   ActionsScene scene(ChromeTheme::kDark, 340, 120);
   scene.Open({.story = kLongText}, 450);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <string>
 
@@ -38,7 +39,7 @@ class ActionsPanel final : public Panel {
   /// Forgets a Clear that belongs to another session, or to this one before it restarted.
   void Track(const harness::StorySession& session);
 
-  const harness::StorySession* session_ = nullptr;  ///< The session `cleared_` counts in.
+  std::uint64_t run_ = 0;    ///< The ActionLog::Run() `cleared_` counts in.
   std::size_t cleared_ = 0;  ///< ActionLog::Total() when the list was last cleared.
 };
 

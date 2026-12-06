@@ -153,7 +153,7 @@ std::string ActionTimeLabel(double seconds) {
 std::span<const ActionRecord> ActionsPanel::Shown(const harness::StorySession& session) const {
   const harness::ActionLog& log = session.Actions();
   const std::span<const ActionRecord> entries = log.Entries();
-  if (&session != session_ || log.Total() < cleared_) {
+  if (log.Run() != run_) {
     return entries;
   }
   const std::size_t first = cleared_ > log.Dropped() ? cleared_ - log.Dropped() : 0;
@@ -161,13 +161,15 @@ std::span<const ActionRecord> ActionsPanel::Shown(const harness::StorySession& s
 }
 
 void ActionsPanel::Clear(const harness::StorySession& session) {
-  session_ = &session;
+  run_ = session.Actions().Run();
   cleared_ = session.Actions().Total();
 }
 
 void ActionsPanel::Track(const harness::StorySession& session) {
-  if (&session != session_ || session.Actions().Total() < cleared_) {
-    session_ = &session;
+  // The panel may have been hidden while the story restarted and reported more than it had
+  // before: only the run tells that apart from more of the same.
+  if (session.Actions().Run() != run_) {
+    run_ = session.Actions().Run();
     cleared_ = 0;
   }
 }

@@ -1,5 +1,6 @@
 #include "dsb/harness/action_log.h"
 
+#include <cstdint>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -37,6 +38,16 @@ TEST(ActionLog, ClearsEverything) {
   actions.Clear();
   EXPECT_TRUE(actions.Entries().empty());
   EXPECT_EQ(actions.Total(), 0U);
+}
+
+TEST(ActionLog, StartsARunOfItsOwnAtEachClear) {
+  ActionLog first;
+  const ActionLog second;
+  EXPECT_NE(first.Run(), second.Run());
+  const std::uint64_t before = first.Run();
+  first.Clear();
+  EXPECT_NE(first.Run(), before);
+  EXPECT_NE(first.Run(), second.Run());
 }
 
 }  // namespace
