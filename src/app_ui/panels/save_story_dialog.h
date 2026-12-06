@@ -13,7 +13,8 @@ namespace dsb::app_ui {
 
 /// The "Save as story" dialog: a name, the generated C++ block as a live preview, "Copy code"
 /// and, when the story file accepts it, "Append to file". Saving needs a rebuild before the new
-/// story shows up, so the dialog only reports what it wrote.
+/// story shows up, so the dialog only reports what it wrote. It stays in the middle of the
+/// window and within it, narrower and with its buttons in rows on a phone.
 class SaveStoryDialog {
  public:
   /// Opens the dialog for `story_id` with `args`, the overrides to save.
@@ -27,8 +28,9 @@ class SaveStoryDialog {
 
  private:
   void Refresh(const services::WorkbenchService& service);
-  void DrawPreview(const Tokens& tokens) const;
-  void DrawButtons(const Tokens& tokens, const services::WorkbenchService& service);
+  // `width`: the fields', as FieldWidth gives it.
+  void DrawPreview(const Tokens& tokens, float width) const;
+  void DrawButtons(const Tokens& tokens, const services::WorkbenchService& service, float width);
   void Append(const services::WorkbenchService& service);
 
   bool open_requested_ = false;

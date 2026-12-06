@@ -1,6 +1,9 @@
 #include "panels/save_story_dialog.h"
 
+#include <algorithm>
+#include <cfloat>
 #include <format>
+#include <string_view>
 #include <utility>
 
 #include <imgui.h>
@@ -19,6 +22,29 @@ namespace {
 constexpr const char* kPopupId = "Save as story";
 constexpr float kCodeWidth = 460.0F;
 constexpr float kCodeHeight = 160.0F;
+constexpr float kPadding = 16.0F;
+constexpr float kMargin = 12.0F;  // kept free around the dialog on a small window
+constexpr std::string_view kAppend = "Append to file";
+constexpr std::string_view kCopy = "Copy code";
+constexpr std::string_view kCancel = "Cancel";
+
+// How wide the fields are: kCodeWidth, or what a narrow window leaves of it.
+float FieldWidth(const Tokens& tokens) {
+  const float room = ImGui::GetMainViewport()->WorkSize.x - (2.0F * tokens.Px(kMargin + kPadding));
+  return std::clamp(room, 1.0F, tokens.Px(kCodeWidth));
+}
+
+// Keeps the next button of a row on the line when it fits in `width` after the `line` pixels
+// already used; starts a new line otherwise.
+void FlowButton(float button, float width, float& line) {
+  const float gap = ImGui::GetStyle().ItemSpacing.x;
+  if (line > 0.0F && line + gap + button <= width) {
+    ImGui::SameLine();
+    line += gap + button;
+  } else {
+    line = button;
+  }
+}
 
 }  // namespace
 
@@ -36,20 +62,29 @@ void SaveStoryDialog::Draw(const Tokens& tokens, const services::WorkbenchServic
     ImGui::OpenPopup(kPopupId);
     open_requested_ = false;
   }
-  const StyleScope padding(ImGuiStyleVar_WindowPadding, ImVec2(tokens.Px(16.0F), tokens.Px(16.0F)));
-  if (!ImGui::BeginPopupModal(kPopupId, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+  // In the middle of the window, which it never outgrows: on a phone, the window shrinks when
+  // the on-screen keyboard opens, and the dialog follows.
+  const ImGuiViewport& viewport = *ImGui::GetMainViewport();
+  ImGui::SetNextWindowPos(viewport.GetCenter(), ImGuiCond_Always, ImVec2(0.5F, 0.5F));
+  ImGui::SetNextWindowSizeConstraints(
+      ImVec2(0.0F, 0.0F), ImVec2(FLT_MAX, viewport.WorkSize.y - (2.0F * tokens.Px(kMargin))));
+  const StyleScope padding(ImGuiStyleVar_WindowPadding,
+                           ImVec2(tokens.Px(kPadding), tokens.Px(kPadding)));
+  if (!ImGui::BeginPopupModal(kPopupId, nullptr,
+                              ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
     return;
   }
+  const float width = FieldWidth(tokens);
   WrappedText(tokens, "Saves the current args as a new story of the same component.");
   if (ImGui::IsWindowAppearing()) {
     ImGui::SetKeyboardFocusHere();
   }
-  ImGui::SetNextItemWidth(tokens.Px(kCodeWidth));
+  ImGui::SetNextItemWidth(width);
   if (ImGui::InputTextWithHint("##name", "Story name, such as Waiting again", &name_)) {
     Refresh(service);
   }
-  DrawPreview(tokens);
-  DrawButtons(tokens, service);
+  DrawPreview(tokens, width);
+  DrawButtons(tokens, service, width);
   ImGui::EndPopup();
 }
 
@@ -68,7 +103,7 @@ void SaveStoryDialog::Refresh(const services::WorkbenchService& service) {
   }
 }
 
-void SaveStoryDialog::DrawPreview(const Tokens& tokens) const {
+void SaveStoryDialog::DrawPreview(const Tokens& tokens, float width) const {
   if (error_) {
     WrappedText(tokens, error_->message, TextTone::kDanger);
     return;
@@ -77,8 +112,7 @@ void SaveStoryDialog::DrawPreview(const Tokens& tokens) const {
   {
     const FontScope mono(tokens.fonts.mono, type_size::kMono);
     const ColorScope sunken(ImGuiCol_FrameBg, tokens.colors->bg_sunken);
-    ImGui::InputTextMultiline("##code", &code,
-                              ImVec2(tokens.Px(kCodeWidth), tokens.Px(kCodeHeight)),
+    ImGui::InputTextMultiline("##code", &code, ImVec2(width, tokens.Px(kCodeHeight)),
                               ImGuiInputTextFlags_ReadOnly);
   }
   if (!preview_) {
@@ -92,22 +126,26 @@ void SaveStoryDialog::DrawPreview(const Tokens& tokens) const {
   }
 }
 
-void SaveStoryDialog::DrawButtons(const Tokens& tokens, const services::WorkbenchService& service) {
+void SaveStoryDialog::DrawButtons(const Tokens& tokens, const services::WorkbenchService& service,
+                                  float width) {
+  // One row when it fits; on a narrow window, as many rows as it takes.
+  float line = 0.0F;
   {
     const DisabledScope disabled(!preview_ || !preview_->can_apply);
-    if (Button(tokens, "Append to file", ButtonKind::kPrimary)) {
+    FlowButton(ButtonWidth(tokens, kAppend, ButtonKind::kPrimary), width, line);
+    if (Button(tokens, kAppend, ButtonKind::kPrimary)) {
       Append(service);
     }
   }
-  ImGui::SameLine();
   {
     const DisabledScope disabled(!preview_);
-    if (Button(tokens, "Copy code", ButtonKind::kSecondary, icons::kCopy) && preview_) {
+    FlowButton(ButtonWidth(tokens, kCopy, ButtonKind::kSecondary, icons::kCopy), width, line);
+    if (Button(tokens, kCopy, ButtonKind::kSecondary, icons::kCopy) && preview_) {
       ImGui::SetClipboardText(preview_->code.c_str());
     }
   }
-  ImGui::SameLine();
-  if (Button(tokens, "Cancel", ButtonKind::kGhost) || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+  FlowButton(ButtonWidth(tokens, kCancel, ButtonKind::kGhost), width, line);
+  if (Button(tokens, kCancel, ButtonKind::kGhost) || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
     ImGui::CloseCurrentPopup();
   }
 }

@@ -1,0 +1,102 @@
+#include "panels/save_story_dialog.h"
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "dsb/services/workbench_service.h"
+
+#include "support/fixture_storybook.h"
+#include "support/scripted_input.h"
+#include "ui_harness.h"
+
+namespace dsb::app_ui {
+namespace {
+
+using testing::UiHarness;
+
+// The dialog opened over an empty window `width` by `height`.
+class SaveStoryDialogTest : public ::testing::Test {
+ protected:
+  SaveStoryDialogTest(int width, int height)
+      : ui_(ChromeTheme::kDark, width, height),
+        service_(stories_.Get(), nullptr, services::ProjectConfig{}),
+        input_(ui_.Fixture(), UiHarness::InPanel([this] { dialog_.Draw(ui_.Get(), service_); })) {}
+
+  void Open() {
+    dialog_.Open("display-status-badge--warning", Json::object());
+    input_.Frames(3);
+  }
+
+  static const ImGuiWindow* Dialog() {
+    const ImGuiWindow* window = ImGui::FindWindowByName("Save as story");
+    return window != nullptr && window->Active ? window : nullptr;
+  }
+
+  // Every item of the dialog's last frame lies inside it.
+  static void ExpectWithin(const ImGuiWindow& window, float width, float height) {
+    EXPECT_GE(window.Pos.x, 0.0F);
+    EXPECT_GE(window.Pos.y, 0.0F);
+    EXPECT_LE(window.Pos.x + window.Size.x, width);
+    EXPECT_LE(window.Pos.y + window.Size.y, height);
+    EXPECT_LE(window.ContentSize.x, window.ContentRegionRect.GetWidth() + 0.5F)
+        << "nothing drawn past its right edge";
+  }
+
+  UiHarness ui_;
+  dsb::testing::FixtureStorybook stories_;
+  services::WorkbenchService service_;
+  SaveStoryDialog dialog_;
+  dsb::testing::ScriptedInput input_;
+};
+
+class SaveStoryDialogOnAPhone : public SaveStoryDialogTest {
+ protected:
+  SaveStoryDialogOnAPhone() : SaveStoryDialogTest(kWidth, kHeight) {}
+  static constexpr int kWidth = 390;
+  static constexpr int kHeight = 660;
+  static constexpr float kShort = 220.0F;  // less than the dialog needs
+};
+
+TEST_F(SaveStoryDialogOnAPhone, FitsTheScreen) {
+  Open();
+  const ImGuiWindow* dialog = Dialog();
+  ASSERT_NE(dialog, nullptr);
+  ExpectWithin(*dialog, kWidth, kHeight);
+  input_.Type("Waiting again");  // the name field has the keyboard
+  input_.Frames(2);
+  ExpectWithin(*dialog, kWidth, kHeight);
+}
+
+TEST_F(SaveStoryDialogOnAPhone, StaysInsideAShortWindow) {
+  ImGui::GetIO().DisplaySize = ImVec2(static_cast<float>(kWidth), kShort);  // the keyboard is up
+  Open();
+  const ImGuiWindow* dialog = Dialog();
+  ASSERT_NE(dialog, nullptr);
+  EXPECT_GE(dialog->Pos.y, 0.0F);
+  EXPECT_LE(dialog->Pos.y + dialog->Size.y, kShort);
+}
+
+TEST_F(SaveStoryDialogOnAPhone, EscapeClosesIt) {
+  Open();
+  input_.Press(ImGuiKey_Escape);
+  input_.Frames(2);
+  EXPECT_EQ(Dialog(), nullptr);
+}
+
+class SaveStoryDialogOnADesktop : public SaveStoryDialogTest {
+ protected:
+  SaveStoryDialogOnADesktop() : SaveStoryDialogTest(1280, 800) {}
+};
+
+TEST_F(SaveStoryDialogOnADesktop, KeepsItsWidthAndSitsInTheMiddle) {
+  Open();
+  const ImGuiWindow* dialog = Dialog();
+  ASSERT_NE(dialog, nullptr);
+  EXPECT_FLOAT_EQ(dialog->Size.x, 460.0F + (2.0F * 16.0F));
+  EXPECT_NEAR(dialog->Pos.x + (dialog->Size.x * 0.5F), 640.0F, 1.0F);
+  EXPECT_NEAR(dialog->Pos.y + (dialog->Size.y * 0.5F), 400.0F, 1.0F);
+}
+
+}  // namespace
+}  // namespace dsb::app_ui
