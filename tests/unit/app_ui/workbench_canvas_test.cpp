@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include <imgui.h>
 
+#include "dsb/core/forced_state.h"
+
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
 
@@ -19,6 +21,20 @@ TEST_F(WorkbenchUiTest, ForcesAStateOntoTheStoryFromTheCanvasToolbar) {
   input_.Frames(2);
   EXPECT_TRUE(workbench_.State().forced.hover);
   EXPECT_TRUE(workbench_.Story().Params().forced.hover);
+}
+
+// Several forced states must not widen the pill until the toolbar drops it: the open popup
+// would go with it, and nothing else turns the states off.
+TEST_F(WorkbenchUiTest, KeepsTheStatePillAndItsPopupWithSeveralStatesForced) {
+  input_.Frames(3);
+  input_.Click(kStatePill);
+  workbench_.State().forced =
+      ForcedState{.hover = true, .pressed = true, .focus = true, .disabled = true};
+  input_.Frames(2);
+  input_.Click(kHoverRow);  // still open: its first row turns Hover off
+  input_.Frames(2);
+  EXPECT_FALSE(workbench_.State().forced.hover);
+  EXPECT_TRUE(workbench_.State().forced.pressed);
 }
 
 }  // namespace

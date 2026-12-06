@@ -2,6 +2,7 @@
 // interaction states forced onto it.
 
 #include <array>
+#include <format>
 #include <string>
 #include <string_view>
 
@@ -37,15 +38,21 @@ constexpr std::array<StateToggle, 6> kStates{{
     {.name = "Error", .flag = &ForcedState::error},
 }};
 
-// "None", or the forced states' names: "Hover, Focus".
+// "None", the one forced state's name ("Hover"), or how many are forced ("3 states"): a list
+// of names would widen the pill until the toolbar drops it, and the open popup with it.
 std::string StatesLabel(const ForcedState& forced) {
-  std::string label;
+  std::string_view only;
+  int count = 0;
   for (const StateToggle& state : kStates) {
     if (forced.*state.flag) {
-      label += label.empty() ? std::string(state.name) : ", " + std::string(state.name);
+      only = state.name;
+      ++count;
     }
   }
-  return label.empty() ? std::string("None") : label;
+  if (count == 0) {
+    return "None";
+  }
+  return count == 1 ? std::string(only) : std::format("{} states", count);
 }
 
 // One row per state, a check before those that are on; rows toggle and the popup stays open.
