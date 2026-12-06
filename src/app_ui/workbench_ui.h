@@ -38,8 +38,9 @@ class WorkbenchUi {
   void Setup(float content_scale);
   /// Draws one frame and steps the story; between NewFrame and Render.
   void Frame();
-  /// Stories animate, so a running one needs every frame; a failed or missing one does not.
-  /// Fingers on the screen need every frame too.
+  /// Stories animate, so a running one on screen needs every frame; a failed or missing one
+  /// does not, nor one behind another view or tab, which waits for input instead. The Docs
+  /// panel's thumbnails, one a frame, and fingers on the screen need every frame too.
   [[nodiscard]] bool WantsContinuousFrames() const;
   /// Takes a finger event between frames; see TouchTranslator. Once the finger's input has
   /// been answered, the workbench is sized for touch (AppState::touch).

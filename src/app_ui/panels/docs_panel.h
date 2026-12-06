@@ -32,6 +32,8 @@ class DocsPanel final : public Panel {
 
   [[nodiscard]] const DocsModel& Model() const noexcept { return model_; }
   [[nodiscard]] const ThumbnailCache& Thumbnails() const noexcept { return thumbnails_; }
+  /// Thumbnails wait to be rendered, one a frame, on the panel on screen.
+  [[nodiscard]] bool Busy() const { return Shown() && thumbnails_.Queued() > 0; }
 
   /// Frees the thumbnails' textures. A GPU texture the backend made for them goes with the GPU
   /// context: call this at shutdown, after the last frame, as for StoryHost::Release.

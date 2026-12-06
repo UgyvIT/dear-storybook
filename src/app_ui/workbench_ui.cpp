@@ -224,7 +224,7 @@ void WorkbenchUi::DrawPanels(float banner) {
   for (Panel* panel : std::initializer_list<Panel*>{&sidebar_, &canvas_, &docs_, &code_, &controls_,
                                                     &actions_, &logs_}) {
     if (BeginPanel(*panel)) {
-      panel->Draw(app_);
+      panel->Show(app_);
     }
     ImGui::End();
   }
@@ -267,7 +267,9 @@ bool WorkbenchUi::WantsKeyboard() const {
 }
 
 bool WorkbenchUi::WantsContinuousFrames() const {
-  return (story_.Session() != nullptr && !story_.Failure().has_value()) || touch_.Busy();
+  const bool animates =
+      canvas_.Shown() && story_.Session() != nullptr && !story_.Failure().has_value();
+  return animates || docs_.Busy() || touch_.Busy();
 }
 
 }  // namespace dsb::app_ui

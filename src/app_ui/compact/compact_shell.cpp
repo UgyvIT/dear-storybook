@@ -71,7 +71,7 @@ void DrawView(AppContext& app, Panel& panel, float top) {
     ImGui::PopStyleVar();
   }
   if (open) {
-    panel.Draw(app);
+    panel.Show(app);
   }
   ImGui::End();
 }

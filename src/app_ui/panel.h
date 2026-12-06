@@ -35,6 +35,18 @@ class Panel {
   [[nodiscard]] virtual bool Edgeless() const { return false; }
   /// Draws the body; called between the window's Begin and End.
   virtual void Draw(AppContext& app) = 0;
+
+  /// Draws the body as the workbench does, where the window is on screen (not a tab behind
+  /// another, not collapsed), and notes it for Shown.
+  void Show(AppContext& app) {
+    shown_frame_ = ImGui::GetFrameCount();
+    Draw(app);
+  }
+  /// Whether the frame being drawn, or between frames the one just drawn, showed the panel.
+  [[nodiscard]] bool Shown() const { return shown_frame_ == ImGui::GetFrameCount(); }
+
+ private:
+  int shown_frame_ = -1;  ///< ImGui::GetFrameCount() when Show last drew the panel.
 };
 
 /// "<icon> Title###id": the tab shows the icon and title while ImGui identifies the window by

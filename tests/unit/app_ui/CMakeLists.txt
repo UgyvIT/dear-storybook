@@ -12,6 +12,7 @@ dsb_add_test(dsb_app_ui_tests
         commands_test.cpp
         compact_shell_test.cpp
         compact_top_bar_test.cpp
+        continuous_frames_test.cpp
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
         controls_panel_test.cpp

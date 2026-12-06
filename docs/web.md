@@ -204,9 +204,11 @@ which blocks while it waits for input, cannot run there. In the browser, `RunPla
 the window and starts a loop that the browser calls once per display refresh
 (`emscripten_set_main_loop_arg`, at the rate of `requestAnimationFrame`), then returns. Each call
 is one `MainLoop::Refresh`: it handles the input that arrived and renders a frame when the
-`FramePacer` says one is due, so an idle page costs next to nothing, as an idle window does. The
-workbench, its service and the shell are owned by that loop, because the functions that created
-them have returned by the time it runs.
+`FramePacer` says one is due, so an idle page costs next to nothing, as an idle window does. A
+running story wants every frame, as it may animate, but only while the canvas is on screen:
+behind another view of the compact layout, or another tab, it waits for input like the rest.
+The workbench, its service and the shell are owned by that loop, because the functions that
+created them have returned by the time it runs.
 
 The rest is the native code: SDL3 with its Emscripten backend creates the canvas (filling the
 page) and a WebGL 2 context, Dear ImGui's OpenGL 3 backend draws with GLSL ES 3.00, and the
