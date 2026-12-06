@@ -93,8 +93,7 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   }
   const std::filesystem::path working_dir = WorkingDirectory(environment);
   Expected<services::ProjectConfig> config = LoadConfig(line.global, info, working_dir);
-  CommandContext context{.service = nullptr,  // once the config has loaded
-                         .in = environment.in,
+  CommandContext context{.in = environment.in,
                          .out = &out,
                          .err = &err,
                          .working_dir = working_dir,

@@ -34,6 +34,17 @@ struct DeepLink {
 /// the args as compact JSON. Empty when the link has nothing to say.
 [[nodiscard]] std::string FormatUrlQuery(const DeepLink& link);
 
+/// Where a link reopens the workbench: natively, through the storybook's command; in a web page,
+/// at the page's address.
+struct LinkTarget {
+  std::string program{};       ///< The storybook's command, such as "demo_storybook".
+  std::string page_address{};  ///< "https://example.com/demo_storybook.html"; empty natively.
+};
+
+/// The link in the form that opens it where the workbench runs: the page's address followed by
+/// FormatUrlQuery in a web page, FormatCliLink with the program otherwise.
+[[nodiscard]] std::string FormatLink(const DeepLink& link, const LinkTarget& target);
+
 /// Reads a URL query as FormatUrlQuery writes it, or as a browser hands it over: the leading
 /// '?' may be missing, '+' stands for a space, and unknown keys are ignored. A bad percent
 /// escape, text that is not UTF-8, or args that are not a JSON object fail with

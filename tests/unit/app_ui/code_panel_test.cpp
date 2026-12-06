@@ -40,7 +40,7 @@ TEST(BuildStoryCode, WritesTheSnippetTheArgsAndTheLinkOfTheLiveArgs) {
   ASSERT_TRUE(session);
   harness::StorySession& live = **session;
 
-  const StoryCode code = BuildStoryCode(service, kWarning, live, kProgram);
+  const StoryCode code = BuildStoryCode(service, kWarning, live, {.program = kProgram});
   EXPECT_EQ(code.snippet,
             "StatusBadge(\"##id\", {.text = \"Waiting for truck\", .tone = Tone::Warning});\n");
   EXPECT_EQ(ParseJson(code.args)->at("text"), "Waiting for truck");
@@ -49,17 +49,34 @@ TEST(BuildStoryCode, WritesTheSnippetTheArgsAndTheLinkOfTheLiveArgs) {
             "demo_storybook gui --story display-status-badge--warning --mode 'dark,normal,100'");
 
   ASSERT_TRUE(live.ApplyArgsJson(Json{{"text", "Delivered"}}));
-  const StoryCode edited = BuildStoryCode(service, kWarning, live, kProgram);
+  const StoryCode edited = BuildStoryCode(service, kWarning, live, {.program = kProgram});
   EXPECT_TRUE(edited.snippet.find(R"(.text = "Delivered")") != std::string::npos);
   EXPECT_EQ(ParseJson(edited.args)->at("text"), "Delivered");
   // The link carries what differs from the story's own args, not every arg.
   EXPECT_TRUE(edited.link.ends_with(R"( --args '{"text":"Delivered"}')"));
 }
 
+TEST(BuildStoryCode, WritesAUrlInAWebPage) {
+  const dsb::testing::FixtureStorybook stories;
+  const services::WorkbenchService service(stories.Get(), nullptr, services::ProjectConfig{});
+  Expected<std::unique_ptr<harness::StorySession>> session =
+      service.OpenSession({.story = kWarning});
+  ASSERT_TRUE(session);
+  ASSERT_TRUE((*session)->ApplyArgsJson(Json{{"text", "Hi"}}));
+
+  const StoryCode code =
+      BuildStoryCode(service, kWarning, **session,
+                     {.program = kProgram, .page_address = "http://localhost:8080/demo.html"});
+  EXPECT_EQ(code.link,
+            "http://localhost:8080/demo.html?story=display-status-badge--warning"
+            "&mode=dark,normal,100&args=%7B%22text%22:%22Hi%22%7D");
+}
+
 TEST(CodePanel, CopiesTheSnippetTheArgsAndTheLink) {
   CodeScene scene(ChromeTheme::kDark, 560, 600, std::string(kProgram));
   scene.Open({.story = kWarning});
-  const StoryCode code = BuildStoryCode(scene.service, kWarning, *scene.host.Session(), kProgram);
+  const StoryCode code =
+      BuildStoryCode(scene.service, kWarning, *scene.host.Session(), {.program = kProgram});
   scene.input.Tab();  // the snippet's copy button
   scene.input.Press(ImGuiKey_Space);
   EXPECT_EQ(ImGui::GetClipboardText(), code.snippet);

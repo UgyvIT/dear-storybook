@@ -27,7 +27,9 @@ IncludeCategories:
   # C++ standard library
   - Regex: '^<[a-z_]+>$'
     Priority: 2
-  # C system headers
+  # C system headers (Emscripten's too, though some have digits in their names)
+  - Regex: '^<emscripten/'
+    Priority: 3
   - Regex: '^<[a-z_/]+\.h>$'
     Priority: 3
   # Third-party libraries

@@ -96,7 +96,7 @@ void WorkbenchUi::Setup(float content_scale) {
   }
 }
 
-void WorkbenchUi::Shutdown() {
+void WorkbenchUi::Save() {
   if (options_.settings_dir.empty()) {
     return;
   }

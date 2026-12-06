@@ -2,13 +2,13 @@
 
 #include <algorithm>
 #include <format>
-#include <system_error>
 #include <utility>
 
 #include <nlohmann/json.hpp>
 
-#include "dsb/base/file_io.h"
 #include "dsb/core/mode_parser.h"
+
+#include "settings_storage.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -28,21 +28,6 @@ void Warn(std::vector<std::string>* warnings, std::string message) {
   if (warnings != nullptr) {
     warnings->push_back(std::move(message));
   }
-}
-
-// The text of `path`, or nullopt when it does not exist; a read failure is a warning.
-std::optional<std::string> ReadIfPresent(const std::filesystem::path& path,
-                                         std::vector<std::string>* warnings) {
-  std::error_code error;
-  if (!std::filesystem::exists(path, error)) {
-    return std::nullopt;
-  }
-  Expected<std::string> text = ReadTextFile(path);
-  if (!text) {
-    Warn(warnings, std::format("Could not read the settings: {}", text.error().ToString()));
-    return std::nullopt;
-  }
-  return std::move(*text);
 }
 
 void ApplyMode(const Settings& settings, const ModeSpace& space, AppState& state,
@@ -101,7 +86,7 @@ Settings LoadSettings(const std::filesystem::path& dir, std::vector<std::string>
   if (dir.empty()) {
     return settings;
   }
-  if (const std::optional<std::string> text = ReadIfPresent(dir / kSettingsFileName, warnings)) {
+  if (const std::optional<std::string> text = ReadStoredText(dir / kSettingsFileName, warnings)) {
     const Expected<Json> json = ParseJson(*text);
     if (json) {
       settings = SettingsFromJson(*json, warnings);
@@ -110,7 +95,7 @@ Settings LoadSettings(const std::filesystem::path& dir, std::vector<std::string>
                                  json.error().message));
     }
   }
-  if (std::optional<std::string> layout = ReadIfPresent(dir / kLayoutFileName, warnings)) {
+  if (std::optional<std::string> layout = ReadStoredText(dir / kLayoutFileName, warnings)) {
     settings.layout_ini = std::move(*layout);
   }
   return settings;
@@ -121,15 +106,12 @@ Expected<void> SaveSettings(const std::filesystem::path& dir, const Settings& se
     return MakeError(ErrorCode::kFailedPrecondition,
                      "There is no settings directory: no home directory is known");
   }
-  if (Expected<void> created = EnsureDirectory(dir); !created) {
-    return created;
-  }
   if (Expected<void> written =
-          WriteFileAtomic(dir / kSettingsFileName, DumpJsonPretty(SettingsToJson(settings)));
+          StoreText(dir / kSettingsFileName, DumpJsonPretty(SettingsToJson(settings)));
       !written) {
     return written;
   }
-  return WriteFileAtomic(dir / kLayoutFileName, settings.layout_ini);
+  return StoreText(dir / kLayoutFileName, settings.layout_ini);
 }
 
 }  // namespace dsb::app_ui

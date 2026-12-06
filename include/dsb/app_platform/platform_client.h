@@ -29,6 +29,11 @@ class PlatformClient {
   /// True to end the main loop after the current frame, as if the window had been closed.
   [[nodiscard]] virtual bool WantsToQuit() const { return false; }
 
+  /// Saves what has to survive the window (settings, layout) and goes on running. Called between
+  /// frames where the window can disappear without Shutdown: in the browser, whenever the page
+  /// is hidden, which is the last sure moment before it is closed.
+  virtual void Save() {}
+
   /// Called once after the last frame, while the ImGui and OpenGL contexts still exist: the last
   /// moment to release what lives in them. Textures that are still registered with ImGui are
   /// destroyed by the renderer backend right afterwards. No ImGui call is allowed after it.

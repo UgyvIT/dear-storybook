@@ -86,8 +86,9 @@ enum class SettingsPlatform { kLinux, kMacOs, kWindows };
 /// SettingsDirectory for this platform and the real environment.
 [[nodiscard]] std::filesystem::path SettingsDirectory(std::string_view storybook_name);
 
-/// Reads settings.json and layout.ini from `dir`. Missing files give defaults silently; an
-/// unreadable or corrupt file gives defaults and a warning.
+/// Reads settings.json and layout.ini from `dir` (in a web page, from the browser's storage, see
+/// settings_storage.h). Missing files give defaults silently; an unreadable or corrupt file
+/// gives defaults and a warning.
 [[nodiscard]] Settings LoadSettings(const std::filesystem::path& dir,
                                     std::vector<std::string>* warnings = nullptr);
 

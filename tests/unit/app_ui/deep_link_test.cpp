@@ -92,6 +92,15 @@ TEST(FormatUrlQuery, IsEmptyForAnEmptyLink) {
   EXPECT_EQ(FormatUrlQuery(DeepLink{.story = "x"}), "?story=x");
 }
 
+TEST(FormatLink, IsACommandNativelyAndAUrlInAWebPage) {
+  const DeepLink link{.story = "layout-card--default", .mode = "light"};
+  EXPECT_EQ(FormatLink(link, {.program = "demo_storybook"}),
+            "demo_storybook gui --story layout-card--default --mode light");
+  EXPECT_EQ(FormatLink(link, {.program = "demo_storybook",
+                              .page_address = "https://example.com/demo_storybook.html"}),
+            "https://example.com/demo_storybook.html?story=layout-card--default&mode=light");
+}
+
 TEST(ParseUrlQuery, RoundTripsAwkwardValues) {
   const DeepLink link = Awkward();
   const Expected<DeepLink> parsed = ParseUrlQuery(FormatUrlQuery(link));

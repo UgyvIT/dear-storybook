@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <emscripten/emscripten.h>
+#include <emscripten/html5.h>
 
 #include "dsb/app_platform/run_platform_app.h"
 #include "dsb/base/log.h"
@@ -31,6 +32,15 @@ std::unique_ptr<PageApp>& RunningApp() {
   return app;
 }
 
+// A hidden page may be closed next without any further call: the client saves now.
+bool OnVisibilityChange(int /*event_type*/, const EmscriptenVisibilityChangeEvent* event,
+                        void* /*unused*/) {
+  if (event->hidden && RunningApp() != nullptr) {
+    RunningApp()->client->Save();
+  }
+  return false;  // the browser's own handling goes on
+}
+
 void OnDisplayRefresh(void* /*unused*/) {
   PageApp& app = *RunningApp();
   if (app.loop->Refresh()) {
@@ -38,6 +48,7 @@ void OnDisplayRefresh(void* /*unused*/) {
   }
   // The loop ended (the client quit, or the frame limit was reached): tear down as natively.
   emscripten_cancel_main_loop();
+  emscripten_set_visibilitychange_callback(nullptr, false, nullptr);
   app.client->Shutdown();
   LogDebug("gui", "main loop ended after {} frames", app.loop->Frames());
   RunningApp().reset();
@@ -60,6 +71,7 @@ Expected<int> Start(std::unique_ptr<PlatformClient> owned_client, PlatformClient
   app->loop = std::make_unique<MainLoop>(*app->shell.window, client, app->options, app->shell.gl,
                                          app->shell.vsync);
   RunningApp() = std::move(app);
+  emscripten_set_visibilitychange_callback(nullptr, false, &OnVisibilityChange);
   // 0 frames per second: at the display's rate (requestAnimationFrame). false: return now, so
   // that the callers' objects are destroyed normally.
   emscripten_set_main_loop_arg(&OnDisplayRefresh, nullptr, 0, false);

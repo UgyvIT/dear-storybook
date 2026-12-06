@@ -9,6 +9,7 @@
 #include "dsb/core/mode_parser.h"
 
 #include "common_options.h"
+#include "page_address.h"
 
 namespace dsb::cli {
 
@@ -36,7 +37,8 @@ Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(const WorkbenchReques
       .story = std::string(request.story),
       .mode = std::move(mode),
       .args = args->is_null() ? Json::object() : std::move(args).value(),
-      .settings_dir = app_ui::Workbench::DefaultSettingsDirectory(context.program)};
+      .settings_dir = app_ui::Workbench::DefaultSettingsDirectory(context.program),
+      .page_address = PageAddress()};
 }
 
 }  // namespace dsb::cli

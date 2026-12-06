@@ -26,6 +26,10 @@ bool Workbench::WantsContinuousFrames() const {
   return ui_->WantsContinuousFrames();
 }
 
+void Workbench::Save() {
+  ui_->Save();
+}
+
 void Workbench::Shutdown() {
   ui_->Shutdown();
 }

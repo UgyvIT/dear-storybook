@@ -114,11 +114,28 @@
     document.body.append(screen);
   }
 
+  // The address picks what the workbench opens, in the form its "Copy link" writes:
+  // ?story=<id>&mode=<mode>&args=<JSON> runs `gui --story <id> --mode <mode> --args <JSON>`,
+  // which checks them as the command line would.
+  function argumentsFromAddress() {
+    const query = new URLSearchParams(location.search);
+    const options = [];
+    for (const name of ["story", "mode", "args"]) {
+      const value = query.get(name);
+      if (value) {
+        options.push(`--${name}`, value);
+      }
+    }
+    return options.length > 0 ? ["gui", ...options] : [];
+  }
+  const startArguments = argumentsFromAddress();
+
   const kServeHint = "Serve this directory over HTTP (browsers do not run WebAssembly from " +
                      "file:// pages), for example with tools/build-web.sh --serve.";
   const hasWebGl2 = Boolean(document.createElement("canvas").getContext("webgl2"));
 
   var Module = {
+    arguments: startArguments,
     canvas: document.getElementById("canvas"),
     // Without WebGL 2 the workbench cannot draw: say so instead of starting it.
     noInitialRun: !hasWebGl2,
@@ -143,9 +160,13 @@
     onExit: (code) => {
       if (code === 0) {
         showProblem(`${storybook} has ended`, "Reload the page to start it again.");
+      } else if (startArguments.length > 0) {
+        showProblem(`${storybook} could not start (exit code ${code})`,
+                    "Check the address: its story, mode and args must be ones the storybook " +
+                    "has. Without them it opens as it was left.");
       } else {
         showProblem(`${storybook} could not start (exit code ${code})`,
-                    "Check the address: its story, mode and args must match the storybook.");
+                    "The browser console has the details.");
       }
     },
     onAbort: () => {

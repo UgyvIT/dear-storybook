@@ -37,8 +37,11 @@ class WorkbenchUi {
   void Frame();
   /// Stories animate, so a running one needs every frame; a failed or missing one does not.
   [[nodiscard]] bool WantsContinuousFrames() const;
-  /// Saves the settings and the dock layout when the options name a settings directory.
-  void Shutdown();
+  /// Saves the settings and the dock layout when the options name a settings directory; any
+  /// number of times, between frames.
+  void Save();
+  /// Saves, before the context goes away.
+  void Shutdown() { Save(); }
   [[nodiscard]] WindowSize SavedWindowSize() const noexcept {
     return {.width = saved_.window_width, .height = saved_.window_height};
   }
@@ -78,7 +81,7 @@ class WorkbenchUi {
   AppContext app_;
   CanvasPanel canvas_;
   DocsPanel docs_;
-  CodePanel code_{options_.program};
+  CodePanel code_{options_.program, options_.page_address};
   ControlsPanel controls_;
   ActionsPanel actions_;
   LogsPanel logs_;

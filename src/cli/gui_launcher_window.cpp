@@ -27,6 +27,7 @@ class WorkbenchClient final : public app_platform::PlatformClient {
   [[nodiscard]] bool WantsContinuousFrames() const override {
     return workbench_.WantsContinuousFrames();
   }
+  void Save() override { workbench_.Save(); }
   void Shutdown() override { workbench_.Shutdown(); }
 
  private:

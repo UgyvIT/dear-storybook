@@ -136,6 +136,22 @@ TEST_F(WorkbenchUiSettingsTest, RemembersTheStoryThemeAndFavourites) {
   EXPECT_TRUE(IsFavourite(restored, "display-status-badge--warning"));
 }
 
+// A page may be closed without a Shutdown, so the browser saves whenever it is hidden.
+TEST_F(WorkbenchUiSettingsTest, SavesWhileItRuns) {
+  testing::UiHarness ui(ChromeTheme::kDark, 1280, 800);
+  WorkbenchUi workbench(service_, {.deterministic = true, .settings_dir = settings_.Path()});
+  workbench.Setup(1.0F);
+  ui.Fixture().Frames([&] { workbench.Frame(); }, 3);
+  workbench.State().selected_story_id = "layout-card--default";
+  workbench.Save();
+  EXPECT_EQ(LoadSettings(settings_.Path()).selected_story_id, "layout-card--default");
+
+  workbench.State().selected_story_id = "display-status-badge--warning";
+  ui.Fixture().Frames([&] { workbench.Frame(); }, 2);
+  workbench.Save();
+  EXPECT_EQ(LoadSettings(settings_.Path()).selected_story_id, "display-status-badge--warning");
+}
+
 // Whether the panel's window is the showing tab of its dock node.
 bool Shows(const Panel& panel);
 

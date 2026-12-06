@@ -36,7 +36,7 @@ std::string ComponentFunction(const Registry& registry, std::string_view story_i
 }  // namespace
 
 StoryCode BuildStoryCode(const services::WorkbenchService& service, std::string_view story_id,
-                         harness::StorySession& session, std::string_view program) {
+                         harness::StorySession& session, const LinkTarget& target) {
   ArgsInstance& args = session.Args();
   const describe::FieldTree current = args.Reflect();
   StoryCode code;
@@ -47,7 +47,7 @@ StoryCode BuildStoryCode(const services::WorkbenchService& service, std::string_
   const DeepLink link{.story = std::string(story_id),
                       .mode = FormatMode(session.CurrentMode(), service.Modes()),
                       .args = describe::ToJsonDiff(current, args.ReflectInitial())};
-  code.link = FormatCliLink(link, program);
+  code.link = FormatLink(link, target);
   return code;
 }
 
@@ -60,7 +60,7 @@ void CodePanel::Draw(AppContext& app) {
                                           .body = "Pick a story in the sidebar to see its code."}));
     return;
   }
-  Update(BuildStoryCode(*app.service, app.story->Params().story, *session, program_));
+  Update(BuildStoryCode(*app.service, app.story->Params().story, *session, target_));
   Header(tokens, "C++", Part::kSnippet, code_.snippet);
   CodeBlock(tokens, "##snippet", code_.snippet, snippet_spans_, {.line_numbers = true});
   ImGui::Dummy(ImVec2(0.0F, tokens.Px(kSectionGap)));

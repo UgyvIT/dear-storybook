@@ -15,7 +15,7 @@ namespace dsb::cli {
 /// What a running command works with. Every pointer is set and outlives the command.
 struct CommandContext {
   /// Shared, so that a workbench that outlives the command (in the browser) can keep it.
-  std::shared_ptr<services::WorkbenchService> service;
+  std::shared_ptr<services::WorkbenchService> service{};
   std::istream* in = nullptr;  ///< Only the mcp command reads it.
   std::ostream* out = nullptr;
   std::ostream* err = nullptr;

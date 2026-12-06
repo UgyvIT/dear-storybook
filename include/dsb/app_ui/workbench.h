@@ -28,6 +28,10 @@ struct WorkbenchOptions {
   /// Where settings.json and layout.ini live (DefaultSettingsDirectory); empty: nothing is
   /// loaded or saved.
   std::filesystem::path settings_dir{};
+  /// In a web page, the page's address without its query, such as
+  /// "https://example.com/demo_storybook.html": "Copy link" then gives a URL that reopens the
+  /// story in the browser. Empty natively, where the link is a command line.
+  std::string page_address{};
 };
 
 /// A window size in unscaled pixels.
@@ -56,6 +60,9 @@ class Workbench {
   void Frame();
   /// Whether the next frame is needed right away (a running story animates).
   [[nodiscard]] bool WantsContinuousFrames() const;
+  /// Saves the settings and the panel layout now, as Shutdown does, and goes on running; any
+  /// number of times, between frames. For pages, which can be closed without a Shutdown.
+  void Save();
   /// Saves the settings and the panel layout; once, before the context goes away.
   void Shutdown();
 

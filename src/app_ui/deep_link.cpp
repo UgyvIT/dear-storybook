@@ -175,6 +175,11 @@ std::string FormatUrlQuery(const DeepLink& link) {
   return parameters.empty() ? std::string() : "?" + Join(parameters, "&");
 }
 
+std::string FormatLink(const DeepLink& link, const LinkTarget& target) {
+  return target.page_address.empty() ? FormatCliLink(link, target.program)
+                                     : target.page_address + FormatUrlQuery(link);
+}
+
 Expected<DeepLink> ParseUrlQuery(std::string_view query) {
   if (query.starts_with('?')) {
     query.remove_prefix(1);

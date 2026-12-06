@@ -28,6 +28,7 @@ dsb_add_library(dsb_cli
         command_set.h
         commands.h
         main_entry.cpp
+        page_address.h
         storybook_info.cpp
         terminal.cpp
         terminal.h
@@ -52,6 +53,13 @@ if(TARGET dsb_app_platform)
     target_link_libraries(dsb_cli PRIVATE dsb_app_platform)
 else()
     target_sources(dsb_cli PRIVATE gui_launcher_none.cpp)
+endif()
+
+# In a web page, links to a story are URLs on the page's address.
+if(EMSCRIPTEN)
+    target_sources(dsb_cli PRIVATE page_address_web.cpp)
+else()
+    target_sources(dsb_cli PRIVATE page_address_none.cpp)
 endif()
 
 # The private headers, for white-box tests.
