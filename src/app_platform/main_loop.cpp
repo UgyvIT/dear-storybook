@@ -41,6 +41,27 @@ int MainLoop::Run() {
   return frames_;
 }
 
+bool MainLoop::Refresh() {
+  PollEvents();
+  if (Done()) {
+    return false;
+  }
+  if (Minimized()) {
+    return true;
+  }
+  const bool continuous = options_->quit_after_frames > 0 || client_->WantsContinuousFrames();
+  const std::uint64_t start = SDL_GetTicksNS();
+  if (frames_ > 0
+      && !pacer_.FrameDue(continuous, std::chrono::nanoseconds(start - last_frame_start_ns_))) {
+    return true;  // idle: the last frame stays on screen
+  }
+  last_frame_start_ns_ = start;
+  RenderFrame();
+  // The display paces the refreshes, so the pacer's pause does not apply.
+  static_cast<void>(pacer_.OnFrameRendered(std::chrono::nanoseconds(SDL_GetTicksNS() - start)));
+  return !Done();
+}
+
 void MainLoop::WaitForEvents() {
   const bool continuous = options_->quit_after_frames > 0 || client_->WantsContinuousFrames();
   const std::chrono::milliseconds wait = pacer_.EventWait(continuous);

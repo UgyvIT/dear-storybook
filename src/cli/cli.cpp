@@ -1,5 +1,6 @@
 #include "dsb/cli/cli.h"
 
+#include <memory>
 #include <system_error>
 #include <utility>
 #include <variant>
@@ -92,7 +93,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   }
   const std::filesystem::path working_dir = WorkingDirectory(environment);
   Expected<services::ProjectConfig> config = LoadConfig(line.global, info, working_dir);
-  CommandContext context{.in = environment.in,
+  CommandContext context{.service = nullptr,  // once the config has loaded
+                         .in = environment.in,
                          .out = &out,
                          .err = &err,
                          .working_dir = working_dir,
@@ -102,8 +104,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   if (!config) {
     return Fail(config.error(), context);
   }
-  services::WorkbenchService service(registry, CreateHostAdapter(), std::move(config).value());
-  context.service = &service;
+  context.service = std::make_shared<services::WorkbenchService>(registry, CreateHostAdapter(),
+                                                                 std::move(config).value());
   return Dispatch(line.command, context);
 }
 

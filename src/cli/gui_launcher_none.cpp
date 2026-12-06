@@ -8,7 +8,7 @@ bool HasWindow() noexcept {
   return false;
 }
 
-Expected<int> LaunchWorkbench(const services::WorkbenchService& /*service*/,
+Expected<int> LaunchWorkbench(const std::shared_ptr<const services::WorkbenchService>& /*service*/,
                               const app_ui::WorkbenchOptions& /*options*/,
                               int /*quit_after_frames*/) {
   return Unexpected(Error{.code = ErrorCode::kUnsupported,

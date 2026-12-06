@@ -16,13 +16,15 @@ dsb_add_library(dsb_app_platform
         imgui_backends.h
         main_loop.cpp
         main_loop.h
-        run_platform_app.cpp
+        run_platform_app_native.cpp
         sdl_error.cpp
         sdl_error.h
         sdl_video.cpp
         sdl_video.h
         sdl_window.cpp
         sdl_window.h
+        shell.cpp
+        shell.h
     PUBLIC
         dsb_base
         dsb_imgui

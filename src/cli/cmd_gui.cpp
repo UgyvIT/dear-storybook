@@ -1,7 +1,6 @@
 // `gui`: opens the workbench window.
 
 #include <memory>
-#include <utility>
 
 #include <CLI/CLI.hpp>
 
@@ -42,8 +41,7 @@ int RunGuiCommand(const GuiCommand& command, const CommandContext& context) {
              context));
     return ToInt(ExitCode::kUnavailable);
   }
-  const Expected<int> code =
-      LaunchWorkbench(*context.service, std::move(options).value(), command.quit_after_frames);
+  const Expected<int> code = LaunchWorkbench(context.service, *options, command.quit_after_frames);
   if (!code) {
     return Fail(code.error(), context);
   }

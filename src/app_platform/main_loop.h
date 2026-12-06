@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "dsb/app_platform/platform_client.h"
 #include "dsb/app_platform/run_platform_app.h"
 
@@ -14,6 +16,10 @@ namespace dsb::app_platform {
 /// The shell's main loop: waits for or polls SDL events as the FramePacer decides, feeds them to
 /// Dear ImGui, runs one client frame at a time and presents it. Expects the window, the OpenGL
 /// context and the ImGui context with its backends to be set up and current.
+///
+/// Run drives the loop itself, blocking until it ends. Where the display drives it instead (the
+/// browser calls back once per refresh and must get control back in between), the caller calls
+/// Refresh on each callback.
 class MainLoop {
  public:
   /// All references must outlive the loop.
@@ -23,6 +29,13 @@ class MainLoop {
   /// Runs until the window is closed, the client asks to quit or the frame limit is reached;
   /// returns the number of frames rendered.
   int Run();
+
+  /// One display refresh, without blocking: handles the events that arrived and renders a frame
+  /// if the FramePacer says one is due. False once the loop has ended (as Run would return).
+  [[nodiscard]] bool Refresh();
+
+  /// Frames rendered so far.
+  [[nodiscard]] int Frames() const noexcept { return frames_; }
 
  private:
   void WaitForEvents();
@@ -39,6 +52,7 @@ class MainLoop {
   FramePacer pacer_;
   bool quit_requested_ = false;
   int frames_ = 0;
+  std::uint64_t last_frame_start_ns_ = 0;  ///< SDL_GetTicksNS when Refresh last rendered.
 };
 
 }  // namespace dsb::app_platform

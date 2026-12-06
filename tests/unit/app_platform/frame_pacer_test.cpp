@@ -44,6 +44,22 @@ TEST(FramePacerTest, NeverWaitsWhileTheClientWantsContinuousFrames) {
   }
 }
 
+TEST(FramePacerTest, DueOnEveryRefreshWhileFramesAreWanted) {
+  FramePacer pacer(/*vsync=*/true);
+  EXPECT_TRUE(pacer.FrameDue(false, nanoseconds::zero()));
+  (void)FramesUntilIdle(pacer);
+  EXPECT_TRUE(pacer.FrameDue(true, nanoseconds::zero()));
+  pacer.OnActivity();
+  EXPECT_TRUE(pacer.FrameDue(false, nanoseconds::zero()));
+}
+
+TEST(FramePacerTest, DueOncePerHeartbeatWhileIdle) {
+  FramePacer pacer(/*vsync=*/true);
+  (void)FramesUntilIdle(pacer);
+  EXPECT_FALSE(pacer.FrameDue(false, FramePacer::kIdleHeartbeat - nanoseconds(1)));
+  EXPECT_TRUE(pacer.FrameDue(false, FramePacer::kIdleHeartbeat));
+}
+
 TEST(FramePacerTest, LeavesPacingToVsyncWhenItIsOn) {
   FramePacer pacer(/*vsync=*/true);
   EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), nanoseconds::zero());

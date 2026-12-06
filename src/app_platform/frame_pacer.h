@@ -27,6 +27,15 @@ class FramePacer {
   /// means render now. `continuous` is true while the client wants continuous frames.
   [[nodiscard]] std::chrono::milliseconds EventWait(bool continuous) const noexcept;
 
+  /// For a loop that the display calls once per refresh instead of one that waits for events
+  /// (the web): whether to render now, `since_last_frame` after the previous frame started.
+  /// The same frames are due as EventWait lets through: at once while continuous or after
+  /// input, otherwise once per idle heartbeat.
+  [[nodiscard]] bool FrameDue(bool continuous,
+                              std::chrono::nanoseconds since_last_frame) const noexcept {
+    return since_last_frame >= EventWait(continuous);
+  }
+
   /// An event arrived: render the next kFramesAfterActivity frames.
   void OnActivity() noexcept { frames_after_activity_ = kFramesAfterActivity; }
 
