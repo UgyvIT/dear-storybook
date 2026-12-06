@@ -1,5 +1,6 @@
 #include "panels/save_story_dialog.h"
 
+#include <algorithm>
 #include <string_view>
 
 #include <gtest/gtest.h>
@@ -33,6 +34,17 @@ class SaveStoryDialogTest : public ::testing::Test {
   static const ImGuiWindow* Dialog() {
     const ImGuiWindow* window = ImGui::FindWindowByName("Save as story");
     return window != nullptr && window->Active ? window : nullptr;
+  }
+
+  // The scrolling area of the code preview.
+  static const ImGuiWindow* Code() {
+    for (const ImGuiWindow* window : GImGui->Windows) {
+      if (window->Active && window->ParentWindow == Dialog()
+          && std::string_view(window->Name).find("##code") != std::string_view::npos) {
+        return window;
+      }
+    }
+    return nullptr;
   }
 
   // Every item of the dialog's last frame lies inside it.
@@ -77,6 +89,23 @@ TEST_F(SaveStoryDialogOnAPhone, StaysInsideAShortWindow) {
   ASSERT_NE(dialog, nullptr);
   EXPECT_GE(dialog->Pos.y, 0.0F);
   EXPECT_LE(dialog->Pos.y + dialog->Size.y, kShort);
+}
+
+TEST_F(SaveStoryDialogOnAPhone, WrapsTheLinesOfCodeTooLongForIt) {
+  ImGui::SetClipboardText("");
+  Open();
+  input_.Type("Waiting again");
+  input_.Frames(2);
+  const ImGuiWindow* code = Code();
+  ASSERT_NE(code, nullptr);
+  input_.Tab(2);  // Copy code
+  input_.Press(ImGuiKey_Enter);
+  const std::string_view copied = ImGui::GetClipboardText();
+  ASSERT_FALSE(copied.empty());
+  const auto lines = static_cast<float>(std::ranges::count(copied, '\n') + 1);
+  // Its rows outnumber the lines: the end of a long line shows on the next row.
+  const float rows = (code->ContentSize.y - ImGui::GetStyle().FramePadding.y) / code->FontRefSize;
+  EXPECT_GE(rows, lines + 1.0F) << copied;
 }
 
 TEST_F(SaveStoryDialogOnAPhone, EscapeClosesIt) {

@@ -112,8 +112,10 @@ void SaveStoryDialog::DrawPreview(const Tokens& tokens, float width) const {
   {
     const FontScope mono(tokens.fonts.mono, type_size::kMono);
     const ColorScope sunken(ImGuiCol_FrameBg, tokens.colors->bg_sunken);
+    // Wrapped: a field that does not have the keyboard never scrolls sideways, so the end of a
+    // long line would stay out of sight (on a phone, for good). Copy code copies the lines whole.
     ImGui::InputTextMultiline("##code", &code, ImVec2(width, tokens.Px(kCodeHeight)),
-                              ImGuiInputTextFlags_ReadOnly);
+                              ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_WordWrap);
   }
   if (!preview_) {
     return;
