@@ -2,9 +2,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <format>
 #include <iterator>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <imgui.h>
@@ -29,6 +32,14 @@ constexpr float kGroupGap = 20.0F;
 constexpr float kPillGap = 6.0F;
 constexpr float kPaletteButtonWidth = 200.0F;
 constexpr std::string_view kUiScaleLabel = "UI";
+constexpr const char* kProduct = "DearStorybook";
+
+// What the toolbar's left side shows. When it would run into the right group, the mode pills
+// drop their labels first (a tooltip still names the axis), then the program's name goes.
+struct LeftParts {
+  bool labels = true;
+  bool program = true;
+};
 
 void DrawBrand(const Tokens& tokens, std::string_view program) {
   ImGui::AlignTextToFramePadding();
@@ -39,12 +50,50 @@ void DrawBrand(const Tokens& tokens, std::string_view program) {
   ImGui::SameLine();
   {
     const FontScope strong(tokens.fonts.semibold, type_size::kBody);
-    ImGui::TextUnformatted("DearStorybook");
+    ImGui::TextUnformatted(kProduct);
   }
   if (!program.empty()) {
     ImGui::SameLine();
     Text(tokens, program, TextTone::kMuted);
   }
+}
+
+std::string_view SelectedName(const ModeChoice& choice) {
+  const bool valid = choice.selected >= 0 && std::cmp_less(choice.selected, choice.names.size());
+  return valid ? std::string_view(choice.names[static_cast<std::size_t>(choice.selected)]) : "-";
+}
+
+// The width of the brand and the mode pills with `parts`, as DrawWorkbenchToolbar lays them out.
+float LeftWidth(const Tokens& tokens, std::string_view program,
+                const std::vector<ModeChoice>& choices, LeftParts parts) {
+  const float spacing = ImGui::GetStyle().ItemSpacing.x;
+  float width = ImGui::CalcTextSize(assets::IconUtf8(icons::kBookOpen).c_str()).x + spacing;
+  {
+    const FontScope strong(tokens.fonts.semibold, type_size::kBody);
+    width += ImGui::CalcTextSize(kProduct).x;
+  }
+  if (parts.program && !program.empty()) {
+    const std::string name(program);
+    width += spacing + ImGui::CalcTextSize(name.c_str()).x;
+  }
+  width += tokens.Px(kGroupGap);
+  for (const ModeChoice& choice : choices) {
+    width += tokens.Px(kPillGap)
+             + PillButtonWidth(tokens, parts.labels ? choice.label : "", SelectedName(choice));
+  }
+  return width;
+}
+
+// The most of the left side that leaves `room` for the right group at its narrowest; when even
+// the least does not, the pills run under the right group's buttons.
+LeftParts FitLeft(const Tokens& tokens, std::string_view program,
+                  const std::vector<ModeChoice>& choices, float room) {
+  for (const LeftParts parts : {LeftParts{}, LeftParts{.labels = false}}) {
+    if (LeftWidth(tokens, program, choices, parts) <= room) {
+      return parts;
+    }
+  }
+  return {.labels = false, .program = false};
 }
 
 // The palette as a search icon alone, for a toolbar too narrow for the field; it ends `right`.
@@ -127,13 +176,14 @@ void DrawChromeSwitch(const Tokens& tokens, AppState& state, float right) {
 }
 
 // The toolbar's right end, from the right: the theme switch, the palette and the interface
-// size, which must all stay clear of the mode pills ending at `taken`. A narrow toolbar shows
-// the palette as an icon, and then leaves the size out (the keyboard still changes it).
-void DrawRightGroup(const AppContext& app, float right, float taken) {
+// size, which must all stay clear of the mode pills ending at `taken`. A narrow toolbar, or
+// one whose pills went without labels, shows the palette as an icon, and then leaves the size
+// out (the keyboard still changes it).
+void DrawRightGroup(const AppContext& app, float right, float taken, bool labelled) {
   const Tokens& tokens = *app.tokens;
   const float palette_right = right - ImGui::GetFrameHeight() - tokens.Px(kGroupGap);
   const float palette_left = palette_right - tokens.Px(kPaletteButtonWidth);
-  if (palette_left < taken + tokens.Px(kGroupGap)) {
+  if (!labelled || palette_left < taken + tokens.Px(kGroupGap)) {
     DrawCompactPaletteButton(app, palette_right);
   } else {
     DrawUiScalePill(tokens, *app.state, palette_left - tokens.Px(kPillGap), taken);
@@ -146,20 +196,29 @@ void DrawRightGroup(const AppContext& app, float right, float taken) {
 
 void DrawWorkbenchToolbar(const AppContext& app, const ModeSpace& space, std::string_view program) {
   const Tokens& tokens = *app.tokens;
-  const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
+  const float avail = ImGui::GetContentRegionAvail().x;
+  const float right = ImGui::GetCursorPosX() + avail;
   Mode& mode = app.state->mode;
-  DrawBrand(tokens, program);
+  std::vector<ModeChoice> choices = ModeChoices(space, mode);
+  // The right group at its narrowest: the theme switch and the palette's icon, each after a gap.
+  const float right_group = 2.0F * (ImGui::GetFrameHeight() + tokens.Px(kGroupGap));
+  const LeftParts parts = FitLeft(tokens, program, choices, avail - right_group);
+  DrawBrand(tokens, parts.program ? program : std::string_view());
   ImGui::SameLine(0.0F, tokens.Px(kGroupGap));
   ImGui::Dummy(ImVec2());
   // A pill for every axis that offers a choice.
-  for (ModeChoice& choice : ModeChoices(space, mode)) {
+  for (ModeChoice& choice : choices) {
     ImGui::SameLine(0.0F, tokens.Px(kPillGap));
     const std::string id = "##" + std::string(ModeAxisId(choice.axis));
-    if (PillDropdown(tokens, id.c_str(), choice.label, choice.names, choice.selected)) {
+    if (PillDropdown(tokens, id.c_str(), parts.labels ? choice.label : "", choice.names,
+                     choice.selected)) {
       PickModeValue(space, choice.axis, choice.selected, mode);
     }
+    if (!parts.labels) {
+      static_cast<void>(ItemTooltip(tokens, choice.label));
+    }
   }
-  DrawRightGroup(app, right, ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x);
+  DrawRightGroup(app, right, ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x, parts.labels);
 }
 
 }  // namespace dsb::app_ui
