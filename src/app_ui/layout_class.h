@@ -11,11 +11,12 @@ namespace dsb::app_ui {
 /// time, picked in a bottom bar, for phones and narrow windows.
 enum class LayoutClass : std::uint8_t { kDesktop, kCompact };
 
-/// Below this width, in unscaled pixels, the panels do not fit side by side.
-inline constexpr float kCompactWidth = 720.0F;
-/// With touch, the panels need more room: compact below this width...
-inline constexpr float kCompactTouchWidth = 900.0F;
-/// ...or below this height, such as a phone held sideways.
+/// Below this width, in unscaled pixels, the docked panels leave the canvas too little room:
+/// the sidebar and the right panel take 620 pixels together, so even here the canvas has only
+/// 340 left.
+inline constexpr float kCompactWidth = 960.0F;
+/// With touch, the panels also need more height: compact below this one too, such as a phone
+/// held sideways.
 inline constexpr float kCompactTouchHeight = 560.0F;
 
 /// The layout for a window of `size` unscaled pixels (its pixels over the interface scale), used

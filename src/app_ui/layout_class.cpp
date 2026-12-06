@@ -3,8 +3,7 @@
 namespace dsb::app_ui {
 
 LayoutClass ClassifyLayout(ImVec2 size, bool touch) noexcept {
-  const bool narrow = size.x < kCompactWidth
-                      || (touch && (size.x < kCompactTouchWidth || size.y < kCompactTouchHeight));
+  const bool narrow = size.x < kCompactWidth || (touch && size.y < kCompactTouchHeight);
   return narrow ? LayoutClass::kCompact : LayoutClass::kDesktop;
 }
 

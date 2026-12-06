@@ -66,9 +66,10 @@ Canvas, Controls and Docs in a bar along the bottom, and the other panels (Code,
 behind "More". A story picked in Stories opens on the Canvas. The bar along the top names the
 open story (tap it for the story list) and holds three buttons: the mode sheet, which picks the
 story's theme, accent, density, scale, viewport and background and the workbench's appearance
-and size; restarting the story; and the command palette. Windows narrower than 720 pixels
-(900 with a finger, or lower than 560 with a finger, such as a phone held sideways) get this
-layout, on the desktop too; the docked layout comes back as it was when the window widens.
+and size; restarting the story; and the command palette. Windows narrower than 960 pixels
+(or lower than 560 with a finger, such as a phone held sideways) get this layout, on the
+desktop too, as the docked panels would leave the canvas only a strip; the docked layout comes
+back as it was when the window widens.
 
 Once a finger has been used, everything it taps grows to at least 44 pixels: story rows,
 buttons, fields and the rows of the sheets; scrollbars thin to an indicator, as the finger drags
