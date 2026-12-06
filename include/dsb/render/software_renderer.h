@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 
@@ -48,6 +49,9 @@ class SoftwareRenderer {
   /// destroyed). While it stays the same, the same ImDrawData draws the same pixels, so a caller
   /// may keep the image it rendered last.
   [[nodiscard]] std::uint64_t TextureGeneration() const noexcept;
+
+  /// The textures it holds: created and not destroyed yet.
+  [[nodiscard]] std::size_t TextureCount() const noexcept;
 
   /// Releases the textures this renderer acknowledged and removes the backend declarations.
   void Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io);

@@ -1,5 +1,6 @@
 #include "panels/thumbnail_cache.h"
 
+#include <cstddef>
 #include <initializer_list>
 #include <string>
 #include <vector>
@@ -8,6 +9,7 @@
 
 #include "dsb/base/error.h"
 #include "dsb/image/image.h"
+#include "dsb/render/software_renderer.h"
 
 #include "ui_harness.h"
 
@@ -130,6 +132,24 @@ TEST(ThumbnailCache, MakesRoomByDroppingTheLeastRecentlyAskedFor) {
   EXPECT_EQ(cache.Size(), 2U);
   static_cast<void>(Render(ui, cache, renderer, 3));
   EXPECT_EQ(renderer.calls, (std::vector<std::string>{"b@dark", "c@dark"})) << "a was dropped";
+  cache.Release();
+}
+
+// The dropped picture's texture goes through the backend, which frees its copy: forgotten, it
+// stayed in the GPU for the rest of the run.
+TEST(ThumbnailCache, HasTheBackendDestroyTheTextureOfADroppedPicture) {
+  UiHarness ui;
+  ui.Frames([] {}, 1);  // the font atlas's texture
+  const render::SoftwareRenderer& backend = ui.Fixture().Renderer();
+  const std::size_t baseline = backend.TextureCount();
+  ThumbnailCache cache(2);
+  FakeRenderer renderer;
+  Ask(ui, cache, {"a", "b"});
+  static_cast<void>(Render(ui, cache, renderer, 3));
+  EXPECT_EQ(backend.TextureCount(), baseline + 2);
+  Ask(ui, cache, {"c"});  // drops a
+  static_cast<void>(Render(ui, cache, renderer, 4));
+  EXPECT_EQ(backend.TextureCount(), baseline + 2);
   cache.Release();
 }
 

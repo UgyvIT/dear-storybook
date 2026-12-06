@@ -27,10 +27,10 @@ void CanvasTexture::Update(const Image& image, std::uint64_t version) {
   if (image.Empty() || (current_ && version != 0 && version == version_)) {
     return;
   }
-  version_ = version;
   if (!current_ || current_->Width != image.Width() || current_->Height != image.Height()) {
     Replace(image.Width(), image.Height());
   }
+  version_ = version;
   const std::span<const std::uint8_t> bytes = image.Bytes();
   std::memcpy(current_->GetPixels(), bytes.data(), bytes.size());
   // A texture the backend has not created yet is uploaded whole anyway.
@@ -67,11 +67,21 @@ void CanvasTexture::Release() {
   version_ = 0;
 }
 
-void CanvasTexture::Replace(int width, int height) {
+void CanvasTexture::Retire() {
   if (current_) {
     current_->WantDestroyNextFrame = true;
     retired_.push_back(std::move(current_));
   }
+  version_ = 0;
+}
+
+bool CanvasTexture::Retired() {
+  FreeRetired();
+  return !current_ && retired_.empty();
+}
+
+void CanvasTexture::Replace(int width, int height) {
+  Retire();
   context_ = ImGui::GetCurrentContext();
   current_ = std::make_unique<ImTextureData>();
   current_->Create(ImTextureFormat_RGBA32, width, height);

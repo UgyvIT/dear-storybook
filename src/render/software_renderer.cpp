@@ -175,6 +175,10 @@ std::uint64_t SoftwareRenderer::TextureGeneration() const noexcept {
   return impl_->textures.Generation();
 }
 
+std::size_t SoftwareRenderer::TextureCount() const noexcept {
+  return impl_->textures.Size();
+}
+
 void SoftwareRenderer::Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
   impl_->textures.DestroyAll(platform_io.Textures);
   io.BackendRendererUserData = nullptr;

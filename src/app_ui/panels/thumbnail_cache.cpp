@@ -22,6 +22,8 @@ ThumbnailCache::Thumbnail ThumbnailCache::Get(const std::string& story, const st
 }
 
 bool ThumbnailCache::RenderNext(const Renderer& render) {
+  std::erase_if(evicted_,
+                [](const std::unique_ptr<Entry>& entry) { return entry->texture.Retired(); });
   if (queue_.empty()) {
     return false;
   }
@@ -46,8 +48,12 @@ void ThumbnailCache::Release() {
   for (auto& [key, entry] : entries_) {
     entry->texture.Release();
   }
+  for (const std::unique_ptr<Entry>& entry : evicted_) {
+    entry->texture.Release();
+  }
   entries_.clear();
   queue_.clear();
+  evicted_.clear();
 }
 
 void ThumbnailCache::EvictLeastRecent() {
@@ -57,7 +63,9 @@ void ThumbnailCache::EvictLeastRecent() {
     return;  // every picture is on screen: going over capacity beats a dangling texture
   }
   std::erase(queue_, oldest->first);
-  oldest->second->texture.Release();
+  // Kept until the backend has destroyed the texture: forgetting it would leave the GPU's copy.
+  oldest->second->texture.Retire();
+  evicted_.push_back(std::move(oldest->second));
   entries_.erase(oldest);
 }
 

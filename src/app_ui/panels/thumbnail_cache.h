@@ -41,9 +41,10 @@ class ThumbnailCache {
   /// The picture of `story` in `mode`, queued when it is not known yet.
   [[nodiscard]] Thumbnail Get(const std::string& story, const std::string& mode);
 
-  /// Renders the oldest queued picture with `render` and uploads it. Call once per frame,
-  /// between NewFrame and Render, with the context the textures belong to current. Returns
-  /// whether there was one to render.
+  /// Renders the oldest queued picture with `render` and uploads it, and lets go of dropped
+  /// pictures whose textures the backend has destroyed. Call once per frame, between NewFrame
+  /// and Render, with the context the textures belong to current. Returns whether there was a
+  /// picture to render.
   bool RenderNext(const Renderer& render);
 
   /// Pictures known, ready or not.
@@ -68,6 +69,8 @@ class ThumbnailCache {
   std::size_t capacity_;
   std::map<Key, std::unique_ptr<Entry>> entries_;
   std::vector<Key> queue_;  ///< Oldest first.
+  /// Dropped pictures whose textures the backend has yet to destroy.
+  std::vector<std::unique_ptr<Entry>> evicted_;
 };
 
 }  // namespace dsb::app_ui

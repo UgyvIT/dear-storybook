@@ -39,8 +39,15 @@ class CanvasTexture {
   [[nodiscard]] ImVec2 Size() const noexcept;
   [[nodiscard]] bool Empty() const noexcept { return current_ == nullptr; }
 
+  /// Has the backend destroy the textures, as for a picture no longer wanted: Empty() from now
+  /// on, while the object keeps them until the backend has done so (see Retired()).
+  void Retire();
+  /// Whether the backend has destroyed every texture it was asked to, so that the object may
+  /// go. Call between NewFrame and Render.
+  [[nodiscard]] bool Retired();
+
   /// Unregisters and frees every texture. A GPU texture the backend made for them goes with the
-  /// GPU context: call this at shutdown, after the last frame.
+  /// GPU context: call this at shutdown, after the last frame; before then, Retire().
   void Release();
 
  private:
