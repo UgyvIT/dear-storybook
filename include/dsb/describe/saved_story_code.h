@@ -13,6 +13,11 @@ namespace dsb::describe {
 /// saving the same story twice.
 [[nodiscard]] std::string SavedStoryMarker(std::string_view story_id);
 
+/// The variable a saved story is declared as: "kSaved" followed by PascalCaseName(story id),
+/// such as kSavedDisplayStatusBadgeWaitingForTruck. Ids that differ only in their dashes, such
+/// as "...--waiting-2" and "...--waiting2", give the same variable.
+[[nodiscard]] std::string SavedStoryVariable(std::string_view story_id);
+
 /// What a saved story is declared with, besides its args.
 struct SavedStory {
   std::string_view component{};   ///< The component's title: "Display/Status badge".

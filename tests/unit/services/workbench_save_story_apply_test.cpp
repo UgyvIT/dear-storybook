@@ -116,6 +116,19 @@ TEST_F(WorkbenchSaveStoryApplyTest, RefusesToSaveTheSameStoryTwice) {
   EXPECT_EQ(StoryFileText(), once);
 }
 
+// "Waiting 2" and "Waiting2" have ids of their own but one variable: the second would not
+// compile.
+TEST_F(WorkbenchSaveStoryApplyTest, RefusesANameWhoseVariableTheFileDeclares) {
+  static_cast<void>(Applied("Waiting 2"));
+  const std::string once = StoryFileText();
+  const Expected<SaveStoryResult> second = Apply("Waiting2");
+  ASSERT_FALSE(second);
+  EXPECT_EQ(second.error().code, ErrorCode::kFailedPrecondition);
+  EXPECT_NE(second.error().message.find("kSavedDisplayStatusBadgeWaiting2"), std::string::npos)
+      << second.error().message;
+  EXPECT_EQ(StoryFileText(), once);
+}
+
 TEST_F(WorkbenchSaveStoryApplyTest, ReportsASavedStoryWithoutApplying) {
   static_cast<void>(Applied());
   const dsb::testing::FixtureStorybook stories(StoryFile());

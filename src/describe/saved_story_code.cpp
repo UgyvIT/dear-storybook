@@ -58,6 +58,10 @@ std::string SavedStoryMarker(std::string_view story_id) {
   return std::format("// dsb:saved-story {}", story_id);
 }
 
+std::string SavedStoryVariable(std::string_view story_id) {
+  return "kSaved" + PascalCaseName(story_id);
+}
+
 Expected<std::string> BuildSavedStoryCode(const SavedStory& story, const FieldTree& args,
                                           const FieldTree& defaults) {
   Expected<detail::CppScope> scope = detail::SplitQualifiedName(story.props_type);
@@ -67,8 +71,8 @@ Expected<std::string> BuildSavedStoryCode(const SavedStory& story, const FieldTr
   const std::string id = MakeStoryId(story.component, story.name);
   std::string code = SavedStoryMarker(id) + "\n";
   code += detail::OpenNamespaces(scope->namespaces);
-  code += std::format("static const dsb::ExtraStories<{}> kSaved{}{{\n", scope->type_name,
-                      PascalCaseName(id));
+  code += std::format("static const dsb::ExtraStories<{}> {}{{\n", scope->type_name,
+                      SavedStoryVariable(id));
   code += std::format("    .component = {},\n", detail::CppStringLiteral(story.component));
   code += std::format("    .from = {},\n", detail::CppStringLiteral(story.from));
   code += StoriesMember(story.name, scope->type_name, BuildCppInitializer(args, defaults));

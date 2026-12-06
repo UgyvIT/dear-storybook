@@ -17,6 +17,21 @@ bool HasSavedStory(std::string_view content, std::string_view story_id) {
                              [&marker](std::string_view line) { return Trim(line) == marker; });
 }
 
+bool HasIdentifier(std::string_view content, std::string_view identifier) {
+  const auto is_identifier_char = [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+  };
+  for (std::size_t at = content.find(identifier); at != std::string_view::npos;
+       at = content.find(identifier, at + 1)) {
+    const std::size_t end = at + identifier.size();
+    if ((at == 0 || !is_identifier_char(content[at - 1]))
+        && (end == content.size() || !is_identifier_char(content[end]))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 std::string AppendBlock(std::string_view content, std::string_view block) {
   const std::size_t first_line_end = content.find('\n');
   const bool crlf = first_line_end != std::string_view::npos && first_line_end > 0

@@ -77,6 +77,16 @@ Expected<AppendTarget> PrepareAppend(const ComponentEntry& component, const Proj
                                  file->string(), story_id),
                      file->string());
   }
+  // Names that differ only in spaces and dashes, such as "Waiting 2" and "Waiting2", give the
+  // same variable: a second one would not compile.
+  if (const std::string variable = describe::SavedStoryVariable(story_id);
+      HasIdentifier(*content, variable)) {
+    return MakeError(ErrorCode::kFailedPrecondition,
+                     std::format("{} already declares {}, the variable this story would be "
+                                 "declared as; choose another name",
+                                 file->string(), variable),
+                     file->string());
+  }
   return AppendTarget{.file = std::move(file).value(), .content = std::move(content).value()};
 }
 
