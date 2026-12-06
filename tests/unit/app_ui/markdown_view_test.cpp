@@ -90,6 +90,44 @@ TEST(MarkdownView, ShowsALinksTargetWhenTheMouseIsOverIt) {
   EXPECT_TRUE(tooltip->Active);
 }
 
+// The scrolling box a table that does not fit sits in, if any.
+const ImGuiWindow* TableBox() {
+  for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+    if (window->WasActive
+        && std::string_view(window->Name).find("##table-scroll") != std::string_view::npos) {
+      return window;
+    }
+  }
+  return nullptr;
+}
+
+TEST(MarkdownView, ATableTooWideForThePageScrollsAloneAndBreaksNoWord) {
+  UiHarness ui(ChromeTheme::kDark, 360, 400);
+  MarkdownView view;
+  view.SetSource(
+      "A paragraph around the table.\n"
+      "\n"
+      "| Prop | Type | Default |\n"
+      "| --- | --- | --- |\n"
+      "| `maxWidth` | `std::string_view` | `\"Waiting for truck\"` |\n");
+  ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
+  const ImGuiWindow* box = TableBox();
+  ASSERT_NE(box, nullptr);
+  EXPECT_GT(box->ScrollMax.x, 0.0F);
+  EXPECT_FLOAT_EQ(box->ParentWindow->ScrollMax.x, 0.0F);
+}
+
+TEST(MarkdownView, ATableThatFitsDoesNotScroll) {
+  UiHarness ui(ChromeTheme::kDark, 900, 300);
+  MarkdownView view;
+  view.SetSource(
+      "| Prop | Type | Default |\n"
+      "| --- | --- | --- |\n"
+      "| `maxWidth` | `std::string_view` | `\"Waiting for truck\"` |\n");
+  ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
+  EXPECT_EQ(TableBox(), nullptr);
+}
+
 class MarkdownViewGolden : public ::testing::TestWithParam<ChromeTheme> {};
 
 TEST_P(MarkdownViewGolden, DrawsASampleDocument) {

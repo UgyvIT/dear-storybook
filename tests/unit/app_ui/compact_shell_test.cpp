@@ -117,6 +117,43 @@ TEST_F(CompactShellTest, TwoFingersOnTheCanvasZoomIn) {
   EXPECT_NEAR(workbench_.State().canvas.zoom, 190.0F / 90.0F, 0.01F);  // fitted at 100%
 }
 
+// The window whose name holds `part`: a child's name carries its parent's before its own.
+ImGuiWindow* WindowNamed(std::string_view part) {
+  for (ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+    if (window->WasActive && std::string_view(window->Name).find(part) != std::string_view::npos) {
+      return window;
+    }
+  }
+  return nullptr;
+}
+
+TEST_F(CompactShellTest, OnlyAWideTableScrollsSideways) {
+  workbench_.State().selected_story_id = "display-status-badge--warning";
+  workbench_.State().touch = true;
+  input_.Frames(3);
+  input_.Click(BarItem(3));  // Docs
+  input_.Frames(4);
+  const ImGuiWindow* table = WindowNamed("##props-scroll");
+  ASSERT_NE(table, nullptr) << "the props table is wider than a phone";
+  const ImGuiWindow* page = table->ParentWindow;
+  EXPECT_GT(table->ScrollMax.x, 0.0F);
+  EXPECT_FLOAT_EQ(page->ScrollMax.x, 0.0F) << "the text around it keeps the page's width";
+  using Phase = TouchPoint::Phase;
+  const float y = table->Pos.y + 60.0F;
+  workbench_.Touch({.phase = Phase::kDown, .finger = 1, .x = 300.0F, .y = y, .time = 1.0});
+  input_.Frames(2);
+  for (int step = 1; step <= 6; ++step) {
+    const float x = 300.0F - (20.0F * static_cast<float>(step));
+    const double time = 1.0 + (0.1 * step);  // slow: no fling after the finger lifts
+    workbench_.Touch({.phase = Phase::kMove, .finger = 1, .x = x, .y = y, .time = time});
+    input_.Frames(1);
+  }
+  workbench_.Touch({.phase = Phase::kUp, .finger = 1, .x = 180.0F, .y = y, .time = 1.7});
+  input_.Frames(3);
+  EXPECT_NEAR(table->Scroll.x, 120.0F, 1.0F) << "the table follows the finger";
+  EXPECT_FLOAT_EQ(page->Scroll.x, 0.0F);
+}
+
 // The phone layout as a phone shows it, sized for a finger at two device pixels to a logical
 // one: every view of the bottom bar in turn, the More sheet, then the mode sheet.
 class CompactShellGolden : public CompactShellTest {

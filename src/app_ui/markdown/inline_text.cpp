@@ -188,4 +188,42 @@ void InlineText(const Tokens& tokens, std::span<const MdSpan> spans, const Inlin
       ImVec2(std::max(content_width, 1.0F), static_cast<float>(lines.size()) * line_height));
 }
 
+TextExtent MeasureInline(const Tokens& tokens, std::span<const MdSpan> spans,
+                         const InlineLook& look) {
+  const Pen pen = MakePen(tokens, look);
+  TextExtent extent;
+  for (const InlineLine& line :
+       LayoutInline(spans, {.max_width = FLT_MAX, .code_padding = pen.code_padding},
+                    [&pen](std::string_view text, const MdSpan& span) {
+                      return Measure(pen.FaceOf(span.style), text);
+                    })) {
+    extent.line = std::max(extent.line, line.width);
+  }
+  // A word grows across spans until a space or a line break ends it; inline code keeps room for
+  // its chip at both ends.
+  float word = 0.0F;
+  for (const MdSpan& span : spans) {
+    const Face& face = pen.FaceOf(span.style);
+    const float chip = span.style.code ? pen.code_padding : 0.0F;
+    const std::string_view text = span.text;
+    word += chip;
+    std::size_t start = 0;
+    for (std::size_t i = 0; i <= text.size(); ++i) {
+      if (i < text.size() && text[i] != ' ' && text[i] != '\n') {
+        continue;
+      }
+      word += Measure(face, text.substr(start, i - start));
+      if (i < text.size()) {
+        extent.word = std::max(extent.word, word);
+        word = 0.0F;
+      }
+      start = i + 1;
+    }
+    word += chip;
+  }
+  extent.word = std::max(extent.word, word);
+  extent.line = std::max(extent.line, extent.word);
+  return extent;
+}
+
 }  // namespace dsb::app_ui

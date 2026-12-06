@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <imgui.h>
 
@@ -12,6 +14,7 @@
 #include "panels/code_block.h"
 #include "theme/color.h"
 #include "widgets/scopes.h"
+#include "widgets/wide_table.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -23,6 +26,7 @@ constexpr float kBulletInset = 15.0F;  // from the item's text to the bullet's c
 constexpr float kBulletRadius = 3.0F;
 constexpr float kNumberGap = 8.0F;  // from an item's number to its text
 constexpr ImVec2 kCellPadding{13.0F, 8.0F};
+constexpr float kMaxCellWidth = 320.0F;  // unscaled: a table cell's text wraps past this
 
 InlineLook BodyLook(const Tokens& t) {
   return {.font = t.fonts.regular,
@@ -89,32 +93,57 @@ void Rule(const Tokens& t, float width) {
   ImGui::Dummy(ImVec2(width, t.Px(1.0F)));
 }
 
-// A GitHub table: equal columns, the header row in SemiBold on a sunken band, rows divided by
-// subtle rules.
+InlineLook HeaderLook(const Tokens& t) {
+  InlineLook header = BodyLook(t);
+  header.font = t.fonts.semibold;
+  header.color = t.colors->text_primary;
+  return header;
+}
+
+// What the cells of each column need. As on GitHub, a cell keeps its text on one line, up to
+// kMaxCellWidth, past which it wraps: a table narrower than that scrolls, it does not squeeze.
+std::vector<TableColumn> MeasureColumns(const Tokens& t, const MdBlock& block) {
+  std::vector<TableColumn> columns;
+  const InlineLook header = HeaderLook(t);
+  const InlineLook body = BodyLook(t);
+  for (std::size_t row = 0; row < block.rows.size(); ++row) {
+    const InlineLook& look = std::cmp_less(row, block.header_rows) ? header : body;
+    const std::vector<MdCell>& cells = block.rows[row];
+    columns.resize(std::max(columns.size(), cells.size()));
+    for (std::size_t column = 0; column < cells.size(); ++column) {
+      const TextExtent extent = MeasureInline(t, cells[column], look);
+      // A pixel to spare: a cell exactly as wide as its text would wrap it on rounding.
+      const float wish =
+          std::ceil(std::max(extent.word, std::min(extent.line, t.Px(kMaxCellWidth)))) + 1.0F;
+      columns[column].least = std::max(columns[column].least, wish);
+      columns[column].wish = columns[column].least;
+    }
+  }
+  return columns;
+}
+
+// A GitHub table: equal columns when they fit, else as wide as their cells need, scrolling
+// sideways when that is wider than the page; the header row in SemiBold on a sunken band, rows
+// divided by subtle rules.
 void Table(const Tokens& t, const MdBlock& block, float width) {
-  std::size_t columns = 0;
-  for (const std::vector<MdCell>& row : block.rows) {
-    columns = std::max(columns, row.size());
-  }
-  if (columns == 0) {
-    ImGui::Dummy(ImVec2(width, 0.0F));
-    return;
-  }
   const Palette& p = *t.colors;
   const ColorScope colors({{ImGuiCol_TableBorderLight, p.border_subtle},
                            {ImGuiCol_TableBorderStrong, p.border_subtle},
                            {ImGuiCol_TableHeaderBg, p.bg_sunken}});
   const StyleScope padding(ImGuiStyleVar_CellPadding,
                            ImVec2(t.Px(kCellPadding.x), t.Px(kCellPadding.y)));
-  const int flags = CombineFlags(ImGuiTableFlags_BordersInnerH, ImGuiTableFlags_BordersOuterH,
-                                 ImGuiTableFlags_PadOuterX, ImGuiTableFlags_SizingStretchSame,
-                                 ImGuiTableFlags_NoSavedSettings);
-  if (!ImGui::BeginTable("##table", static_cast<int>(columns), flags, ImVec2(width, 0.0F))) {
+  const std::vector<TableColumn> columns = MeasureColumns(t, block);
+  if (columns.empty()) {
+    ImGui::Dummy(ImVec2(width, 0.0F));
     return;
   }
-  InlineLook header = BodyLook(t);
-  header.font = t.fonts.semibold;
-  header.color = p.text_primary;
+  const int flags = CombineFlags(ImGuiTableFlags_BordersInnerH, ImGuiTableFlags_BordersOuterH,
+                                 ImGuiTableFlags_PadOuterX, ImGuiTableFlags_NoSavedSettings);
+  const WideTable table("##table", columns, flags, width);
+  if (!table) {
+    return;
+  }
+  const InlineLook header = HeaderLook(t);
   for (std::size_t row = 0; row < block.rows.size(); ++row) {
     const bool is_header = std::cmp_less(row, block.header_rows);
     ImGui::TableNextRow(is_header ? ImGuiTableRowFlags_Headers : ImGuiTableRowFlags_None);
@@ -123,7 +152,6 @@ void Table(const Tokens& t, const MdBlock& block, float width) {
       InlineText(t, cell, is_header ? header : BodyLook(t), ImGui::GetContentRegionAvail().x);
     }
   }
-  ImGui::EndTable();
 }
 
 }  // namespace

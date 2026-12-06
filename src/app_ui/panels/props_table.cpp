@@ -1,13 +1,18 @@
 #include "panels/props_table.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstddef>
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 
 #include "imgui_flags.h"
 #include "widgets/scopes.h"
 #include "widgets/text.h"
+#include "widgets/wide_table.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -20,6 +25,43 @@ struct Column {
 constexpr std::array kColumns{Column{"Name", 1.0F}, Column{"Type", 1.2F}, Column{"Default", 1.0F},
                               Column{"Constraints", 1.3F}, Column{"Description", 1.6F}};
 constexpr ImVec2 kCellPadding{13.0F, 10.0F};
+constexpr float kMaxCellWidth = 320.0F;  // unscaled: a cell's text wraps past this
+
+// A cell's text as Row draws it: the face, its size and the text.
+struct CellText {
+  ImFont* font;
+  float size;
+  std::string_view text;
+};
+
+std::array<CellText, kColumns.size()> CellsOf(const Tokens& t, const PropRow& row) {
+  return {CellText{t.fonts.mono, prose_size::kCode, row.name},
+          CellText{t.fonts.mono, prose_size::kCode, row.type},
+          CellText{t.fonts.mono, prose_size::kCode, row.default_value},
+          CellText{t.fonts.regular, prose_size::kSmall, row.constraints},
+          CellText{t.fonts.regular, prose_size::kSmall, row.doc}};
+}
+
+// What each column needs: its words whole, and its text on one line up to kMaxCellWidth.
+std::vector<TableColumn> MeasureColumns(const Tokens& t, std::span<const PropRow> rows) {
+  std::vector<TableColumn> columns;
+  columns.reserve(kColumns.size());
+  for (const Column& column : kColumns) {
+    const TextExtent caption = MeasureWords(t.fonts.semibold, prose_size::kSmall, column.caption);
+    columns.push_back({.weight = column.weight, .least = caption.line, .wish = caption.line});
+  }
+  const float limit = t.Px(kMaxCellWidth);
+  for (const PropRow& row : rows) {
+    const std::array cells = CellsOf(t, row);
+    for (std::size_t i = 0; i < cells.size(); ++i) {
+      const TextExtent extent = MeasureWords(cells.at(i).font, cells.at(i).size, cells.at(i).text);
+      // A pixel to spare: a cell exactly as wide as its text would wrap it on rounding.
+      columns[i].least = std::max(columns[i].least, std::ceil(extent.word) + 1.0F);
+      columns[i].wish = std::max(columns[i].wish, std::ceil(std::min(extent.line, limit)) + 1.0F);
+    }
+  }
+  return columns;
+}
 
 // Text wrapped at the cell's edge.
 void Cell(std::string_view text, ImFont* font, float size, const ImVec4& color) {
@@ -36,12 +78,13 @@ void Cell(std::string_view text, ImFont* font, float size, const ImVec4& color) 
 
 void Row(const Tokens& t, const PropRow& row) {
   const Palette& p = *t.colors;
+  const std::array<const ImVec4*, kColumns.size()> colors = {
+      &p.text_primary, &p.info, &p.text_secondary, &p.text_secondary, &p.text_secondary};
   ImGui::TableNextRow();
-  Cell(row.name, t.fonts.mono, prose_size::kCode, p.text_primary);
-  Cell(row.type, t.fonts.mono, prose_size::kCode, p.info);
-  Cell(row.default_value, t.fonts.mono, prose_size::kCode, p.text_secondary);
-  Cell(row.constraints, t.fonts.regular, prose_size::kSmall, p.text_secondary);
-  Cell(row.doc, t.fonts.regular, prose_size::kSmall, p.text_secondary);
+  const std::array cells = CellsOf(t, row);
+  for (std::size_t i = 0; i < cells.size(); ++i) {
+    Cell(cells.at(i).text, cells.at(i).font, cells.at(i).size, *colors.at(i));
+  }
 }
 
 }  // namespace
@@ -58,14 +101,10 @@ void PropsTable(const Tokens& tokens, std::span<const PropRow> rows, float width
   const StyleScope padding(ImGuiStyleVar_CellPadding,
                            ImVec2(tokens.Px(kCellPadding.x), tokens.Px(kCellPadding.y)));
   const int flags = CombineFlags(ImGuiTableFlags_BordersInnerH, ImGuiTableFlags_BordersOuterH,
-                                 ImGuiTableFlags_PadOuterX, ImGuiTableFlags_SizingStretchProp,
-                                 ImGuiTableFlags_NoSavedSettings);
-  if (!ImGui::BeginTable("##props", static_cast<int>(kColumns.size()), flags,
-                         ImVec2(width, 0.0F))) {
+                                 ImGuiTableFlags_PadOuterX, ImGuiTableFlags_NoSavedSettings);
+  const WideTable table("##props", MeasureColumns(tokens, rows), flags, width);
+  if (!table) {
     return;
-  }
-  for (const Column& column : kColumns) {
-    ImGui::TableSetupColumn(column.caption, ImGuiTableColumnFlags_WidthStretch, column.weight);
   }
   // The header as a Markdown table's: SemiBold on the sunken band, in the prose size.
   ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
@@ -75,7 +114,6 @@ void PropsTable(const Tokens& tokens, std::span<const PropRow> rows, float width
   for (const PropRow& row : rows) {
     Row(tokens, row);
   }
-  ImGui::EndTable();
 }
 
 }  // namespace dsb::app_ui

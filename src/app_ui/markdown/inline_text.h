@@ -6,6 +6,7 @@
 
 #include "markdown/md_document.h"
 #include "theme/tokens.h"
+#include "widgets/wide_table.h"
 
 namespace dsb::app_ui {
 
@@ -25,5 +26,10 @@ struct InlineLook {
 /// slanted by hand, as the workbench carries no italic face.
 void InlineText(const Tokens& tokens, std::span<const MdSpan> spans, const InlineLook& look,
                 float width);
+
+/// How wide `spans` are as InlineText draws them: their widest line unwrapped, and their widest
+/// word, which may run across spans ("**bold**,").
+[[nodiscard]] TextExtent MeasureInline(const Tokens& tokens, std::span<const MdSpan> spans,
+                                       const InlineLook& look);
 
 }  // namespace dsb::app_ui

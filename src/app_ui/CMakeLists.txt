@@ -173,6 +173,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         widgets/text.h
         widgets/tooltip.cpp
         widgets/tooltip.h
+        widgets/wide_table.cpp
+        widgets/wide_table.h
         workbench.cpp
         workbench_bars.cpp
         workbench_bars.h

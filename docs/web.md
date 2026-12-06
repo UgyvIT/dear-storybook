@@ -81,6 +81,11 @@ its middle button anywhere), and a double tap beside it switches between the fit
 actual size. One finger on the story is the story's own input, as a mouse click is: a tap
 beside it gives the input back.
 
+In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
+past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin
+scrollbar, while the text around it keeps the screen's width; on a wide page its columns
+share the width as before. The props table works the same way.
+
 ### Other servers
 
 Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web

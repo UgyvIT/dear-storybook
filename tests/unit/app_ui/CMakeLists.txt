@@ -53,6 +53,7 @@ dsb_add_test(dsb_app_ui_tests
         thumbnail_cache_test.cpp
         tokens_contrast_test.cpp
         ui_harness.cpp
+        wide_table_test.cpp
         ui_harness.h
         workbench_fixture.h
         ui_scale_test.cpp
