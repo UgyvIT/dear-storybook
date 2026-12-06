@@ -31,6 +31,7 @@ for Linux, macOS and WSL 2 on Windows; so far it has been used on Linux. Its opt
 | Option or variable | Effect |
 |--------------------|--------|
 | `--serve [PORT]` | After the build, serve the page on `http://localhost:PORT` (default 8080) until Ctrl+C |
+| `--lan` | With `--serve`: serve it to the local network as well, and print the addresses to open |
 | `--fresh` | Configure from scratch: deletes `build/emscripten` first |
 | `DSB_EMSDK_IMAGE` | Another Emscripten image; the default is `emscripten/emsdk:7.0.2`, pinned by digest |
 | `DSB_WEB_MEMORY` | Memory limit of the build container (default `6g`) |
@@ -44,6 +45,23 @@ HTTP. The script can do that with the same image, bound to this machine only:
 ```sh
 tools/build-web.sh --serve          # then open http://localhost:8080/demo_storybook.html
 ```
+
+### On a phone
+
+A phone cannot open `localhost`: it needs this machine's address on the local network. Serve the
+page there as well with `--lan`, which prints the addresses to open:
+
+```sh
+tools/build-web.sh --serve --lan    # e.g. http://192.168.1.20:8080/demo_storybook.html
+```
+
+The phone and the computer must be on the same network. While the page is served this way,
+anyone on that network can read it: it is plain HTTP without a password, so stop it with Ctrl+C
+when done, and do not use `--lan` on a network you do not trust. If the phone cannot connect, a
+firewall on the computer may be blocking the port. Plain HTTP also lacks a few browser features
+that need a secure origin, such as copying to the clipboard from the page.
+
+### Other servers
 
 Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web
 8080`. The page needs a browser with WebGL 2 and WebAssembly exception handling: a current

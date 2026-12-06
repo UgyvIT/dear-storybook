@@ -4,6 +4,7 @@
 #
 #   tools/build-web.sh             configure and build the `emscripten` preset
 #   tools/build-web.sh --serve     build, then serve the page on http://localhost:8080
+#   tools/build-web.sh --serve --lan   ... and to phones and computers on the local network
 #   tools/build-web.sh --help      all options
 #
 # The page lands in build/emscripten/web/. Browsers do not run WebAssembly from file:// pages,
@@ -18,12 +19,13 @@ image="${DSB_EMSDK_IMAGE:-$DEFAULT_IMAGE}"
 memory="${DSB_WEB_MEMORY:-6g}"
 jobs="${DSB_WEB_JOBS:-4}"
 serve=false
+lan=false
 port=8080
 fresh=false
 
 usage() {
   cat <<EOF
-Usage: tools/build-web.sh [--serve [PORT]] [--fresh] [--help]
+Usage: tools/build-web.sh [--serve [PORT] [--lan]] [--fresh] [--help]
 
 Builds the 'emscripten' CMake preset inside the emscripten/emsdk Docker image and writes the
 page to build/emscripten/web/.
@@ -31,6 +33,9 @@ page to build/emscripten/web/.
 Options:
   --serve [PORT]  after the build, serve the page on http://localhost:PORT (default 8080)
                   until Ctrl+C
+  --lan           with --serve: serve it to the local network as well, so that a phone
+                  can open it; prints the addresses to open. Anyone on the network can
+                  then read the page.
   --fresh         configure from scratch (deletes build/emscripten first)
   -h, --help      show this help
 
@@ -55,6 +60,7 @@ while (($# > 0)); do
         shift
       fi
       ;;
+    --lan) lan=true ;;
     --fresh) fresh=true ;;
     -h | --help)
       usage
@@ -68,6 +74,19 @@ while (($# > 0)); do
   esac
   shift
 done
+
+[[ "$lan" == false || "$serve" == true ]] || fail "--lan only works with --serve"
+
+# The addresses other devices on the network reach this machine at: the global IPv4 addresses
+# of real interfaces, not those of Docker's, libvirt's or containers' bridges.
+lan_addresses() {
+  if command -v ip >/dev/null 2>&1; then
+    ip -4 -o addr show scope global |
+      awk '$2 !~ /^(docker|br-|veth|virbr|lxc|cni|flannel)/ { split($4, a, "/"); print a[1] }'
+  elif command -v ipconfig >/dev/null 2>&1; then # macOS
+    ipconfig getifaddr en0 2>/dev/null || true
+  fi
+}
 
 command -v docker >/dev/null 2>&1 ||
   fail "Docker is not installed; see https://docs.docker.com/get-docker/"
@@ -120,10 +139,26 @@ for page in "${pages[@]}"; do
 done
 
 if [[ "$serve" == true ]]; then
-  echo "build-web: serving on http://localhost:$port/$(basename "${pages[0]}") (Ctrl+C stops)"
-  # Only this machine can connect: the port is bound to the loopback interface.
+  page="$(basename "${pages[0]}")"
+  if [[ "$lan" == true ]]; then
+    # Every interface: phones and computers on the local network can connect.
+    publish="$port:8080"
+    echo "build-web: serving to this machine and the local network (Ctrl+C stops):"
+    echo "build-web:   http://localhost:$port/$page"
+    addresses="$(lan_addresses)"
+    for address in $addresses; do
+      echo "build-web:   http://$address:$port/$page"
+    done
+    [[ -n "$addresses" ]] ||
+      echo "build-web:   (no network address found: open this machine's address, port $port)"
+    echo "build-web: anyone on this network can read the page while it is served"
+  else
+    # Only this machine can connect: the port is bound to the loopback interface.
+    publish="127.0.0.1:$port:8080"
+    echo "build-web: serving on http://localhost:$port/$page (Ctrl+C stops)"
+  fi
   exec docker run --rm --init \
-    --publish "127.0.0.1:$port:8080" \
+    --publish "$publish" \
     --volume "$web_dir:/srv:ro" \
     "$image" \
     python3 -m http.server --directory /srv 8080
