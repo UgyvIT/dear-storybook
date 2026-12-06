@@ -1,9 +1,9 @@
 #pragma once
 
-#include <cmath>
+#include <concepts>
 #include <cstdint>
 #include <format>
-#include <limits>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -50,14 +50,16 @@ template <class Target, class Source>
 
 template <class Target>
 [[nodiscard]] Expected<void> AssignFloating(const Field& field, Target& target, double value) {
-  if constexpr (sizeof(Target) < sizeof(double)) {
-    // Converting a finite double outside the target's range is undefined behaviour.
-    if (std::isfinite(value)
-        && std::abs(value) > static_cast<double>(std::numeric_limits<Target>::max())) {
+  if constexpr (std::same_as<Target, float>) {
+    const std::optional<float> narrowed = NarrowToFloat(value);
+    if (!narrowed) {
       return DoesNotFit<Target>(field, value);
     }
+    target = *narrowed;
+  } else {
+    static_assert(sizeof(Target) >= sizeof(double), "a double must fit in the target");
+    target = static_cast<Target>(value);
   }
-  target = static_cast<Target>(value);
   return {};
 }
 

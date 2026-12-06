@@ -12,6 +12,7 @@ dsb_add_test(dsb_describe_tests
         float_format_test.cpp
         json_apply_test.cpp
         json_encode_test.cpp
+        json_round_trip_test.cpp
         reflector_composite_test.cpp
         reflector_container_test.cpp
         reflector_test.cpp

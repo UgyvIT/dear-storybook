@@ -13,6 +13,7 @@
 #include "dsb/base/strings.h"
 #include "dsb/base/suggest.h"
 #include "dsb/describe/color_text.h"
+#include "dsb/describe/detail/float_format.h"
 #include "dsb/describe/enum_traits.h"
 
 namespace dsb::describe::detail {
@@ -108,11 +109,11 @@ std::optional<std::vector<float>> ReadFloats(const Json& value, std::size_t min_
     if (!component.is_number()) {
       return std::nullopt;
     }
-    const auto number = component.get<double>();
-    if (std::abs(number) > static_cast<double>(std::numeric_limits<float>::max())) {
+    const std::optional<float> number = detail::NarrowToFloat(component.get<double>());
+    if (!number) {
       return std::nullopt;
     }
-    components.push_back(static_cast<float>(number));
+    components.push_back(*number);
   }
   return components;
 }
