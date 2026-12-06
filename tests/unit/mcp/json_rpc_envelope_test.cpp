@@ -133,6 +133,8 @@ TEST(JsonRpcEnvelope, RefusesAResultWithoutId) {
   }
 }
 
+// Without the id: it numbers a request of the server's own, and an error under it would answer
+// the client's own request with that number.
 TEST(JsonRpcEnvelope, RefusesMalformedErrorObjects) {
   for (const std::string_view error :
        {R"("bad")", R"({"message":"x"})", R"({"code":"1","message":"x"})",
@@ -141,8 +143,9 @@ TEST(JsonRpcEnvelope, RefusesMalformedErrorObjects) {
     const std::string line = R"({"jsonrpc":"2.0","id":8,"error":)" + std::string(error) + "}";
     const MessageError refusal = Refusal(line);
     EXPECT_EQ(refusal.error.code, kInvalidRequest) << line;
-    EXPECT_EQ(refusal.id, RequestId(8)) << line;
+    EXPECT_FALSE(refusal.id.has_value()) << line;
   }
+  EXPECT_FALSE(Refusal(R"({"jsonrpc":"2.0","id":8,"result":{},"error":{}})").id.has_value());
 }
 
 TEST(JsonRpcEnvelope, ClassifiesParsedJsonWithTheSameRules) {

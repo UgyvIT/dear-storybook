@@ -87,21 +87,24 @@ Expected<Message, MessageError> ParseCall(const Json& envelope, EnvelopeId id) {
   return Notification{.method = method.get<std::string>(), .params = std::move(params)};
 }
 
-Expected<RpcError, MessageError> ParseErrorObject(const Json& error, const EnvelopeId& id) {
+// A response's id numbers a request of the server's own, so a refusal of a malformed response
+// goes without it: under that id it would answer a request of the client's that has the same
+// number.
+Expected<RpcError, MessageError> ParseErrorObject(const Json& error) {
   if (!error.is_object()) {
     return Unexpected(InvalidRequest(
-        id.id, std::format("Expected an object for 'error', got {}", JsonTypeName(error))));
+        std::nullopt, std::format("Expected an object for 'error', got {}", JsonTypeName(error))));
   }
   const Json* code = Member(error, "code");
   const Json* message = Member(error, "message");
   if (code == nullptr || !code->is_number_integer() || message == nullptr
       || !message->is_string()) {
     return Unexpected(
-        InvalidRequest(id.id, "An error needs an integer 'code' and a string 'message'"));
+        InvalidRequest(std::nullopt, "An error needs an integer 'code' and a string 'message'"));
   }
   const auto value = code->get<std::int64_t>();
   if (value < std::numeric_limits<int>::min() || value > std::numeric_limits<int>::max()) {
-    return Unexpected(InvalidRequest(id.id, "The error 'code' is out of range"));
+    return Unexpected(InvalidRequest(std::nullopt, "The error 'code' is out of range"));
   }
   RpcError parsed{.code = static_cast<int>(value), .message = message->get<std::string>()};
   if (const Json* data = Member(error, "data")) {
@@ -114,7 +117,8 @@ Expected<Message, MessageError> ParseResponse(const Json& envelope, EnvelopeId i
   const Json* result = Member(envelope, "result");
   const Json* error = Member(envelope, "error");
   if (result != nullptr && error != nullptr) {
-    return Unexpected(InvalidRequest(id.id, "A response carries either 'result' or 'error'"));
+    return Unexpected(
+        InvalidRequest(std::nullopt, "A response carries either 'result' or 'error'"));
   }
   if (result != nullptr) {
     if (!id.id) {
@@ -122,7 +126,7 @@ Expected<Message, MessageError> ParseResponse(const Json& envelope, EnvelopeId i
     }
     return SuccessResponse(std::move(*id.id), *result);
   }
-  Expected<RpcError, MessageError> parsed = ParseErrorObject(*error, id);
+  Expected<RpcError, MessageError> parsed = ParseErrorObject(*error);
   if (!parsed) {
     return Unexpected(std::move(parsed).error());
   }
