@@ -73,7 +73,8 @@ blank.
 `tools/check-web-mobile.sh` opens the built page in Chromium emulating a Pixel 7 (412 x 915 CSS
 pixels, device pixel ratio 2.625, touch) and checks that the workbench runs there: no problem
 screen, frames drawn, a story open, and a canvas that fills the screen at the device's full
-resolution. Like the build, it runs in a Docker image pinned by digest
+resolution. Then it uses a finger: a swipe up the story list must scroll it without opening a
+story. Like the build, it runs in a Docker image pinned by digest
 (`mcr.microsoft.com/playwright`, with a software renderer for WebGL 2) and needs nothing else;
 the first run downloads the image and the matching `playwright-core` package.
 
@@ -89,7 +90,7 @@ container's memory limit (default `3g`).
 
 The check reads the workbench through `Module.dsbState()`, which the page offers to any script:
 an object with the layout, the open story and its mode, whether a text field waits for typing,
-the frames drawn and the content scale. An emulated phone is not a phone: how a real browser
+what a finger last scrolled, the frames drawn and the content scale. An emulated phone is not a phone: how a real browser
 delivers touches, opens its keyboard and limits memory still needs a device.
 
 ## Links

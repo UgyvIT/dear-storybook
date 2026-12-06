@@ -1,0 +1,110 @@
+#include "touch/touch_scroll.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "touch/drag_owner.h"
+
+namespace dsb::app_ui {
+namespace {
+
+constexpr std::array kAxes = {ImGuiAxis_X, ImGuiAxis_Y};
+
+float Length(ImVec2 v) {
+  return std::hypot(v.x, v.y);
+}
+
+}  // namespace
+
+void TouchScroll::Begin(ImGuiWindow* window, ImVec2 finger, double time) {
+  Stop();
+  for (const ImGuiAxis axis : kAxes) {
+    const ImGuiWindow* target = ScrollTarget(window, axis);
+    targets_[AxisIndex(axis)] = target != nullptr ? target->ID : 0;
+  }
+  finger_ = finger;
+  samples_.push_back({.time = time, .finger = finger});
+}
+
+void TouchScroll::Follow(ImVec2 finger, double time) {
+  pending_.x += finger.x - finger_.x;
+  pending_.y += finger.y - finger_.y;
+  finger_ = finger;
+  samples_.push_back({.time = time, .finger = finger});
+  while (samples_.size() > 2 && samples_.front().time < time - config_.sample_window) {
+    samples_.pop_front();
+  }
+}
+
+void TouchScroll::Release(double time) {
+  velocity_ = SpeedAt(time);
+  samples_.clear();
+  flinging_ = Length(velocity_) >= config_.min_speed;
+}
+
+void TouchScroll::Stop() {
+  samples_.clear();
+  velocity_ = ImVec2();
+  flinging_ = false;
+}
+
+void TouchScroll::Update(float dt) {
+  if (flinging_) {
+    // The distance the exponentially slowing content covers in dt, exactly.
+    const float decay = std::exp(-dt / config_.time_constant);
+    const float covered = config_.time_constant * (1.0F - decay);
+    pending_.x += velocity_.x * covered;
+    pending_.y += velocity_.y * covered;
+    velocity_ = ImVec2(velocity_.x * decay, velocity_.y * decay);
+    flinging_ = Length(velocity_) >= config_.stop_speed && !AtEnd();
+  }
+  for (const ImGuiAxis axis : kAxes) {
+    ImGuiWindow* window = Target(axis);
+    if (window == nullptr || pending_[AxisIndex(axis)] == 0.0F) {
+      continue;
+    }
+    // The content moves with the finger: down the screen shows what is above.
+    if (axis == ImGuiAxis_X) {
+      ImGui::SetScrollX(window, window->Scroll.x - pending_.x);
+    } else {
+      ImGui::SetScrollY(window, window->Scroll.y - pending_.y);
+    }
+  }
+  pending_ = ImVec2();
+}
+
+ImGuiWindow* TouchScroll::Target(ImGuiAxis axis) const {
+  return targets_[AxisIndex(axis)] != 0 ? ImGui::FindWindowByID(targets_[AxisIndex(axis)])
+                                        : nullptr;
+}
+
+ImVec2 TouchScroll::SpeedAt(double time) {
+  while (!samples_.empty() && samples_.front().time < time - config_.sample_window) {
+    samples_.pop_front();
+  }
+  if (samples_.size() < 2) {
+    return {};  // held still before lifting
+  }
+  const Sample& first = samples_.front();
+  const Sample& last = samples_.back();
+  const auto span = static_cast<float>(last.time - first.time);
+  if (span <= 0.0F) {
+    return {};
+  }
+  return {(last.finger.x - first.finger.x) / span, (last.finger.y - first.finger.y) / span};
+}
+
+// Whether the fling pushes every window it moves against its end.
+bool TouchScroll::AtEnd() const {
+  return std::ranges::all_of(kAxes, [this](ImGuiAxis axis) {
+    const ImGuiWindow* window = Target(axis);
+    const float speed = velocity_[AxisIndex(axis)];
+    if (window == nullptr || speed == 0.0F) {
+      return true;  // nothing moves this way
+    }
+    const float scroll = window->Scroll[AxisIndex(axis)];
+    return speed > 0.0F ? scroll <= 0.0F : scroll >= window->ScrollMax[AxisIndex(axis)];
+  });
+}
+
+}  // namespace dsb::app_ui

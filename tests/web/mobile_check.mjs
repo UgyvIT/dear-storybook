@@ -1,5 +1,5 @@
-// Opens a web storybook in emulated phones and checks that the workbench runs there. Run by
-// tools/check-web-mobile.sh inside the Playwright image; not a CTest test.
+// Opens a web storybook in emulated phones and checks that the workbench runs there and answers
+// a finger. Run by tools/check-web-mobile.sh inside the Playwright image; not a CTest test.
 //
 //   node mobile_check.mjs <web directory> <output directory> <playwright-core index.mjs>
 //
@@ -65,7 +65,55 @@ async function look(page) {
   });
 }
 
-// What must hold on every phone; each entry returns null or what went wrong.
+// How long a step waits for the workbench to show its effect.
+const kStepTimeoutMs = 10_000;
+
+// Waits until the workbench's state satisfies `holds`; returns it, or null on timeout.
+async function stateWhen(page, holds) {
+  const deadline = Date.now() + kStepTimeoutMs;
+  for (;;) {
+    const state = await page.evaluate(() => Module.dsbState());
+    if (holds(state)) {
+      return state;
+    }
+    if (Date.now() > deadline) {
+      return null;
+    }
+    await page.waitForTimeout(100);
+  }
+}
+
+// A finger from `from` to `to` (CSS px), one move per display frame, through the browser's own
+// touch events (Chromium's DevTools protocol).
+async function swipe(page, from, to, steps = 20) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, point) => cdp.send("Input.dispatchTouchEvent", {
+    type, touchPoints: point ? [{ x: point.x, y: point.y, id: 1 }] : [] });
+  await touch("touchStart", from);
+  for (let step = 1; step <= steps; ++step) {
+    await page.waitForTimeout(16);
+    await touch("touchMove", { x: from.x + (to.x - from.x) * step / steps,
+                               y: from.y + (to.y - from.y) * step / steps });
+  }
+  await touch("touchEnd", null);
+  await cdp.detach();
+}
+
+// What a finger must be able to do, in order; each step returns null or what went wrong.
+const kSteps = [
+  async (page) => {
+    // Up the story list, on the left: the list scrolls, and no story opens on the way.
+    const before = (await page.evaluate(() => Module.dsbState())).story;
+    await swipe(page, { x: 100, y: 700 }, { x: 100, y: 300 });
+    const state = await stateWhen(page, (s) => (s.scroll?.y ?? 0) > 0);
+    if (state === null) {
+      return "a swipe up the story list did not scroll it";
+    }
+    return state.story === before ? null : `the swipe opened ${state.story}`;
+  },
+];
+
+// What must hold on every phone once the workbench runs; each returns null or what went wrong.
 const kChecks = [
   ({ problem }) => problem === null ? null : `the page shows a problem: ${problem}`,
   ({ state }) => state.frames >= kRunningFrames ? null : "the workbench draws no frames",
@@ -103,6 +151,15 @@ async function checkPhone(phone, url) {
       if (failure !== null) {
         failures.push(failure);
       }
+    }
+    if (failures.length === 0) {
+      for (const step of kSteps) {
+        const failure = await step(page);
+        if (failure !== null) {
+          failures.push(failure);
+        }
+      }
+      await page.screenshot({ path: join(outputDirectory, `${phone.file}-after-steps.png`) });
     }
   } catch (error) {
     failures.push(error.message.split("\n")[0]);

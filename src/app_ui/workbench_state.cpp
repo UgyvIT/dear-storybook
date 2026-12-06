@@ -3,6 +3,7 @@
 #include <string>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <nlohmann/json.hpp>
 
@@ -23,6 +24,10 @@ std::string WorkbenchUi::StateJson() const {
   state["search"] = state_.search;
   // A text field has the keyboard: a phone should show its on-screen keyboard.
   state["keyboard"] = ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().WantTextInput;
+  // What a finger last scrolled, and how far it is scrolled now.
+  if (const ImGuiWindow* scrolled = touch_.Scrolled(ImGuiAxis_Y)) {
+    state["scroll"] = {{"window", scrolled->Name}, {"y", scrolled->Scroll.y}};
+  }
   return DumpJson(state);
 }
 

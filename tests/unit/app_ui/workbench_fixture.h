@@ -14,11 +14,12 @@
 namespace dsb::app_ui {
 
 /// The whole workbench over the fixture storybook (Display/Status badge: Default, Warning, Long
-/// text; Layout/Card: Default), in a 1280 x 800 window.
+/// text; Layout/Card: Default), in a 1280 x 800 window unless a test asks for another size.
 class WorkbenchUiTest : public ::testing::TestWithParam<ChromeTheme> {
  protected:
-  explicit WorkbenchUiTest(WorkbenchOptions options = {.deterministic = true})
-      : ui_(ChromeTheme::kDark, 1280, 800),
+  explicit WorkbenchUiTest(WorkbenchOptions options = {.deterministic = true}, int width = 1280,
+                           int height = 800)
+      : ui_(ChromeTheme::kDark, width, height),
         service_(stories_.Get(), nullptr, services::ProjectConfig{}),
         workbench_(service_, std::move(options)),
         input_(ui_.Fixture(), [this] { workbench_.Frame(); }) {

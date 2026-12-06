@@ -37,5 +37,32 @@ TEST_F(WorkbenchUiTest, StateSaysWhenATextFieldWaitsForTyping) {
   EXPECT_TRUE(StateOf(workbench_).value("keyboard", false));
 }
 
+// A window too short for the story list, which scrolls.
+class ShortWorkbenchTest : public WorkbenchUiTest {
+ protected:
+  ShortWorkbenchTest() : WorkbenchUiTest({.deterministic = true}, 1280, 320) {}
+};
+
+TEST_F(ShortWorkbenchTest, StateSaysWhatAFingerScrolled) {
+  input_.Frames(3);
+  EXPECT_FALSE(StateOf(workbench_).contains("scroll"));
+  // A swipe up the story list.
+  using Phase = TouchPoint::Phase;
+  const ImVec2 from(120.0F, 250.0F);
+  workbench_.Touch({.phase = Phase::kDown, .finger = 1, .x = from.x, .y = from.y, .time = 0.0});
+  input_.Frames(5);
+  for (int step = 1; step <= 10; ++step) {
+    const float y = from.y - (10.0F * static_cast<float>(step));
+    workbench_.Touch({.phase = Phase::kMove, .finger = 1, .x = from.x, .y = y, .time = step * 0.1});
+    input_.Frames(1);
+  }
+  workbench_.Touch({.phase = Phase::kUp, .finger = 1, .x = from.x, .y = 150.0F, .time = 2.0});
+  input_.Frames(5);
+  const Json state = StateOf(workbench_);
+  ASSERT_TRUE(state.contains("scroll"));
+  EXPECT_GT(state["scroll"].value("y", 0.0), 0.0);
+  EXPECT_NE(state["scroll"].value("window", "").find("Stories"), std::string::npos);
+}
+
 }  // namespace
 }  // namespace dsb::app_ui

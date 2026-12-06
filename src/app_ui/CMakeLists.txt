@@ -132,6 +132,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         theme/tokens.h
         touch/drag_owner.cpp
         touch/drag_owner.h
+        touch/touch_scroll.cpp
+        touch/touch_scroll.h
         touch/touch_translator.cpp
         touch/touch_translator.h
         widgets/badge.cpp

@@ -44,6 +44,7 @@ dsb_add_test(dsb_app_ui_tests
         story_host_test.cpp
         theme_golden_test.cpp
         theme_test.cpp
+        touch_scroll_test.cpp
         touch_translator_test.cpp
         thumbnail_cache_test.cpp
         tokens_contrast_test.cpp

@@ -54,11 +54,12 @@ void TouchTranslator::Update(ImGuiIO& io) {
   }
   queue_.clear();
   Decide(io);
+  scroll_.Update(io.DeltaTime);
 }
 
 bool TouchTranslator::Busy() const {
   const ImGuiContext* context = ImGui::GetCurrentContext();
-  return !queue_.empty() || gesture_ != Gesture::kNone
+  return !queue_.empty() || gesture_ != Gesture::kNone || scroll_.Flinging()
          || (context != nullptr && !context->InputEventsQueue.empty());
 }
 
@@ -68,7 +69,10 @@ void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
     gesture_ = Gesture::kPress;
     primary_ = point.finger;
     origin_ = last_ = ImVec2(point.x, point.y);
+    origin_time_ = last_time_ = point.time;
     past_slop_ = false;
+    caught_ = scroll_.Flinging();
+    scroll_.Stop();
     MouseAt(io, origin_);
     Button(io, true);
     return;
@@ -79,6 +83,7 @@ void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
   } else if (gesture_ == Gesture::kScroll) {
     Leave(io);
   }
+  scroll_.Stop();
   gesture_ = Gesture::kPinch;
 }
 
@@ -87,6 +92,7 @@ void TouchTranslator::Move(const TouchPoint& point, ImGuiIO& io) {
     return;
   }
   last_ = ImVec2(point.x, point.y);
+  last_time_ = point.time;
   if (gesture_ == Gesture::kPress && !past_slop_) {
     past_slop_ = std::hypot(last_.x - origin_.x, last_.y - origin_.y) > config_.slop;
     if (!past_slop_) {
@@ -94,6 +100,8 @@ void TouchTranslator::Move(const TouchPoint& point, ImGuiIO& io) {
     }
   } else if (gesture_ == Gesture::kDrag) {
     MouseAt(io, last_);
+  } else if (gesture_ == Gesture::kScroll) {
+    scroll_.Follow(last_, last_time_);
   }
 }
 
@@ -108,14 +116,27 @@ void TouchTranslator::Lift(const TouchPoint& point, ImGuiIO& io) {
   if (point.finger != primary_ || gesture_ == Gesture::kNone) {
     return;
   }
-  const bool taps = gesture_ == Gesture::kPress && !past_slop_;
-  const bool lifts = point.phase == Phase::kUp && (taps || gesture_ == Gesture::kDrag);
-  if (lifts) {
+  const bool up = point.phase == Phase::kUp;
+  const bool taps = gesture_ == Gesture::kPress && !past_slop_ && !caught_;
+  // Past the slop and up before Dear ImGui saw the press: a flick, which scrolls.
+  const bool flicks = gesture_ == Gesture::kPress && past_slop_ && up;
+  if (up && (taps || gesture_ == Gesture::kDrag)) {
     MouseAt(io, ImVec2(point.x, point.y));
     Button(io, false);
     Leave(io);
-  } else if (gesture_ == Gesture::kScroll) {
-    Leave(io);  // the press ended when the scroll began
+  } else if (gesture_ == Gesture::kScroll || flicks) {
+    if (flicks) {
+      CancelPress(io);
+      StartScroll();
+    } else {
+      Leave(io);  // the press ended when the scroll began
+    }
+    if (up) {
+      scroll_.Follow(ImVec2(point.x, point.y), point.time);
+      scroll_.Release(point.time);
+    } else {
+      scroll_.Stop();
+    }
   } else {
     CancelPress(io);  // cancelled, or a swipe faster than a frame: no click
   }
@@ -135,9 +156,16 @@ void TouchTranslator::Decide(ImGuiIO& io) {
     MouseAt(io, last_);
     return;
   }
-  gesture_ = Gesture::kScroll;
   CancelPress(io);
   MouseAt(io, last_);  // over the content that scrolls
+  StartScroll();
+}
+
+void TouchTranslator::StartScroll() {
+  gesture_ = Gesture::kScroll;
+  // From where the finger went down: the content moves as if it had been held from the start.
+  scroll_.Begin(WindowAt(origin_), origin_, origin_time_);
+  scroll_.Follow(last_, last_time_);
 }
 
 }  // namespace dsb::app_ui
