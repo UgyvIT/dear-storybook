@@ -1,6 +1,8 @@
 #include "dsb/base/json.h"
 
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <format>
 
 #include <nlohmann/json.hpp>
@@ -22,12 +24,43 @@ std::string_view StripExceptionTag(std::string_view what) {
 
 }  // namespace
 
+std::size_t JsonNestingDepth(std::string_view text) noexcept {
+  std::size_t depth = 0;
+  std::size_t deepest = 0;
+  bool in_string = false;
+  bool escaped = false;
+  for (const char c : text) {
+    if (in_string) {
+      if (escaped) {
+        escaped = false;
+      } else if (c == '\\') {
+        escaped = true;
+      } else if (c == '"') {
+        in_string = false;
+      }
+    } else if (c == '"') {
+      in_string = true;
+    } else if (c == '[' || c == '{') {
+      deepest = std::max(deepest, ++depth);
+    } else if ((c == ']' || c == '}') && depth > 0) {
+      --depth;
+    }
+  }
+  return deepest;
+}
+
 Expected<Json> ParseJson(std::string_view text) {
+  if (JsonNestingDepth(text) > kMaxJsonDepth) {
+    return MakeError(ErrorCode::kParse,
+                     std::format("The JSON nests deeper than {} levels", kMaxJsonDepth));
+  }
   try {
     return Json::parse(text);
   } catch (const Json::parse_error& error) {
     return MakeError(ErrorCode::kParse, std::string(StripExceptionTag(error.what())),
                      std::format("byte {}", error.byte));
+  } catch (const Json::exception& error) {  // out_of_range: a number too big for a double
+    return MakeError(ErrorCode::kParse, std::string(StripExceptionTag(error.what())));
   }
 }
 

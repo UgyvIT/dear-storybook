@@ -36,6 +36,15 @@ TEST_F(ServerMessagesTest, AnswersMalformedJsonWithAParseErrorWithoutId) {
   EXPECT_EQ(reply.at("jsonrpc"), "2.0");
 }
 
+// Neither may throw out of the server or overflow its stack.
+TEST_F(ServerMessagesTest, AnswersHugeNumbersAndDeepNestingWithAParseError) {
+  const std::string huge = R"({"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":1e400}})";
+  EXPECT_EQ(ErrorOf(ExchangeLine(server_, huge)).at("code"), kParseError);
+  const std::string deep = R"({"jsonrpc":"2.0","method":"ping","id":)" + std::string(100000, '[')
+                           + std::string(100000, ']') + "}";
+  EXPECT_EQ(ErrorOf(ExchangeLine(server_, deep)).at("code"), kParseError);
+}
+
 TEST_F(ServerMessagesTest, AnswersMalformedUtf8WithAParseError) {
   const Json reply = ExchangeLine(server_, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"\xff\"}");
   EXPECT_EQ(ErrorOf(reply).at("code"), kParseError);

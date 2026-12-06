@@ -1,5 +1,8 @@
 #include "dsb/base/json.h"
 
+#include <cstddef>
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -25,6 +28,32 @@ TEST(ParseJson, ReportsPositionOfSyntaxErrors) {
 
 TEST(ParseJson, RejectsEmptyInput) {
   EXPECT_FALSE(ParseJson(""));
+}
+
+// nlohmann reports a number too big for a double as out_of_range, not as a parse error.
+TEST(ParseJson, RefusesNumbersTooBigForADouble) {
+  for (const char* const text : {"1e400", R"({"x": [-1e999]})"}) {
+    const Expected<Json> parsed = ParseJson(text);
+    ASSERT_FALSE(parsed) << text;
+    EXPECT_EQ(parsed.error().code, ErrorCode::kParse);
+    EXPECT_EQ(parsed.error().message.find("[json.exception"), std::string::npos)
+        << parsed.error().message;
+  }
+}
+
+// Copying a value and writing it recurse once per level, so a document nested deep enough to
+// overflow the stack is refused as it is read. Brackets inside strings are text.
+TEST(ParseJson, RefusesDocumentsNestedTooDeep) {
+  const auto nested = [](std::size_t depth) {
+    return std::string(depth, '[') + std::string(depth, ']');
+  };
+  const Expected<Json> deep = ParseJson(nested(100000));
+  ASSERT_FALSE(deep);
+  EXPECT_EQ(deep.error().code, ErrorCode::kParse);
+  EXPECT_FALSE(ParseJson(nested(kMaxJsonDepth + 1)));
+  EXPECT_TRUE(ParseJson(nested(kMaxJsonDepth)));
+  EXPECT_TRUE(ParseJson(R"({"a": "[[[[\"{{{{"})"));
+  EXPECT_EQ(JsonNestingDepth(R"([{"a": "]]]\"[[[", "b": [[1]]}])"), 4U);
 }
 
 TEST(DumpJson, ProducesASingleLineEvenForMultilineStrings) {

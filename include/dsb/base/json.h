@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <span>
 #include <string>
 #include <string_view>
@@ -16,8 +17,18 @@ namespace dsb {
 /// serialize deterministically.
 using Json = nlohmann::ordered_json;
 
+/// The deepest nesting of arrays and objects ParseJson reads. nlohmann parses and destroys a
+/// value without recursion, but copies and writes it with one call per level: far deeper
+/// documents would overflow the stack there.
+inline constexpr std::size_t kMaxJsonDepth = 512;
+
+/// How deep the arrays and objects of JSON `text` nest, read without parsing it; brackets in
+/// strings do not count. 0 for a scalar.
+[[nodiscard]] std::size_t JsonNestingDepth(std::string_view text) noexcept;
+
 /// Parses JSON text without throwing. Errors carry the parser's line and column in the message
-/// and "byte <offset>" as context.
+/// and "byte <offset>" as context. Refuses a document nested deeper than kMaxJsonDepth and
+/// numbers too big for a double.
 [[nodiscard]] Expected<Json> ParseJson(std::string_view text);
 
 /// Single-line serialization (no newlines anywhere; used for newline-delimited protocols).
