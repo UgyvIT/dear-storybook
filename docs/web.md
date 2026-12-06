@@ -110,9 +110,10 @@ pixels, device pixel ratio 2.625, touch) and checks that the workbench runs ther
 screen, frames drawn, a story open, and a canvas that fills the screen at the device's full
 resolution. Then it uses a finger: a swipe up the story list must scroll it without opening a
 story, two fingers must zoom the canvas, Copy in the Code view must reach the clipboard, and a
-tap on the search box must open the keyboard and what is typed must arrive. Like the build, it runs in a Docker image pinned by digest
-(`mcr.microsoft.com/playwright`, with a software renderer for WebGL 2) and needs nothing else;
-the first run downloads the image and the matching `playwright-core` package.
+tap on the search box must open the keyboard and what is typed must arrive. Like the build, it
+runs in a Docker image pinned by digest (`mcr.microsoft.com/playwright`, with a software
+renderer for WebGL 2) and needs nothing else; the first run downloads the image and the
+matching `playwright-core` package.
 
 ```sh
 tools/build-web.sh && tools/check-web-mobile.sh
@@ -127,9 +128,10 @@ container's memory limit (default `3g`).
 The check reads the workbench through `Module.dsbState()`, which the page offers to any script:
 an object with the layout (`desktop` or `compact`) and the view the compact layout shows, the
 open story and its mode, whether a text field waits for typing, what a finger last scrolled, the
-frames drawn and the content scale. The check taps the bottom bar, swipes the story list and
-expects each to do what it would on a phone. An emulated phone is not a phone: how a real
-browser delivers touches, opens its keyboard and limits memory still needs a device.
+frames drawn and the content scale. The check taps, swipes and pinches through the browser's
+own touch events and expects each to do what it would on a phone. An emulated phone is not a
+phone: how a real browser delivers touches, opens its keyboard and limits memory still needs a
+device.
 
 ## Links
 
