@@ -14,12 +14,16 @@ namespace {
 
 constexpr float kTouchItemSpacing = 8.0F;
 constexpr float kTouchScrollbar = 4.0F;
+// Dear ImGui insets a scrollbar's grab by the padding on every side: the desktop's 2 px would
+// leave a 4 px bar no grab at all.
+constexpr float kTouchScrollbarPadding = 1.0F;
 constexpr float kTouchGrab = 20.0F;
 
 void ApplyTouchMetrics(ImGuiStyle& style) {
   style.FramePadding.y = (metrics::kTouchTarget - type_size::kBody) * 0.5F;
   style.ItemSpacing.y = kTouchItemSpacing;
   style.ScrollbarSize = kTouchScrollbar;
+  style.ScrollbarPadding = kTouchScrollbarPadding;
   style.GrabMinSize = kTouchGrab;
 }
 

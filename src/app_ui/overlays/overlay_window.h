@@ -61,9 +61,9 @@ class OverlayGate {
   /// Whether this Draw opens the overlay: the time to reset what it shows. Before Begin.
   [[nodiscard]] bool Opening() const noexcept { return request_ == Request::kOpen; }
 
-  /// Opens the modal window `id` when asked to, and begins it while it is open. False: draw
-  /// nothing and do not call End.
-  [[nodiscard]] bool Begin(const char* id);
+  /// Opens the modal window `id` when asked to, and begins it while it is open, with
+  /// kOverlayFlags and `flags`. False: draw nothing and do not call End.
+  [[nodiscard]] bool Begin(const char* id, ImGuiWindowFlags flags = 0);
 
   /// Whether the overlay should close this frame: Toggle asked, Escape or the overlay's chord
   /// was pressed, or the mouse clicked beside it (except the click that opened it).

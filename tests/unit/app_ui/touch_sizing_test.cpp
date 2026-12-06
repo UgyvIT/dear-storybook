@@ -33,6 +33,13 @@ TEST(TouchTokens, FramesAreAFingerTall) {
   EXPECT_LT(style.FontSizeBase + (2.0F * style.FramePadding.y), metrics::kTouchTarget);
 }
 
+TEST(TouchTokens, ScrollbarsKeepAGrabToSee) {
+  ImGuiStyle style;
+  ApplyTheme({.touch = true}, style);
+  // Dear ImGui insets the grab by the padding on both sides.
+  EXPECT_GE(style.ScrollbarSize - (2.0F * style.ScrollbarPadding), 2.0F);
+}
+
 class TouchSizingTest : public CompactShellTest {
  protected:
   void Tap(ImVec2 at) {

@@ -26,7 +26,9 @@ bool BottomSheet::Begin(const Tokens& tokens, const char* id, float inset) {
   const StyleScope rounding(ImGuiStyleVar_PopupRounding, 0.0F);
   const StyleScope padding(ImGuiStyleVar_WindowPadding,
                            ImVec2(tokens.Px(inset), tokens.Px(kTopPadding)));
-  if (!gate_.Begin(id)) {
+  // It scrolls as the compact views do, by finger or wheel, without a scrollbar: one would sit
+  // beside the background, which Dear ImGui clips to the room the scrollbar leaves.
+  if (!gate_.Begin(id, ImGuiWindowFlags_NoScrollbar)) {
     return false;
   }
   const ImVec2 min = ImGui::GetWindowPos();

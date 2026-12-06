@@ -51,14 +51,14 @@ void OverlayGate::Toggle() noexcept {
   request_ = HasKeyboard() ? Request::kClose : Request::kOpen;
 }
 
-bool OverlayGate::Begin(const char* id) {
+bool OverlayGate::Begin(const char* id, ImGuiWindowFlags flags) {
   opened_now_ = request_ == Request::kOpen;
   close_asked_ = request_ == Request::kClose;
   request_ = Request::kNone;
   if (opened_now_) {
     ImGui::OpenPopup(id);
   }
-  open_ = ImGui::BeginPopupModal(id, nullptr, kOverlayFlags);
+  open_ = ImGui::BeginPopupModal(id, nullptr, CombineFlags(kOverlayFlags, flags));
   return open_;
 }
 

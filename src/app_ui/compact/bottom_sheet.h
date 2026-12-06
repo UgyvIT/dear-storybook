@@ -6,8 +6,8 @@
 namespace dsb::app_ui {
 
 /// A modal panel that rises from the bottom edge over the dimmed workbench: full width, as tall
-/// as its contents up to 70 % of the window, with rounded top corners. Tapping beside it or
-/// Escape closes it.
+/// as its contents up to 70 % of the window, past which it scrolls without a scrollbar, as the
+/// compact views do; with rounded top corners. Tapping beside it or Escape closes it.
 ///
 ///     if (sheet_.Begin(tokens, "##more")) { DrawRows(); sheet_.End(closing ||
 ///     sheet_.ShouldClose()); }
