@@ -22,6 +22,8 @@ TEST(Slugify, TransliteratesOtherEuropeanLetters) {
 TEST(Slugify, TransliteratesCyrillic) {
   EXPECT_EQ(Slugify("Кнопка"), "knopka");
   EXPECT_EQ(Slugify("Щёлк"), "shchyolk");
+  EXPECT_EQ(Slugify("Мальчик"), "malchik");  // the signs are silent: no word break
+  EXPECT_EQ(Slugify("Объект"), "obekt");
 }
 
 TEST(Slugify, CollapsesSeparatorRunsAndTrimsEnds) {

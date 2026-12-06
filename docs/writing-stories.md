@@ -172,7 +172,8 @@ The registry derives ids from the title and the story name:
   `display-status-badge--truncated-long-text`.
 
 Slugs are lower-case ASCII. Letters are transliterated (`"Kijelzők/Állapotcímke"` becomes
-`kijelzok-allapotcimke`), apostrophes vanish (`"Don't"` becomes `dont`), and every other run of
+`kijelzok-allapotcimke`), apostrophes and the Cyrillic hard and soft signs vanish (`"Don't"`
+becomes `dont`, `"Мальчик"` becomes `malchik`), and every other run of
 characters (spaces, slashes, punctuation, scripts without a transliteration) becomes one `-`.
 `"Loading (skeleton)"` becomes `loading-skeleton`. Because a slug never contains `--`, the
 separator in a story id is unambiguous.

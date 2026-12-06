@@ -16,6 +16,12 @@ constexpr bool IsApostrophe(char32_t c) noexcept {
   return c == U'\'' || c == U'’';
 }
 
+// The Cyrillic hard and soft signs: letters without a sound of their own, left out as an
+// apostrophe is ("Мальчик" -> "malchik"), not read as a break between words.
+constexpr bool IsSilentSign(char32_t c) noexcept {
+  return c == U'Ъ' || c == U'ъ' || c == U'Ь' || c == U'ь';
+}
+
 // Accumulates slug text and collapses separator runs into a single, never-leading dash.
 class SlugBuilder {
  public:
@@ -43,7 +49,7 @@ std::string Slugify(std::string_view utf8_text) {
     if (IsAsciiAlnum(c)) {
       const char lower = LowerAscii(static_cast<char>(c));
       builder.Append(std::string_view(&lower, 1));
-    } else if (IsApostrophe(c)) {
+    } else if (IsApostrophe(c) || IsSilentSign(c)) {
       continue;
     } else if (const std::string_view ascii = detail::TransliterateLower(c); !ascii.empty()) {
       builder.Append(ascii);
