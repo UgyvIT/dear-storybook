@@ -162,6 +162,17 @@ TEST_F(CanvasPanelTest, RendersTheStorySharpWhenZoomedIn) {
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/canvas_zoomed_dark.png", ui_.Render()));
 }
 
+// Zoomed in, a transparent story's checkerboard is drawn only where the canvas shows it: over the
+// whole story it grows with the square of the zoom, past the 65536 vertices a web build's 16-bit
+// indices reach.
+TEST_F(CanvasPanelTest, DrawsTheCheckerboardOnlyWhereItShows) {
+  Open({.story = "display-status-badge--warning", .background = "transparent"});
+  state_.canvas = CanvasOptions{.zoom = 16.0F, .fit = false};
+  input_.Frames(3);
+  ASSERT_NE(ImGui::GetDrawData(), nullptr);
+  EXPECT_LT(ImGui::GetDrawData()->TotalVtxCount, 15000);  // about 36000 over the whole story
+}
+
 TEST_F(CanvasPanelTest, AFailedStoryCanBeRestarted) {
   Open({.story = "layout-card--default", .mode = Mode{.scale_percent = 200}});
   ASSERT_TRUE(host_.Failure().has_value());

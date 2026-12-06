@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 
 #include <imgui.h>
 
@@ -29,15 +30,27 @@ void PaintShadow(ImDrawList& list, const Tokens& tokens, ImVec2 min, ImVec2 max)
   }
 }
 
+// The cells from `from` to `to` (screen pixels) of a grid of `cell` starting at `origin`.
+std::pair<int, int> CellsBetween(float origin, float from, float to, float cell) {
+  return {std::max(static_cast<int>(std::floor((from - origin) / cell)), 0),
+          static_cast<int>(std::ceil((to - origin) / cell))};
+}
+
 void PaintCheckerboard(ImDrawList& list, const Tokens& tokens, ImVec2 min, ImVec2 max) {
   const float cell = tokens.Px(kCheckerSize);
   list.AddRectFilled(min, max, ToU32(tokens.colors->checker_a));
   list.PushClipRect(min, max, true);
+  // Only the cells the canvas shows (the clip rect is now the story within the canvas): over
+  // the whole story they grow with the square of the zoom, past what 16-bit indices reach.
   const ImU32 dark = ToU32(tokens.colors->checker_b);
-  const auto rows = static_cast<int>(std::ceil((max.y - min.y) / cell));
-  const auto columns = static_cast<int>(std::ceil((max.x - min.x) / cell));
-  for (int row = 0; row < rows; ++row) {
-    for (int column = (row + 1) % 2; column < columns; column += 2) {
+  const auto [first_row, rows] =
+      CellsBetween(min.y, list.GetClipRectMin().y, list.GetClipRectMax().y, cell);
+  const auto [first_column, columns] =
+      CellsBetween(min.x, list.GetClipRectMin().x, list.GetClipRectMax().x, cell);
+  for (int row = first_row; row < rows; ++row) {
+    // The dark cells are those whose row and column differ in parity.
+    for (int column = first_column + ((row + first_column + 1) % 2); column < columns;
+         column += 2) {
       const ImVec2 cell_min(min.x + (static_cast<float>(column) * cell),
                             min.y + (static_cast<float>(row) * cell));
       list.AddRectFilled(cell_min, ImVec2(cell_min.x + cell, cell_min.y + cell), dark);
