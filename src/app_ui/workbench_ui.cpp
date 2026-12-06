@@ -144,6 +144,7 @@ void WorkbenchUi::Frame() {
   const bool overlay_keys = palette_.HasKeyboard() || shortcuts_.HasKeyboard()
                             || (state_.layout == LayoutClass::kCompact && compact_.SheetOpen());
   DrawBars();
+  state_.probe.reset();  // the canvas probes again if it draws; hidden, it shows no pixel
   DrawPanels(DrawBanner());
   palette_.Draw(app_);
   shortcuts_.Draw(app_);

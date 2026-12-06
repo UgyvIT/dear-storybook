@@ -37,5 +37,17 @@ TEST_F(WorkbenchUiTest, KeepsTheStatePillAndItsPopupWithSeveralStatesForced) {
   EXPECT_TRUE(workbench_.State().forced.pressed);
 }
 
+// The canvas clears the pixel readout only while it draws: hidden behind Docs, it must not leave
+// the last pixel in the status bar.
+TEST_F(WorkbenchUiTest, DropsThePixelReadoutWhenTheCanvasIsHidden) {
+  input_.Frames(3);
+  input_.MoveMouse(ImVec2(610.0F, 435.0F));  // the story, in the middle of the canvas
+  input_.Frames(2);
+  ASSERT_TRUE(workbench_.State().probe.has_value());
+  input_.Press(ImGuiKey_2);  // Docs
+  input_.Frames(3);
+  EXPECT_FALSE(workbench_.State().probe.has_value());
+}
+
 }  // namespace
 }  // namespace dsb::app_ui
