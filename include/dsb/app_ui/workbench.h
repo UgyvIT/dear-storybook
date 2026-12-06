@@ -64,6 +64,9 @@ class Workbench {
   /// Takes a finger event between frames, with the context current. The workbench makes taps,
   /// drags, scrolling and pinches of them itself.
   void Touch(const TouchPoint& point);
+  /// Whether a text field waits for typing and the finger on the screen, if any, taps it rather
+  /// than scrolls past it: the moment to open a phone's on-screen keyboard. Between frames.
+  [[nodiscard]] bool WantsKeyboard() const;
   /// Saves the settings and the panel layout now, as Shutdown does, and goes on running; any
   /// number of times, between frames. For pages, which can be closed without a Shutdown.
   void Save();

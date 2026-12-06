@@ -58,6 +58,7 @@ class WorkbenchClient final : public app_platform::PlatformClient {
     workbench_.Touch(ToTouchPoint(event));
     return true;  // the workbench makes taps, drags and scrolling of touches itself
   }
+  [[nodiscard]] bool WantsKeyboard() const override { return workbench_.WantsKeyboard(); }
   void Shutdown() override { workbench_.Shutdown(); }
 
  private:

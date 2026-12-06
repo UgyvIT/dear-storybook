@@ -36,6 +36,10 @@ class MainLoop {
   /// if the FramePacer says one is due. False once the loop has ended (as Run would return).
   [[nodiscard]] bool Refresh();
 
+  /// Input arrived by another way than SDL's events (in the browser, from the page's on-screen
+  /// keyboard): the next frames render as after an event.
+  void Wake() noexcept { pacer_.OnActivity(); }
+
   /// Frames rendered so far.
   [[nodiscard]] int Frames() const noexcept { return frames_; }
 

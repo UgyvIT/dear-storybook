@@ -47,6 +47,8 @@ class WorkbenchUi {
     finger_ = true;
     touch_.OnTouch(point);
   }
+  /// See Workbench::WantsKeyboard.
+  [[nodiscard]] bool WantsKeyboard() const;
   /// Saves the settings and the dock layout when the options name a settings directory; any
   /// number of times, between frames.
   void Save();

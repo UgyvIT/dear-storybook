@@ -60,6 +60,11 @@ class PlatformClient {
   /// its left button, the others are ignored until it lifts, and nothing stays hovered after).
   [[nodiscard]] virtual bool Touch(const TouchEvent& /*event*/) { return false; }
 
+  /// True while a text field waits for typing and the touch in progress, if any, taps rather
+  /// than scrolls: in the browser, the page then opens the phone's on-screen keyboard, which it
+  /// may do only while it handles the tap. Between frames.
+  [[nodiscard]] virtual bool WantsKeyboard() const { return false; }
+
   /// Called once after the last frame, while the ImGui and OpenGL contexts still exist: the last
   /// moment to release what lives in them. Textures that are still registered with ImGui are
   /// destroyed by the renderer backend right afterwards. No ImGui call is allowed after it.

@@ -8,6 +8,7 @@
 
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
+#include <imgui.h>
 
 #include <nlohmann/json.hpp>
 
@@ -116,4 +117,42 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char* dsb_web_state() {
   }
   text = dsb::DumpJson(state);
   return text.c_str();
+}
+
+// The page's stand-in for a phone's on-screen keyboard (cmake/web/shell.html): a hidden text
+// input that the page focuses when a tap asks for the keyboard, and whose typing it forwards.
+// Keys that come with their own key events reach SDL directly; these carry the rest (predictive
+// text, compositions, a backspace without a key event).
+
+// Whether the tap the page is handling should open the keyboard: see
+// PlatformClient::WantsKeyboard.
+extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_keyboard_wanted() {
+  using dsb::app_platform::RunningApp;
+  return RunningApp() != nullptr && RunningApp()->client->WantsKeyboard() ? 1 : 0;
+}
+
+// Whether a text field still waits for typing: once it does not, the page lets the keyboard go.
+extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_text_wanted() {
+  using dsb::app_platform::RunningApp;
+  return RunningApp() != nullptr && ImGui::GetIO().WantTextInput ? 1 : 0;
+}
+
+// Types the character `codepoint`.
+extern "C" EMSCRIPTEN_KEEPALIVE void dsb_web_type(unsigned int codepoint) {
+  using dsb::app_platform::RunningApp;
+  if (RunningApp() != nullptr) {
+    ImGui::GetIO().AddInputCharacter(codepoint);
+    RunningApp()->loop->Wake();
+  }
+}
+
+// Presses and releases Backspace.
+extern "C" EMSCRIPTEN_KEEPALIVE void dsb_web_backspace() {
+  using dsb::app_platform::RunningApp;
+  if (RunningApp() != nullptr) {
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddKeyEvent(ImGuiKey_Backspace, true);
+    io.AddKeyEvent(ImGuiKey_Backspace, false);
+    RunningApp()->loop->Wake();
+  }
 }

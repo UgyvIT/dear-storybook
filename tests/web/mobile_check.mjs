@@ -131,6 +131,19 @@ async function pinch(page, centre, from, to, steps = 10) {
   await cdp.detach();
 }
 
+// A finger that rests on `at` for `ms` before it lifts, as a person's tap does; Playwright's own
+// tap lifts at once, before the workbench has drawn a frame.
+async function hold(page, at, ms) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...at, id: 1 }] });
+  await page.waitForTimeout(ms);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+// The middle of the story list's search box, under the 48 CSS px top bar.
+const kSearchBox = { x: 200, y: 82 };
+
 // What a finger must be able to do, in order; each step returns null or what went wrong.
 const kSteps = [
   (page) => showView(page, 0, "sidebar"),
@@ -157,6 +170,25 @@ const kSteps = [
     await pinch(page, { x: Math.round(width / 2), y: Math.round(height / 2) }, 80, 200);
     const state = await stateWhen(page, (s) => s.canvas?.fit === false && s.canvas.zoom > 1.5);
     return state === null ? "pinching the canvas did not zoom in" : null;
+  },
+  (page) => showView(page, 0, "sidebar"),
+  async (page) => {
+    // A tap on the search box opens the phone's keyboard, and what it types arrives: as text
+    // without key events (predictive text) and as keys.
+    await hold(page, kSearchBox, 120);
+    const opened = await page.waitForFunction(() => document.activeElement?.id === "keyboard",
+                                              null, { timeout: kStepTimeoutMs })
+                       .then(() => true, () => false);
+    if (!opened) {
+      return "a tap on the search box did not open the keyboard";
+    }
+    await page.keyboard.insertText("war");
+    await page.keyboard.type("n");
+    const state = await stateWhen(page, (s) => s.search === "warn");
+    return state === null
+        ? `typing on the keyboard did not reach the search box: ${
+              JSON.stringify((await page.evaluate(() => Module.dsbState())).search)}`
+        : null;
   },
 ];
 

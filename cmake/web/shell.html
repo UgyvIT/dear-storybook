@@ -80,10 +80,31 @@
     user-select: text;
   }
   .hint { max-width: 560px; color: #8a8a8a; text-align: center; }
+  /* The stand-in for the workbench's text fields that opens a phone's on-screen keyboard:
+     invisible, in the top corner so that the browser scrolls nothing to show it, and 16 px,
+     below which Safari zooms the page into a focused field. Phones type into it only when it
+     accepts selection. */
+  #keyboard {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
+    caret-color: transparent;
+    pointer-events: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<input id="keyboard" type="text" tabindex="-1" aria-hidden="true" autocomplete="off"
+       autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
 <div id="loading" class="screen">
   <div class="product">DearStorybook</div>
   <div class="title" id="loading-title">Loading the storybook</div>
@@ -227,8 +248,63 @@
     }
   }, true);
 
-  // Keys go to the workbench as soon as it is clicked.
-  Module.canvas.addEventListener("pointerdown", () => Module.canvas.focus());
+  // Keys go to the workbench as soon as it is clicked; not while a phone types into it.
+  const keyboard = document.getElementById("keyboard");
+  Module.canvas.addEventListener("pointerdown", () => {
+    if (document.activeElement !== keyboard) {
+      Module.canvas.focus();
+    }
+  });
+
+  // A phone shows its on-screen keyboard only for a page element that gets the focus while the
+  // page handles a tap: when a tap leaves a text field of the workbench waiting for typing,
+  // the hidden input takes the focus. Keys with key events of their own reach the workbench as
+  // a computer's do (SDL takes them from the window and keeps them out of the input); what
+  // arrives without them (predictive text, a composition, sometimes a backspace) lands in the
+  // input, past the one space kept there, and goes on to the workbench from it.
+  const kKept = " ";
+  keyboard.value = kKept;
+  Module.canvas.addEventListener("touchend", (event) => {
+    if (!Module._dsb_web_keyboard_wanted?.()) {
+      return;  // the mouse events the browser makes of the tap focus the canvas: the keyboard goes
+    }
+    event.preventDefault();  // or they would take the focus back at once
+    if (document.activeElement !== keyboard) {
+      keyboard.value = kKept;
+      keyboard.focus({ preventScroll: true });
+      requestAnimationFrame(releaseKeyboard);
+    }
+  });
+
+  // Lets the keyboard go once no text field waits for typing any more.
+  function releaseKeyboard() {
+    if (document.activeElement !== keyboard) {
+      return;
+    }
+    if (!Module._dsb_web_text_wanted?.()) {
+      keyboard.blur();
+      return;
+    }
+    requestAnimationFrame(releaseKeyboard);
+  }
+
+  function forwardTyping() {
+    const text = keyboard.value;
+    if (text.length < kKept.length) {
+      Module._dsb_web_backspace?.();
+    } else {
+      for (const character of text.slice(kKept.length)) {
+        Module._dsb_web_type?.(character.codePointAt(0));
+      }
+    }
+    keyboard.value = kKept;
+  }
+  keyboard.addEventListener("input", (event) => {
+    if (!event.isComposing) {
+      forwardTyping();
+    }
+  });
+  keyboard.addEventListener("compositionend", forwardTyping);
 </script>
 {{{ SCRIPT }}}
 </body>

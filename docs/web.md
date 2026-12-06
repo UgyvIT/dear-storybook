@@ -81,6 +81,11 @@ its middle button anywhere), and a double tap beside it switches between the fit
 actual size. One finger on the story is the story's own input, as a mouse click is: a tap
 beside it gives the input back.
 
+A tap on a text field opens the phone's keyboard; a swipe that starts on one scrolls without
+opening it, and a tap elsewhere lets it go. The page does this with an invisible text input that
+takes the focus while it handles the tap, the only moment a phone allows it, and forwards what
+is typed to the workbench, predictive text included.
+
 In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
 past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin
 scrollbar, while the text around it keeps the screen's width; on a wide page its columns
@@ -99,7 +104,8 @@ blank.
 pixels, device pixel ratio 2.625, touch) and checks that the workbench runs there: no problem
 screen, frames drawn, a story open, and a canvas that fills the screen at the device's full
 resolution. Then it uses a finger: a swipe up the story list must scroll it without opening a
-story. Like the build, it runs in a Docker image pinned by digest
+story, two fingers must zoom the canvas, and a tap on the search box must open the keyboard and
+what is typed must arrive. Like the build, it runs in a Docker image pinned by digest
 (`mcr.microsoft.com/playwright`, with a software renderer for WebGL 2) and needs nothing else;
 the first run downloads the image and the matching `playwright-core` package.
 

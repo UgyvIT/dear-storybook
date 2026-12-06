@@ -257,6 +257,15 @@ void WorkbenchUi::SyncStory() {
   }
 }
 
+bool WorkbenchUi::WantsKeyboard() const {
+  // As of the frame just drawn: io.WantTextInput follows a frame later, and a quick tap can be
+  // over by then.
+  const bool waits = ImGui::GetCurrentContext()->WantTextInputNextFrame == 1;
+  // A scroll or a pinch that began on a text field leaves it waiting for keys, but tapped
+  // nothing.
+  return waits && !touch_.Scrolling() && !touch_.TwoFingers();
+}
+
 bool WorkbenchUi::WantsContinuousFrames() const {
   return (story_.Session() != nullptr && !story_.Failure().has_value()) || touch_.Busy();
 }

@@ -30,6 +30,10 @@ void Workbench::Touch(const TouchPoint& point) {
   ui_->Touch(point);
 }
 
+bool Workbench::WantsKeyboard() const {
+  return ui_->WantsKeyboard();
+}
+
 void Workbench::Save() {
   ui_->Save();
 }
