@@ -55,6 +55,27 @@ TEST_F(ListControlsTest, MovesAnElementWithTheKeyboard) {
   EXPECT_EQ(Rows(), (std::vector<std::string>{"B-2", "A-1"}));
 }
 
+struct ThreeRows {
+  std::vector<std::string> rows{"A", "B", "C"};
+};
+
+template <class V>
+void Describe(ThreeRows& p, V& v) {
+  v.field("rows", p.rows);
+}
+
+// The keyboard stays on the element it moved, so the next press moves it on.
+TEST(ListControls, KeepsMovingTheSameElementWithTheKeyboard) {
+  ControlsHarness<ThreeRows> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(kFirstHandle);
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_DownArrow));
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_DownArrow));
+  EXPECT_EQ(panel.Value().rows, (std::vector<std::string>{"B", "C", "A"}));
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_UpArrow));
+  EXPECT_EQ(panel.Value().rows, (std::vector<std::string>{"B", "A", "C"}));
+}
+
 TEST_F(ListControlsTest, MovesAnElementByDraggingItsHandle) {
   panel_.Input().Tab(kFirstHandle);
   const ImVec2 first = panel_.Input().FocusedRect().Centre();
