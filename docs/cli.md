@@ -165,7 +165,8 @@ $ demo_storybook shot display-status-badge--warning --mode light,compact,150 -o 
 /work/dear-story-book/badge.png (202x78, light,compact,150)
 ```
 
-The line on stdout names the file, its size and the canonical mode. Warnings the story logged
+The line on stdout names the file, its size and the canonical mode; with `--metrics -` stdout
+holds the metrics JSON alone. Warnings the story logged
 (story warnings, Dear ImGui usage errors it recovered from) go to stderr as
 `warn: <message> (frame <n>, <source>)`; the image may look right and still be wrong.
 

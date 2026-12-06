@@ -72,8 +72,10 @@ int RunShotCommand(const ShotCommand& command, const CommandContext& context) {
       return Fail(written.error(), context);
     }
   }
-  *context.out << std::format("{} ({}x{}, {})\n", png.string(), result->image.Width(),
-                              result->image.Height(), result->mode);
+  if (command.metrics != "-") {  // stdout holds the metrics alone, for a parser
+    *context.out << std::format("{} ({}x{}, {})\n", png.string(), result->image.Width(),
+                                result->image.Height(), result->mode);
+  }
   return 0;
 }
 

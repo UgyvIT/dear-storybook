@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -83,6 +84,16 @@ TEST_F(CliShotTest, WritesMetricsLogsAndActions) {
   EXPECT_EQ(metrics.at("story"), "display-status-badge--long-text");
   EXPECT_EQ(metrics.at("image").at("width"), Written("b.png").Width());
   EXPECT_EQ(metrics.at("actions").at(0).at("name"), "measured");
+}
+
+TEST_F(CliShotTest, WritesOnlyTheMetricsToStdoutWhenTheyGoThere) {
+  const testing::CliRun run =
+      cli_.Run({"shot", "display-status-badge--long-text", "-o", "b.png", "--metrics", "-"});
+  ASSERT_EQ(run.exit_code, 0) << run.err;
+  const Expected<Json> metrics = ParseJson(run.out);
+  ASSERT_TRUE(metrics) << run.out;
+  EXPECT_EQ(metrics->at("story"), "display-status-badge--long-text");
+  EXPECT_TRUE(std::filesystem::is_regular_file(cli_.WorkingDir() / "b.png"));
 }
 
 TEST_F(CliShotTest, ReportsTheStorysWarningsOnStderr) {
