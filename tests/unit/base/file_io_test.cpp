@@ -89,5 +89,18 @@ TEST(FileIo, WriteFailsWhenTheParentIsAFile) {
   EXPECT_FALSE(WriteFileAtomic(blocker / "child.txt", std::string_view("y")));
 }
 
+TEST(FileIo, WriteOverADirectoryFailsAndLeavesNoTemporary) {
+  const TempDir dir;
+  const auto folder = dir.Path() / "baseline.png";
+  std::filesystem::create_directory(folder);
+  const Expected<void> written = WriteFileAtomic(folder, std::string_view("x"));
+  ASSERT_FALSE(written);
+  EXPECT_EQ(written.error().code, ErrorCode::kIo);
+  EXPECT_TRUE(std::filesystem::is_directory(folder));
+  const auto entries = std::distance(std::filesystem::directory_iterator(dir.Path()),
+                                     std::filesystem::directory_iterator());
+  EXPECT_EQ(entries, 1) << "the temporary file is removed";
+}
+
 }  // namespace
 }  // namespace dsb
