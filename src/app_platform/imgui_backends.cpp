@@ -5,10 +5,39 @@
 #include <imgui_impl_opengl3.h>
 #include <imgui_impl_sdl3.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#include <imgui_internal.h>
+#endif
+
 #include "gl_context.h"
 
 namespace dsb::app_platform {
 namespace {
+
+#ifdef __EMSCRIPTEN__
+// Whether the browser runs on macOS or iOS: its platform reads "macOS", "MacIntel", "iPhone",
+// "iPad" or "iPod" there.
+EM_JS(int, PageRunsOnApple, (), {
+  const platform = String((navigator.userAgentData && navigator.userAgentData.platform)
+                          || navigator.platform || "")
+                       .toLowerCase();
+  return platform.startsWith("mac") || platform.startsWith("iphone") || platform.startsWith("ipad")
+         || platform.startsWith("ipod");
+});
+
+// ImGui takes its Mac behaviour (Cmd for the shortcuts, Option for word moves) from __APPLE__,
+// which a page is never built with, so on a Mac or an iPad Cmd+C did nothing. A page follows the
+// system the browser runs on instead; ImGui chose its window-switching keys when the context
+// was made, so they are chosen again.
+void FollowTheBrowsersSystem(ImGuiIO& io) {
+  io.ConfigMacOSXBehaviors = PageRunsOnApple() != 0;
+  ImGuiContext& context = *ImGui::GetCurrentContext();
+  const ImGuiKeyChord modifier = io.ConfigMacOSXBehaviors ? ImGuiMod_Super : ImGuiMod_Ctrl;
+  context.ConfigNavWindowingKeyNext = modifier | ImGuiKey_Tab;
+  context.ConfigNavWindowingKeyPrev = modifier | ImGuiMod_Shift | ImGuiKey_Tab;
+}
+#endif
 
 void Configure(ImGuiIO& io) {
   io.IniFilename = nullptr;
@@ -16,6 +45,9 @@ void Configure(ImGuiIO& io) {
   io.ConfigFlags = static_cast<ImGuiConfigFlags>(static_cast<unsigned>(io.ConfigFlags)
                                                  | ImGuiConfigFlags_NavEnableKeyboard
                                                  | ImGuiConfigFlags_DockingEnable);
+#ifdef __EMSCRIPTEN__
+  FollowTheBrowsersSystem(io);
+#endif
 }
 
 }  // namespace
