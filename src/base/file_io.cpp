@@ -33,6 +33,18 @@ std::filesystem::path TemporarySibling(const std::filesystem::path& path) {
   return temporary;
 }
 
+// The file a write to `path` changes: through a symbolic link, the one it leads to, as opening
+// the link would write. Renaming over the link itself would cut it off from that file (a
+// settings file kept in a dotfiles repository). A link that leads nowhere is replaced.
+std::filesystem::path WriteTarget(const std::filesystem::path& path) {
+  std::error_code error;
+  if (!std::filesystem::is_symlink(path, error)) {
+    return path;
+  }
+  std::filesystem::path target = std::filesystem::canonical(path, error);
+  return error ? path : target;
+}
+
 // Gives `temporary` the permissions of the file at `path` it is to replace, if there is one:
 // it was created with the defaults, which would widen a private file or narrow a shared one.
 Expected<void> KeepPermissions(const std::filesystem::path& path,
@@ -101,13 +113,14 @@ Expected<void> EnsureDirectory(const std::filesystem::path& path) {
 
 Expected<void> WriteFileAtomic(const std::filesystem::path& path,
                                std::span<const std::uint8_t> bytes) {
-  if (path.has_parent_path()) {
-    if (auto created = EnsureDirectory(path.parent_path()); !created) {
+  const std::filesystem::path target = WriteTarget(path);
+  if (target.has_parent_path()) {
+    if (auto created = EnsureDirectory(target.parent_path()); !created) {
       return created;
     }
   }
 
-  const std::filesystem::path temporary = TemporarySibling(path);
+  const std::filesystem::path temporary = TemporarySibling(target);
   {
     std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
     if (!stream) {
@@ -123,17 +136,17 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     }
   }
 
-  if (Expected<void> kept = KeepPermissions(path, temporary); !kept) {
+  if (Expected<void> kept = KeepPermissions(target, temporary); !kept) {
     std::error_code ignored;
     std::filesystem::remove(temporary, ignored);
     return kept;
   }
   std::error_code error;
-  std::filesystem::rename(temporary, path, error);
+  std::filesystem::rename(temporary, target, error);
   if (error) {
     std::error_code ignored;
     std::filesystem::remove(temporary, ignored);
-    return IoError("replace", path, error);
+    return IoError("replace", target, error);
   }
   return {};
 }

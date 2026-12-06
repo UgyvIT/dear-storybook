@@ -5,6 +5,7 @@
 #include <fstream>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -76,6 +77,21 @@ TEST(FileIo, AReplacedFileKeepsItsPermissions) {
   EXPECT_EQ(PermissionsAfterReplacing(private_file), private_file);
   const perms shared_script = perms::owner_all | perms::group_read | perms::group_write;
   EXPECT_EQ(PermissionsAfterReplacing(shared_script), shared_script);
+}
+
+TEST(FileIo, WritesThroughASymbolicLink) {
+  const TempDir dir;
+  const std::filesystem::path target = dir.Path() / "dotfiles" / "settings.json";
+  ASSERT_TRUE(WriteFileAtomic(target, "old"));
+  const std::filesystem::path link = dir.Path() / "settings.json";
+  std::error_code error;
+  std::filesystem::create_symlink(target, link, error);
+  if (error) {
+    GTEST_SKIP() << "symbolic links are not available: " << error.message();
+  }
+  ASSERT_TRUE(WriteFileAtomic(link, "new"));
+  EXPECT_TRUE(std::filesystem::is_symlink(link));
+  EXPECT_EQ(ReadTextFile(target).value_or(std::string()), "new");
 }
 
 TEST(FileIo, ReportsMissingFilesAsNotFound) {
