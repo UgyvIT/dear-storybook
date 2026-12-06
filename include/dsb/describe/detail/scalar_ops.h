@@ -39,6 +39,13 @@ template <class Target, class Source>
       field.path);
 }
 
+/// What an enum's values are checked and stored through: its underlying type, with a character
+/// type, which std::in_range does not take, as the integer type of its size and signedness.
+template <class E>
+using EnumInteger = std::conditional_t<std::is_signed_v<std::underlying_type_t<E>>,
+                                       std::make_signed_t<std::underlying_type_t<E>>,
+                                       std::make_unsigned_t<std::underlying_type_t<E>>>;
+
 template <class Target, class Source>
 [[nodiscard]] Expected<void> AssignInteger(const Field& field, Target& target, Source value) {
   if (!std::in_range<Target>(value)) {
@@ -118,9 +125,14 @@ template <class T>
     return WithAlternative<double>(field, value,
                                    [&](double v) { return AssignFloating(field, target, v); });
   } else if constexpr (Enumeration<T>) {
+    static_assert(!std::same_as<std::underlying_type_t<T>, bool>,
+                  "an enum with bool as its underlying type cannot be reflected");
     return WithAlternative<std::int64_t>(field, value, [&](std::int64_t v) -> Expected<void> {
-      std::underlying_type_t<T> raw{};
-      if (auto assigned = AssignInteger(field, raw, v); !assigned) {
+      using Raw = EnumInteger<T>;
+      Raw raw{};
+      if constexpr (std::is_unsigned_v<Raw> && sizeof(Raw) == sizeof(std::int64_t)) {
+        raw = static_cast<Raw>(v);  // GetScalar gives values past INT64_MAX as their bits
+      } else if (auto assigned = AssignInteger(field, raw, v); !assigned) {
         return assigned;
       }
       target = static_cast<T>(raw);

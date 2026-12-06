@@ -1,6 +1,7 @@
 // Values that must come back from their own JSON: the controls' structural edits send the whole
 // args through ToJson and ApplyJson, so one value that does not loses every such edit.
 
+#include <cstdint>
 #include <limits>
 #include <string_view>
 
@@ -22,6 +23,22 @@ using sample::CardProps;
 
 Json Parse(std::string_view text) {
   return ParseJson(text).value();
+}
+
+// Enums whose underlying type std::in_range does not take (char), and one whose values reach
+// past INT64_MAX, which the int64 of a field value holds as their bits.
+enum class Align : char { kLeft = 'l', kRight = 'r' };
+enum class Wide : std::uint64_t { kLow = 1, kHigh = 0x8000'0000'0000'0000ULL };
+
+struct EdgeEnumProps {
+  Align align = Align::kLeft;
+  Wide wide = Wide::kLow;
+};
+
+template <class V>
+void Describe(EdgeEnumProps& p, V& v) {
+  v.field("align", p.align);
+  v.field("wide", p.wide);
 }
 
 // FLT_MAX, which ImGui uses for "no limit", writes as 3.4028235e+38, a little above it: it must
@@ -66,6 +83,19 @@ TEST(ApplyJson, KeepsANullStringNullWhenItsEmptyValueComesBack) {
   ASSERT_TRUE(ApplyJson(tree, Parse(R"({"tooltip":""})"), buffers));  // a string stays one
   ASSERT_NE(props.tooltip, nullptr);
   EXPECT_STREQ(props.tooltip, "");
+}
+
+TEST(ApplyJson, TakesBackEnumsOfEveryUnderlyingType) {
+  EdgeEnumProps changed;
+  changed.align = Align::kRight;
+  changed.wide = Wide::kHigh;
+  EdgeEnumProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, ToJson(Reflect(changed)), buffers));
+  EXPECT_EQ(props.align, Align::kRight);
+  EXPECT_EQ(props.wide, Wide::kHigh);
+  EXPECT_FALSE(ApplyJson(tree, Parse(R"({"align":300})"), buffers));  // past what a char holds
 }
 
 }  // namespace
