@@ -1,5 +1,6 @@
 #include "dsb/core/forced_state.h"
 
+#include <algorithm>
 #include <array>
 #include <format>
 #include <optional>
@@ -42,7 +43,7 @@ Expected<ForcedState> ParseForcedState(std::string_view text) {
     if (word.empty() || EqualsIgnoreCaseAscii(word, kNone)) {
       continue;
     }
-    const auto* match = std::ranges::find_if(
+    const auto match = std::ranges::find_if(
         kFlags, [word](const auto& entry) { return EqualsIgnoreCaseAscii(entry.first, word); });
     if (match == kFlags.end()) {
       const std::vector<std::string_view> names = FlagNames();

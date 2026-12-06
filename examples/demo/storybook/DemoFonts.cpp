@@ -60,7 +60,7 @@ void AddFont(ImFontAtlas& atlas, const FontSpec& spec) {
 }
 
 ImFont* Find(const ImFontAtlas& atlas, const FontSpec& spec) {
-  const auto* const found = std::ranges::find_if(
+  const auto found = std::ranges::find_if(
       atlas.Fonts, [&spec](const ImFont* font) { return spec.name == font->GetDebugName(); });
   return found != atlas.Fonts.end() ? *found : nullptr;
 }

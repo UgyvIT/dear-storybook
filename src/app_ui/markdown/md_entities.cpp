@@ -71,8 +71,7 @@ std::string DecodeEntity(std::string_view entity) {
                         *value == 0 ? utf8::kReplacementCharacter : static_cast<char32_t>(*value));
     return text;
   }
-  const auto* const named =
-      std::ranges::find(kNamed, body, [](const Named& entry) { return entry.name; });
+  const auto named = std::ranges::find(kNamed, body, [](const Named& entry) { return entry.name; });
   if (named == kNamed.end()) {
     return std::string(entity);
   }

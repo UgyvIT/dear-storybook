@@ -1,6 +1,7 @@
 #include "dsb/harness/log_capture.h"
 
 #include <algorithm>
+#include <iterator>
 #include <numeric>
 #include <utility>
 
@@ -41,8 +42,8 @@ void LogCapture::Add(LogLevel level, LogSource source, std::string message) {
 }
 
 std::size_t LogCapture::CountAtLeast(LogLevel level) const noexcept {
-  const auto* const first = counts_.begin() + static_cast<std::ptrdiff_t>(LevelIndex(level));
-  return std::accumulate(first, counts_.end(), std::size_t{0});
+  return std::accumulate(std::next(counts_.begin(), static_cast<std::ptrdiff_t>(LevelIndex(level))),
+                         counts_.end(), std::size_t{0});
 }
 
 void LogCapture::Clear() noexcept {

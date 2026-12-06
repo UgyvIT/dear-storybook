@@ -5,12 +5,12 @@
 namespace dsb::app_ui {
 
 int LargerUiScale(int percent) noexcept {
-  const auto* next = std::ranges::upper_bound(kUiScaleSteps, percent);
+  const auto next = std::ranges::upper_bound(kUiScaleSteps, percent);
   return next == kUiScaleSteps.end() ? kUiScaleSteps.back() : *next;
 }
 
 int SmallerUiScale(int percent) noexcept {
-  const auto* first_not_less = std::ranges::lower_bound(kUiScaleSteps, percent);
+  const auto first_not_less = std::ranges::lower_bound(kUiScaleSteps, percent);
   return first_not_less == kUiScaleSteps.begin() ? kUiScaleSteps.front() : *(first_not_less - 1);
 }
 

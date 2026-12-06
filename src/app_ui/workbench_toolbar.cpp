@@ -149,7 +149,7 @@ std::vector<std::string> UiScaleNames() {
 // mode pills, which end at `taken` (the keyboard and the palette still reach it).
 void DrawUiScalePill(const Tokens& tokens, AppState& state, float right, float taken) {
   static const std::vector<std::string> kNames = UiScaleNames();
-  const auto* const found = std::ranges::find(kUiScaleSteps, state.ui_scale_percent);
+  const auto found = std::ranges::find(kUiScaleSteps, state.ui_scale_percent);
   int selected = found == kUiScaleSteps.end()
                      ? 0
                      : static_cast<int>(std::distance(kUiScaleSteps.begin(), found));

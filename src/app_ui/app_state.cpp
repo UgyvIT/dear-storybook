@@ -76,7 +76,7 @@ std::span<const float> ZoomStops() noexcept {
 
 float ZoomIn(float zoom) noexcept {
   zoom = Sanitized(zoom);
-  const auto* const next =
+  const auto next =
       std::ranges::find_if(kZoomStops, [zoom](float stop) { return stop > zoom + kStopTolerance; });
   return next == kZoomStops.end() ? kMaxZoom : *next;
 }

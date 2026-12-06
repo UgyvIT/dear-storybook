@@ -70,7 +70,7 @@ void AddDefaultFonts(ImFontAtlas& atlas) {
 }
 
 ImFont* FindDefaultFont(const ImFontAtlas& atlas, DefaultFont font) {
-  const auto* const spec = std::ranges::find(kFonts, font, &FontSpec::role);
+  const auto spec = std::ranges::find(kFonts, font, &FontSpec::role);
   for (ImFont* candidate : atlas.Fonts) {
     if (spec->name == candidate->GetDebugName()) {
       return candidate;

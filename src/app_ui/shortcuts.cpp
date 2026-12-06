@@ -89,7 +89,7 @@ std::string KeyName(ImGuiKey key) {
   if (InRange(key, ImGuiKey_F1, ImGuiKey_F24)) {
     return "F" + std::to_string(key - ImGuiKey_F1 + 1);
   }
-  const auto* const named = std::ranges::find(kKeyNames, key, &NamedKey::first);
+  const auto named = std::ranges::find(kKeyNames, key, &NamedKey::first);
   if (named != kKeyNames.end()) {
     return std::string(named->second);
   }

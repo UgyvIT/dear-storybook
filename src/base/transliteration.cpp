@@ -60,8 +60,8 @@ std::string_view TransliterateLower(char32_t code_point) noexcept {
   if (code_point >= 0x0410 && code_point <= 0x044F) {
     return Lookup(kCyrillic, code_point >= 0x0430 ? 0x0430 : 0x0410, code_point);
   }
-  const auto* const it =
-      std::ranges::lower_bound(kSparse, code_point, {}, &SparseEntry::code_point);
+  // An iterator, not a pointer: libc++ (macOS, the web build) wraps std::array's iterators.
+  const auto it = std::ranges::lower_bound(kSparse, code_point, {}, &SparseEntry::code_point);
   if (it != kSparse.end() && it->code_point == code_point) {
     return it->ascii;
   }

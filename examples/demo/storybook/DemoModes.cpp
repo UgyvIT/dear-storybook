@@ -36,7 +36,7 @@ constexpr std::array<Named<ui::Density>, 3> kDensities{{
 
 template <class Value, std::size_t Count>
 Value Lookup(const std::array<Named<Value>, Count>& table, std::string_view name, Value fallback) {
-  const auto* const found = std::ranges::find(table, name, &Named<Value>::name);
+  const auto found = std::ranges::find(table, name, &Named<Value>::name);
   return found != table.end() ? found->value : fallback;
 }
 

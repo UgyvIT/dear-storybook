@@ -55,6 +55,9 @@ CheckOptions:
   - { key: readability-implicit-bool-conversion.AllowPointerConditions, value: true }
   - { key: misc-const-correctness.AnalyzeValues,                     value: false }
   - { key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor, value: true }
+  # What a ranges algorithm returns is an iterator; that libstdc++'s are plain pointers for arrays
+  # is a detail (libc++ wraps them), so `auto` must not have to say `*` for it.
+  - { key: readability-qualified-auto.AllowedTypes,                  value: 'std::ranges::borrowed_iterator_t<.*>' }
   # Naming: PascalCase types and functions, snake_case variables, trailing underscore for
   # private members, kPascalCase constants. The Describe visitor chain (field, doc, range ...)
   # and the std-like Expected accessors are intentionally lower case.

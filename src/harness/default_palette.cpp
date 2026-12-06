@@ -67,7 +67,7 @@ constexpr std::array<std::string_view, kAccents.size()> kAccentNames{
     kAccents[0].name, kAccents[1].name, kAccents[2].name, kAccents[3].name, kAccents[4].name};
 
 const Accent& FindAccent(std::string_view name) noexcept {
-  const auto* const found = std::ranges::find(kAccents, name, &Accent::name);
+  const auto found = std::ranges::find(kAccents, name, &Accent::name);
   return found != kAccents.end() ? *found : kAccents.front();
 }
 
