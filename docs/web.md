@@ -59,7 +59,7 @@ The phone and the computer must be on the same network. While the page is served
 anyone on that network can read it: it is plain HTTP without a password, so stop it with Ctrl+C
 when done, and do not use `--lan` on a network you do not trust. If the phone cannot connect, a
 firewall on the computer may be blocking the port. Plain HTTP also lacks a few browser features
-that need a secure origin, such as copying to the clipboard from the page.
+that need a secure origin; copying still works, see below.
 
 On a narrow screen the workbench shows one view at a time instead of docked panels: Stories,
 Canvas, Controls and Docs in a bar along the bottom, and the other panels (Code, Actions, Logs)
@@ -86,6 +86,11 @@ opening it, and a tap elsewhere lets it go. The page does this with an invisible
 takes the focus while it handles the tap, the only moment a phone allows it, and forwards what
 is typed to the workbench, predictive text included.
 
+The workbench's Copy buttons put their text on the system's clipboard. Where the browser does
+not allow a program to copy by itself (Safari often, and every browser on a page served over
+plain HTTP, as `--lan` serves it), a sheet shows the text with a Copy button of the page's own,
+which the browser accepts because it is tapped.
+
 In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
 past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin
 scrollbar, while the text around it keeps the screen's width; on a wide page its columns
@@ -104,8 +109,8 @@ blank.
 pixels, device pixel ratio 2.625, touch) and checks that the workbench runs there: no problem
 screen, frames drawn, a story open, and a canvas that fills the screen at the device's full
 resolution. Then it uses a finger: a swipe up the story list must scroll it without opening a
-story, two fingers must zoom the canvas, and a tap on the search box must open the keyboard and
-what is typed must arrive. Like the build, it runs in a Docker image pinned by digest
+story, two fingers must zoom the canvas, Copy in the Code view must reach the clipboard, and a
+tap on the search box must open the keyboard and what is typed must arrive. Like the build, it runs in a Docker image pinned by digest
 (`mcr.microsoft.com/playwright`, with a software renderer for WebGL 2) and needs nothing else;
 the first run downloads the image and the matching `playwright-core` package.
 

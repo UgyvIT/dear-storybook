@@ -144,6 +144,11 @@ async function hold(page, at, ms) {
 // The middle of the story list's search box, under the 48 CSS px top bar.
 const kSearchBox = { x: 200, y: 82 };
 
+// The middle of the More sheet's first row (Code): three 48 px rows above its 8 px padding.
+function codeRow(viewport) {
+  return { x: 60, y: Math.round(viewport.height - 8 - 2.5 * 48) };
+}
+
 // What a finger must be able to do, in order; each step returns null or what went wrong.
 const kSteps = [
   (page) => showView(page, 0, "sidebar"),
@@ -170,6 +175,25 @@ const kSteps = [
     await pinch(page, { x: Math.round(width / 2), y: Math.round(height / 2) }, 80, 200);
     const state = await stateWhen(page, (s) => s.canvas?.fit === false && s.canvas.zoom > 1.5);
     return state === null ? "pinching the canvas did not zoom in" : null;
+  },
+  async (page) => {
+    // Copy in the Code view puts the snippet on the system's clipboard, not only the program's.
+    const viewport = page.viewportSize();
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await hold(page, barItem(viewport, 4), 120);
+    await page.waitForTimeout(500);  // the More sheet rises
+    await hold(page, codeRow(viewport), 120);
+    if ((await stateWhen(page, (s) => s.activeView === "code")) === null) {
+      return "the More sheet did not show Code";
+    }
+    await hold(page, { x: viewport.width - 44, y: 82 }, 120);  // the snippet's Copy
+    const deadline = Date.now() + kStepTimeoutMs;
+    let text = "";
+    while (text === "" && Date.now() < deadline) {
+      await page.waitForTimeout(100);
+      text = await page.evaluate(() => navigator.clipboard.readText());
+    }
+    return text !== "" ? null : "Copy in the Code view put nothing on the clipboard";
   },
   (page) => showView(page, 0, "sidebar"),
   async (page) => {
@@ -219,7 +243,9 @@ async function checkPhone(phone, url) {
   });
   const failures = [];
   try {
-    const context = await browser.newContext({ ...devices[phone.name] });
+    // The clipboard as a page served from localhost may use it, for the Copy step.
+    const context = await browser.newContext({
+      ...devices[phone.name], permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
     page.on("pageerror", (error) => failures.push(`uncaught: ${error.message}`));
     await page.goto(url);

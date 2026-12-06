@@ -10,6 +10,7 @@
 #include <emscripten/html5.h>
 #include <imgui.h>
 
+#include <SDL3/SDL_clipboard.h>
 #include <nlohmann/json.hpp>
 
 #include "dsb/app_platform/run_platform_app.h"
@@ -30,6 +31,15 @@ struct PageApp {
   Shell shell;
   std::unique_ptr<MainLoop> loop;
 };
+
+// SDL's web backend keeps copied text inside the program: the page (cmake/web/shell.html) puts
+// it on the system's clipboard as well.
+EM_JS(void, CopyThroughPage, (const char* text), { Module.dsbCopy ?.(UTF8ToString(text)); });
+
+void CopyText(ImGuiContext* /*context*/, const char* text) {
+  SDL_SetClipboardText(text);  // for pasting inside the program, as before
+  CopyThroughPage(text);
+}
 
 // A page runs one workbench.
 std::unique_ptr<PageApp>& RunningApp() {
@@ -71,6 +81,7 @@ Expected<int> Start(std::unique_ptr<PlatformClient> owned_client, PlatformClient
   if (auto opened = OpenShell(app->shell, app->options); !opened) {
     return Unexpected(std::move(opened).error());
   }
+  ImGui::GetPlatformIO().Platform_SetClipboardTextFn = &CopyText;
   client.Setup(app->shell.content_scale);
   ShowMainWindow(*app->shell.window);
   app->loop = std::make_unique<MainLoop>(*app->shell.window, client, app->options, app->shell.gl,
