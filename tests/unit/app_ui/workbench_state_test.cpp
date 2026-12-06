@@ -1,3 +1,4 @@
+#include <memory>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -6,6 +7,8 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
+#include "dsb/core/host_adapter.h"
+#include "dsb/core/mode.h"
 
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -35,6 +38,34 @@ TEST_F(WorkbenchUiTest, StateSaysWhenATextFieldWaitsForTyping) {
   input_.Press(ImGuiKey_Slash);  // the story search takes the keyboard
   input_.Frames(2);
   EXPECT_TRUE(StateOf(workbench_).value("keyboard", false));
+}
+
+// A host with modes of its own: it offers neither Mode{}'s theme nor the "surface" background.
+class DayNightAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  [[nodiscard]] ModeSpace Modes() const override {
+    ModeSpace space;
+    space.themes = {"day", "night"};
+    space.backgrounds = {"page", "card"};
+    return space;
+  }
+};
+
+TEST(WorkbenchUiHost, StartsInTheHostsOwnDefaultModeAndBackground) {
+  testing::UiHarness ui(ChromeTheme::kDark, 1280, 800);
+  const dsb::testing::FixtureStorybook stories;
+  const services::WorkbenchService service(stories.Get(), std::make_unique<DayNightAdapter>(),
+                                           services::ProjectConfig{});
+  WorkbenchUi workbench(service, {.deterministic = true});
+  workbench.Setup(1.0F);
+  dsb::testing::ScriptedInput input(ui.Fixture(), [&workbench] { workbench.Frame(); });
+  input.Frames(3);
+  EXPECT_EQ(workbench.State().mode.theme, "day");
+  EXPECT_EQ(workbench.State().canvas.background, "page");
+  EXPECT_NE(workbench.Story().Session(), nullptr)
+      << workbench.Story().Failure().value_or(Error{}).message;
 }
 
 // A window too short for the story list, which scrolls.

@@ -1,5 +1,6 @@
 #include "workbench_ui.h"
 
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
 #include <span>
@@ -11,6 +12,7 @@
 #include <imgui_internal.h>
 
 #include "dsb/base/log.h"
+#include "dsb/core/mode.h"
 
 #include "imgui_flags.h"
 #include "registration_banner.h"
@@ -62,9 +64,16 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
                                    .state = &state_});
 }
 
-// The saved settings first, then what the command line asks for over them.
+// The host's defaults, then the saved settings, then what the command line asks for over them.
 void WorkbenchUi::Restore() {
   const Registry& registry = app_.service->Stories();
+  // Mode{} and the "surface" background may be values the host does not offer.
+  state_.mode = DefaultMode(space_);
+  if (!space_.backgrounds.empty()
+      && std::ranges::find(space_.backgrounds, state_.canvas.background)
+             == space_.backgrounds.end()) {
+    state_.canvas.background = space_.backgrounds.front();
+  }
   if (!options_.settings_dir.empty()) {
     std::vector<std::string> warnings;
     saved_ = LoadSettings(options_.settings_dir, &warnings);
