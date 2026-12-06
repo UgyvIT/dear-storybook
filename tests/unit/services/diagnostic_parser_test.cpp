@@ -134,6 +134,19 @@ TEST(ParseDiagnostics, IgnoresOrdinaryBuildChatter) {
                   .empty());
 }
 
+// A template error can print one line of hundreds of kilobytes; reading it must not exhaust the
+// stack (a backtracking regex recurses about once per character).
+TEST(ParseDiagnostics, ReadsAVeryLongLine) {
+  const std::string type = "std::vector<" + std::string(400'000, 'T') + ">";
+  const Diagnostics diagnostics =
+      ParseDiagnostics("/src/a.cpp:3:7: error: no matching function for " + type + "\n" + type
+                       + " note-free noise\n");
+  ASSERT_EQ(diagnostics.size(), 1U);
+  EXPECT_EQ(diagnostics[0].line, 3);
+  EXPECT_EQ(diagnostics[0].message.size(),
+            std::string("no matching function for ").size() + type.size());
+}
+
 TEST(ParseDiagnostics, KeepsErrorsFirstWhenThereAreTooMany) {
   std::string output;
   for (std::size_t i = 0; i < kMaxDiagnostics; ++i) {

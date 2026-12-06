@@ -18,6 +18,12 @@
 namespace dsb::services {
 namespace {
 
+// libstdc++'s std::regex recurses about once per character it reads, so a line of some
+// kilobytes, as template errors print, overflowed the stack. The patterns read only a line's
+// head, which holds all that a diagnostic says before its message; the message is then taken
+// from the whole line.
+constexpr std::size_t kHeadBytes = 1024;
+
 // GCC and Clang: file:line:col: severity: message, the column optional.
 const std::regex& GccPattern() {
   static const std::regex kPattern(
@@ -105,22 +111,30 @@ bool MayHoldDiagnostic(std::string_view line) {
          || line.starts_with("Undefined symbols") || line.starts_with("CMake ");
 }
 
+// The rest of `line` from where group `group` of `m`, a match in the line's head, starts: a
+// message runs to the end of the line, past the head.
+std::string From(const std::string& line, const std::smatch& m, std::size_t group) {
+  return line.substr(static_cast<std::size_t>(m.position(group)));
+}
+
 // The diagnostic `line` holds, reading `next` for what CMake writes below its first line.
 std::optional<Diagnostic> ParseLine(const std::string& line, std::string_view next) {
+  const std::string head = line.substr(0, kHeadBytes);
   std::smatch m;
-  if (std::regex_match(line, m, GccPattern())) {
-    return Diagnostic{m[1].str(), Number(m[2]), Number(m[3]), Severity(m[4].str()), m[5].str()};
+  if (std::regex_match(head, m, GccPattern())) {
+    return Diagnostic{m[1].str(), Number(m[2]), Number(m[3]), Severity(m[4].str()),
+                      From(line, m, 5)};
   }
-  if (std::regex_match(line, m, MsvcPattern())) {
-    std::string message = m[5].matched ? m[5].str() + ": " + m[6].str() : m[6].str();
+  if (std::regex_match(head, m, MsvcPattern())) {
+    std::string message = m[5].matched ? m[5].str() + ": " + From(line, m, 6) : From(line, m, 6);
     return Diagnostic{m[1].str(), Number(m[2]), Number(m[3]), Severity(m[4].str()),
                       std::move(message)};
   }
-  if (std::regex_match(line, m, MsvcLinkerPattern())) {
-    return Diagnostic{m[1].str(), 0, 0, Severity(m[2].str()), m[3].str() + ": " + m[4].str()};
+  if (std::regex_match(head, m, MsvcLinkerPattern())) {
+    return Diagnostic{m[1].str(), 0, 0, Severity(m[2].str()), m[3].str() + ": " + From(line, m, 4)};
   }
-  if (std::regex_search(line, m, UndefinedReferencePattern())) {
-    return Diagnostic{m[1].str(), Number(m[2]), 0, "error", m[3].str()};
+  if (std::regex_search(head, m, UndefinedReferencePattern())) {
+    return Diagnostic{m[1].str(), Number(m[2]), 0, "error", From(line, m, 3)};
   }
   if (const std::size_t at = line.find("undefined reference to"); at != std::string::npos) {
     return Diagnostic{{}, 0, 0, "error", line.substr(at)};
@@ -128,13 +142,13 @@ std::optional<Diagnostic> ParseLine(const std::string& line, std::string_view ne
   if (line.starts_with("Undefined symbols for architecture")) {
     return Diagnostic{{}, 0, 0, "error", std::string(WithoutTrailing(line, ':'))};
   }
-  if (std::regex_match(line, m, CMakePattern())) {
+  if (line.size() <= kHeadBytes && std::regex_match(line, m, CMakePattern())) {
     const std::string_view detail = Trim(next);
     return Diagnostic{m[2].str(), Number(m[3]), 0, Severity(m[1].str()),
                       detail.empty() ? m[4].str() + " failed" : std::string(detail)};
   }
-  if (std::regex_match(line, m, ToolPattern())) {
-    return Diagnostic{{}, 0, 0, "error", m[1].str() + ": " + m[3].str()};
+  if (std::regex_match(head, m, ToolPattern())) {
+    return Diagnostic{{}, 0, 0, "error", m[1].str() + ": " + From(line, m, 3)};
   }
   return std::nullopt;
 }
