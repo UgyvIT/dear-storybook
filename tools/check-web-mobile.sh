@@ -23,8 +23,9 @@ Usage: tools/check-web-mobile.sh [--help]
 
 Serves build/emscripten/web/ inside the Playwright Docker image, opens its first page in
 Chromium emulating a Pixel 7 (412 x 915 CSS pixels, device pixel ratio 2.625, touch), and
-checks that the workbench starts and fills the screen. Writes screenshots and the page's
-state into build/emscripten/mobile-check/ and exits with 1 when a check fails.
+checks that the workbench starts, fills the screen and answers a finger: it scrolls, zooms,
+copies and types as on a phone. Writes screenshots and the page's state into
+build/emscripten/mobile-check/ and exits with 1 when a check fails.
 
 Environment:
   DSB_PLAYWRIGHT_IMAGE     the Docker image (default: $DEFAULT_IMAGE)
