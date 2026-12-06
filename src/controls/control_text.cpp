@@ -18,7 +18,9 @@ bool Multiline(std::string& text) {
   const ImGuiStyle& style = ImGui::GetStyle();
   const float height =
       (ImGui::GetTextLineHeight() * kMultilineRows) + (style.FramePadding.y * 2.0F);
-  return ImGui::InputTextMultiline(kValueId, &text, ImVec2(-FLT_MIN, height));
+  // Width 0 takes the item width the row set, which leaves room for a list element's remove
+  // button; any other width would cover it with the box's child window.
+  return ImGui::InputTextMultiline(kValueId, &text, ImVec2(0.0F, height));
 }
 
 // A text box and, flush to its right, an arrow that opens the suggestions.

@@ -67,6 +67,27 @@ TEST(ListControls, AddsAnElementNextToAReadOnlyField) {
   EXPECT_EQ(panel.StructuralEdits(), 1);
 }
 
+struct NotesProps {
+  std::vector<std::string> notes{"first", "second"};
+};
+
+template <class V>
+void Describe(NotesProps& p, V& v) {
+  v.field("notes", p.notes).multiline();
+}
+
+// A multiline text box is a child window: as wide as the row, it would take the clicks meant
+// for the remove button beside it.
+TEST(ListControls, RemovesAMultilineElementWithAClick) {
+  ControlsHarness<NotesProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(kFirstRemove);
+  const ImVec2 remove = panel.Input().FocusedRect().Centre();
+  panel.Input().Press(ImGuiKey_Escape);
+  panel.Input().Click(remove);
+  EXPECT_EQ(panel.Value().notes, (std::vector<std::string>{"second"}));
+}
+
 TEST_F(ListControlsTest, RemovesAnElement) {
   panel_.Input().Tab(kFirstRemove);
   panel_.Input().Press(ImGuiKey_Space);
