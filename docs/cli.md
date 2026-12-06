@@ -281,6 +281,10 @@ prints `error: This storybook was built without the GUI; configure it with -DDSB
 build/dev/examples/demo/storybook/demo_storybook gui --story inputs-checkbox--checked --mode light
 ```
 
+In the web build, the page's address gives these options:
+`demo_storybook.html?story=inputs-checkbox--checked&mode=light` runs the command above. See
+[the workbench in the browser](web.md#links).
+
 ## Hidden options and commands
 
 These are not listed by `--help`. They exist for the project's own tests and tools and may

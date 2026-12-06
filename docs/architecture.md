@@ -290,6 +290,13 @@ log capture. The story context and the canvas texture are described in
 The hidden `screenshot-ui` command and the UI tests run the same `dsb_app_ui` code without a
 window: an ImGui context drawn by the software renderer instead of OpenGL.
 
+In the web build (Emscripten) the steps are the same, with three differences. The shell creates a
+WebGL 2 context on a canvas that fills the page. `RunPlatformApp` does not loop: it registers
+`MainLoop::Refresh` with the browser, which calls it once per display refresh, and returns, so
+the loop owns the client and the shell (`run_platform_app_web.cpp`). Settings go to the page's
+`localStorage` (`settings_storage_web.cpp`), saved whenever the page is hidden. See
+[web.md](web.md#how-it-works).
+
 ## 5. Processes and threads
 
 - A storybook is one process per command. `mcp` adds one worker process at a time.

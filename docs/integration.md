@@ -224,6 +224,10 @@ dsb_add_storybook(<name>
 Relative paths are relative to the current source directory. Unknown arguments or a missing
 `STORIES` stop the configure step.
 
+Built with Emscripten, `<name>` is a web page instead of a program: `<name>.html`, `.js` and
+`.wasm` in `${CMAKE_BINARY_DIR}/web`, with the config embedded, and without the tests and the
+update target. See [the workbench in the browser](web.md#your-own-storybook).
+
 It creates:
 
 | Target | What it is |
@@ -313,6 +317,7 @@ time and exclude the `install` label).
 | `ci-linux-gcc`, `ci-linux-clang` | Debug | yes | Warnings as errors, GCC or Clang; Linux hosts only. |
 | `ci-windows-msvc` | Debug | yes | Warnings as errors, MSVC; Windows hosts only. |
 | `ci-macos` | Debug | yes | Warnings as errors; macOS hosts only. |
+| `emscripten` | Release | in the page | The workbench as a web page; needs an activated emsdk. `tools/build-web.sh` runs it in Docker. Builds with Unix Makefiles, which the emsdk image has, and without tests. |
 
 The `ci-*` presets are meant for a CI workflow, which the repository does not have yet. The test
 preset `install` runs only the `install_consumer` test, on the `dev` build tree.

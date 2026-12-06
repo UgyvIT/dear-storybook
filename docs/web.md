@@ -1,0 +1,140 @@
+# The workbench in the browser
+
+The workbench also runs as a web page: the same panels, controls and canvas, compiled to
+WebAssembly with [Emscripten](https://emscripten.org) and drawn with WebGL 2. Share a link to a
+story, show a component library to someone without a build environment, or browse the stories on
+a machine without a C++ toolchain.
+
+## Build it
+
+The only prerequisite is [Docker](https://docs.docker.com/get-docker/) (on Linux, as a user in
+the `docker` group). Emscripten runs inside the official `emscripten/emsdk` image, so nothing is
+installed on the machine. From the repository root:
+
+```sh
+tools/build-web.sh
+```
+
+The first run downloads the image (2.4 GB once unpacked) and the pinned dependencies, and builds
+them; that takes several minutes. Later runs only rebuild what changed. The page is written to
+`build/emscripten/web/`:
+
+```text
+build/emscripten/web/demo_storybook.html
+build/emscripten/web/demo_storybook.js
+build/emscripten/web/demo_storybook.wasm
+```
+
+Together they are about 6 MB, nearly all of it the `.wasm` file. The script is written in bash,
+for Linux, macOS and WSL 2 on Windows; so far it has been used on Linux. Its options:
+
+| Option or variable | Effect |
+|--------------------|--------|
+| `--serve [PORT]` | After the build, serve the page on `http://localhost:PORT` (default 8080) until Ctrl+C |
+| `--fresh` | Configure from scratch: deletes `build/emscripten` first |
+| `DSB_EMSDK_IMAGE` | Another Emscripten image; the default is `emscripten/emsdk:7.0.2`, pinned by digest |
+| `DSB_WEB_MEMORY` | Memory limit of the build container (default `6g`) |
+| `DSB_WEB_JOBS` | Parallel compile jobs (default 4) |
+
+## Open it
+
+Browsers do not run WebAssembly from `file://` pages, so the directory has to be served over
+HTTP. The script can do that with the same image, bound to this machine only:
+
+```sh
+tools/build-web.sh --serve          # then open http://localhost:8080/demo_storybook.html
+```
+
+Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web
+8080`. The page needs a browser with WebGL 2 and WebAssembly exception handling: a current
+Firefox, Chrome, Edge or Safari. If something is missing, the page says what, instead of staying
+blank.
+
+## Links
+
+The page's address chooses what it opens, the way `gui --story ... --mode ... --args ...` does on
+the command line:
+
+```text
+http://localhost:8080/demo_storybook.html?story=actions-button--danger&mode=light,compact
+http://localhost:8080/demo_storybook.html?story=actions-button--default&args={"label":"Send"}
+```
+
+`story` is a story id, `mode` a mode as the CLI's `--mode` takes it, and `args` a JSON object of
+props (percent-encode it where the browser does not). In the browser, the **Link** section of the
+Code panel gives the URL of the story as it is on screen, with the props you changed, ready to
+paste into a chat or a bug report. A story, mode or args the storybook does not have stops the
+page with the same message the command line prints.
+
+## What the page can do
+
+Everything in the workbench window works, with these differences:
+
+- **Settings are kept in the browser.** The open story, mode, theme, favourites and panel layout
+  are saved to the page's `localStorage` whenever the page is hidden or closed, and restored on
+  the next visit. Clearing the site's data resets them.
+- **No files are written.** "Save as story" shows the code to copy; it cannot append it to the
+  story file, which is not on the page's machine.
+- **No command line.** `list`, `schema`, `docs`, `shot`, `test` and `mcp` need the native
+  program. Snapshot tests and baselines stay a native, CI-side affair.
+- **One thread.** The canvas is drawn by the same software rasterizer as natively, on the page's
+  only thread, so very large viewports render more slowly than in the native workbench.
+
+## Your own storybook
+
+`dsb_add_storybook` builds a page instead of a program when the build targets Emscripten (see
+`cmake/DsbWeb.cmake`): `<name>.html`, `.js` and `.wasm` in `${CMAKE_BINARY_DIR}/web`. It embeds
+the storybook's `CONFIG` file as `/storybook/<file name>` in the page's in-memory file system and
+uses the page template `cmake/web/shell.html`. The tests and the `<name>_update_baselines` target
+are left out. Copy the `web` directory to any static host to publish the page.
+
+Use `cmake/toolchains/emscripten.cmake` (the `emscripten` preset does), or give a toolchain of
+your own the same flags:
+
+- `-fwasm-exceptions` for every C++ translation unit and for the link. DearStorybook reports a
+  failing story by catching an exception, and Emscripten does not catch them otherwise;
+  `dsb_add_storybook` warns when the flag is missing.
+- `-ffile-prefix-map=<build tree>/= -ffile-prefix-map=<source tree>/=` for C and C++, so that
+  the file names in assertions and in each story's source location are relative. Without it the
+  page carries the build machine's absolute paths to whoever opens it.
+
+The GUI must be on (`DSB_BUILD_GUI`, the default); tests are usually off.
+
+## Without Docker
+
+With an [emsdk](https://emscripten.org/docs/getting_started/downloads.html) of your own,
+activated in the shell (`source <emsdk>/emsdk_env.sh`), the preset works directly:
+
+```sh
+cmake --preset emscripten
+cmake --build --preset emscripten
+```
+
+The toolchain file finds Emscripten through `EMSDK`, `EMSCRIPTEN` or `emcc` on the `PATH`, and
+says so when it finds none. The web build is made and checked with Emscripten 7.0.2; other
+versions may need changes.
+
+## How it works
+
+A browser page must give control back to the browser between frames, so the shell's native loop,
+which blocks while it waits for input, cannot run there. In the browser, `RunPlatformApp` opens
+the window and starts a loop that the browser calls once per display refresh
+(`emscripten_set_main_loop_arg`, at the rate of `requestAnimationFrame`), then returns. Each call
+is one `MainLoop::Refresh`: it handles the input that arrived and renders a frame when the
+`FramePacer` says one is due, so an idle page costs next to nothing, as an idle window does. The
+workbench, its service and the shell are owned by that loop, because the functions that created
+them have returned by the time it runs.
+
+The rest is the native code: SDL3 with its Emscripten backend creates the canvas (filling the
+page) and a WebGL 2 context, Dear ImGui's OpenGL 3 backend draws with GLSL ES 3.00, and the
+workbench reads its config from the in-memory file system, where the build embedded it. The
+page has no other files: settings go to `localStorage` through a small storage interface
+(`src/app_ui/settings_storage.h`) that natively writes files.
+
+## Updating Emscripten
+
+The image is pinned in `tools/build-web.sh` by tag and digest, so every machine builds with the
+same compiler. To move to a newer release, pull it, take its digest from
+`docker image inspect --format '{{index .RepoDigests 0}}' emscripten/emsdk:<version>`, set both in
+`DEFAULT_IMAGE`, build with `--fresh`, and check the page in a browser. Each image gets its own
+copy of Emscripten's cache under `build/emscripten-cache/`.

@@ -271,8 +271,10 @@ workflow is in [visual-testing.md](visual-testing.md).
   documented API but has not been compiled.
 - **No CI.** The planned GitHub Actions workflow does not exist. The layering, format and
   file-length checks run as local CTest tests and build targets.
-- **No web build.** The planned Emscripten build (preset, toolchain file, web shell, main loop)
-  is not implemented. Only a process stub for Emscripten exists in `dsb_base`.
+- **The web build is the workbench only.** The page has no command line, no MCP server and no
+  project files: it cannot run the tests, write baselines or append a saved story to its file,
+  and keeps its settings in the browser's `localStorage`. It has been checked in headless
+  Chromium only. See [web.md](web.md).
 - **No licence file.** The licence is an open question.
 - **`reload` on Windows.** A running executable cannot be overwritten there, so the link step of a
   rebuild fails while the supervisor and its worker run. The plan's shadow-copy launcher is not

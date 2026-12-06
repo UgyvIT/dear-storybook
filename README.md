@@ -41,6 +41,23 @@ build/dev-headless/examples/demo/storybook/demo_storybook test
 ctest --preset dev-headless
 ```
 
+### In the browser
+
+The workbench also builds as a web page (WebAssembly and WebGL 2). The only prerequisite is
+[Docker](https://docs.docker.com/get-docker/): Emscripten runs in the official
+`emscripten/emsdk` image, pinned by version and digest, so nothing else is installed.
+
+```sh
+tools/build-web.sh                      # writes build/emscripten/web/demo_storybook.html
+tools/build-web.sh --serve              # the same, then serves it on http://localhost:8080
+```
+
+Open http://localhost:8080/demo_storybook.html in a current browser. Browsers do not run
+WebAssembly from `file://`, so the page must be served over HTTP; any static server will do,
+for example `python3 -m http.server -d build/emscripten/web 8080`. The address can name a story
+(`?story=feedback-alert--warning&mode=light`), and the Code panel copies such links. See
+[the workbench in the browser](docs/web.md).
+
 The demo storybook (`examples/demo`) documents and tests a small component library of 15
 components: buttons, inputs, feedback, layout, navigation and a data table. It is built exactly
 as your own storybook would be.
@@ -144,6 +161,7 @@ Writing tools (accepting baselines, saving stories) are offered only with `--all
   for your own UI library
 - [Visual testing](docs/visual-testing.md) and [determinism](docs/determinism.md)
 - [Command line](docs/cli.md) and the `dearstorybook.json` project file
+- [The workbench in the browser](docs/web.md): the web build, links and hosting
 - [MCP](docs/mcp.md): connecting AI agents
 - [Integration](docs/integration.md): CMake, FetchContent and `find_package`
 - [Design](docs/design.md), [architecture](docs/architecture.md) and the
@@ -153,7 +171,7 @@ Writing tools (accepting baselines, saving stories) are offered only with `--all
 
 Version 0.1, under active development, built and tested on Linux. Windows and macOS
 build configurations exist (`ci-windows-msvc`, `ci-macos` presets) but are not tested
-regularly. On Windows, `reload` cannot relink a program that is running. Not available yet:
-the web (Emscripten) build and a continuous integration workflow. The project has no licence
-file yet. Third-party components and their licences are listed in
+regularly. On Windows, `reload` cannot relink a program that is running. The web build is built
+with Emscripten 7.0.2 and checked in Chromium. Not available yet: a continuous integration
+workflow. The project has no licence file yet. Third-party components and their licences are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
