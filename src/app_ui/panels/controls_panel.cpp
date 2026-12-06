@@ -27,9 +27,8 @@ void DrawEditor(StoryHost& story) {
     story.ResetArgs();
   } else if (result.structural_edit) {
     args.Reset();
-    describe::FieldTree tree = args.Reflect();
-    if (const Expected<void> applied = describe::ApplyJson(
-            tree, *result.structural_edit, args.Buffers(), describe::ReadOnly::kSet);
+    if (const Expected<void> applied =
+            story.Session()->ApplyArgsJson(*result.structural_edit, describe::ReadOnly::kSet);
         !applied) {
       LogWarn("controls", "The edit could not be applied: {}", applied.error().ToString());
     }

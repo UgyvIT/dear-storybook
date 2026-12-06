@@ -9,6 +9,7 @@
 #include "dsb/core/args_instance.h"
 #include "dsb/core/mode.h"
 #include "dsb/core/registry.h"
+#include "dsb/describe/json_codec.h"
 #include "dsb/harness/action_log.h"
 #include "dsb/harness/frame_input.h"
 #include "dsb/harness/log_capture.h"
@@ -47,8 +48,10 @@ class StorySession {
 
   /// The live props.
   [[nodiscard]] ArgsInstance& Args();
-  /// Overrides some of the live props from JSON ({"label": "Save"}).
-  [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial);
+  /// Overrides some of the live props from JSON ({"label": "Save"}). Read-only fields are
+  /// refused unless `read_only` is kSet: the props' own values coming back.
+  [[nodiscard]] Expected<void> ApplyArgsJson(
+      const Json& partial, describe::ReadOnly read_only = describe::ReadOnly::kRefuse);
   /// Back to the story's initial args.
   void ResetArgs();
 

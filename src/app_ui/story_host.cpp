@@ -27,6 +27,7 @@ void StoryHost::Reconfigure(const Mode& mode, const ForcedState& forced,
   params.background = background;
   if (session_) {
     params.args = describe::ToJson(session_->Args().Reflect());
+    params.read_only = describe::ReadOnly::kSet;  // the props' own values, read-only ones too
   }
   Open(params);
 }

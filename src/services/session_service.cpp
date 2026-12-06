@@ -37,7 +37,8 @@ Expected<std::unique_ptr<harness::StorySession>> OpenStorySession(const Registry
     return session;
   }
   if (HasOverrides(params.args)) {
-    if (Expected<void> applied = (*session)->ApplyArgsJson(params.args); !applied) {
+    if (Expected<void> applied = (*session)->ApplyArgsJson(params.args, params.read_only);
+        !applied) {
       return Unexpected(std::move(applied).error());
     }
   }

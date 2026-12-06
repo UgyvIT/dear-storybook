@@ -52,9 +52,9 @@ class StorySession::Impl {
 
   [[nodiscard]] ArgsInstance& Args() noexcept { return *args_; }
 
-  [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial) {
+  [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial, describe::ReadOnly read_only) {
     describe::FieldTree tree = args_->Reflect();
-    return describe::ApplyJson(tree, partial, args_->Buffers());
+    return describe::ApplyJson(tree, partial, args_->Buffers(), read_only);
   }
 
   void Restart() {
@@ -254,8 +254,8 @@ StorySession::~StorySession() = default;
 ArgsInstance& StorySession::Args() {
   return impl_->Args();
 }
-Expected<void> StorySession::ApplyArgsJson(const Json& partial) {
-  return impl_->ApplyArgsJson(partial);
+Expected<void> StorySession::ApplyArgsJson(const Json& partial, describe::ReadOnly read_only) {
+  return impl_->ApplyArgsJson(partial, read_only);
 }
 void StorySession::ResetArgs() {
   impl_->Args().Reset();

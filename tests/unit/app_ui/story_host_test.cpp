@@ -7,10 +7,13 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 #include "dsb/describe/json_codec.h"
 #include "dsb/services/workbench_service.h"
 
 #include "support/fixture_storybook.h"
+#include "support/sample_components.h"
 #include "ui_harness.h"
 
 namespace dsb::app_ui {
@@ -76,6 +79,27 @@ TEST_F(StoryHostTest, KeepsTheArgsAcrossAModeChange) {
   EXPECT_EQ(Text(), "Shipped");
   EXPECT_EQ(host_.Session()->CurrentMode().theme, "light");
   EXPECT_EQ(host_.Params().background, "sunken");
+}
+
+// Reopening the story in another mode carries its args back whole, read-only ones too: they are
+// the props' own values, not a request to set them.
+TEST_F(StoryHostTest, KeepsTheArgsOfAStoryWithReadOnlyPropsAcrossAModeChange) {
+  {
+    const ScopedRegistrationTarget target(stories_.Edit());
+    const Component<sample::SettingsProps> settings{
+        .title = "Forms/Settings",
+        .render = [](sample::SettingsProps& /*props*/,
+                     Ctx& /*ctx*/) { ImGui::TextUnformatted("x"); },
+    };
+  }
+  host_.Open({.story = "forms-settings--default"});
+  ASSERT_NE(host_.Session(), nullptr);
+  ASSERT_TRUE(host_.Session()->ApplyArgsJson(Json{{"columns", 6}}));
+  host_.Reconfigure({.theme = "light"}, {}, "");
+  ASSERT_NE(host_.Session(), nullptr) << host_.Failure().value_or(Error{}).message;
+  const Json args = describe::ToJson(host_.Session()->Args().Reflect());
+  EXPECT_EQ(args.at("columns"), 6);
+  EXPECT_EQ(args.at("version"), "1.0");
 }
 
 TEST_F(StoryHostTest, ResetsArgs) {
