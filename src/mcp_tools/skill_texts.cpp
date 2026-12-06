@@ -22,25 +22,6 @@ std::string Quoted(const std::vector<std::string>& words) {
   return Join(quoted, ", ");
 }
 
-// A JSON array of strings, as a tool argument: ["a", "b"].
-std::string JsonList(const std::vector<std::string>& words) {
-  std::vector<std::string> quoted;
-  quoted.reserve(words.size());
-  for (const std::string& word : words) {
-    quoted.push_back(std::format("\"{}\"", word));
-  }
-  return std::format("[{}]", Join(quoted, ", "));
-}
-
-std::vector<std::string> ScaleWords(const ModeSpace& modes) {
-  std::vector<std::string> words;
-  words.reserve(modes.scales.size());
-  for (const int scale : modes.scales) {
-    words.push_back(std::to_string(scale));
-  }
-  return words;
-}
-
 std::string ViewportWords(const ModeSpace& modes) {
   std::vector<std::string> words;
   words.reserve(modes.viewports.size());
@@ -135,15 +116,15 @@ std::string NewComponentWorkflow(const SkillFacts& facts) {
       R"(# Write a new component
 
 1. Read `dsb://conventions` and follow it exactly. Find the components of the same category with list_components and read the docs of one or two at `dsb://components/<id>`, to match their style.
-2. Write `<Name>Props`, `<Name>Result`, the `<Name>` function and its `Describe`, then `<Name>.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: empty and very long text, every enum value, both ends of every range, and every state.
+2. Write `<Name>Props`, `<Name>Result`, the `<Name>` function and its `Describe`, then `<Name>.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: {1}, and every state.
 3. {3}; then check with list_stories that the new stories are there.
-4. Look at it: render_matrix with themes {0} and scales {1}. Fix what looks wrong and look again.
+4. Look at it: {0}. Fix what looks wrong and look again.
 5. run_tests with the filter `<Category>/<Name>/*`: every smoke test must pass.
 6. {2}
 
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
 )",
-      JsonList(facts.modes.themes), JsonList(ScaleWords(facts.modes)),
+      RenderMatrixCall(facts.modes), kEdgeCases,
       NewBaselineAdvice(facts.write_allowed, facts.program), RebuildAdvice(facts));
 }
 
@@ -154,18 +135,13 @@ std::string ReviewComponentWorkflow(const SkillFacts& facts) {
 Report what you find; do not change any files.
 
 1. Read `dsb://conventions`, the component's docs at `dsb://components/<id>` and the schema of its args at `dsb://schema/<id>`.
-2. For each of its stories (list_stories with the filter `<Category>/<Name>/*`), call get_story, then render_matrix with themes {0} and scales {1}.
-3. Probe the edges with render: empty and very long text, every enum value, both ends of every range, and the states hover, pressed, focus and disabled.
+2. For each of its stories (list_stories with the filter `<Category>/<Name>/*`), call get_story, then {0}.
+3. Probe the edges with render: {1}, and the states hover, pressed, focus and disabled.
 4. run_tests with the filter `<Category>/<Name>/*`.
 
-Report what you found, most severe first, each with the story, mode and args that show it and the fix you suggest:
-
-- contract violations: props without defaults, callbacks, global state, members without docs;
-- visual defects: clipping, overlap, poor contrast or misalignment, in any theme or at any scale;
-- missing coverage: edge cases or states no story shows, a missing Default story, an interactive state without a story of its own;
-- failing tests.
+{2}
 )",
-      JsonList(facts.modes.themes), JsonList(ScaleWords(facts.modes)));
+      RenderMatrixCall(facts.modes), kEdgeCases, kReviewReport);
 }
 
 std::string VisualChangeWorkflow(const SkillFacts& facts) {

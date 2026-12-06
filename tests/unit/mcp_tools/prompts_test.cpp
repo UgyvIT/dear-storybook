@@ -7,6 +7,7 @@
 
 #include "dsb/mcp/json_rpc.h"
 
+#include "prompt_texts.h"
 #include "support/mcp_client.h"
 #include "workbench_server.h"
 
@@ -118,6 +119,25 @@ TEST_F(PromptsTest, AsksForAReviewWithTheComponentsDocs) {
   const auto docs = Service().ComponentDocs("layout-card");
   ASSERT_TRUE(docs);
   EXPECT_TRUE(text.ends_with(*docs)) << text;
+}
+
+TEST_F(PromptsTest, LooksInTheStorybooksOwnModes) {
+  const std::string looks = RenderMatrixCall(Service().Modes());
+  EXPECT_TRUE(Contains(Text("new_component", NewMeter()), looks)) << looks;
+  EXPECT_TRUE(Contains(Text("review_component", {{"component", "Layout/Card"}}), looks)) << looks;
+}
+
+// A host adapter with themes of its own: render_matrix would refuse "dark" and "light".
+TEST(PromptTexts, NameTheThemesAndScalesTheStorybookHas) {
+  const ModeSpace modes{.themes = {"day", "night"}, .scales = {100, 175}};
+  for (const std::string& text :
+       {NewComponentText({.title = "Display/Meter", .name = "Meter", .modes = modes}),
+        ReviewComponentText({.id = "display-meter", .title = "Display/Meter", .modes = modes})}) {
+    EXPECT_TRUE(
+        Contains(text, R"(render_matrix with themes ["day", "night"] and scales ["100", "175"])"))
+        << text;
+    EXPECT_FALSE(Contains(text, "\"dark\"")) << text;
+  }
 }
 
 TEST_F(PromptsTest, SuggestsTheComponentMeantByAReview) {

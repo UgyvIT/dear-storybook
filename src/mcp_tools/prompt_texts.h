@@ -1,13 +1,37 @@
 #pragma once
 
 // The words of the storybook's prompts, apart from the code that checks their arguments, so
-// that they can be read and reviewed as text.
+// that they can be read and reviewed as text; and the pieces the skill's workflows share with
+// them.
 
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "dsb/core/mode.h"
+
 namespace dsb::mcp_tools {
+
+/// The edges a component's stories cover and a review probes.
+inline constexpr std::string_view kEdgeCases =
+    "empty and very long text, every enum value, both ends of every range";
+
+/// What a review reports, and in which order.
+inline constexpr std::string_view kReviewReport =
+    R"(Report what you found, most severe first, each with the story, mode and args that show it and the fix you suggest:
+
+- contract violations: props without defaults, callbacks, global state, members without docs;
+- visual defects: clipping, overlap, poor contrast or misalignment, in any theme or at any scale;
+- missing coverage: edge cases or states no story shows, a missing Default story, an interactive state without a story of its own;
+- failing tests.)";
+
+/// A JSON array of strings, as a tool argument: ["a", "b"].
+[[nodiscard]] std::string JsonList(const std::vector<std::string>& words);
+/// The scales of `modes` as mode words: "100", "150".
+[[nodiscard]] std::vector<std::string> ScaleWords(const ModeSpace& modes);
+/// "render_matrix with themes [...] and scales [...]": every theme and scale of `modes`, the
+/// storybook's own.
+[[nodiscard]] std::string RenderMatrixCall(const ModeSpace& modes);
 
 /// What new_component is written from.
 struct NewComponentFacts {
@@ -19,6 +43,7 @@ struct NewComponentFacts {
   std::vector<std::string> categories{};  ///< Every category in use.
   bool write_allowed = false;             ///< accept_baseline is offered.
   std::string program{};                  ///< The storybook's command.
+  ModeSpace modes{};                      ///< The storybook's mode values, to look at it in.
 };
 
 /// What review_component is written from.
@@ -27,6 +52,7 @@ struct ReviewFacts {
   std::string title{};
   std::vector<std::string> stories{};  ///< Story ids.
   std::string docs{};                  ///< The component's Markdown docs.
+  ModeSpace modes{};                   ///< The storybook's mode values, to look at it in.
 };
 
 /// What describe_visual_change is written from.

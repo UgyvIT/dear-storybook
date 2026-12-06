@@ -29,6 +29,29 @@ std::string NeighbourAdvice(const NewComponentFacts& facts) {
 
 }  // namespace
 
+std::string JsonList(const std::vector<std::string>& words) {
+  std::vector<std::string> quoted;
+  quoted.reserve(words.size());
+  for (const std::string& word : words) {
+    quoted.push_back(std::format("\"{}\"", word));
+  }
+  return std::format("[{}]", Join(quoted, ", "));
+}
+
+std::vector<std::string> ScaleWords(const ModeSpace& modes) {
+  std::vector<std::string> words;
+  words.reserve(modes.scales.size());
+  for (const int scale : modes.scales) {
+    words.push_back(std::to_string(scale));
+  }
+  return words;
+}
+
+std::string RenderMatrixCall(const ModeSpace& modes) {
+  return std::format("render_matrix with themes {} and scales {}", JsonList(modes.themes),
+                     JsonList(ScaleWords(modes)));
+}
+
 std::string NewBaselineAdvice(bool write_allowed, std::string_view program) {
   if (write_allowed) {
     return "New stories have no baselines yet. When the images look right, record them with "
@@ -61,16 +84,17 @@ std::string NewComponentText(const NewComponentFacts& facts) {
 What it is for: {1}
 
 1. Read dsb://conventions and follow it exactly. {2}
-2. Write `{3}Props`, `{3}Result`, the `{3}` function and its `Describe`, then `{3}.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: empty and very long text, every enum value, both ends of every range, and every state.
+2. Write `{3}Props`, `{3}Result`, the `{3}` function and its `Describe`, then `{3}.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: {5}, and every state.
 3. Rebuild the storybook (with the reload tool when the server offers it) and check with list_stories that the new stories are there.
-4. Look at it: render_matrix with themes ["dark", "light"] and scales ["100", "150", "200"]. Fix what looks wrong and look again.
+4. Look at it: {6}. Fix what looks wrong and look again.
 5. run_tests with the filter "{0}/*": every smoke test must pass.
 6. {4}
 
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
 )",
       facts.title, facts.description, NeighbourAdvice(facts), type,
-      NewBaselineAdvice(facts.write_allowed, facts.program));
+      NewBaselineAdvice(facts.write_allowed, facts.program), kEdgeCases,
+      RenderMatrixCall(facts.modes));
 }
 
 std::string ReviewComponentText(const ReviewFacts& facts) {
@@ -78,20 +102,17 @@ std::string ReviewComponentText(const ReviewFacts& facts) {
       R"(Review the component {0} ({1}) against the storybook's conventions. Report what you find; do not change any files.
 
 1. Read dsb://conventions. The component's docs follow below; the schema of its args is at dsb://schema/{1}.
-2. For each story ({2}), call get_story, then render_matrix with themes ["dark", "light"] and scales ["100", "200"].
-3. Probe the edges with render: empty and very long text, every enum value, both ends of every range, and the states hover, pressed, focus and disabled.
+2. For each story ({2}), call get_story, then {4}.
+3. Probe the edges with render: {5}, and the states hover, pressed, focus and disabled.
 4. run_tests with the filter "{0}/*".
 
-Report what you found, most severe first, each with the story, mode and args that show it and the fix you suggest:
-- contract violations: props without defaults, callbacks, global state, members without docs;
-- visual defects: clipping, overlap, poor contrast or misalignment, in any theme or at any scale;
-- missing coverage: edge cases or states no story shows, a missing Default story, an interactive state without a story of its own;
-- failing tests.
+{6}
 
 The docs of {0}:
 
 {3})",
-      facts.title, facts.id, Join(facts.stories, ", "), facts.docs);
+      facts.title, facts.id, Join(facts.stories, ", "), facts.docs, RenderMatrixCall(facts.modes),
+      kEdgeCases, kReviewReport);
 }
 
 std::string VisualChangeText(const VisualChangeFacts& facts) {

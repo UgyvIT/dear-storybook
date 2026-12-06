@@ -65,7 +65,8 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
                           .name = std::move(name).value(),
                           .description = std::move(description).value(),
                           .write_allowed = options.allow_write,
-                          .program = options.program};
+                          .program = options.program,
+                          .modes = service.Modes()};
   if (const ComponentEntry* existing = service.Stories().FindComponent(facts.title)) {
     return Unexpected(InvalidArgument(std::format(
         "{} already exists as {}; review it with review_component", facts.title, existing->id)));
@@ -89,8 +90,10 @@ Expected<ReviewFacts> ReviewFactsOf(const mcp::PromptArguments& arguments,
     return Unexpected(std::move(docs).error());
   }
   const ComponentEntry* component = service.Stories().FindComponent(wanted);
-  ReviewFacts facts{
-      .id = component->id, .title = component->title, .docs = std::move(docs).value()};
+  ReviewFacts facts{.id = component->id,
+                    .title = component->title,
+                    .docs = std::move(docs).value(),
+                    .modes = service.Modes()};
   facts.stories.reserve(component->stories.size());
   for (const StoryEntry& story : component->stories) {
     facts.stories.push_back(story.id);
