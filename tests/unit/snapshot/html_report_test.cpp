@@ -94,6 +94,23 @@ TEST_F(HtmlReportTest, CopiesTheImagesUnchanged) {
   EXPECT_EQ(*copy, *source);
 }
 
+// As `test --out <report>/images --html <report>` leaves the evidence.
+TEST_F(HtmlReportTest, ShowsEvidenceThatIsInItsImagesFolderAlready) {
+  TestCaseResult& changed = run_.cases[4];
+  const fs::path in_place =
+      ReportDir() / "images" / changed.story_id / (changed.mode_id + ".actual.png");
+  fs::create_directories(in_place.parent_path());
+  fs::copy_file(changed.actual_path, in_place);
+  changed.actual_path = in_place;
+  const Expected<std::vector<std::uint8_t>> before = ReadBinaryFile(in_place);
+  const std::string html = Write(run_);
+  EXPECT_TRUE(Contains(html, "images/snap-label--default/light-compact-150.actual.png"));
+  const Expected<std::vector<std::uint8_t>> after = ReadBinaryFile(in_place);
+  ASSERT_TRUE(before);
+  ASSERT_TRUE(after);
+  EXPECT_EQ(*after, *before);
+}
+
 TEST_F(HtmlReportTest, IsSelfContained) {
   const std::string html = Write(run_);
   EXPECT_FALSE(Contains(html, "http://"));

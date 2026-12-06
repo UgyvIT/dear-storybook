@@ -33,6 +33,11 @@ Expected<std::string> CopyImage(const fs::path& source, const fs::path& director
   if (Expected<void> created = EnsureDirectory(target.parent_path()); !created) {
     return Unexpected(std::move(created).error());
   }
+  // With --out <report>/images the run wrote its evidence where the report keeps it already,
+  // and a file cannot be copied onto itself.
+  if (std::error_code ignored; fs::equivalent(source, target, ignored)) {
+    return url;
+  }
   fs::copy_file(source, target, fs::copy_options::overwrite_existing, error);
   if (error) {
     return MakeError(
