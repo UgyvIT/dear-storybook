@@ -1,6 +1,7 @@
 #include "panels/sidebar_tree_model.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 
 #include "fuzzy_match.h"
@@ -50,11 +51,16 @@ SidebarTree BuildSidebarTree(const Registry& registry, std::string_view query) {
     if (row.stories.empty()) {
       continue;
     }
-    if (tree.categories.empty() || tree.categories.back().name != component->category) {
+    // Components come in id order, which can put another category between two components of
+    // one ("Forms/Inputs/Text field" between "Forms/Button" and "Forms/Slider"): a category
+    // shows once, where its first component is.
+    auto category = std::ranges::find(tree.categories, component->category, &TreeCategory::name);
+    if (category == tree.categories.end()) {
       tree.categories.push_back({.name = component->category, .components = {}});
+      category = std::prev(tree.categories.end());
     }
     tree.story_count += row.stories.size();
-    tree.categories.back().components.push_back(std::move(row));
+    category->components.push_back(std::move(row));
   }
   return tree;
 }

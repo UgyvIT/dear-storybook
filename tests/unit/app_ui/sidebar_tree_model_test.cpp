@@ -5,6 +5,8 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/core/registry.h"
+
 #include "support/fixture_storybook.h"
 
 namespace dsb::app_ui {
@@ -42,6 +44,25 @@ TEST_F(SidebarTreeModelTest, GroupsEveryStoryByCategoryAndComponent) {
   EXPECT_EQ(Ids(tree), (std::vector<std::string>{
                            "display-status-badge--default", "display-status-badge--warning",
                            "display-status-badge--long-text", "layout-card--default"}));
+}
+
+// Two headers named alike would also share one ImGui id.
+TEST(SidebarTreeModel, ShowsACategoryOnceThoughAnotherSortsBetweenItsComponents) {
+  const dsb::testing::FixtureStorybook fixture;
+  Registry registry;
+  for (const char* title : {"Forms/Button", "Forms/Inputs/Text field", "Forms/Slider"}) {
+    ComponentEntry copy = *fixture.Get().Components().front();
+    copy.title = title;
+    ASSERT_TRUE(registry.Add(std::move(copy)));
+  }
+  std::vector<std::string> shown;  // "<category>: <component>" in tree order
+  for (const TreeCategory& category : BuildSidebarTree(registry, "").categories) {
+    for (const TreeComponent& component : category.components) {
+      shown.push_back(category.name + ": " + component.component->title);
+    }
+  }
+  EXPECT_EQ(shown, (std::vector<std::string>{"Forms: Forms/Button", "Forms: Forms/Slider",
+                                             "Forms/Inputs: Forms/Inputs/Text field"}));
 }
 
 TEST_F(SidebarTreeModelTest, KeepsTheStoriesASearchMatches) {
