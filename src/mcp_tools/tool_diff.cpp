@@ -8,6 +8,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/image/image.h"
+#include "dsb/image/ops.h"
 #include "dsb/services/dto_json.h"
 
 #include "image_content.h"
@@ -57,7 +59,10 @@ mcp::Tool DiffTool(const services::WorkbenchService& service) {
             if (!report) {
               return mcp::ToolResult::Failure(report.error());
             }
-            Expected<std::vector<mcp::ContentBlock>> images = PngBlocks({&report->triptych});
+            // At its full size the triptych of a large story is wider than clients take.
+            const Image shown =
+                DownscaleToFit(report->triptych, service.Config().mcp_image_max_side);
+            Expected<std::vector<mcp::ContentBlock>> images = PngBlocks({&shown});
             if (!images) {
               return mcp::ToolResult::Failure(images.error());
             }

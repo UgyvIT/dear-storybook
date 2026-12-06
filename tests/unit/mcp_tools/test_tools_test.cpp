@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -29,6 +31,10 @@ std::vector<std::string> Captions(const Json& result) {
 
 class TestToolsTest : public WorkbenchServerTest {
  protected:
+  explicit TestToolsTest(
+      services::ProjectConfig (*project)(const std::filesystem::path&) = testing::TestProject)
+      : WorkbenchServerTest({}, project) {}
+
   void AcceptCard() {
     for (const char* mode : {"dark", "light"}) {
       const auto accepted =
@@ -46,6 +52,32 @@ class TestToolsTest : public WorkbenchServerTest {
     ASSERT_TRUE(store.Save("layout-card--default", "light-normal-100", *baseline));
   }
 };
+
+// A project whose clients take images of at most 64 pixels a side.
+services::ProjectConfig SmallImages(const std::filesystem::path& root) {
+  services::ProjectConfig config = testing::TestProject(root);
+  config.mcp_image_max_side = 64;
+  return config;
+}
+
+class SmallImagesTest : public TestToolsTest {
+ protected:
+  SmallImagesTest() : TestToolsTest(SmallImages) {}
+};
+
+TEST_F(SmallImagesTest, ScalesTheImagesOfDiffAndRunTestsDown) {
+  AcceptCard();
+  SpoilCardBaseline();
+  const Json result = CallTool("diff", {{"story", "layout-card--default"}, {"mode", "light"}});
+  const std::vector<Image> diff = ImagesOf(result);
+  ASSERT_EQ(diff.size(), 1U);
+  EXPECT_LE(std::max(diff.front().Width(), diff.front().Height()), 64);
+  EXPECT_GT(result.at("structuredContent").at("triptych").at("width").get<int>(), 64);
+  const std::vector<Image> failures =
+      ImagesOf(CallTool("run_tests", {{"filter", "layout-*"}, {"kinds", {"snapshot"}}}));
+  ASSERT_EQ(failures.size(), 1U);
+  EXPECT_LE(std::max(failures.front().Width(), failures.front().Height()), 64);
+}
 
 TEST_F(TestToolsTest, ReportsMissingBaselinesWithTheCurrentImages) {
   const Json arguments = {{"filter", "layout-*"}, {"kinds", {"snapshot"}}};

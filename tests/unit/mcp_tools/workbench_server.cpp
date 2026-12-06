@@ -22,10 +22,12 @@ services::ProjectConfig TestProject(const std::filesystem::path& root) {
   return config;
 }
 
-WorkbenchServerTest::WorkbenchServerTest(const WorkbenchToolOptions& options)
+WorkbenchServerTest::WorkbenchServerTest(
+    const WorkbenchToolOptions& options,
+    services::ProjectConfig (*project)(const std::filesystem::path&))
     : stories_(StoryFile()),  // temp_ comes first, so StoryFile() can be asked here
       service_(std::make_unique<services::WorkbenchService>(stories_.Get(), nullptr,
-                                                            TestProject(temp_.Path()))),
+                                                            project(temp_.Path()))),
       server_(mcp::testing::TestServerInfo()) {
   std::filesystem::create_directories(StoryFile().parent_path());
   EXPECT_TRUE(WriteFileAtomic(StoryFile(), kStoryFileText));

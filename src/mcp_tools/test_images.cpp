@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+#include "dsb/image/ops.h"
 #include "dsb/image/png.h"
 
 #include "image_content.h"
@@ -63,7 +64,8 @@ std::vector<mcp::ContentBlock> FailureImages(const snapshot::TestRunResult& resu
     if (!picture) {
       continue;
     }
-    Expected<mcp::ContentBlock> png = PngBlock(picture->image);
+    Expected<mcp::ContentBlock> png =
+        PngBlock(DownscaleToFit(picture->image, service.Config().mcp_image_max_side));
     if (!png) {
       continue;
     }

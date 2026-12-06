@@ -29,7 +29,10 @@ namespace dsb::mcp_tools::testing {
 
 class WorkbenchServerTest : public ::testing::Test {
  protected:
-  explicit WorkbenchServerTest(const WorkbenchToolOptions& options = {});
+  /// `project` makes the project's config from its root directory.
+  explicit WorkbenchServerTest(
+      const WorkbenchToolOptions& options = {},
+      services::ProjectConfig (*project)(const std::filesystem::path&) = TestProject);
 
   /// The tools/list result's tools.
   [[nodiscard]] Json ListedTools();

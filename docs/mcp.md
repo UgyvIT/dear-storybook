@@ -282,7 +282,7 @@ Result: `succeeded`, the counts `total`, `passed`, `failed`, `missing`, `updated
 `mode`, `modeId`, `kind`, `status` (`passed`, `failed`, `missing-baseline`, `updated`,
 `skipped`, `error`), `message`, `metrics`, `logs`, `durationMs`, and for snapshots `diff`,
 `baselinePath`, `actualPath` and `diffPath`. Image blocks follow for the first failures: baseline,
-actual and diff side by side.
+actual and diff side by side, scaled down to `mcp.imageMaxSide`.
 
 `run_tests` never writes baselines. It leaves evidence images in the output directory, as `test`
 does.
@@ -312,7 +312,8 @@ Result:
 }
 ```
 
-One image block follows: baseline, actual and diff side by side.
+One image block follows: baseline, actual and diff side by side, scaled down to
+`mcp.imageMaxSide`; `triptych` gives its full size.
 
 ### get_logs
 
