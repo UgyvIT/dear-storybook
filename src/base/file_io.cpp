@@ -3,6 +3,7 @@
 #include <atomic>
 #include <format>
 #include <fstream>
+#include <ios>
 #include <iterator>
 #include <random>
 #include <system_error>
@@ -34,19 +35,28 @@ std::filesystem::path TemporarySibling(const std::filesystem::path& path) {
 
 template <class Container>
 Expected<Container> ReadFile(const std::filesystem::path& path) {
+  std::error_code error;
+  // A directory opens as a file on POSIX systems; reading it then fails (libstdc++) or finds
+  // nothing (libc++).
+  if (std::filesystem::is_directory(path, error)) {
+    return IoError("read", path, std::make_error_code(std::errc::is_a_directory));
+  }
   std::ifstream stream(path, std::ios::binary);
   if (!stream) {
-    std::error_code error;
     if (!std::filesystem::exists(path, error)) {
       return MakeError(ErrorCode::kNotFound, "File does not exist", PathContext(path));
     }
     return IoError("open", path);
   }
-  Container data{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
-  if (stream.bad()) {
-    return IoError("read", path);
+  try {
+    Container data{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+    if (stream.bad()) {
+      return IoError("read", path);
+    }
+    return data;
+  } catch (const std::ios_base::failure&) {
+    return IoError("read", path);  // libstdc++ throws on a failed read, whatever the mask says
   }
-  return data;
 }
 
 }  // namespace

@@ -61,6 +61,15 @@ TEST(FileIo, ReportsMissingFilesAsNotFound) {
   EXPECT_EQ(text.error().context, missing.generic_string());
 }
 
+TEST(FileIo, RefusesToReadADirectory) {
+  const TempDir dir;
+  const Expected<std::string> text = ReadTextFile(dir.Path());
+  ASSERT_FALSE(text);
+  EXPECT_EQ(text.error().code, ErrorCode::kIo);
+  EXPECT_NE(text.error().message.find("directory"), std::string::npos) << text.error().message;
+  EXPECT_FALSE(ReadBinaryFile(dir.Path()));
+}
+
 TEST(FileIo, EnsureDirectoryIsIdempotentAndFailsOnFiles) {
   const TempDir dir;
   const auto sub = dir.Path() / "a" / "b";
