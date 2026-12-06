@@ -67,6 +67,9 @@ Expected<DiffReport> DiffWithBaseline(const ProjectContext& project, const DiffP
     return Unexpected(found.error());
   }
   const StoryEntry& story = **found;
+  if (Expected<void> tested = CheckSnapshotTested(story); !tested) {
+    return Unexpected(std::move(tested).error());
+  }
   const ModeSpace space = project.adapter->Modes();
   const Expected<Mode> mode = DiffMode(project, story, params.mode, space);
   if (!mode) {

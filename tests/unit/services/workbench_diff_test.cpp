@@ -3,27 +3,30 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 #include "dsb/image/ops.h"
 #include "dsb/services/workbench_service.h"
 #include "dsb/snapshot/snapshot_store.h"
 
 #include "support/fixture_storybook.h"
+#include "support/sample_components.h"
 #include "support/temp_dir.h"
 
 namespace dsb::services {
 namespace {
 
+ProjectConfig Config(const std::filesystem::path& root) {
+  ProjectConfig config;
+  config.snapshot_dir = root / "snapshots";
+  config.output_dir = root / "out";
+  config.default_modes = {"dark", "light"};
+  return config;
+}
+
 class WorkbenchDiffTest : public ::testing::Test {
  protected:
   WorkbenchDiffTest() : service_(stories_.Get(), nullptr, Config(temp_.Path())) {}
-
-  static ProjectConfig Config(const std::filesystem::path& root) {
-    ProjectConfig config;
-    config.snapshot_dir = root / "snapshots";
-    config.output_dir = root / "out";
-    config.default_modes = {"dark", "light"};
-    return config;
-  }
 
   // Accepts the current images of the stories `filter` selects as their baselines.
   void AcceptBaselines(const std::string& filter) const {
@@ -106,6 +109,28 @@ TEST_F(WorkbenchDiffTest, ReportsAStoryThatFailsWhileDrawing) {
       service_.Diff({.story = "layout-card--default", .mode = "200"});
   ASSERT_FALSE(report);
   EXPECT_NE(report.error().message.find("cards are not drawn"), std::string::npos);
+}
+
+// A story left out of snapshot tests has no baseline to compare with, not even one left over
+// from before it was left out; accepting one is refused too, so "accept it first" would not do.
+TEST(WorkbenchDiff, RefusesAStoryWithoutSnapshotTests) {
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<sample::CardProps> card{
+        .title = "Layout/Card",
+        .render = [](sample::CardProps& /*props*/, Ctx& /*ctx*/) {},
+        .stories = {{.name = "Animated", .snapshot = {.skip = true}}}};
+  }
+  const dsb::testing::TempDir temp;
+  ASSERT_TRUE(snapshot::SnapshotStore(temp.Path() / "snapshots")
+                  .Save("layout-card--animated", "dark-normal-100", Image(4, 4)));
+  const WorkbenchService service(registry, nullptr, Config(temp.Path()));
+  const Expected<DiffReport> report = service.Diff({.story = "layout-card--animated"});
+  ASSERT_FALSE(report);
+  EXPECT_EQ(report.error().code, ErrorCode::kFailedPrecondition);
+  EXPECT_EQ(report.error().message,
+            "'layout-card--animated' is not snapshot-tested, so it has no baseline");
 }
 
 }  // namespace

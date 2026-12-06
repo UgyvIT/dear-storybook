@@ -59,7 +59,8 @@ class WorkbenchService {
   [[nodiscard]] Expected<snapshot::TestRunResult> RunTests(const TestParams& params,
                                                            const TestProgress& progress = {}) const;
   /// Renders a story as its snapshot test does and compares it with its baseline. Fails for an
-  /// unknown story or mode, a story that fails to draw, and a missing baseline.
+  /// unknown story or mode, a story without snapshot tests, a story that fails to draw, and a
+  /// missing baseline.
   [[nodiscard]] Expected<DiffReport> Diff(const DiffParams& params) const;
   /// Renders a story as its snapshot test does and makes the image the story's baseline in
   /// the mode, clearing the evidence an earlier failing run left. The caller decides whether

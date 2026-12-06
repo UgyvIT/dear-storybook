@@ -20,14 +20,7 @@ Expected<void> CheckAcceptable(const StoryEntry& story, const AcceptBaselinePara
                             .message = "A baseline belongs to one mode; name it (e.g. \"dark\")",
                             .context = story.id});
   }
-  if (story.snapshot.skip) {
-    return Unexpected(
-        Error{.code = ErrorCode::kFailedPrecondition,
-              .message = std::format("'{}' is not snapshot-tested ({}), so it has no baseline",
-                                     story.id, story.snapshot.skip_reason),
-              .context = story.id});
-  }
-  return {};
+  return CheckSnapshotTested(story);
 }
 
 // Writes `image` unless the baseline already holds exactly it.
