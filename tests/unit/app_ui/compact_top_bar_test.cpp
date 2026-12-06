@@ -76,6 +76,29 @@ TEST_F(CompactTopBarTest, TheModeSheetPicksTheStorysMode) {
   EXPECT_FALSE(Shown("##mode-sheet"));
 }
 
+TEST_F(CompactTopBarTest, AChoiceTooWideForTheSheetListsItsValues) {
+  workbench_.State().ui_scale_percent = 200;  // half the room: five viewports no longer fit a row
+  input_.Frames(3);
+  OpenModeSheet();
+  int before = 0;  // the values of the rows above the viewport's
+  for (const ModeChoice& choice :
+       ModeChoices(workbench_.App().service->Modes(), workbench_.State().mode)) {
+    if (choice.axis == ModeAxis::kViewport) {
+      break;
+    }
+    before += static_cast<int>(choice.names.size());
+  }
+  input_.Tab(before + 2);  // auto, phone
+  const dsb::testing::ItemRect phone = input_.FocusedRect();
+  input_.Tab(1);
+  const dsb::testing::ItemRect tablet = input_.FocusedRect();
+  // One under another, each across the sheet (which scrolls to the focused row).
+  EXPECT_FLOAT_EQ(tablet.min.x, phone.min.x);
+  EXPECT_GT(phone.max.x - phone.min.x, 0.5F * static_cast<float>(kPhoneWidth));
+  input_.Press(ImGuiKey_Enter);
+  EXPECT_EQ(workbench_.State().mode.viewport.preset, "tablet");
+}
+
 TEST_F(CompactTopBarTest, TheModeSheetPicksTheBackground) {
   input_.Frames(3);
   OpenModeSheet();
