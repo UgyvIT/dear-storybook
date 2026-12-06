@@ -30,6 +30,7 @@ struct Launches {
 
 WorkbenchToolOptions WithWindow(const std::shared_ptr<Launches>& launches) {
   return {.gui = GuiLauncher{.executable = "/opt/storybook/demo",
+                             .options = {"--config", "ci.json"},
                              .spawn = [launches](const ProcessSpec& spec) {
                                launches->specs.push_back(spec);
                                return launches->answer;
@@ -69,15 +70,16 @@ TEST_F(OpenInGuiTest, StartsTheGuiCommandAtTheStoryInTheCanonicalMode) {
                           {"story", "display-status-badge--default"},
                           {"mode", "light,normal,150"},
                           {"args", {{"text", "Hello"}}}}));
-  EXPECT_EQ(StartedArgs(), (Args{"gui", "--story", "display-status-badge--default", "--mode",
-                                 "light,normal,150", "--args", R"({"text":"Hello"})"}));
+  EXPECT_EQ(StartedArgs(),
+            (Args{"gui", "--story", "display-status-badge--default", "--mode", "light,normal,150",
+                  "--args", R"({"text":"Hello"})", "--config", "ci.json"}));
 }
 
 TEST_F(OpenInGuiTest, KeepsTheStorysArgsAndTheDefaultModeWhenNoneAreGiven) {
   const Json result = Structured("open_in_gui", {{"story", "layout-card--default"}});
   EXPECT_EQ(result.at("args"), Json::object());
-  EXPECT_EQ(StartedArgs(),
-            (Args{"gui", "--story", "layout-card--default", "--mode", "dark,normal,100"}));
+  EXPECT_EQ(StartedArgs(), (Args{"gui", "--story", "layout-card--default", "--mode",
+                                 "dark,normal,100", "--config", "ci.json"}));
 }
 
 TEST_F(OpenInGuiTest, RefusesWhatTheWindowCouldNotOpenAndStartsNothing) {

@@ -66,6 +66,7 @@ ProcessSpec GuiCommand(const GuiLauncher& launcher, const Opening& opening) {
     spec.args.emplace_back("--args");
     spec.args.push_back(opening.args.dump());
   }
+  spec.args.insert(spec.args.end(), launcher.options.begin(), launcher.options.end());
   return spec;
 }
 

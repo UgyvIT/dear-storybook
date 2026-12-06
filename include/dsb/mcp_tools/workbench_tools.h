@@ -4,6 +4,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "dsb/base/expected.h"
 #include "dsb/base/process.h"
@@ -17,6 +18,9 @@ namespace dsb::mcp_tools {
 struct GuiLauncher {
   /// The storybook program, which has the gui command.
   std::filesystem::path executable;
+  /// The global options the server was started with ("--config", "ci.json" and the like),
+  /// passed on so that the window opens the project the server checked the story against.
+  std::vector<std::string> options{};
   /// Starts it detached and returns its process id: SpawnDetached, unless a test watches.
   std::function<Expected<int>(const ProcessSpec&)> spawn = SpawnDetached;
 };

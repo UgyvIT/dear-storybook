@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <CLI/CLI.hpp>
 
@@ -44,8 +45,23 @@ mcp::ServerInfo Info(const mcp_tools::WorkbenchToolOptions& options) {
           .instructions = mcp_tools::WorkbenchInstructions(options)};
 }
 
+// The global options of this program that one it starts needs to serve the same project.
+std::vector<std::string> ForwardedOptions(const GlobalOptions& global) {
+  std::vector<std::string> options;
+  const auto forward = [&options](std::string_view option, const std::string& value) {
+    if (!value.empty()) {
+      options.emplace_back(option);
+      options.push_back(value);
+    }
+  };
+  forward("--config", global.config);
+  forward("--snapshots", global.snapshots);
+  forward("--log-level", global.log_level);
+  return options;
+}
+
 // open_in_gui starts this very program with the gui command, where the build has the window.
-std::optional<mcp_tools::GuiLauncher> WindowLauncher() {
+std::optional<mcp_tools::GuiLauncher> WindowLauncher(const CommandContext& context) {
   if (!HasWindow()) {
     return std::nullopt;
   }
@@ -54,7 +70,8 @@ std::optional<mcp_tools::GuiLauncher> WindowLauncher() {
     LogWarn("mcp", "open_in_gui is not offered: {}", self.error().message);
     return std::nullopt;
   }
-  return mcp_tools::GuiLauncher{.executable = std::move(self).value()};
+  return mcp_tools::GuiLauncher{.executable = std::move(self).value(),
+                                .options = ForwardedOptions(context.global)};
 }
 
 // The supervisor's worker: this program's mcp command, serving in its own process the project
@@ -66,22 +83,15 @@ ProcessSpec WorkerSpec(const std::filesystem::path& self, const McpCommand& comm
   if (command.allow_write) {
     spec.args.emplace_back("--allow-write");
   }
-  const auto forward = [&spec](std::string_view option, const std::string& value) {
-    if (!value.empty()) {
-      spec.args.emplace_back(option);
-      spec.args.push_back(value);
-    }
-  };
-  forward("--config", context.global.config);
-  forward("--snapshots", context.global.snapshots);
-  forward("--log-level", context.global.log_level);
+  const std::vector<std::string> options = ForwardedOptions(context.global);
+  spec.args.insert(spec.args.end(), options.begin(), options.end());
   return spec;
 }
 
 int ServeInProcess(const McpCommand& command, const CommandContext& context) {
   const mcp_tools::WorkbenchToolOptions options{.allow_write = command.allow_write,
                                                 .program = std::string(context.program),
-                                                .gui = WindowLauncher(),
+                                                .gui = WindowLauncher(context),
                                                 .supervised = command.worker};
   mcp::Server server(Info(options));
   if (Expected<void> registered = mcp_tools::RegisterWorkbench(server, *context.service, options);
