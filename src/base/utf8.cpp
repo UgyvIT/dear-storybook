@@ -28,6 +28,24 @@ constexpr bool ClassifyLead(unsigned char lead, LeadByte& out) noexcept {
   return true;
 }
 
+// Latin Extended-A pairs each capital with its small letter: the capital comes first, on an even
+// code point, except in the two runs where it is odd. A few letters there have no pair.
+char32_t LowerLatinExtendedA(char32_t c) noexcept {
+  if (c == U'\u0130') {
+    return U'i';  // İ
+  }
+  if (c == U'\u0178') {
+    return U'\u00FF';  // Ÿ
+  }
+  if (c == U'\u0131' || c == U'\u0138' || c == U'\u0149' || c == U'\u017F') {
+    return c;  // ı, ĸ, ŉ, ſ: small letters without a capital here
+  }
+  const bool odd_capitals =
+      (c >= U'\u0139' && c <= U'\u0148') || (c >= U'\u0179' && c <= U'\u017E');
+  const bool capital = (c % 2 == 1) == odd_capitals;
+  return capital ? c + 1 : c;
+}
+
 }  // namespace
 
 DecodedCodePoint DecodeOne(std::string_view text) noexcept {
@@ -108,6 +126,28 @@ bool IsValid(std::string_view text) noexcept {
     text.remove_prefix(decoded.length);
   }
   return true;
+}
+
+char32_t LowerLetter(char32_t c) noexcept {
+  if (c >= U'A' && c <= U'Z') {
+    return c + (U'a' - U'A');
+  }
+  if (c >= U'\u00C0' && c <= U'\u00DE' && c != U'\u00D7') {  // À to Þ, but not ×
+    return c + 0x20;
+  }
+  if (c >= U'\u0100' && c <= U'\u017F') {
+    return LowerLatinExtendedA(c);
+  }
+  if (c >= U'\u0391' && c <= U'\u03AB' && c != U'\u03A2') {  // Α to Ϋ, with a gap
+    return c + 0x20;
+  }
+  if (c >= U'\u0410' && c <= U'\u042F') {  // А to Я
+    return c + 0x20;
+  }
+  if (c >= U'\u0400' && c <= U'\u040F') {  // Ѐ to Џ
+    return c + 0x50;
+  }
+  return c;
 }
 
 std::size_t CountCodePoints(std::string_view text) noexcept {

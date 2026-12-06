@@ -1,7 +1,9 @@
 #include "dsb/base/utf8.h"
 
 #include <array>
+#include <cstdint>
 #include <string>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -60,6 +62,33 @@ TEST(Utf8IsValid, DistinguishesWellFormedText) {
   EXPECT_TRUE(IsValid("Árvíztűrő tükörfúrógép"));
   EXPECT_TRUE(IsValid(""));
   EXPECT_FALSE(IsValid("abc\xC3"));
+}
+
+TEST(Utf8LowerLetter, LowersLatinGreekAndCyrillicCapitals) {
+  for (const auto& [capital, small] :
+       {std::pair{U'A', U'a'}, std::pair{U'Z', U'z'}, std::pair{U'\u00C0', U'\u00E0'},  // À
+        std::pair{U'\u00DE', U'\u00FE'},                                                // Þ
+        std::pair{U'\u0100', U'\u0101'},                                                // Ā
+        std::pair{U'\u0150', U'\u0151'},                                                // Ő
+        std::pair{U'\u0170', U'\u0171'},                                                // Ű
+        std::pair{U'\u0139', U'\u013A'},     // Ĺ, an odd capital
+        std::pair{U'\u017D', U'\u017E'},     // Ž
+        std::pair{U'\u0130', U'i'},          // İ
+        std::pair{U'\u0178', U'\u00FF'},     // Ÿ
+        std::pair{U'\u0391', U'\u03B1'},     // Α
+        std::pair{U'\u03A9', U'\u03C9'},     // Ω
+        std::pair{U'\u0401', U'\u0451'},     // Ё
+        std::pair{U'\u042F', U'\u044F'}}) {  // Я
+    EXPECT_EQ(LowerLetter(capital), small) << static_cast<std::uint32_t>(capital);
+    EXPECT_EQ(LowerLetter(small), small) << static_cast<std::uint32_t>(small);
+  }
+}
+
+TEST(Utf8LowerLetter, KeepsWhatHasNoCapital) {
+  for (const char32_t kept : {U'1', U'_', U'\u00D7', U'\u00DF', U'\u0131', U'\u0138', U'\u0148',
+                              U'\u03A2', U'\u4E2D', kReplacementCharacter}) {
+    EXPECT_EQ(LowerLetter(kept), kept) << static_cast<std::uint32_t>(kept);
+  }
 }
 
 TEST(Utf8CountCodePoints, CountsCodePointsNotBytes) {

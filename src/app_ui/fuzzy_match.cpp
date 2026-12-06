@@ -9,10 +9,6 @@ constexpr int kMatchScore = 1;
 constexpr int kAdjacentBonus = 5;
 constexpr int kWordStartBonus = 8;
 
-constexpr char32_t Lower(char32_t c) noexcept {
-  return (c >= U'A' && c <= U'Z') ? c - U'A' + U'a' : c;
-}
-
 constexpr bool IsSeparator(char c) noexcept {
   return c == ' ' || c == '/' || c == '-' || c == '_' || c == '.';
 }
@@ -37,12 +33,12 @@ std::optional<FuzzyMatch> MatchFuzzy(std::string_view query, std::string_view te
   while (!query.empty()) {
     const utf8::DecodedCodePoint character = utf8::DecodeOne(query);
     query.remove_prefix(character.length);
-    const char32_t wanted = Lower(character.code_point);
+    const char32_t wanted = utf8::LowerLetter(character.code_point);
     std::size_t at = next;
     utf8::DecodedCodePoint found;
     for (; at < text.size(); at += found.length) {
       found = utf8::DecodeOne(text.substr(at));
-      if (Lower(found.code_point) == wanted) {
+      if (utf8::LowerLetter(found.code_point) == wanted) {
         break;
       }
     }
