@@ -100,6 +100,15 @@ TEST_F(PromptsTest, RefusesAComponentThatExists) {
             "review_component");
 }
 
+// Its id would be the badge's: the registry would refuse the storybook at its next start.
+TEST_F(PromptsTest, RefusesAComponentWhoseIdExists) {
+  Json arguments = NewMeter();
+  arguments["name"] = "Status Badge!";
+  EXPECT_EQ(Refusal("new_component", arguments),
+            "Display/Status badge already exists as display-status-badge; review it with "
+            "review_component");
+}
+
 TEST_F(PromptsTest, RefusesNamesThatBreakTheTitle) {
   Json slash = NewMeter();
   slash["name"] = "Progress/meter";

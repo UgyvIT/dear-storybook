@@ -6,6 +6,7 @@
 #include <string_view>
 #include <utility>
 
+#include "dsb/base/slug.h"
 #include "dsb/base/strings.h"
 
 #include "prompt_texts.h"
@@ -67,9 +68,16 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
                           .write_allowed = options.allow_write,
                           .program = options.program,
                           .modes = service.Modes()};
-  if (const ComponentEntry* existing = service.Stories().FindComponent(facts.title)) {
-    return Unexpected(InvalidArgument(std::format(
-        "{} already exists as {}; review it with review_component", facts.title, existing->id)));
+  // The id is a slug of the title, so "Display/Status Badge" would take the id of
+  // "Display/Status badge", which the registry refuses at the next start.
+  const ComponentEntry* existing = service.Stories().FindComponent(facts.title);
+  if (existing == nullptr) {
+    existing = service.Stories().FindComponent(MakeComponentId(facts.title));
+  }
+  if (existing != nullptr) {
+    return Unexpected(
+        InvalidArgument(std::format("{} already exists as {}; review it with review_component",
+                                    existing->title, existing->id)));
   }
   for (const services::ComponentSummary& component : service.ListComponents({}).components) {
     if (component.category == facts.category) {
