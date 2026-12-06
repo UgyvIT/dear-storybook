@@ -8,6 +8,8 @@
 
 #include <imgui.h>
 
+#include "dsb/controls/touch_claim.h"
+
 #include "panels/canvas_messages.h"
 #include "panels/canvas_overlays.h"
 #include "panels/canvas_paint.h"
@@ -81,6 +83,7 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
   const Tokens& tokens = *app.tokens;
   const CanvasTexture& texture = app.story->Texture();
   ImGui::InvisibleButton("##canvas", area.Size(), kCanvasButtons);
+  controls::ClaimTouchDrag();  // one finger on the story is the story's input, as the mouse is
   if (texture.Empty()) {
     // Failed before its first picture, or the first frame of an auto-sized story, which
     // measures itself.

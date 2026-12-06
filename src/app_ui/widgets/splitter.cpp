@@ -5,6 +5,8 @@
 
 #include <imgui.h>
 
+#include "dsb/controls/touch_claim.h"
+
 #include "theme/color.h"
 
 namespace dsb::app_ui {
@@ -24,6 +26,7 @@ bool Splitter(const Tokens& tokens, const char* id, SplitAxis axis, float& size,
   const ImVec2 min = ImGui::GetCursorScreenPos();
   const ImVec2 extent = vertical ? ImVec2(grip, span) : ImVec2(span, grip);
   ImGui::InvisibleButton(id, extent);
+  controls::ClaimTouchDrag();  // a finger on the grip resizes
   const bool hovered = ImGui::IsItemHovered();
   const bool active = ImGui::IsItemActive();
   if (hovered || active) {

@@ -13,6 +13,30 @@
 namespace dsb::cli {
 namespace {
 
+app_ui::TouchPoint::Phase ToPhase(app_platform::TouchEvent::Phase phase) {
+  using From = app_platform::TouchEvent::Phase;
+  using To = app_ui::TouchPoint::Phase;
+  switch (phase) {
+    case From::kDown:
+      return To::kDown;
+    case From::kMove:
+      return To::kMove;
+    case From::kUp:
+      return To::kUp;
+    case From::kCancel:
+      return To::kCancel;
+  }
+  return To::kCancel;
+}
+
+app_ui::TouchPoint ToTouchPoint(const app_platform::TouchEvent& event) {
+  return {.phase = ToPhase(event.phase),
+          .finger = event.finger,
+          .x = event.x,
+          .y = event.y,
+          .time = event.time};
+}
+
 // The shell's view of the workbench, which it owns together with the service the workbench
 // reads, so that both live as long as the window: in the browser, longer than LaunchWorkbench.
 class WorkbenchClient final : public app_platform::PlatformClient {
@@ -30,6 +54,10 @@ class WorkbenchClient final : public app_platform::PlatformClient {
   }
   void Save() override { workbench_.Save(); }
   [[nodiscard]] std::string StateJson() const override { return workbench_.StateJson(); }
+  [[nodiscard]] bool Touch(const app_platform::TouchEvent& event) override {
+    workbench_.Touch(ToTouchPoint(event));
+    return true;  // the workbench makes taps, drags and scrolling of touches itself
+  }
   void Shutdown() override { workbench_.Shutdown(); }
 
  private:

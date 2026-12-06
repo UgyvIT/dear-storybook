@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/app_ui/touch_point.h"
 #include "dsb/base/json.h"
 #include "dsb/core/mode.h"
 #include "dsb/services/workbench_service.h"
@@ -58,8 +59,11 @@ class Workbench {
   void Setup(float content_scale);
   /// Draws one frame and steps the story; between NewFrame and Render.
   void Frame();
-  /// Whether the next frame is needed right away (a running story animates).
+  /// Whether the next frame is needed right away (a running story animates, a finger is down).
   [[nodiscard]] bool WantsContinuousFrames() const;
+  /// Takes a finger event between frames, with the context current. The workbench makes taps,
+  /// drags, scrolling and pinches of them itself.
+  void Touch(const TouchPoint& point);
   /// Saves the settings and the panel layout now, as Shutdown does, and goes on running; any
   /// number of times, between frames. For pages, which can be closed without a Shutdown.
   void Save();

@@ -7,6 +7,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "dsb/controls/touch_claim.h"
+
 #include "control_icons.h"
 #include "structural_edit.h"
 
@@ -53,6 +55,7 @@ void HandleKeys(const ElementSlot& slot, const DrawContext& ctx) {
 void DrawHandle(const ElementSlot& slot, const DrawContext& ctx) {
   const ImVec2 size(kHandleWidth, ImGui::GetFrameHeight());
   ImGui::InvisibleButton("##handle", size, ImGuiButtonFlags_EnableNav);
+  ClaimTouchDrag();  // a finger on the handle reorders, it does not scroll
   const ImRect rect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
   const bool lit = ImGui::IsItemHovered() || ImGui::IsItemActive();
   DrawIcon(*ImGui::GetWindowDrawList(), Icon::kGrip, rect.GetCenter(), size.y,

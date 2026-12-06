@@ -2,6 +2,7 @@
 dsb_add_library(dsb_controls
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/controls/controls.h"
+        "${PROJECT_SOURCE_DIR}/include/dsb/controls/touch_claim.h"
     SOURCES
         control_color.cpp
         control_color.h
@@ -31,6 +32,7 @@ dsb_add_library(dsb_controls
         number_format.h
         structural_edit.cpp
         structural_edit.h
+        touch_claim.cpp
     PUBLIC
         dsb_describe
         dsb_imgui)

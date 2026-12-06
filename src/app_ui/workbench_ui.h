@@ -19,6 +19,7 @@
 #include "settings.h"
 #include "story_host.h"
 #include "theme/tokens.h"
+#include "touch/touch_translator.h"
 #include "workbench_layout.h"
 
 namespace dsb::app_ui {
@@ -36,7 +37,10 @@ class WorkbenchUi {
   /// Draws one frame and steps the story; between NewFrame and Render.
   void Frame();
   /// Stories animate, so a running one needs every frame; a failed or missing one does not.
+  /// Fingers on the screen need every frame too.
   [[nodiscard]] bool WantsContinuousFrames() const;
+  /// Takes a finger event between frames; see TouchTranslator.
+  void Touch(const TouchPoint& point) { touch_.OnTouch(point); }
   /// Saves the settings and the dock layout when the options name a settings directory; any
   /// number of times, between frames.
   void Save();
@@ -90,6 +94,7 @@ class WorkbenchUi {
   SidebarPanel sidebar_;
   CommandPalette palette_;
   ShortcutOverlay shortcuts_;
+  TouchTranslator touch_;
   bool banner_dismissed_ = false;
   std::string opened_story_{};
   SessionLook opened_look_{};

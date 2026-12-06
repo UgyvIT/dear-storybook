@@ -3,6 +3,7 @@
 # headlessly in the UI snapshot tests (software renderer, deterministic floating point).
 dsb_add_library(dsb_app_ui DETERMINISTIC
     HEADERS
+        "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/touch_point.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/workbench.h"
         "${PROJECT_SOURCE_DIR}/include/dsb/app_ui/workbench_screenshot.h"
     SOURCES
@@ -129,6 +130,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         theme/palettes.h
         theme/tokens.cpp
         theme/tokens.h
+        touch/drag_owner.cpp
+        touch/drag_owner.h
+        touch/touch_translator.cpp
+        touch/touch_translator.h
         widgets/badge.cpp
         widgets/badge.h
         widgets/button.cpp

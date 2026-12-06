@@ -26,6 +26,10 @@ bool Workbench::WantsContinuousFrames() const {
   return ui_->WantsContinuousFrames();
 }
 
+void Workbench::Touch(const TouchPoint& point) {
+  ui_->Touch(point);
+}
+
 void Workbench::Save() {
   ui_->Save();
 }

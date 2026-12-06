@@ -9,6 +9,7 @@
 
 #include <imgui.h>
 
+#include "dsb/controls/touch_claim.h"
 #include "dsb/describe/control_hint.h"
 
 #include "control_row.h"
@@ -103,6 +104,7 @@ bool EditNumber(const Field& field, describe::ArgBuffers& buffers) {
                                format.c_str(),
                                clamp ? ImGuiSliderFlags_AlwaysClamp : ImGuiSliderFlags_None);
   }
+  ClaimTouchDrag();  // a finger drags the value, not the panel
   if (!edited) {
     return false;
   }
@@ -144,9 +146,11 @@ bool DrawVec2(const Field& field, describe::ArgBuffers& buffers) {
   const auto min = clamp ? static_cast<float>(*field.meta.min) : 0.0F;
   const auto max = clamp ? static_cast<float>(*field.meta.max) : 0.0F;
   const std::string format = NumberFormat(field);
-  if (!ImGui::DragFloat2(kValueId, components.data(), DragSpeed(field.meta, field.kind), min, max,
-                         format.c_str(),
-                         clamp ? ImGuiSliderFlags_AlwaysClamp : ImGuiSliderFlags_None)) {
+  const bool edited = ImGui::DragFloat2(
+      kValueId, components.data(), DragSpeed(field.meta, field.kind), min, max, format.c_str(),
+      clamp ? ImGuiSliderFlags_AlwaysClamp : ImGuiSliderFlags_None);
+  ClaimTouchDrag();  // the component under the finger, as with the mouse
+  if (!edited) {
     return false;
   }
   value = {.x = components[0], .y = components[1]};

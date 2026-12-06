@@ -122,6 +122,7 @@ void WorkbenchUi::ApplyChromeTheme() {
 }
 
 void WorkbenchUi::Frame() {
+  touch_.Update(ImGui::GetIO());  // the fingers' mouse input, for the next frame
   // Fonts follow style.FontScaleDpi at their new size, so a larger interface stays sharp.
   if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent) {
     ApplyChromeTheme();
@@ -208,7 +209,7 @@ void WorkbenchUi::SyncStory() {
 }
 
 bool WorkbenchUi::WantsContinuousFrames() const {
-  return story_.Session() != nullptr && !story_.Failure().has_value();
+  return (story_.Session() != nullptr && !story_.Failure().has_value()) || touch_.Busy();
 }
 
 }  // namespace dsb::app_ui
