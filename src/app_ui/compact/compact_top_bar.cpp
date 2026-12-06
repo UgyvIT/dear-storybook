@@ -107,10 +107,13 @@ TopBarTap DrawCompactTopBar(const AppContext& app) {
     tap = TopBarTap::kMode;
   }
   ImGui::SetCursorScreenPos(layout.buttons[1]);
-  const std::string restart_keys = FormatChord(shortcut::kRestartStory);
-  if (IconButton(tokens, "##restart", icons::kRotateCw,
-                 {.tooltip = "Restart story", .keys = restart_keys, .size = kButton})) {
-    app.commands->Run("story.restart");
+  {
+    const DisabledScope disabled(app.story->Session() == nullptr);
+    const std::string restart_keys = FormatChord(shortcut::kRestartStory);
+    if (IconButton(tokens, "##restart", icons::kRotateCw,
+                   {.tooltip = "Restart story", .keys = restart_keys, .size = kButton})) {
+      app.commands->Run("story.restart");
+    }
   }
   ImGui::SetCursorScreenPos(layout.buttons[2]);
   const std::string palette_keys = FormatChord(shortcut::kCommandPalette);

@@ -12,6 +12,7 @@ namespace dsb::app_ui {
 namespace {
 
 constexpr int kModeButton = 0;
+constexpr int kRestartButton = 1;
 constexpr int kPaletteButton = 2;
 
 class CompactTopBarTest : public CompactShellTest {
@@ -61,6 +62,21 @@ TEST_F(CompactTopBarTest, ThePaletteButtonOpensTheCommandPalette) {
   input_.Click(TopBarButton(kPaletteButton));
   input_.Frames(2);
   EXPECT_TRUE(Shown("##command-palette"));
+}
+
+TEST_F(CompactTopBarTest, TheRestartButtonIsOffWhileNoStoryRuns) {
+  workbench_.State().selected_story_id = "display-status-badge--missing";
+  input_.Frames(3);
+  ASSERT_EQ(workbench_.App().story->Session(), nullptr);
+  input_.MoveMouse(TopBarButton(kRestartButton));
+  input_.Frames(2);
+  EXPECT_TRUE(ImGui::GetCurrentContext()->HoveredIdIsDisabled) << "as on the desktop toolbar";
+
+  workbench_.State().selected_story_id = "display-status-badge--warning";
+  input_.Frames(3);
+  ASSERT_NE(workbench_.App().story->Session(), nullptr);
+  EXPECT_NE(ImGui::GetHoveredID(), 0U);
+  EXPECT_FALSE(ImGui::GetCurrentContext()->HoveredIdIsDisabled);
 }
 
 TEST_F(CompactTopBarTest, TheModeSheetPicksTheStorysMode) {
