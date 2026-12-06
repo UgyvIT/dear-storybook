@@ -11,12 +11,23 @@
 
 namespace demo::ui::testing {
 
+/// The window the components are drawn in: wide enough for a form row, tall enough for a few.
+struct HarnessWindow {
+  float width = 400.0F;
+  float height = 200.0F;
+};
+
 /// Draws components in a window of a private Dear ImGui context, with the theme of the
 /// harness's options, and restores the previous theme afterwards.
 class ComponentHarness {
  public:
-  explicit ComponentHarness(std::function<void()> draw, const ThemeOptions& options = {})
-      : previous_(CurrentTheme()), draw_(std::move(draw)), input_(fixture_, [this] { Draw(); }) {
+  explicit ComponentHarness(std::function<void()> draw, const ThemeOptions& options = {},
+                            HarnessWindow window = {})
+      : previous_(CurrentTheme()),
+        draw_(std::move(draw)),
+        window_(window),
+        fixture_(static_cast<int>(window.width), static_cast<int>(window.height)),
+        input_(fixture_, [this] { Draw(); }) {
     SetTheme(MakeTheme(options));
   }
   ComponentHarness(const ComponentHarness&) = delete;
@@ -33,19 +44,17 @@ class ComponentHarness {
  private:
   void Draw() {
     ImGui::SetNextWindowPos(ImVec2(0.0F, 0.0F));
-    ImGui::SetNextWindowSize(ImVec2(kWidth, kHeight));
+    ImGui::SetNextWindowSize(ImVec2(window_.width, window_.height));
     ImGui::Begin("components", nullptr, ImGuiWindowFlags_NoDecoration);
     draw_();
     last_item_ = {.min = ImGui::GetItemRectMin(), .max = ImGui::GetItemRectMax()};
     ImGui::End();
   }
 
-  static constexpr float kWidth = 400.0F;
-  static constexpr float kHeight = 200.0F;
-
   Theme previous_;
   std::function<void()> draw_;
-  dsb::testing::ImGuiFixture fixture_{static_cast<int>(kWidth), static_cast<int>(kHeight)};
+  HarnessWindow window_;
+  dsb::testing::ImGuiFixture fixture_;
   dsb::testing::ScriptedInput input_;
   dsb::testing::ItemRect last_item_{};
 };
