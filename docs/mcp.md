@@ -247,7 +247,7 @@ Draws a story in every mode of a matrix and returns one contact sheet with a cap
 | `modes` | array of strings | Mode matrix expressions. Default: the story's test modes. |
 | `themes`, `accents`, `densities`, `locales`, `scales`, `viewports` | arrays of strings | Alternatives added to every expression. |
 | `args`, `state`, `background` | | As for `render`. |
-| `columns` | integer, 0 or more | Columns of the sheet; 0 makes it as square as possible. |
+| `columns` | integer, 0 to 16 | Columns of the sheet; 0 makes it as square as possible. |
 | `maxImageSize` | integer, 64 to 4096 | As for `render`, for the whole sheet. |
 
 `{"story": "actions-button--default", "modes": ["dark,light"], "scales": ["100", "150"]}` draws

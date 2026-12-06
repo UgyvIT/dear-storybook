@@ -12,6 +12,8 @@ TEST(SchemaBuilder, DescribesScalars) {
   EXPECT_EQ(String("Story id"), Json::parse(R"({"type": "string", "description": "Story id"})"));
   EXPECT_EQ(Integer(), Json::parse(R"({"type": "integer"})"));
   EXPECT_EQ(IntegerFrom(1), Json::parse(R"({"type": "integer", "minimum": 1})"));
+  EXPECT_EQ(IntegerBetween(0, 16),
+            Json::parse(R"({"type": "integer", "minimum": 0, "maximum": 16})"));
   EXPECT_EQ(Number(), Json::parse(R"({"type": "number"})"));
   EXPECT_EQ(Boolean(), Json::parse(R"({"type": "boolean"})"));
 }

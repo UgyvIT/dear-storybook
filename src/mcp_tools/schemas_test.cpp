@@ -13,12 +13,6 @@ namespace {
 
 using schema::kOptional;
 
-Json Bounded(long long minimum, long long maximum, std::string_view description) {
-  Json value = schema::IntegerFrom(minimum, description);
-  value["maximum"] = maximum;
-  return value;
-}
-
 Json DiffResult() {
   return schema::Object(
       {{"identical", schema::Boolean("Not a single pixel differs")},
@@ -79,7 +73,8 @@ Json RunTestsInput() {
        {"includePassed",
         schema::Boolean("List passed, skipped and updated cases too; default: only problems"),
         kOptional},
-       {"maxImages", Bounded(0, kMaxTestImages, "Failure images to attach; default 4"),
+       {"maxImages",
+        schema::IntegerBetween(0, kMaxTestImages, "Failure images to attach; default 4"),
         kOptional}});
 }
 
@@ -117,7 +112,8 @@ Json DiffOutput() {
 
 Json LogsInput() {
   return schema::Object(
-      {{"limit", Bounded(1, kMaxLogLimit, "The most recent this many; default 50"), kOptional},
+      {{"limit", schema::IntegerBetween(1, kMaxLogLimit, "The most recent this many; default 50"),
+        kOptional},
        {"minLevel", schema::Enum(kLogLevels, "Only messages at this level or above"), kOptional}});
 }
 

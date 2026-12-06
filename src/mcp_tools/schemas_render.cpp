@@ -19,11 +19,9 @@ Json Background() {
 }
 
 Json MaxImageSize() {
-  Json side = schema::IntegerFrom(kMinImageSide,
-                                  "The image is scaled down to fit this many pixels; default: the "
-                                  "project's mcp.imageMaxSide");
-  side["maximum"] = kMaxImageSide;
-  return side;
+  return schema::IntegerBetween(kMinImageSide, kMaxImageSide,
+                                "The image is scaled down to fit this many pixels; default: the "
+                                "project's mcp.imageMaxSide");
 }
 
 Json AxisList(std::string_view axis) {
@@ -74,7 +72,9 @@ Json MatrixInput() {
        {"args", Args(), kOptional},
        {"state", States(), kOptional},
        {"background", Background(), kOptional},
-       {"columns", schema::IntegerFrom(0, "Columns of the contact sheet; 0: as square as possible"),
+       {"columns",
+        schema::IntegerBetween(0, kMaxMatrixColumns,
+                               "Columns of the contact sheet; 0: as square as possible"),
         kOptional},
        {"maxImageSize", MaxImageSize(), kOptional}});
 }

@@ -21,6 +21,10 @@ inline constexpr std::array<std::string_view, 6> kForcedStates{"hover",    "pres
 inline constexpr long long kMinImageSide = 64;
 inline constexpr long long kMaxImageSide = 4096;
 
+/// The most columns a render_matrix sheet may have: wider sheets shrink every cell to
+/// illegibility.
+inline constexpr long long kMaxMatrixColumns = 16;
+
 /// "args": an object of partial overrides of a story's args; null when absent.
 [[nodiscard]] Expected<Json> ReadArgs(const Json& arguments, const JsonObjectReader& reader);
 

@@ -736,7 +736,8 @@
                 "columns": {
                   "type": "integer",
                   "description": "Columns of the contact sheet; 0: as square as possible",
-                  "minimum": 0
+                  "minimum": 0,
+                  "maximum": 16
                 },
                 "maxImageSize": {
                   "type": "integer",

@@ -29,6 +29,12 @@ Json IntegerFrom(long long minimum, std::string_view description) {
   return schema;
 }
 
+Json IntegerBetween(long long minimum, long long maximum, std::string_view description) {
+  Json schema = IntegerFrom(minimum, description);
+  schema["maximum"] = maximum;
+  return schema;
+}
+
 Json Number(std::string_view description) {
   return Typed("number", description);
 }

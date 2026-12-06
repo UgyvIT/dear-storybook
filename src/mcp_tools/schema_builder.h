@@ -19,6 +19,9 @@ namespace dsb::mcp_tools::schema {
 [[nodiscard]] Json Integer(std::string_view description = {});
 /// An integer of at least `minimum`.
 [[nodiscard]] Json IntegerFrom(long long minimum, std::string_view description = {});
+/// An integer from `minimum` to `maximum`.
+[[nodiscard]] Json IntegerBetween(long long minimum, long long maximum,
+                                  std::string_view description = {});
 [[nodiscard]] Json Number(std::string_view description = {});
 [[nodiscard]] Json Boolean(std::string_view description = {});
 /// One of `values`.

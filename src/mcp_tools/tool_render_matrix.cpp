@@ -1,6 +1,7 @@
 // render_matrix: one story in many modes, on one captioned contact sheet.
 
 #include <array>
+#include <format>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -22,18 +23,16 @@ constexpr std::array<std::string_view, 13> kArguments{
     "story",     "modes", "themes", "accents",    "densities", "locales",     "scales",
     "viewports", "args",  "state",  "background", "columns",   "maxImageSize"};
 
-// The most columns a sheet may have: wider sheets shrink every cell to illegibility.
-constexpr long long kMaxColumns = 16;
-
 Expected<int> ReadColumns(const JsonObjectReader& reader) {
   const Expected<long long> columns = reader.Int("columns", 0);
   if (!columns) {
     return Unexpected(columns.error());
   }
-  if (*columns < 0 || *columns > kMaxColumns) {
-    return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
-                            .message = "'columns' must be 0 (automatic) to 16",
-                            .context = reader.PointerTo("columns")});
+  if (*columns < 0 || *columns > kMaxMatrixColumns) {
+    return Unexpected(
+        Error{.code = ErrorCode::kInvalidArgument,
+              .message = std::format("'columns' must be 0 (automatic) to {}", kMaxMatrixColumns),
+              .context = reader.PointerTo("columns")});
   }
   return static_cast<int>(*columns);
 }
