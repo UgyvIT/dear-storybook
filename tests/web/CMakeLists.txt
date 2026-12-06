@@ -1,0 +1,18 @@
+# The web page around a storybook, checked by reading it: these run natively, with the other
+# tests. Checks in a browser (tools/check-web-mobile.sh) are separate and need Docker.
+set(check "${CMAKE_CURRENT_SOURCE_DIR}/CheckShell.cmake")
+
+add_test(NAME WebShell.PreparesTouchScreensAndNamesMissingFeatures
+    COMMAND "${CMAKE_COMMAND}" "-DSHELL=${PROJECT_SOURCE_DIR}/cmake/web/shell.html" -P "${check}")
+
+# The check must catch a page without them, or a passing run of the test above proves nothing.
+add_test(NAME WebShell.CheckReportsADesktopOnlyPage
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/desktop_only_shell.html" -P "${check}")
+set_tests_properties(WebShell.CheckReportsADesktopOnlyPage PROPERTIES
+    PASS_REGULAR_EXPRESSION "lacks:.*user-scalable=no.*touch-action: none;")
+
+set_tests_properties(
+    WebShell.PreparesTouchScreensAndNamesMissingFeatures
+    WebShell.CheckReportsADesktopOnlyPage
+    PROPERTIES LABELS unit)

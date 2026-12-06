@@ -35,7 +35,10 @@ include("${_dsb_emscripten_toolchain}")
 
 # DearStorybook reports a failing story by catching the exception its ImGui assertion throws,
 # and Emscripten does not catch C++ exceptions unless asked to. WebAssembly's native exception
-# handling is the fast way; it must be on for every C++ translation unit and for the link.
+# handling is the fast way; it must be on for every C++ translation unit and for the link. Its
+# legacy encoding is named explicitly, so that a newer Emscripten with another default cannot
+# switch it silently: Safari 15.2 and Chrome 95 run the legacy encoding, while the standardized
+# one (exnref) needs browsers from 2025 on. The page checks for it before it loads.
 #
 # A page is meant to be published, and the build machine's directories mean nothing in it: the
 # file names the compiler writes into the code (__FILE__ in assertions, the std::source_location
@@ -43,5 +46,6 @@ include("${_dsb_emscripten_toolchain}")
 set(_dsb_relative_file_names
     "-ffile-prefix-map=${CMAKE_BINARY_DIR}/= -ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
 set(CMAKE_C_FLAGS_INIT "${_dsb_relative_file_names}")
-set(CMAKE_CXX_FLAGS_INIT "-fwasm-exceptions ${_dsb_relative_file_names}")
-set(CMAKE_EXE_LINKER_FLAGS_INIT "-fwasm-exceptions")
+set(_dsb_wasm_exceptions "-fwasm-exceptions -sWASM_LEGACY_EXCEPTIONS=1")
+set(CMAKE_CXX_FLAGS_INIT "${_dsb_wasm_exceptions} ${_dsb_relative_file_names}")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "${_dsb_wasm_exceptions}")

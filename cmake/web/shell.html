@@ -8,7 +8,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The workbench zooms and scrolls by itself: the browser must not, on a phone either. The
+     keyboard resizes the page instead of covering it; the page runs into the notch's corners
+     and keeps its controls out of them itself. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <title>DearStorybook</title>
 <style>
@@ -19,11 +22,20 @@
     background: #0e0e0e;
     color: #d4d4d4;
     font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Touches belong to the workbench: no pull-to-refresh, no browser panning or zooming, no
+       text selection, callout menu or grey flash on a long press or a tap. */
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
   }
   canvas {
     display: block;
     width: 100vw;
-    height: 100vh;
+    height: 100vh;  /* for browsers without dynamic viewport units */
+    height: 100dvh; /* the visible height, without a phone's collapsing address bar */
     outline: none;
   }
   .screen {
@@ -63,6 +75,9 @@
     font: 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     white-space: pre-wrap;
     word-break: break-word;
+    touch-action: pan-y;  /* long error output scrolls, and can be selected and copied */
+    -webkit-user-select: text;
+    user-select: text;
   }
   .hint { max-width: 560px; color: #8a8a8a; text-align: center; }
 </style>
@@ -132,13 +147,36 @@
 
   const kServeHint = "Serve this directory over HTTP (browsers do not run WebAssembly from " +
                      "file:// pages), for example with tools/build-web.sh --serve.";
-  const hasWebGl2 = Boolean(document.createElement("canvas").getContext("webgl2"));
+  const kUpdateHint = "Use a current Firefox, Chrome, Edge or Safari: Safari 15.2 and Chrome 95 " +
+                      "are the oldest that work, on a phone as on a computer.";
+
+  // What the browser lacks that the storybook needs, or null. Checked before the storybook
+  // loads, because without these it fails in ways that explain nothing.
+  function missingFeature() {
+    if (typeof WebAssembly !== "object") {
+      return { title: `${storybook} needs WebAssembly`, hint: kUpdateHint };
+    }
+    // The storybook throws C++ exceptions as WebAssembly exceptions in the legacy encoding
+    // (-sWASM_LEGACY_EXCEPTIONS, cmake/DsbWeb.cmake): a module with try and catch_all.
+    const kTryCatchAll = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1,
+                                         0, 10, 8, 1, 6, 0, 6, 64, 25, 11, 11]);
+    if (!WebAssembly.validate(kTryCatchAll)) {
+      return { title: `${storybook} needs WebAssembly exception handling`, hint: kUpdateHint };
+    }
+    if (!document.createElement("canvas").getContext("webgl2")) {
+      return { title: `${storybook} needs WebGL 2`,
+               hint: "Use a current Firefox, Chrome, Edge or Safari, and make sure hardware " +
+                     "acceleration is turned on in its settings." };
+    }
+    return null;
+  }
+  const missing = missingFeature();
 
   var Module = {
     arguments: startArguments,
     canvas: document.getElementById("canvas"),
-    // Without WebGL 2 the workbench cannot draw: say so instead of starting it.
-    noInitialRun: !hasWebGl2,
+    // Without them the workbench cannot run: say so instead of starting it.
+    noInitialRun: missing !== null,
     print: (text) => console.log(text),
     printErr: (text) => {
       console.error(text);
@@ -148,12 +186,10 @@
       }
     },
     onRuntimeInitialized: () => {
-      if (hasWebGl2) {
+      if (missing === null) {
         document.getElementById("loading")?.remove();  // the workbench opens next
       } else {
-        showProblem(`${storybook} needs WebGL 2`,
-                    "Use a current Firefox, Chrome, Edge or Safari, and make sure hardware " +
-                    "acceleration is turned on in its settings.");
+        showProblem(missing.title, missing.hint);
       }
     },
     // Main returned without starting the workbench, or the workbench was closed.

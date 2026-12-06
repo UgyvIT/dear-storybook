@@ -45,6 +45,10 @@ function(dsb_web_storybook name)
         -sMAX_WEBGL_VERSION=2
         -sGL_ENABLE_GET_PROC_ADDRESS
         -sALLOW_MEMORY_GROWTH
+        # Phones end a tab long before the WebAssembly limit of 4 GB: a cap the storybook stays
+        # far below, so that growing never asks for more than a phone gives.
+        -sMAXIMUM_MEMORY=1gb
+        -sWASM_LEGACY_EXCEPTIONS=1  # the encoding the page checks for (toolchains/emscripten)
         -sSTACK_SIZE=1MB
         -sENVIRONMENT=web
         -sEXIT_RUNTIME
