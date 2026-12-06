@@ -16,8 +16,8 @@
 namespace dsb::harness {
 namespace {
 
-constexpr Rgba8 kDarkSurface{.r = 0x15, .g = 0x18, .b = 0x21, .a = 255};
-constexpr Rgba8 kDarkSunken{.r = 0x0B, .g = 0x0D, .b = 0x11, .a = 255};
+constexpr Rgba8 kDarkSurface{.r = 0x17, .g = 0x17, .b = 0x17, .a = 255};
+constexpr Rgba8 kDarkSunken{.r = 0x0C, .g = 0x0C, .b = 0x0C, .a = 255};
 
 SessionConfig FixedViewport(int width, int height, int scale_percent = 100) {
   SessionConfig config;
@@ -138,12 +138,12 @@ TEST_F(StorySessionTest, LeavesATransparentBackgroundTransparent) {
   const std::unique_ptr<StorySession> session = Settled("test-label--default", config);
   const Image& image = session->Capture();
   EXPECT_EQ(image.At(0, 0).a, 0);
-  // The glyphs keep the text colour (#E6E9EF) at any coverage: the capture is unpremultiplied.
+  // The glyphs keep the text colour (#EDEDED) at any coverage: the capture is unpremultiplied.
   const Rgba8 glyph = std::ranges::max(image.Pixels(), {}, &Rgba8::a);
   EXPECT_GT(glyph.a, 200);
-  EXPECT_NEAR(glyph.r, 0xE6, 2);
-  EXPECT_NEAR(glyph.g, 0xE9, 2);
-  EXPECT_NEAR(glyph.b, 0xEF, 2);
+  EXPECT_NEAR(glyph.r, 0xED, 2);
+  EXPECT_NEAR(glyph.g, 0xED, 2);
+  EXPECT_NEAR(glyph.b, 0xED, 2);
 }
 
 TEST_F(StorySessionTest, DrawsIdenticallyInEverySession) {

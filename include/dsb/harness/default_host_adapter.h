@@ -18,8 +18,10 @@ enum class DefaultFont {
 /// The host adapter stories are drawn with when a storybook registers none. A calm, neutral
 /// look that matches the workbench, so components sit naturally inside the GUI:
 ///
-/// - themes "dark" and "light"; accents "default" (indigo), "violet", "teal", "amber" and
-///   "rose", used for check marks, grabs, selection, focus and links;
+/// - themes "dark" and "light" in untinted greys; accents "default" (monochrome: light grey on
+///   dark, near-black on light), "violet", "teal", "amber" and "rose", used for check marks,
+///   grabs, selection, focus and links; a selected tab shows by its background, without a
+///   strip;
 /// - densities "compact", "normal" and "spacious" scale paddings and spacing by 0.75, 1.0
 ///   and 1.25, rounded to whole pixels;
 /// - the scale multiplies every size and the font size;

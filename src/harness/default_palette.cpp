@@ -20,32 +20,35 @@ struct Neutrals {
   Rgb text_muted;
 };
 
-constexpr Neutrals kDarkNeutrals{.surface = 0x151821,
-                                 .raised = 0x1C202B,
-                                 .frame = 0x0B0D11,
-                                 .frame_hovered = 0x10131A,
-                                 .frame_active = 0x151924,
-                                 .control = 0x232838,
-                                 .control_hovered = 0x2C3244,
-                                 .border = 0x262B38,
-                                 .border_strong = 0x353C4D,
-                                 .text = 0xE6E9EF,
-                                 .text_muted = 0x6B7488};
+// Greys without a tint, the workbench's own.
+constexpr Neutrals kDarkNeutrals{.surface = 0x171717,
+                                 .raised = 0x1F1F1F,
+                                 .frame = 0x0C0C0C,
+                                 .frame_hovered = 0x111111,
+                                 .frame_active = 0x161616,
+                                 .control = 0x252525,
+                                 .control_hovered = 0x2E2E2E,
+                                 .border = 0x262626,
+                                 .border_strong = 0x3A3A3A,
+                                 .text = 0xEDEDED,
+                                 .text_muted = 0x7A7A7A};
 
 constexpr Neutrals kLightNeutrals{.surface = 0xFFFFFF,
                                   .raised = 0xFFFFFF,
-                                  .frame = 0xF4F5F8,
-                                  .frame_hovered = 0xEEF0F4,
-                                  .frame_active = 0xE8EBF1,
-                                  .control = 0xECEEF3,
-                                  .control_hovered = 0xE1E4EB,
-                                  .border = 0xE1E4EB,
-                                  .border_strong = 0xC9CEDA,
-                                  .text = 0x1A1D26,
-                                  .text_muted = 0x8089A0};
+                                  .frame = 0xF5F5F5,
+                                  .frame_hovered = 0xEFEFEF,
+                                  .frame_active = 0xE9E9E9,
+                                  .control = 0xEDEDED,
+                                  .control_hovered = 0xE2E2E2,
+                                  .border = 0xE5E5E5,
+                                  .border_strong = 0xCCCCCC,
+                                  .text = 0x171717,
+                                  .text_muted = 0x737373};
 
 // Each accent in a lighter variant for dark backgrounds and a deeper one for light
-// backgrounds; both reach 4.5:1 against their surface, so links stay readable.
+// backgrounds; both reach 4.5:1 against their surface, so links stay readable. The default
+// is monochrome, as the workbench's: light grey on dark, near-black on light; the others
+// are colours a mode asks for by name.
 struct Accent {
   std::string_view name;
   Rgb dark;
@@ -55,7 +58,7 @@ struct Accent {
 };
 
 constexpr std::array kAccents{
-    Accent{"default", 0x6C8CFF, 0x86A0FF, 0x3D5AFE, 0x5C74FF},
+    Accent{"default", 0xE0E0E0, 0xF5F5F5, 0x1C1C1C, 0x000000},
     Accent{"violet", 0xA78BFA, 0xBBA4FC, 0x7C3AED, 0x8B5CF6},
     Accent{"teal", 0x2DD4BF, 0x5EEAD4, 0x0F766E, 0x0D9488},
     Accent{"amber", 0xF5B83D, 0xF8C96A, 0xB45309, 0xD97706},

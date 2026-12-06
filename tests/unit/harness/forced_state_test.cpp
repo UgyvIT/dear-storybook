@@ -18,12 +18,13 @@ namespace dsb::harness {
 namespace {
 
 // The dark theme's button colours (see default_palette.cpp).
-constexpr Rgba8 kButton{.r = 0x23, .g = 0x28, .b = 0x38, .a = 255};
-constexpr Rgba8 kButtonHovered{.r = 0x2C, .g = 0x32, .b = 0x44, .a = 255};
-constexpr Rgba8 kAccent{.r = 0x6C, .g = 0x8C, .b = 0xFF, .a = 255};
+constexpr Rgba8 kButton{.r = 0x25, .g = 0x25, .b = 0x25, .a = 255};
+constexpr Rgba8 kButtonHovered{.r = 0x2E, .g = 0x2E, .b = 0x2E, .a = 255};
+constexpr Rgba8 kAccent{.r = 0xE0, .g = 0xE0, .b = 0xE0, .a = 255};
 
-// A point inside the button's frame padding, clear of its border and label: the button starts
-// at the 16 px padding.
+// The canvas padding, where the button starts.
+constexpr int kPadding = 16;
+// A point inside the button's frame padding, clear of its border and label.
 constexpr int kInsideX = 20;
 constexpr int kInsideY = 20;
 
@@ -63,12 +64,21 @@ TEST_F(ForcedStateTest, PressesTheTarget) {
   const Rgba8 pressed = Capture("test-label--button", "pressed").At(kInsideX, kInsideY);
   EXPECT_NE(pressed, kButton);
   EXPECT_NE(pressed, kButtonHovered);
-  EXPECT_GT(pressed.b, pressed.r + 40);  // tinted with the accent
+  EXPECT_GT(pressed.r, kButtonHovered.r + 40);  // lit by the accent
 }
 
 TEST_F(ForcedStateTest, DrawsTheFocusRingAroundTheTarget) {
+  // The ring runs around the button, also through the padding left of it, which is otherwise
+  // bare surface; the label's own light pixels stay inside the button.
   const auto has_ring = [](const Image& image) {
-    return std::ranges::any_of(image.Pixels(), [](Rgba8 pixel) { return Near(pixel, kAccent, 8); });
+    for (int y = 0; y < image.Height(); ++y) {
+      for (int x = 0; x < kPadding; ++x) {
+        if (Near(image.At(x, y), kAccent, 8)) {
+          return true;
+        }
+      }
+    }
+    return false;
   };
   EXPECT_FALSE(has_ring(Capture("test-label--button", "none")));
   EXPECT_TRUE(has_ring(Capture("test-label--button", "focus")));

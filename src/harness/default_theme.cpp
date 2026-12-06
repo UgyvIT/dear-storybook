@@ -86,7 +86,7 @@ void ApplyControls(const ThemePalette& p, const Overlays& o, Colours colours) {
   colours[ImGuiCol_Tab] = Colour(p.control);
   colours[ImGuiCol_TabHovered] = Colour(p.control_hovered);
   colours[ImGuiCol_TabSelected] = Colour(p.accent, o.selected);
-  colours[ImGuiCol_TabSelectedOverline] = Colour(p.accent);
+  colours[ImGuiCol_TabSelectedOverline] = Colour(p.accent, 0.0F);  // the background marks it
   colours[ImGuiCol_TabDimmed] = Colour(p.control);
   colours[ImGuiCol_TabDimmedSelected] = Colour(p.accent, o.selected);
   colours[ImGuiCol_TabDimmedSelectedOverline] = Colour(p.accent, 0.0F);
