@@ -73,6 +73,12 @@ TEST(ParseProjectConfig, LeavesAnEmptyPathEmpty) {
   EXPECT_TRUE(config->conventions_file.empty());
 }
 
+TEST(ParseProjectConfig, RefusesAnEmptySnapshotDir) {
+  const Error error = Refusal(R"({"snapshotDir": ""})");
+  EXPECT_EQ(error.code, ErrorCode::kInvalidArgument);
+  EXPECT_EQ(error.context, "/snapshotDir");
+}
+
 TEST(ParseProjectConfig, SuggestsTheClosestNameForAnUnknownMember) {
   const Error error = Refusal(R"({"snapshotsDir": "x"})");
   EXPECT_NE(error.message.find("snapshotDir"), std::string::npos) << error.message;

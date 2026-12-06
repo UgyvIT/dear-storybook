@@ -369,7 +369,7 @@ The repository's own config, used by the demo:
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `$schema` | string | | Ignored; allowed so editors can attach a schema. |
-| `snapshotDir` | path | the `SNAPSHOT_DIR` of `dsb_add_storybook` (default `__snapshots__` next to its `CMakeLists.txt`); `<root>/__snapshots__` otherwise | Where baselines live. `--snapshots` overrides it. |
+| `snapshotDir` | path | the `SNAPSHOT_DIR` of `dsb_add_storybook` (default `__snapshots__` next to its `CMakeLists.txt`); `<root>/__snapshots__` otherwise | Where baselines live; it cannot be empty. `--snapshots` overrides it. |
 | `outputDir` | path | `<root>/.dearstorybook/out` | Where `test` leaves actual and diff images. `test --out` overrides it. |
 | `conventionsFile` | path | none | Markdown with your project's component rules. The MCP resource `dsb://conventions` appends it under "Project conventions". If it cannot be read, a note says so in its place. |
 | `storiesDir` | path | none | The directory under which `save_story` (MCP) and "Save as story" (GUI) may append saved stories. Without it, appending is refused. |

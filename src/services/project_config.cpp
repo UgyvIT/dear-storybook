@@ -65,6 +65,14 @@ Expected<void> ReadPaths(const JsonObjectReader& reader, const std::filesystem::
       return read;
     }
   }
+  // An empty outputDir writes no evidence and an empty storiesDir appends nowhere, but
+  // baselines need a place: an empty snapshotDir would put them under the working directory.
+  if (config.snapshot_dir.empty()) {
+    return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
+                            .message = "'/snapshotDir' must name a directory; leave it out for "
+                                       "the default",
+                            .context = "/snapshotDir"});
+  }
   return {};
 }
 
