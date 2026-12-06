@@ -15,6 +15,7 @@ namespace dsb::describe {
 namespace {
 
 using sample::BadgeProps;
+using sample::CardProps;
 using sample::TableProps;
 using sample::Tone;
 using Strings = std::vector<std::string>;
@@ -40,6 +41,22 @@ TEST(BuildCppInitializer, ListsTheChangedMembersInDeclarationOrder) {
   EXPECT_EQ(initializer.designators,
             (Strings{".text = \"Waiting for truck\"", ".tone = Tone::Warning"}));
   EXPECT_TRUE(initializer.declarations.empty());
+}
+
+TEST(BuildCppInitializer, WritesColoursAndVectorsAsFloatLists) {
+  CardProps props;
+  props.accent = {1.0F, 0.5F, 0.25F, 1.0F};
+  props.padding = {4.0F, 2.0F};
+  const CppInitializer initializer = Initializer(props);
+  EXPECT_EQ(initializer.designators,
+            (Strings{".accent = {1.0f, 0.5f, 0.25f, 1.0f}", ".padding = {4.0f, 2.0f}"}));
+}
+
+TEST(BuildCppInitializer, CastsAnEnumValueWithoutAName) {
+  BadgeProps props;
+  props.tone = static_cast<Tone>(42);
+  const CppInitializer initializer = Initializer(props);
+  EXPECT_EQ(initializer.designators, (Strings{".tone = static_cast<Tone>(42)"}));
 }
 
 TEST(BuildCppInitializer, DeclaresTheArraysItsSpansName) {
