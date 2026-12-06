@@ -63,6 +63,21 @@ TEST_F(RunnerTest, ReportsAnUnreadableBaselineAsAnError) {
   EXPECT_EQ(snapshot.status, TestStatus::kError);
   EXPECT_TRUE(snapshot.message.starts_with("Cannot read the baseline: Not a PNG file"))
       << snapshot.message;
+  EXPECT_FALSE(snapshot.actual_path.empty());  // something to review
+}
+
+// As accepting the baseline replaces it: a damaged file or a Git LFS pointer.
+TEST_F(RunnerTest, ReplacesAnUnreadableBaselineWhenUpdating) {
+  const fs::path path = SnapshotStore(BaselineDir()).PathFor(kLabel, kDefaultModeId);
+  ASSERT_TRUE(WriteFileAtomic(path, std::string_view("version https://git-lfs.github.com/spec")));
+  TestRunOptions options = Options(std::string(kLabel));
+  options.update_baselines = true;
+  const TestCaseResult snapshot = Case(Run(options), kLabel, TestKind::kSnapshot);
+  EXPECT_EQ(snapshot.status, TestStatus::kUpdated);
+  EXPECT_TRUE(snapshot.message.starts_with("Unreadable baseline replaced: Not a PNG file"))
+      << snapshot.message;
+  EXPECT_EQ(SnapshotStore(BaselineDir()).Load(kLabel, kDefaultModeId).value_or(Image()),
+            Rendered(kLabel));
 }
 
 TEST_F(RunnerTest, ReportsABaselineThatCannotBeWrittenAsAnError) {

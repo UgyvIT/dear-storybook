@@ -48,6 +48,8 @@ class SnapshotChecker {
   void Judge(const Image& baseline, const Image& actual, const DiffOptions& options,
              TestCaseResult& result) const;
   void HandleMissing(const Image& actual, TestCaseResult& result) const;
+  // A baseline that exists but does not load: replaced when updating, an error otherwise.
+  void HandleUnreadable(const Image& actual, const Error& error, TestCaseResult& result) const;
   // Writes `actual` as the baseline: kUpdated with `message`, or kError.
   void Accept(const Image& actual, std::string message, TestCaseResult& result) const;
   // Writes an evidence image to the output directory; returns its path, or an empty path when

@@ -69,8 +69,7 @@ void SnapshotChecker::Check(const StoryEntry& story, const Expected<harness::Ren
   } else if (baseline.error().code == ErrorCode::kNotFound) {
     HandleMissing(render->image, result);
   } else {
-    result.status = TestStatus::kError;
-    result.message = "Cannot read the baseline: " + baseline.error().message;
+    HandleUnreadable(render->image, baseline.error(), result);
   }
 }
 
@@ -107,6 +106,20 @@ void SnapshotChecker::HandleMissing(const Image& actual, TestCaseResult& result)
   }
   result.status = TestStatus::kMissingBaseline;
   result.message = "No baseline yet: review the actual image and accept it as the baseline";
+  result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
+}
+
+void SnapshotChecker::HandleUnreadable(const Image& actual, const Error& error,
+                                       TestCaseResult& result) const {
+  // A file that is no PNG it can take (damaged, a Git LFS pointer, too large) is replaced, as
+  // accepting a baseline replaces it; one that cannot be read at all is left alone.
+  const bool damaged = error.code == ErrorCode::kParse || error.code == ErrorCode::kUnsupported;
+  if (options_.update_baselines && damaged) {
+    Accept(actual, "Unreadable baseline replaced: " + error.message, result);
+    return;
+  }
+  result.status = TestStatus::kError;
+  result.message = "Cannot read the baseline: " + error.message;
   result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
 }
 

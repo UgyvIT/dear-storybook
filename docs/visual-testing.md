@@ -139,7 +139,9 @@ demo_storybook test --update-baselines                       # every story
 demo_storybook test --filter 'inputs-checkbox--*' --update-baselines
 ```
 
-Update mode writes missing baselines and replaces changed ones, reporting them as `UPDATED`.
+Update mode writes missing baselines and replaces changed ones, reporting them as `UPDATED`; it
+also replaces a baseline that is not a PNG it can read, such as a damaged file or a Git LFS
+pointer.
 Baselines that pass, also within their tolerance, are left alone, so regenerating does not touch
 files that did not really change.
 
