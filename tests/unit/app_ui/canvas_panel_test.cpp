@@ -168,6 +168,15 @@ TEST_F(CanvasPanelTest, AFailedStoryCanBeRestarted) {
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/canvas_failure_dark.png", ui_.Render()));
 }
 
+// What failed is the story, its mode or its props, which a restart would only fail on again.
+TEST_F(CanvasPanelTest, AStoryThatDidNotOpenOffersNoRestart) {
+  Open({.story = "display-status-badge--missing"});
+  ASSERT_TRUE(host_.Failure().has_value());
+  ASSERT_EQ(host_.Session(), nullptr);
+  EXPECT_TRUE(
+      dsb::testing::MatchesGoldenImage("app_ui/canvas_open_failure_dark.png", ui_.Render()));
+}
+
 class CanvasPanelGolden : public CanvasPanelTest {
  protected:
   CanvasPanelGolden() : CanvasPanelTest(GetParam()) {}

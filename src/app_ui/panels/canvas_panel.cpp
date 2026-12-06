@@ -87,7 +87,11 @@ void CanvasPanel::Draw(AppContext& app) {
   PaintSurround(*ImGui::GetWindowDrawList(), *app.tokens, area);
   if (app.story->Session() == nullptr) {
     app.state->canvas_has_input = false;
-    DrawNoStory(app);
+    if (app.story->Failure()) {
+      DrawFailure(app, area);  // the story did not open
+    } else {
+      DrawNoStory(app);
+    }
     return;
   }
   DrawStory(app, area);

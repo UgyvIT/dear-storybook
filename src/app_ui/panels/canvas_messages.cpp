@@ -53,10 +53,13 @@ void DrawFailure(const AppContext& app, const CanvasArea& area) {
       MonoText(tokens, error.context, TextTone::kMuted);
     }
     ImGui::Spacing();
-    if (Button(tokens, "Restart story", ButtonKind::kPrimary, icons::kRotateCw)) {
-      app.story->Restart();
+    // A story that did not open has nothing to restart: its story, mode or props failed.
+    if (app.story->Session() != nullptr) {
+      if (Button(tokens, "Restart story", ButtonKind::kPrimary, icons::kRotateCw)) {
+        app.story->Restart();
+      }
+      ImGui::SameLine();
     }
-    ImGui::SameLine();
     if (Button(tokens, "Copy error", ButtonKind::kSecondary, icons::kCopy)) {
       ImGui::SetClipboardText(error.ToString().c_str());
     }
