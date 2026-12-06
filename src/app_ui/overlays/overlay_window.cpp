@@ -64,7 +64,8 @@ bool OverlayGate::Begin(const char* id) {
 
 bool OverlayGate::ShouldClose() const {
   return close_asked_ || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
-         || ImGui::IsKeyChordPressed(chord_) || (!opened_now_ && ClickedOutsideWindow());
+         || (chord_ != 0 && ImGui::IsKeyChordPressed(chord_))
+         || (!opened_now_ && ClickedOutsideWindow());
 }
 
 void OverlayGate::End(bool close) {

@@ -10,6 +10,7 @@ dsb_add_test(dsb_app_ui_tests
         code_panel_test.cpp
         command_palette_test.cpp
         commands_test.cpp
+        compact_shell_test.cpp
         control_widgets_golden_test.cpp
         control_widgets_test.cpp
         controls_panel_test.cpp
@@ -21,6 +22,7 @@ dsb_add_test(dsb_app_ui_tests
         feed_test.cpp
         fuzzy_match_test.cpp
         inline_layout_test.cpp
+        layout_class_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp
         logs_panel_test.cpp

@@ -3,10 +3,17 @@
 // The fixed windows of the workbench: the toolbar on top, the status bar at the bottom, the
 // dock host between them, and the panels' own windows docked in it.
 
+#include "imgui_flags.h"
 #include "panel.h"
 #include "theme/tokens.h"
 
 namespace dsb::app_ui {
+
+/// The workbench's own windows, which sit where it puts them: the bars, the dock host, the
+/// compact layout's view.
+inline constexpr ImGuiWindowFlags kFixedWindowFlags =
+    CombineFlags(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoMove, ImGuiWindowFlags_NoDocking,
+                 ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_NoBringToFrontOnFocus);
 
 /// Begins the toolbar strip across the top of the main viewport; always call EndToolbar.
 [[nodiscard]] bool BeginToolbar(const Tokens& tokens);

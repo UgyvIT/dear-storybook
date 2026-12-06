@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <string>
 
 #include "dsb/app_ui/workbench.h"
@@ -7,6 +8,7 @@
 
 #include "app_state.h"
 #include "commands.h"
+#include "compact/compact_shell.h"
 #include "overlays/command_palette.h"
 #include "overlays/shortcut_overlay.h"
 #include "panels/actions_panel.h"
@@ -40,7 +42,10 @@ class WorkbenchUi {
   /// Fingers on the screen need every frame too.
   [[nodiscard]] bool WantsContinuousFrames() const;
   /// Takes a finger event between frames; see TouchTranslator.
-  void Touch(const TouchPoint& point) { touch_.OnTouch(point); }
+  void Touch(const TouchPoint& point) {
+    state_.touch = true;
+    touch_.OnTouch(point);
+  }
   /// Saves the settings and the dock layout when the options name a settings directory; any
   /// number of times, between frames.
   void Save();
@@ -94,6 +99,8 @@ class WorkbenchUi {
   SidebarPanel sidebar_;
   CommandPalette palette_;
   ShortcutOverlay shortcuts_;
+  std::array<Panel*, 3> compact_more_{&code_, &actions_, &logs_};
+  CompactShell compact_{{&sidebar_, &canvas_, &controls_, &docs_}, compact_more_};
   TouchTranslator touch_;
   bool banner_dismissed_ = false;
   std::string opened_story_{};

@@ -18,6 +18,7 @@
 #include "dsb/core/registry.h"
 #include "dsb/image/image.h"
 
+#include "layout_class.h"
 #include "theme/tokens.h"
 #include "ui_scale.h"
 
@@ -66,6 +67,12 @@ struct AppState {
   /// The story pixel under the pointer while it is over the story, for the status bar; not
   /// saved.
   std::optional<CanvasProbe> probe{};
+  /// How the panels are arranged this frame, from the window's size and `touch`; not saved.
+  LayoutClass layout = LayoutClass::kDesktop;
+  /// The panel (its Id) the compact layout shows.
+  std::string compact_view = "canvas";
+  /// A finger has been used on the workbench.
+  bool touch = false;
 };
 
 /// Moves `story_id` to the front of the recents, dropping an older entry for it and the

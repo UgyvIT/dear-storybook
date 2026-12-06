@@ -57,7 +57,8 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
                                    .right = layout.right,
                                    .actions = &actions_,
                                    .logs = &logs_,
-                                   .story = &story_});
+                                   .story = &story_,
+                                   .state = &state_});
 }
 
 // The saved settings first, then what the command line asks for over them.
@@ -127,6 +128,9 @@ void WorkbenchUi::Frame() {
   if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent) {
     ApplyChromeTheme();
   }
+  const ImVec2 display = ImGui::GetIO().DisplaySize;
+  state_.layout =
+      ClassifyLayout(ImVec2(display.x / tokens_.scale, display.y / tokens_.scale), state_.touch);
   // An overlay that had the keyboard before this frame answers its own keys in it.
   const bool overlay_keys = palette_.HasKeyboard() || shortcuts_.HasKeyboard();
   DrawBars();
@@ -145,6 +149,9 @@ void WorkbenchUi::DrawBars() {
     DrawWorkbenchToolbar(app_, space_, options_.program);
   }
   EndToolbar();
+  if (state_.layout == LayoutClass::kCompact) {
+    return;  // the bottom bar takes the status bar's place
+  }
   if (BeginStatusBar(tokens_)) {
     DrawStatusBar(app_, !options_.deterministic);
   }
@@ -167,6 +174,11 @@ DefaultLayout WorkbenchUi::Layout() {
 }
 
 void WorkbenchUi::DrawPanels(float banner) {
+  if (state_.layout == LayoutClass::kCompact) {
+    // The dock space is left out, not changed: it comes back as it was when the window widens.
+    compact_.Draw(app_, BelowToolbar(tokens_) + banner);
+    return;
+  }
   if (BeginDockHost(tokens_, banner)) {
     DrawDockSpace(tokens_, Layout());
   }

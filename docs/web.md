@@ -61,6 +61,12 @@ when done, and do not use `--lan` on a network you do not trust. If the phone ca
 firewall on the computer may be blocking the port. Plain HTTP also lacks a few browser features
 that need a secure origin, such as copying to the clipboard from the page.
 
+On a narrow screen the workbench shows one view at a time instead of docked panels: Stories,
+Canvas, Controls and Docs in a bar along the bottom, and the other panels (Code, Actions, Logs)
+behind "More". A story picked in Stories opens on the Canvas. Windows narrower than 720 pixels
+(900 with a finger, or lower than 560 with a finger, such as a phone held sideways) get this
+layout, on the desktop too; the docked layout comes back as it was when the window widens.
+
 ### Other servers
 
 Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web
@@ -89,9 +95,11 @@ Playwright release must match the script's `PLAYWRIGHT_VERSION`), `DSB_MOBILE_CH
 container's memory limit (default `3g`).
 
 The check reads the workbench through `Module.dsbState()`, which the page offers to any script:
-an object with the layout, the open story and its mode, whether a text field waits for typing,
-what a finger last scrolled, the frames drawn and the content scale. An emulated phone is not a phone: how a real browser
-delivers touches, opens its keyboard and limits memory still needs a device.
+an object with the layout (`desktop` or `compact`) and the view the compact layout shows, the
+open story and its mode, whether a text field waits for typing, what a finger last scrolled, the
+frames drawn and the content scale. The check taps the bottom bar, swipes the story list and
+expects each to do what it would on a phone. An emulated phone is not a phone: how a real
+browser delivers touches, opens its keyboard and limits memory still needs a device.
 
 ## Links
 

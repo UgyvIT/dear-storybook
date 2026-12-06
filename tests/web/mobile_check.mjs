@@ -99,18 +99,36 @@ async function swipe(page, from, to, steps = 20) {
   await cdp.detach();
 }
 
+// The centre of the compact layout's bottom bar item `index` (Stories, Canvas, Controls, Docs,
+// More): 56 CSS px tall across the bottom, five equal items.
+function barItem(viewport, index) {
+  return { x: Math.round((index + 0.5) * viewport.width / 5), y: viewport.height - 28 };
+}
+
+// Taps the bottom bar item `index` and waits for its view.
+async function showView(page, index, view) {
+  const at = barItem(page.viewportSize(), index);
+  await page.touchscreen.tap(at.x, at.y);
+  return (await stateWhen(page, (s) => s.activeView === view)) === null
+             ? `tapping the bottom bar did not show ${view}`
+             : null;
+}
+
 // What a finger must be able to do, in order; each step returns null or what went wrong.
 const kSteps = [
+  (page) => showView(page, 0, "sidebar"),
   async (page) => {
-    // Up the story list, on the left: the list scrolls, and no story opens on the way.
+    // Up the story list: it scrolls, and no story opens on the way.
     const before = (await page.evaluate(() => Module.dsbState())).story;
-    await swipe(page, { x: 100, y: 700 }, { x: 100, y: 300 });
+    const height = page.viewportSize().height;
+    await swipe(page, { x: 150, y: Math.round(height * 0.7) }, { x: 150, y: Math.round(height * 0.3) });
     const state = await stateWhen(page, (s) => (s.scroll?.y ?? 0) > 0);
     if (state === null) {
       return "a swipe up the story list did not scroll it";
     }
     return state.story === before ? null : `the swipe opened ${state.story}`;
   },
+  (page) => showView(page, 2, "controls"),
 ];
 
 // What must hold on every phone once the workbench runs; each returns null or what went wrong.
@@ -118,6 +136,8 @@ const kChecks = [
   ({ problem }) => problem === null ? null : `the page shows a problem: ${problem}`,
   ({ state }) => state.frames >= kRunningFrames ? null : "the workbench draws no frames",
   ({ state }) => state.story ? null : "the workbench opened no story",
+  ({ state }) => state.layout === "compact" ? null : `the layout is ${state.layout}, not compact`,
+  ({ state }) => state.activeView === "canvas" ? null : `it opens on ${state.activeView}`,
   ({ canvas }, viewport) =>
       canvas.cssWidth === viewport.width && canvas.cssHeight === viewport.height
           ? null

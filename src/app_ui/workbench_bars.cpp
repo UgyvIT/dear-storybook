@@ -8,9 +8,7 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr ImGuiWindowFlags kFixed =
-    CombineFlags(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoMove, ImGuiWindowFlags_NoDocking,
-                 ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_NoBringToFrontOnFocus);
+constexpr ImGuiWindowFlags kFixed = kFixedWindowFlags;
 constexpr float kBarInset = 12.0F;
 
 struct Strip {

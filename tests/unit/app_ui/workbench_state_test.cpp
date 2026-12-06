@@ -46,9 +46,10 @@ class ShortWorkbenchTest : public WorkbenchUiTest {
 TEST_F(ShortWorkbenchTest, StateSaysWhatAFingerScrolled) {
   input_.Frames(3);
   EXPECT_FALSE(StateOf(workbench_).contains("scroll"));
-  // A swipe up the story list.
+  // A swipe up the story list. With a finger the short window is compact: one view at a time.
+  workbench_.State().compact_view = "sidebar";
   using Phase = TouchPoint::Phase;
-  const ImVec2 from(120.0F, 250.0F);
+  const ImVec2 from(120.0F, 230.0F);
   workbench_.Touch({.phase = Phase::kDown, .finger = 1, .x = from.x, .y = from.y, .time = 0.0});
   input_.Frames(5);
   for (int step = 1; step <= 10; ++step) {
@@ -56,12 +57,14 @@ TEST_F(ShortWorkbenchTest, StateSaysWhatAFingerScrolled) {
     workbench_.Touch({.phase = Phase::kMove, .finger = 1, .x = from.x, .y = y, .time = step * 0.1});
     input_.Frames(1);
   }
-  workbench_.Touch({.phase = Phase::kUp, .finger = 1, .x = from.x, .y = 150.0F, .time = 2.0});
+  workbench_.Touch({.phase = Phase::kUp, .finger = 1, .x = from.x, .y = 130.0F, .time = 2.0});
   input_.Frames(5);
   const Json state = StateOf(workbench_);
   ASSERT_TRUE(state.contains("scroll"));
   EXPECT_GT(state["scroll"].value("y", 0.0), 0.0);
-  EXPECT_NE(state["scroll"].value("window", "").find("Stories"), std::string::npos);
+  EXPECT_NE(state["scroll"].value("window", "").find("tree"), std::string::npos);
+  EXPECT_EQ(state.value("layout", ""), "compact");
+  EXPECT_EQ(state.value("activeView", ""), "sidebar");
 }
 
 }  // namespace

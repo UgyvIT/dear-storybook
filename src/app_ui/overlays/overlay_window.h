@@ -48,8 +48,8 @@ void OverlayDivider(const Tokens& tokens);
 ///     if (gate_.Begin(id)) { DrawContents(); gate_.End(gate_.ShouldClose()); }
 class OverlayGate {
  public:
-  /// `chord` is the shortcut that opens the overlay and also closes it.
-  explicit OverlayGate(ImGuiKeyChord chord) noexcept : chord_(chord) {}
+  /// `chord` is the shortcut that opens the overlay and also closes it; 0 for none.
+  explicit OverlayGate(ImGuiKeyChord chord = 0) noexcept : chord_(chord) {}
 
   /// Opens the overlay on the next Draw, or closes it when it is open.
   void Toggle() noexcept;

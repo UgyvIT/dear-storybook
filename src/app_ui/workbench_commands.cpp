@@ -8,6 +8,7 @@
 #include "dsb/assets/icons_lucide.h"
 
 #include "shortcuts.h"
+#include "workbench_view_commands.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -87,9 +88,9 @@ void RegisterSidebarCommands(CommandRegistry& registry, const CommandTargets& ta
                 .icon = icons::kSearch,
                 .shortcut = shortcut::kFocusSearch,
                 .alternate_shortcut = shortcut::kFocusSearchAlternate,
-                .run = [sidebar] {
+                .run = [sidebar, app = targets.app] {
                   sidebar->RequestSearchFocus();
-                  ImGui::SetWindowFocus(WindowName(*sidebar).c_str());  // behind another tab
+                  ShowPanel(*sidebar, *app->state);  // behind another tab, or another view
                 }});
   registry.Add({.id = "sidebar.previous-story",
                 .title = "Previous story",

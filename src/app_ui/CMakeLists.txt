@@ -19,12 +19,20 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         canvas_texture.cpp
         canvas_texture.h
         commands.cpp
+        compact/bottom_sheet.cpp
+        compact/bottom_sheet.h
+        compact/compact_nav.cpp
+        compact/compact_nav.h
+        compact/compact_shell.cpp
+        compact/compact_shell.h
         commands.h
         deep_link.cpp
         deep_link.h
         fuzzy_match.cpp
         fuzzy_match.h
         imgui_flags.h
+        layout_class.cpp
+        layout_class.h
         markdown/inline_layout.cpp
         markdown/inline_layout.h
         markdown/inline_text.cpp

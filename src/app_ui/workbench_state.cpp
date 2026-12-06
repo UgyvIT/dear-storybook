@@ -16,7 +16,11 @@ namespace dsb::app_ui {
 
 std::string WorkbenchUi::StateJson() const {
   Json state = Json::object();
-  state["layout"] = "desktop";
+  state["layout"] = LayoutClassName(state_.layout);
+  state["activeView"] = state_.layout == LayoutClass::kCompact
+                            ? std::string(compact_.Shown(state_.compact_view).Id())
+                            : std::string();
+  state["touch"] = state_.touch;
   state["story"] = state_.selected_story_id;
   state["mode"] = FormatMode(state_.mode, space_);
   state["storyRuns"] = story_.Session() != nullptr && !story_.Failure().has_value();

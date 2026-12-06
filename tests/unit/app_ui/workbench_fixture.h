@@ -18,12 +18,12 @@ namespace dsb::app_ui {
 class WorkbenchUiTest : public ::testing::TestWithParam<ChromeTheme> {
  protected:
   explicit WorkbenchUiTest(WorkbenchOptions options = {.deterministic = true}, int width = 1280,
-                           int height = 800)
+                           int height = 800, float content_scale = 1.0F)
       : ui_(ChromeTheme::kDark, width, height),
         service_(stories_.Get(), nullptr, services::ProjectConfig{}),
         workbench_(service_, std::move(options)),
         input_(ui_.Fixture(), [this] { workbench_.Frame(); }) {
-    workbench_.Setup(1.0F);
+    workbench_.Setup(content_scale);
   }
 
   testing::UiHarness ui_;

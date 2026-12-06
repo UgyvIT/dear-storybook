@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "app_state.h"
 #include "commands.h"
 #include "panel.h"
 #include "panels/actions_panel.h"
@@ -17,13 +18,15 @@ struct ViewTargets {
   ActionsPanel* actions = nullptr;
   LogsPanel* logs = nullptr;
   const StoryHost* story = nullptr;
+  AppState* state = nullptr;
 };
 
 /// Adds the commands that bring panels forward ("Show Canvas", "Show Logs", ...) with the tab
 /// shortcuts, "Clear actions" and "Show warnings", the status bar's way to the Logs panel.
 void RegisterViewCommands(CommandRegistry& registry, const ViewTargets& targets);
 
-/// Brings `panel`'s tab to the front of its dock node and gives it the keyboard.
-void ShowPanel(const Panel& panel);
+/// Brings `panel`'s tab to the front of its dock node and gives it the keyboard, or in the
+/// compact layout shows it.
+void ShowPanel(const Panel& panel, AppState& state);
 
 }  // namespace dsb::app_ui
