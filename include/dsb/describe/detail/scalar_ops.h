@@ -30,13 +30,19 @@ template <class T>
       field.path);
 }
 
+/// The error for `value`, which a `Target` member cannot hold.
+template <class Target, class Source>
+[[nodiscard]] Unexpected<Error> DoesNotFit(const Field& field, Source value) {
+  return MakeError(
+      ErrorCode::kInvalidArgument,
+      std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
+      field.path);
+}
+
 template <class Target, class Source>
 [[nodiscard]] Expected<void> AssignInteger(const Field& field, Target& target, Source value) {
   if (!std::in_range<Target>(value)) {
-    return MakeError(
-        ErrorCode::kInvalidArgument,
-        std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
-        field.path);
+    return DoesNotFit<Target>(field, value);
   }
   target = static_cast<Target>(value);
   return {};
@@ -48,10 +54,7 @@ template <class Target>
     // Converting a finite double outside the target's range is undefined behaviour.
     if (std::isfinite(value)
         && std::abs(value) > static_cast<double>(std::numeric_limits<Target>::max())) {
-      return MakeError(
-          ErrorCode::kInvalidArgument,
-          std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
-          field.path);
+      return DoesNotFit<Target>(field, value);
     }
   }
   target = static_cast<Target>(value);
