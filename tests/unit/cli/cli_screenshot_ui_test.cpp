@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -46,6 +47,25 @@ TEST_F(CliScreenshotUiTest, DrawsTheLightThemeAtTwiceTheScale) {
                 "640x400", "--scale", "2", "-o", "b.png"});
   ASSERT_EQ(run.exit_code, 0) << run.err;
   EXPECT_GT(Brightness(Written("b.png")), 192);
+}
+
+TEST_F(CliScreenshotUiTest, OpensTheStoryInTheGivenModeWithItsArgs) {
+  const testing::CliRun run = cli_.Run(
+      {"screenshot-ui", "--story", "display-status-badge--warning", "--mode", "light,compact",
+       "--args", R"({"text":"Shipped"})", "--size", "640x400", "-o", "f.png"});
+  ASSERT_EQ(run.exit_code, 0) << run.err;
+  EXPECT_EQ(Written("f.png").Width(), 640);
+}
+
+TEST_F(CliScreenshotUiTest, RejectsAModeOrArgsItCannotUse) {
+  const testing::CliRun mode = cli_.Run({"screenshot-ui", "--mode", "purple", "-o", "g.png"});
+  EXPECT_NE(mode.exit_code, 0);
+  EXPECT_NE(mode.err.find("'purple'"), std::string::npos) << mode.err;
+  const testing::CliRun args = cli_.Run({"screenshot-ui", "--args", "{\"text\":", "-o", "h.png"});
+  EXPECT_NE(args.exit_code, 0);
+  EXPECT_NE(args.err.find("Invalid --args JSON"), std::string::npos) << args.err;
+  EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "g.png"));
+  EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "h.png"));
 }
 
 TEST_F(CliScreenshotUiTest, RejectsASizeThatIsNotWxH) {
