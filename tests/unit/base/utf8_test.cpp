@@ -68,5 +68,12 @@ TEST(Utf8CountCodePoints, CountsCodePointsNotBytes) {
   EXPECT_EQ(CountCodePoints("a\xFF"), 2U);
 }
 
+TEST(Utf8Shorten, CutsToCodePointsEndingInAnEllipsis) {
+  EXPECT_EQ(Shorten("Kijelzők", 8), "Kijelzők");
+  EXPECT_EQ(Shorten("Kijelzők", 7), "Kijelz…");
+  EXPECT_EQ(Shorten("őőőő", 3), "őő…");  // never inside a character
+  EXPECT_EQ(Shorten("", 1), "");
+}
+
 }  // namespace
 }  // namespace dsb::utf8

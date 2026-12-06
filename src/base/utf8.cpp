@@ -119,4 +119,15 @@ std::size_t CountCodePoints(std::string_view text) noexcept {
   return count;
 }
 
+std::string Shorten(std::string_view text, std::size_t max) {
+  if (CountCodePoints(text) <= max) {
+    return std::string(text);
+  }
+  std::size_t offset = 0;
+  for (std::size_t i = 0; i + 1 < max; ++i) {
+    offset += DecodeOne(text.substr(offset)).length;
+  }
+  return std::string(text.substr(0, offset)) + "…";
+}
+
 }  // namespace dsb::utf8

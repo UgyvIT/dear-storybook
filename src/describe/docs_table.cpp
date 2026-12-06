@@ -1,9 +1,7 @@
 #include "dsb/describe/docs_table.h"
 
-#include <cstddef>
 #include <format>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -16,21 +14,6 @@
 
 namespace dsb::describe {
 namespace {
-
-constexpr std::size_t kMaxDefaultCodePoints = 48;
-constexpr std::string_view kSeparator = " · ";
-
-// Shortens text to `max` code points, the last of them an ellipsis.
-std::string Shorten(std::string_view text, std::size_t max) {
-  if (utf8::CountCodePoints(text) <= max) {
-    return std::string(text);
-  }
-  std::size_t offset = 0;
-  for (std::size_t i = 0; i + 1 < max; ++i) {
-    offset += utf8::DecodeOne(text.substr(offset)).length;
-  }
-  return std::string(text.substr(0, offset)) + "…";
-}
 
 std::string RangeText(const FieldMeta& meta) {
   std::string text;
@@ -71,7 +54,7 @@ std::string ConstraintsText(const Field& field) {
   if (field.meta.hidden) {
     parts.emplace_back("hidden");
   }
-  return Join(parts, kSeparator);
+  return Join(parts, kDocsSeparator);
 }
 
 DocsRow MakeRow(const Field& field, const std::string& path, int depth) {
@@ -84,7 +67,7 @@ DocsRow MakeRow(const Field& field, const std::string& path, int depth) {
   if (engaged_struct) {
     row.default_value = "{…}";  // engaged; the member rows carry the values
   } else if (field.kind != FieldKind::kGroup) {
-    row.default_value = Shorten(DumpJson(FieldToJson(field)), kMaxDefaultCodePoints);
+    row.default_value = utf8::Shorten(DumpJson(FieldToJson(field)), kDocsMaxDefaultCodePoints);
   }
   row.constraints = ConstraintsText(field);
   row.doc = field.meta.doc;

@@ -36,4 +36,8 @@ void AppendEncoded(std::string& out, char32_t code_point);
 /// Number of code points in `text` (malformed bytes count as one each).
 [[nodiscard]] std::size_t CountCodePoints(std::string_view text) noexcept;
 
+/// `text` cut to `max` code points (at least 1), the last of them an ellipsis; whole when it
+/// has no more than `max`.
+[[nodiscard]] std::string Shorten(std::string_view text, std::size_t max);
+
 }  // namespace dsb::utf8

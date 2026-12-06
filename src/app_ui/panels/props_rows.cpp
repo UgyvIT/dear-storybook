@@ -1,7 +1,6 @@
 #include "panels/props_rows.h"
 
 #include <algorithm>
-#include <cstddef>
 #include <format>
 #include <string>
 #include <string_view>
@@ -13,25 +12,10 @@
 #include "dsb/base/strings.h"
 #include "dsb/base/utf8.h"
 #include "dsb/describe/detail/float_format.h"
+#include "dsb/describe/docs_table.h"
 
 namespace dsb::app_ui {
 namespace {
-
-// As describe::DocsRow writes them, so the panel and the Markdown docs read alike.
-constexpr std::size_t kMaxDefaultCodePoints = 48;
-constexpr std::string_view kSeparator = " · ";
-
-// `text` cut to `max` code points, the last of them an ellipsis.
-std::string Shorten(std::string_view text, std::size_t max) {
-  if (utf8::CountCodePoints(text) <= max) {
-    return std::string(text);
-  }
-  std::size_t offset = 0;
-  for (std::size_t i = 0; i + 1 < max; ++i) {
-    offset += utf8::DecodeOne(text.substr(offset)).length;
-  }
-  return std::string(text.substr(0, offset)) + "…";
-}
 
 // Whether `schema` admits `type`; "type" is a name or a list of names ("number", "null").
 bool HasType(const Json& schema, std::string_view type) {
@@ -142,7 +126,7 @@ std::string ConstraintsText(const Json& field) {
       parts.emplace_back(word);
     }
   }
-  return Join(parts, kSeparator);
+  return Join(parts, describe::kDocsSeparator);  // as the Markdown docs write them
 }
 
 std::string DefaultText(const Json& field) {
@@ -154,7 +138,7 @@ std::string DefaultText(const Json& field) {
     // A struct's members carry its values; an engaged optional struct only says it is engaged.
     return HasType(field, "null") && found->is_object() ? "{…}" : std::string();
   }
-  return Shorten(DumpJson(*found), kMaxDefaultCodePoints);
+  return utf8::Shorten(DumpJson(*found), describe::kDocsMaxDefaultCodePoints);
 }
 
 void AddRows(std::vector<PropRow>& rows, const Json& properties, const std::string& prefix,
