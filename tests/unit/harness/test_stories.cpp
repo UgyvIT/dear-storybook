@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <imgui.h>
 
@@ -65,6 +66,22 @@ void Hint(const LabelProps& props, Ctx& /*ctx*/) {
   ImGui::SetItemTooltip("More about it");
 }
 
+// Takes on ImGui's Mac behaviour when its text is "mac", then reports the Ctrl and Super keys
+// that it sees held.
+void Modifiers(const LabelProps& props, Ctx& ctx) {
+  ImGuiIO& io = ImGui::GetIO();
+  io.ConfigMacOSXBehaviors = props.text == "mac";
+  std::string held;
+  for (const auto& [down, name] : {std::pair{io.KeyCtrl, "Ctrl "}, std::pair{io.KeySuper, "Super "},
+                                   std::pair{ImGui::IsKeyDown(ImGuiKey_LeftCtrl), "LeftCtrl "},
+                                   std::pair{ImGui::IsKeyDown(ImGuiKey_LeftSuper), "LeftSuper "}}) {
+    if (down) {
+      held += name;
+    }
+  }
+  ctx.Action("held", held);
+}
+
 // A custom draw callback: the software renderer cannot run it and counts it as skipped.
 void CustomDraw(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 
@@ -100,6 +117,7 @@ void RegisterStories() {
           {.name = "Tooltip", .render = Tooltip},
           {.name = "Marked", .render = Marked},
           {.name = "Hint", .render = Hint},
+          {.name = "Modifiers", .render = Modifiers},
           {.name = "Callback",
            .render =
                [](LabelProps& props, Ctx& /*ctx*/) {

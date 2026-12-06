@@ -21,6 +21,30 @@ namespace {
 // ImGui requires a positive time step after the first frame.
 constexpr float kFallbackDeltaTime = 1.0F / 60.0F;
 
+// ImGui's Mac behaviour swaps Cmd and Ctrl as a backend hands them over. A KeyEvent already
+// names the key as ImGui reports it, so it goes in swapped, and the swap brings it back.
+ImGuiKey AsHandedOver(ImGuiKey key, const ImGuiIO& io) noexcept {
+  if (!io.ConfigMacOSXBehaviors) {
+    return key;
+  }
+  switch (key) {
+    case ImGuiMod_Ctrl:
+      return ImGuiMod_Super;
+    case ImGuiMod_Super:
+      return ImGuiMod_Ctrl;
+    case ImGuiKey_LeftCtrl:
+      return ImGuiKey_LeftSuper;
+    case ImGuiKey_LeftSuper:
+      return ImGuiKey_LeftCtrl;
+    case ImGuiKey_RightCtrl:
+      return ImGuiKey_RightSuper;
+    case ImGuiKey_RightSuper:
+      return ImGuiKey_RightCtrl;
+    default:
+      return key;
+  }
+}
+
 void QueueInput(const FrameInput& input, ImGuiIO& io) {
   if (input.mouse_inside) {
     io.AddMousePosEvent(input.mouse_x, input.mouse_y);
@@ -34,7 +58,7 @@ void QueueInput(const FrameInput& input, ImGuiIO& io) {
     io.AddMouseWheelEvent(input.wheel_x, input.wheel_y);
   }
   for (const KeyEvent& event : input.keys) {
-    io.AddKeyEvent(event.key, event.down);
+    io.AddKeyEvent(AsHandedOver(event.key, io), event.down);
   }
   if (!input.text.empty()) {
     io.AddInputCharactersUTF8(input.text.c_str());

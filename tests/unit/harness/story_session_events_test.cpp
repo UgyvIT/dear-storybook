@@ -2,6 +2,7 @@
 #include <string>
 
 #include <gtest/gtest.h>
+#include <imgui.h>
 
 #include <nlohmann/json.hpp>
 
@@ -40,6 +41,19 @@ TEST_F(StorySessionEventsTest, LogsWhatTheStoryLogs) {
                                                     .source = LogSource::kStory,
                                                     .message = "rendered",
                                                     .frame = 0}));
+}
+
+// A key event names the key as ImGui reports it. ImGui's Mac behaviour swaps Cmd and Ctrl as a
+// backend hands them over, so a context with it must still see Ctrl held, not Super.
+TEST_F(StorySessionEventsTest, HandsOverTheKeysAsNamedUnderTheMacBehaviour) {
+  for (const char* const text : {"mac", "elsewhere"}) {
+    const std::unique_ptr<StorySession> session = stories_.Session("test-label--modifiers");
+    ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", text}}));
+    ASSERT_TRUE(session->Frame());  // the story takes on the behaviour
+    ASSERT_TRUE(session->Frame({.keys = {{.key = ImGuiMod_Ctrl, .down = true},
+                                         {.key = ImGuiKey_LeftCtrl, .down = true}}}));
+    EXPECT_EQ(session->Actions().Entries().back().payload, "Ctrl LeftCtrl ") << text;
+  }
 }
 
 TEST_F(StorySessionEventsTest, CountsFramesFromEveryRestart) {

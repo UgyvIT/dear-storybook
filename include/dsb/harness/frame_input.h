@@ -8,7 +8,9 @@
 
 namespace dsb::harness {
 
-/// One key going down or up. Modifiers are keys too (ImGuiMod_Ctrl, ImGuiMod_Shift, ...).
+/// One key going down or up. Modifiers are keys too (ImGuiMod_Ctrl, ImGuiMod_Shift, ...). The
+/// key is named as ImGui reports it: with ImGui's Mac behaviour (io.ConfigMacOSXBehaviors),
+/// which swaps Cmd and Ctrl, ImGuiMod_Ctrl is the key held as Cmd, and the story sees Ctrl.
 struct KeyEvent {
   ImGuiKey key = ImGuiKey_None;
   bool down = false;
