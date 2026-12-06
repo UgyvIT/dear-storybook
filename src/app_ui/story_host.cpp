@@ -7,6 +7,10 @@
 namespace dsb::app_ui {
 
 void StoryHost::Open(const services::SessionParams& params) {
+  if (params.story != params_.story) {
+    texture_.Retire();  // under another story's failure, or its first frame, it does not belong
+    picture_size_ = {};
+  }
   params_ = params;
   session_.reset();
   failure_.reset();

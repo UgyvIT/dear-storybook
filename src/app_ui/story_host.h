@@ -51,7 +51,8 @@ class StoryHost {
   [[nodiscard]] const services::SessionParams& Params() const noexcept { return params_; }
   [[nodiscard]] const CanvasTexture& Texture() const noexcept { return texture_; }
   /// The texture's picture in canvas pixels: the texture's size divided by the pixel density
-  /// it was drawn at. Zero before the first picture.
+  /// it was drawn at. Zero before the open story's first picture: opening another story drops
+  /// the picture, while reopening the same one in another mode keeps it until the next.
   [[nodiscard]] ImVec2 PictureSize() const noexcept { return picture_size_; }
   /// Why the story could not be opened or why its last frame failed.
   [[nodiscard]] const std::optional<Error>& Failure() const noexcept { return failure_; }

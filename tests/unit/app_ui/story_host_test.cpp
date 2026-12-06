@@ -61,6 +61,18 @@ TEST_F(StoryHostTest, ReportsAStoryItCannotOpen) {
   EXPECT_EQ(host_.Params().story, "display-status-badge--missing");
 }
 
+// The card fails on its first frame: the badge's picture must not show under its failure.
+TEST_F(StoryHostTest, DropsThePictureOfTheStoryItLeaves) {
+  host_.Open({.story = "display-status-badge--warning"});
+  Tick();
+  ASSERT_FALSE(host_.Texture().Empty());
+  host_.Open({.story = "layout-card--default", .mode = {.scale_percent = 200}});
+  Tick();
+  ASSERT_TRUE(host_.Failure().has_value());
+  EXPECT_TRUE(host_.Texture().Empty());
+  EXPECT_EQ(host_.PictureSize().x, 0.0F);
+}
+
 TEST_F(StoryHostTest, StopsAtAFailedFrameUntilRestarted) {
   // The fixture's card throws at 200 %.
   host_.Open({.story = "layout-card--default", .mode = {.scale_percent = 200}});
