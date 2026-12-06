@@ -211,6 +211,20 @@ TEST(BuildCppSnippet, DeclaresSpansOfPointersWithTheirOwnConst) {
             "Lists(\"##id\", {.names = kNames, .labels = kLabels});\n");
 }
 
+// std::optional has no constructor that takes a braced list, and {} would leave it empty.
+TEST(BuildCppSnippet, NamesTheTypeOfOptionalsThatHoldABracedValue) {
+  snippet_fixture::ListsProps props;
+  props.tint = sample::Color{0.5F, 0.25F, 1.0F, 1.0F};
+  props.size = sample::Size2{4.0F, 2.0F};
+  props.weights = std::vector<float>{0.5F, 0.25F};
+  EXPECT_EQ(Snippet(props, Unwrapped()),
+            "Lists(\"##id\", {.tint = Color{0.5f, 0.25f, 1.0f, 1.0f}, .size = Size2{4.0f, 2.0f}, "
+            ".weights = std::vector<float>{0.5f, 0.25f}});\n");
+  snippet_fixture::ListsProps empty;
+  empty.weights = std::vector<float>{};
+  EXPECT_EQ(Snippet(empty, Unwrapped()), "Lists(\"##id\", {.weights = std::vector<float>{}});\n");
+}
+
 TEST(BuildCppSnippet, WritesEmptySpansAsEmptyBraces) {
   TableProps props;
   props.columns = {};

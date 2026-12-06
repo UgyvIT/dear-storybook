@@ -65,9 +65,10 @@ class InitializerWriter {
       return "std::nullopt";
     }
     const Field& value = optional.children.front();
-    // A designated list cannot deduce the optional's value type, so name it.
-    return value.kind == FieldKind::kGroup ? std::string(value.cpp_type) + GroupValue(value)
-                                           : Value(value);
+    // A braced list cannot initialize an optional (and {} leaves it empty): name the value's
+    // type, as for a group, a colour, a vector or a list.
+    std::string text = Value(value);
+    return text.starts_with('{') ? std::string(value.cpp_type) + text : text;
   }
 
   std::string ListValue(const Field& list) {
