@@ -30,6 +30,7 @@ dsb_add_test(dsb_app_ui_tests
         logs_panel_test.cpp
         markdown_view_test.cpp
         md_renderer_test.cpp
+        mode_choices_test.cpp
         palette_model_test.cpp
         panel_scene.h
         panel_test.cpp
