@@ -1,5 +1,7 @@
 #include "panels/controls_panel.h"
 
+#include <string_view>
+
 #include <imgui.h>
 
 #include "dsb/assets/icons_lucide.h"
@@ -58,8 +60,8 @@ void ControlsPanel::Draw(AppContext& app) {
     save_dialog_.Open(story.Params().story,
                       describe::ToJsonDiff(args.Reflect(), args.ReflectInitial()));
   }
-  if (!save_dialog_.LastSaved().empty()) {
-    WrappedText(tokens, save_dialog_.LastSaved(), TextTone::kSuccess);
+  if (const std::string_view saved = save_dialog_.LastSaved(story.Params().story); !saved.empty()) {
+    WrappedText(tokens, saved, TextTone::kSuccess);
   }
   save_dialog_.Draw(tokens, *app.service);
 }

@@ -161,6 +161,7 @@ void SaveStoryDialog::Append(const services::WorkbenchService& service) {
   }
   last_saved_ = std::format("Saved '{}' to {}. Rebuild the storybook to see it.", result->name,
                             result->file.filename().string());
+  saved_from_ = story_;
   ImGui::CloseCurrentPopup();
 }
 

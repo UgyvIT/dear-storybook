@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "dsb/base/error.h"
 #include "dsb/base/json.h"
@@ -23,8 +24,12 @@ class SaveStoryDialog {
   /// Draws the dialog while it is open; call every frame from the panel that opened it.
   void Draw(const Tokens& tokens, const services::WorkbenchService& service);
 
-  /// What the last "Append to file" did, for the panel to show; empty before any.
-  [[nodiscard]] const std::string& LastSaved() const noexcept { return last_saved_; }
+  /// What the last "Append to file" did, for the panel to show while `story_id` is the story it
+  /// saved from; empty before any and for every other story, beside which it would read as
+  /// theirs.
+  [[nodiscard]] std::string_view LastSaved(std::string_view story_id) const noexcept {
+    return story_id == saved_from_ ? std::string_view(last_saved_) : std::string_view();
+  }
 
  private:
   void Refresh(const services::WorkbenchService& service);
@@ -40,6 +45,7 @@ class SaveStoryDialog {
   std::optional<services::SaveStoryResult> preview_;
   std::optional<Error> error_;
   std::string last_saved_;
+  std::string saved_from_;
 };
 
 }  // namespace dsb::app_ui
