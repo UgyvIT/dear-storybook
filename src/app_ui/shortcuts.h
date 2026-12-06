@@ -84,7 +84,9 @@ inline constexpr ImGuiKeyChord kReleaseInput = ImGuiKey_Escape;
 }  // namespace shortcut
 
 /// The chord as the workbench shows it: "Ctrl+Shift+C", "F1", "/", "Alt+Down", "Ctrl+=".
-/// Empty for ImGuiKey_None. Needs no ImGui context.
+/// Empty for ImGuiKey_None. With ImGui's Mac behaviour (io.ConfigMacOSXBehaviors), which swaps
+/// the keys, Ctrl reads "Cmd" and Super reads "Ctrl". Needs no ImGui context; without one it
+/// names the keys as elsewhere.
 [[nodiscard]] std::string FormatChord(ImGuiKeyChord chord);
 
 /// Whether pressing `chord` in a text field would type or edit text: no Ctrl, Alt or Super,

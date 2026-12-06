@@ -133,11 +133,21 @@ bool Pressed(const Command& command, bool typing) {
 }  // namespace
 
 std::string FormatChord(ImGuiKeyChord chord) {
+  // ImGui's Mac behaviour swaps the keys: a Ctrl chord is pressed with Cmd, a Super one with Ctrl.
+  const bool mac = ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().ConfigMacOSXBehaviors;
   std::string text;
   for (const auto& [modifier, name] : kModifierNames) {
-    if ((static_cast<unsigned>(chord) & static_cast<unsigned>(modifier)) != 0U) {
-      text.append(name).append("+");
+    if ((static_cast<unsigned>(chord) & static_cast<unsigned>(modifier)) == 0U) {
+      continue;
     }
+    if (mac && modifier == ImGuiMod_Ctrl) {
+      text.append("Cmd");
+    } else if (mac && modifier == ImGuiMod_Super) {
+      text.append("Ctrl");
+    } else {
+      text.append(name);
+    }
+    text.append("+");
   }
   const ImGuiKey key = KeyOf(chord);
   if (key != ImGuiKey_None) {

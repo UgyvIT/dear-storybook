@@ -33,6 +33,20 @@ TEST(FormatChord, SpellsChordsTheWayTheWorkbenchShowsThem) {
   EXPECT_EQ(FormatChord(shortcut::kRightTabs[2]), "Alt+3");
 }
 
+// ImGui's Mac behaviour swaps the keys (io.ConfigMacOSXBehaviors): a Ctrl chord is pressed with
+// Cmd there, and a Super chord with Ctrl.
+TEST(FormatChord, NamesTheKeysAMacPresses) {
+  UiHarness ui;
+  ImGui::GetIO().ConfigMacOSXBehaviors = true;
+  EXPECT_EQ(FormatChord(shortcut::kCopyCode), "Cmd+Shift+C");
+  const auto super_k = static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Super)
+                                                  | static_cast<unsigned>(ImGuiKey_K));
+  EXPECT_EQ(FormatChord(super_k), "Ctrl+K");
+  EXPECT_EQ(FormatChord(shortcut::kNextStory), "Alt+Down");
+  ImGui::GetIO().ConfigMacOSXBehaviors = false;
+  EXPECT_EQ(FormatChord(shortcut::kCopyCode), "Ctrl+Shift+C");
+}
+
 TEST(FormatChord, CoversTheOtherKeys) {
   EXPECT_EQ(FormatChord(ImGuiKey_None), "");
   EXPECT_EQ(FormatChord(ImGuiKey_F12), "F12");
