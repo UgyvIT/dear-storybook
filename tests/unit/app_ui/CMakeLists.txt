@@ -47,6 +47,7 @@ dsb_add_test(dsb_app_ui_tests
         sidebar_scene.h
         sidebar_test.cpp
         sidebar_tree_model_test.cpp
+        status_bar_test.cpp
         story_host_test.cpp
         theme_golden_test.cpp
         theme_test.cpp

@@ -113,30 +113,49 @@ void DrawSegment(const AppContext& app, const Segment& segment) {
   }
 }
 
+// The selected story's path, which a click copies the id of, and its mode, in `room`: when both
+// do not fit, the mode goes, then the path is cut.
+void DrawStory(const AppContext& app, float room) {
+  const Tokens& tokens = *app.tokens;
+  const StoryEntry* story = app.service->Stories().FindStory(app.state->selected_story_id);
+  if (story == nullptr) {
+    Text(tokens, FitToWidth("No story", room), TextTone::kMuted);
+    return;
+  }
+  const std::string path = StoryPath(*story);
+  const std::string mode = ModeSummary(app.state->mode);
+  const float gap = tokens.Px(kSegmentGap);
+  const bool with_mode =
+      ImGui::CalcTextSize(path.c_str()).x + gap + ImGui::CalcTextSize(mode.c_str()).x <= room;
+  if (ClickableText(tokens, with_mode ? path : FitToWidth(path, room), TextTone::kSecondary,
+                    "Copy the story id")) {
+    ImGui::SetClipboardText(story->id.c_str());
+  }
+  if (with_mode) {
+    ImGui::SameLine(0.0F, gap);
+    Text(tokens, mode, TextTone::kMuted);
+  }
+}
+
 }  // namespace
 
 void DrawStatusBar(const AppContext& app, bool timings) {
   const Tokens& tokens = *app.tokens;
-  const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
-  if (const StoryEntry* story = app.service->Stories().FindStory(app.state->selected_story_id)) {
-    if (ClickableText(tokens, StoryPath(*story), TextTone::kSecondary, "Copy the story id")) {
-      ImGui::SetClipboardText(story->id.c_str());
-    }
-    ImGui::SameLine(0.0F, tokens.Px(kSegmentGap));
-    Text(tokens, ModeSummary(app.state->mode), TextTone::kMuted);
-  } else {
-    Text(tokens, "No story", TextTone::kMuted);
-  }
+  const float left = ImGui::GetCursorPosX();
+  const float right = left + ImGui::GetContentRegionAvail().x;
+  const float gap = tokens.Px(kSegmentGap);
   const std::vector<Segment> segments = RightSegments(app, timings);
   float width = 0.0F;
   for (const Segment& segment : segments) {
-    width += SegmentWidth(tokens, segment) + tokens.Px(kSegmentGap);
+    width += SegmentWidth(tokens, segment) + gap;
   }
+  const float readings = right - width + gap;  // where the first reading starts
+  DrawStory(app, readings - gap - left);
   ImGui::SameLine();
-  ImGui::SetCursorPosX(right - width + tokens.Px(kSegmentGap));
+  ImGui::SetCursorPosX(readings);
   for (const Segment& segment : segments) {
     DrawSegment(app, segment);
-    ImGui::SameLine(0.0F, tokens.Px(kSegmentGap));
+    ImGui::SameLine(0.0F, gap);
   }
   ImGui::NewLine();
 }
