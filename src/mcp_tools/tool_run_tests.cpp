@@ -37,16 +37,24 @@ Expected<std::vector<TestKind>> ReadKinds(const JsonObjectReader& reader) {
   if (!names) {
     return Unexpected(std::move(names).error());
   }
-  std::vector<TestKind> kinds;
-  for (const TestKind kind : {TestKind::kSmoke, TestKind::kSnapshot}) {
-    if (names->empty() || std::ranges::find(*names, snapshot::TestKindName(kind)) != names->end()) {
-      kinds.push_back(kind);
+  constexpr std::array kKinds{TestKind::kSmoke, TestKind::kSnapshot};
+  const auto named = [&names](TestKind kind) {
+    return std::ranges::find(*names, snapshot::TestKindName(kind)) != names->end();
+  };
+  // Every name must be a kind; a kind named twice is still that kind, as `test --kinds` takes it.
+  for (const std::string& name : *names) {
+    if (std::ranges::none_of(
+            kKinds, [&name](TestKind kind) { return name == snapshot::TestKindName(kind); })) {
+      return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
+                              .message = "'kinds' may name only smoke and snapshot",
+                              .context = reader.PointerTo("kinds")});
     }
   }
-  if (kinds.size() < names->size()) {
-    return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
-                            .message = "'kinds' may name only smoke and snapshot",
-                            .context = reader.PointerTo("kinds")});
+  std::vector<TestKind> kinds;
+  for (const TestKind kind : kKinds) {
+    if (names->empty() || named(kind)) {
+      kinds.push_back(kind);
+    }
   }
   return kinds;
 }

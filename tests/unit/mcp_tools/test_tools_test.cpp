@@ -129,7 +129,8 @@ TEST_F(TestToolsTest, AttachesAtMostTheImagesAskedFor) {
 }
 
 TEST_F(TestToolsTest, ReportsSmokeFailuresWithTheirLogsButNoImage) {
-  const Json result = CallTool("run_tests", {{"filter", "*long-text"}, {"kinds", {"smoke"}}});
+  const Json result =
+      CallTool("run_tests", {{"filter", "*long-text"}, {"kinds", {"smoke", "smoke"}}});
   const Json& summary = result.at("structuredContent");
   EXPECT_EQ(summary.at("failed"), 2);
   EXPECT_EQ(summary.at("cases").at(0).at("logs").at(0).at("message"), "text wraps");
