@@ -225,6 +225,18 @@ TEST(BuildCppSnippet, NamesTheTypeOfOptionalsThatHoldABracedValue) {
   EXPECT_EQ(Snippet(empty, Unwrapped()), "Lists(\"##id\", {.weights = std::vector<float>{}});\n");
 }
 
+TEST(BuildCppSnippet, NumbersArraysWhoseNamesMeet) {
+  snippet_fixture::ListsProps props;
+  static constexpr std::array<std::string_view, 1> kOwn{"a"};
+  static constexpr std::array<std::string_view, 1> kFooters{"b"};
+  props.footerTags = kOwn;
+  props.footer.tags = kFooters;
+  EXPECT_EQ(Snippet(props, Unwrapped()),
+            "static const std::string_view kFooterTags[] = {\"a\"};\n"
+            "static const std::string_view kFooterTags2[] = {\"b\"};\n"
+            "Lists(\"##id\", {.footerTags = kFooterTags, .footer = {.tags = kFooterTags2}});\n");
+}
+
 TEST(BuildCppSnippet, WritesEmptySpansAsEmptyBraces) {
   TableProps props;
   props.columns = {};

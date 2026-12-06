@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstddef>
 #include <format>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
@@ -41,6 +42,18 @@ class InitializerWriter {
   [[nodiscard]] std::vector<std::string> TakeDeclarations() { return std::move(declarations_); }
 
  private:
+  // ArrayName(path), numbered when another array of this initializer has it already:
+  // "/footerTags" and "/footer/tags" both give kFooterTags, "/grid/1/11" and "/grid/11/1"
+  // both kGrid111.
+  std::string UniqueArrayName(std::string_view path) {
+    const std::string base = ArrayName(path);
+    std::string name = base;
+    for (int number = 2; !array_names_.insert(name).second; ++number) {
+      name = std::format("{}{}", base, number);
+    }
+    return name;
+  }
+
   std::string Value(const Field& field) {
     switch (field.kind) {
       case FieldKind::kGroup:
@@ -86,12 +99,13 @@ class InitializerWriter {
     constexpr std::string_view kSpan = "std::span<";
     const std::string_view element =
         list.cpp_type.substr(kSpan.size(), list.cpp_type.size() - kSpan.size() - 1);
-    const std::string name = ArrayName(list.path);
+    const std::string name = UniqueArrayName(list.path);
     declarations_.push_back(std::format("static {} {}[] = {};", element, name, braced));
     return name;
   }
 
   std::vector<std::string> declarations_;
+  std::set<std::string> array_names_;
 };
 
 }  // namespace
