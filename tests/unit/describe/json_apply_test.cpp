@@ -1,6 +1,7 @@
 #include <array>
 #include <span>
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -175,6 +176,42 @@ TEST(ApplyJson, RejectsValuesThatDoNotFit) {
   EXPECT_FALSE(ApplyJson(tree, Parse(R"({"maxWidth":1e300})"), buffers));
   EXPECT_FALSE(ApplyJson(tree, Parse(R"({"filled":1})"), buffers));
   EXPECT_FALSE(ApplyJson(tree, Parse(R"([1])"), buffers));
+}
+
+// The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
+template <class Props>
+std::string Refusal(std::string_view json) {
+  Props props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(json), buffers);
+  return result ? std::string() : result.error().message;
+}
+
+TEST(ApplyJson, SaysWhichIntegersAreOutOfRangeOrNotIntegers) {
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"count":18446744073709551615})"),
+            "18446744073709551615 is out of range for 'count' (int)");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"count":1e19})"), "1e+19 is out of range for 'count' (int)");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"limit":-3.0})"),
+            "-3.0 is out of range for 'limit' (unsigned int)");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"limit":2.5})"),
+            "'limit' expects a non-negative integer, got number 2.5");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"limit":"ten"})"),
+            R"('limit' expects a non-negative integer, got string "ten")");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":true})"),
+            "'tone' expects an enumerator name, got boolean true");
+}
+
+TEST(ApplyJson, RejectsColoursAndVectorsOfTheWrongShape) {
+  constexpr std::string_view kColour =
+      R"('accent' expects a colour ([r, g, b], [r, g, b, a] or "#RRGGBB[AA]"), got )";
+  EXPECT_EQ(Refusal<CardProps>(R"({"accent":"#12"})"), std::string(kColour) + R"(string "#12")");
+  EXPECT_EQ(Refusal<CardProps>(R"({"accent":[1,2]})"), std::string(kColour) + "array");
+  EXPECT_EQ(Refusal<CardProps>(R"({"accent":[1,"x",3]})"), std::string(kColour) + "array");
+  EXPECT_EQ(Refusal<CardProps>(R"({"accent":[1e300,0,0]})"), std::string(kColour) + "array");
+  EXPECT_EQ(Refusal<CardProps>(R"({"padding":[1,2,3]})"),
+            "'padding' expects a vector [x, y], got array");
+  EXPECT_EQ(Refusal<CardProps>(R"({"accent":[1,0.5,0.25],"padding":[4,2]})"), "");
 }
 
 TEST(ApplyJson, RejectsReadOnlyFields) {
