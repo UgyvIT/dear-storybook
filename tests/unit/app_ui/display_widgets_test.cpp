@@ -121,5 +121,25 @@ TEST(ItemTooltip, AppearsAfterTheHoverDelayAndLeavesWithTheMouse) {
   EXPECT_FALSE(shown);
 }
 
+TEST(FitToWidth, CutsTheFirstLineToTheWidth) {
+  UiHarness ui;
+  std::string fits;
+  std::string cut;
+  std::string lines;
+  ui.Frames(
+      [&] {
+        const float wide = ImGui::CalcTextSize(R"({"value":42})").x;
+        fits = FitToWidth(R"({"value":42})", wide);
+        cut = FitToWidth(R"({"value":42,"label":"long"})", wide);
+        EXPECT_LE(ImGui::CalcTextSize(cut.c_str()).x, wide);
+        lines = FitToWidth("first\nsecond", wide);
+      },
+      1);
+  EXPECT_EQ(fits, R"({"value":42})");
+  EXPECT_TRUE(cut.starts_with(R"({"value":)"));
+  EXPECT_TRUE(cut.ends_with("…"));
+  EXPECT_EQ(lines, "first…");  // a later line counts as cut, too
+}
+
 }  // namespace
 }  // namespace dsb::app_ui

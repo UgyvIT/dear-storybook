@@ -48,10 +48,6 @@ template <class Entry, class Keep, class Same>
 /// The count badge of a run: "×12", or nothing for a single entry.
 [[nodiscard]] std::string RepeatLabel(std::size_t count);
 
-/// The first line of `text`, cut to fit `width` in the current font and ending in "…" when
-/// anything was cut (a later line, or the end of a long one).
-[[nodiscard]] std::string FitToWidth(std::string_view text, float width);
-
 /// The hairline under a feed's toolbar, across the panel; call it on the line after the
 /// toolbar's controls. The toolbar stays put while the list under it scrolls.
 void FeedToolbarRule(const Tokens& tokens);

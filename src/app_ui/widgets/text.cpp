@@ -1,6 +1,8 @@
 #include "widgets/text.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <string>
 
 #include <imgui.h>
@@ -13,6 +15,8 @@
 
 namespace dsb::app_ui {
 namespace {
+
+constexpr const char* kEllipsis = "…";
 
 void Unformatted(std::string_view text) {
   ImGui::TextUnformatted(text.data(), text.data() + text.size());
@@ -93,6 +97,24 @@ void SectionLabel(const Tokens& tokens, std::string_view text) {
 void Heading(const Tokens& tokens, std::string_view text, int level) {
   const FontScope font(tokens.fonts.semibold, HeadingSize(level));
   Text(tokens, text);
+}
+
+std::string FitToWidth(std::string_view text, float width) {
+  const std::size_t line_end = text.find('\n');
+  const std::string_view line = text.substr(0, line_end);
+  const bool more_lines = line_end != std::string_view::npos;
+  if (!more_lines && ImGui::CalcTextSize(line.data(), line.data() + line.size()).x <= width) {
+    return std::string(line);
+  }
+  const float room = std::max(0.0F, width - ImGui::CalcTextSize(kEllipsis).x);
+  const char* end = nullptr;  // where the text that fits ends
+  ImGui::GetFont()->CalcTextSizeA(ImGui::GetFontSize(), room, 0.0F, line.data(),
+                                  line.data() + line.size(), &end);
+  std::string fitted(line.substr(0, static_cast<std::size_t>(end - line.data())));
+  while (!fitted.empty() && (fitted.back() == ' ' || fitted.back() == '\r')) {
+    fitted.pop_back();
+  }
+  return fitted.append(kEllipsis);
 }
 
 }  // namespace dsb::app_ui

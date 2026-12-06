@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include <imgui.h>
@@ -26,6 +27,10 @@ bool ClickableText(const Tokens& tokens, std::string_view text, TextTone tone,
                    std::string_view tooltip = {});
 
 void MonoText(const Tokens& tokens, std::string_view text, TextTone tone = TextTone::kPrimary);
+
+/// The first line of `text`, cut to fit `width` in the current font and ending in "…" when
+/// anything was cut (a later line, or the end of a long one).
+[[nodiscard]] std::string FitToWidth(std::string_view text, float width);
 
 /// A section label: upper case, 12 px SemiBold, muted ("DISPLAY").
 void SectionLabel(const Tokens& tokens, std::string_view text);
