@@ -79,9 +79,10 @@ class WorkbenchService {
   /// Fails for an unknown story (kNotFound); args that do not fit the props, and a name that is
   /// empty, too long, not UTF-8, holds control characters or gives an id the component already
   /// has (kInvalidArgument); props whose type the code cannot name (kUnsupported). With
-  /// `apply`, it also fails for a story file that is not set up, unknown or outside storiesDir,
-  /// or already holds the story (kFailedPrecondition), that does not exist (kNotFound), and
-  /// that cannot be read or written (kIo).
+  /// `apply`, it also fails for a story file that is not set up, unknown, not a regular file,
+  /// outside storiesDir or read-only, or that already holds the story or declares the variable
+  /// it would be declared as (kFailedPrecondition); for a storiesDir or story file that does not
+  /// exist (kNotFound); and when reading or writing the file fails (kIo).
   [[nodiscard]] Expected<SaveStoryResult> SaveStory(const SaveStoryParams& params) const;
 
   /// A live session of one story, drawn by this service's host adapter, for front ends that
