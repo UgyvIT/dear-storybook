@@ -214,6 +214,23 @@ const kSteps = [
               JSON.stringify((await page.evaluate(() => Module.dsbState())).search)}`
         : null;
   },
+  async (page) => {
+    // A keyboard that composes a word shows it while it composes, and its correction replaces
+    // it when committed.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.imeSetComposition", { text: "ig", selectionStart: 2, selectionEnd: 2 });
+    const composing = await stateWhen(page, (s) => s.search === "warnig");
+    await cdp.send("Input.insertText", { text: "ing" });
+    const committed = await stateWhen(page, (s) => s.search === "warning");
+    await cdp.detach();
+    const search = (await page.evaluate(() => Module.dsbState())).search;
+    if (composing === null) {
+      return `a word being composed did not show in the search box: ${JSON.stringify(search)}`;
+    }
+    return committed === null
+        ? `the committed word did not replace the composed one: ${JSON.stringify(search)}`
+        : null;
+  },
 ];
 
 // What must hold on every phone once the workbench runs; each returns null or what went wrong.

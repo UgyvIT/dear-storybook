@@ -327,6 +327,9 @@
   // input, past the one space kept there, and goes on to the workbench from it.
   const kKept = " ";
   keyboard.value = kKept;
+  // The characters of the composition in progress that the workbench has: a phone's keyboard
+  // may compose a whole word, and change it, before it commits it.
+  let forwarded = [];
   Module.canvas.addEventListener("touchend", (event) => {
     if (!Module._dsb_web_keyboard_wanted?.()) {
       return;  // the mouse events the browser makes of the tap focus the canvas: the keyboard goes
@@ -334,6 +337,7 @@
     event.preventDefault();  // or they would take the focus back at once
     if (document.activeElement !== keyboard) {
       keyboard.value = kKept;
+      forwarded = [];
       keyboard.focus({ preventScroll: true });
       requestAnimationFrame(releaseKeyboard);
     }
@@ -351,23 +355,33 @@
     requestAnimationFrame(releaseKeyboard);
   }
 
-  function forwardTyping() {
+  // Brings the workbench's text in line with the input's: backspaces over what it has that the
+  // input no longer shows (a composition changed, or the kept space deleted), then the rest
+  // typed. A composition goes on from what it shows; anything else starts over at the space.
+  function forwardTyping(composing) {
     const text = keyboard.value;
-    if (text.length < kKept.length) {
+    const kept = text.startsWith(kKept);
+    const typed = Array.from(kept ? text.slice(kKept.length) : text);
+    let same = 0;
+    while (same < forwarded.length && same < typed.length && forwarded[same] === typed[same]) {
+      ++same;
+    }
+    const erase = forwarded.length - same + (kept ? 0 : 1);
+    for (let i = 0; i < erase; ++i) {
       Module._dsb_web_backspace?.();
+    }
+    for (const character of typed.slice(same)) {
+      Module._dsb_web_type?.(character.codePointAt(0));
+    }
+    if (composing) {
+      forwarded = typed;
     } else {
-      for (const character of text.slice(kKept.length)) {
-        Module._dsb_web_type?.(character.codePointAt(0));
-      }
+      forwarded = [];
+      keyboard.value = kKept;
     }
-    keyboard.value = kKept;
   }
-  keyboard.addEventListener("input", (event) => {
-    if (!event.isComposing) {
-      forwardTyping();
-    }
-  });
-  keyboard.addEventListener("compositionend", forwardTyping);
+  keyboard.addEventListener("input", (event) => forwardTyping(event.isComposing));
+  keyboard.addEventListener("compositionend", () => forwardTyping(false));
 
   // The workbench's Copy buttons (the program calls this). It copies a frame after the tap,
   // which most browsers still count as part of it; where the browser refuses (Safari, or any
