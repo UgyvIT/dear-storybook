@@ -12,6 +12,7 @@ dsb_add_test(dsb_services_tests
         markdown_test.cpp
         matrix_service_test.cpp
         project_config_test.cpp
+        story_facts_test.cpp
         story_file_append_test.cpp
         story_file_test.cpp
         story_name_test.cpp
