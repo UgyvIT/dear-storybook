@@ -15,6 +15,11 @@ using testing::ComponentHarness;
 using testing::Height;
 using testing::Width;
 
+ImGuiKeyChord Shifted(ImGuiKey key) {
+  return static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Shift)
+                                    | static_cast<unsigned>(key));
+}
+
 constexpr Date Day(int year, int month, int day) {
   return {.year = year, .month = month, .day = day};
 }
@@ -50,6 +55,18 @@ class CalendarTest : public ::testing::Test {
   }
   // The centre of December `day`, 2026.
   [[nodiscard]] ImVec2 December(int day) const { return CellCentre(day); }
+
+  // Gives December `day`, 2026, the keyboard focus: past the arrows onto 30 November, then
+  // across and down the grid.
+  void FocusDecember(int day) {
+    harness_.Input().Tab(3);
+    for (int row = 0; row < day / 7; ++row) {
+      harness_.Input().Press(ImGuiKey_DownArrow);
+    }
+    for (int column = 0; column < day % 7; ++column) {
+      harness_.Input().Press(ImGuiKey_RightArrow);
+    }
+  }
 
   // The centre of the arrow to the next month (`forward`) or the previous one.
   [[nodiscard]] ImVec2 Arrow(bool forward) const {
@@ -148,6 +165,59 @@ TEST_F(CalendarTest, MovesBetweenDaysAndPicksFromTheKeyboard) {
   harness_.Input().Press(ImGuiKey_Enter);
   EXPECT_EQ(picks_, 1);
   EXPECT_EQ(props_.selected, Day(2026, 12, 8));
+}
+
+TEST_F(CalendarTest, ArrowsStopAtTheLimits) {
+  props_.earliest = Day(2026, 12, 7);
+  props_.latest = Day(2027, 1, 15);
+  harness_.Input().Frames(2);
+  harness_.Input().Click(Arrow(false));  // no day before 7 December
+  EXPECT_EQ(props_.month, 12);
+  harness_.Input().Click(Arrow(true));
+  harness_.Input().Click(Arrow(true));  // no day after 15 January
+  EXPECT_EQ(props_.year, 2027);
+  EXPECT_EQ(props_.month, 1);
+}
+
+TEST_F(CalendarTest, PagesMonthsAndYearsFromTheKeyboard) {
+  harness_.Input().Frames(2);
+  FocusDecember(1);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  EXPECT_EQ(props_.year, 2027);
+  EXPECT_EQ(props_.month, 1);
+  harness_.Input().Frames(2);
+  const ImVec2 focused = harness_.Input().FocusedRect().Centre();
+  EXPECT_EQ(focused.x, CellCentre(4).x);  // 1 January 2027, a Friday
+  EXPECT_EQ(focused.y, CellCentre(4).y);
+  harness_.Input().Press(Shifted(ImGuiKey_PageUp));
+  EXPECT_EQ(props_.year, 2026);
+  EXPECT_EQ(props_.month, 1);
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(props_.selected, Day(2026, 1, 1));
+}
+
+TEST_F(CalendarTest, PagingKeepsTheDayWithinTheMonth) {
+  harness_.Input().Frames(2);
+  FocusDecember(31);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_PageDown);  // 31 January, then the last day of February
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(props_.selected, Day(2027, 2, 28));
+}
+
+TEST_F(CalendarTest, PagingStopsAtTheLimits) {
+  props_.latest = Day(2027, 1, 15);
+  harness_.Input().Frames(2);
+  FocusDecember(1);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  harness_.Input().Press(Shifted(ImGuiKey_PageDown));
+  EXPECT_EQ(props_.year, 2027);
+  EXPECT_EQ(props_.month, 1);
 }
 
 TEST_F(CalendarTest, PlacesTheFirstOnTheRightWeekday) {

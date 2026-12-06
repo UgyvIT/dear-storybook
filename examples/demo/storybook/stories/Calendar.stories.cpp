@@ -29,8 +29,9 @@ has six rows, so the calendar keeps its size.
 The picked day takes the accent and a range's inner days a neutral band. **Today** is outlined;
 it is a prop, not the clock, so that the same props always draw the same picture. Days before
 `earliest`, after `latest` or on a weekend with `disableWeekends` are struck through and say
-why in a tooltip. **Marked** days carry a dot: events, deadlines. Every day takes keyboard
-focus: the arrow keys move between days, Enter picks one.
+why in a tooltip; the arrows stop at the months that hold days to pick. **Marked** days carry
+a dot: events, deadlines. Every day takes keyboard focus: the arrow keys move between days,
+Enter picks one, and PageUp and PageDown turn the month (with Shift, the year).
 
 In **Range** mode the first click starts a range and the second ends it, in either order; the
 band follows the mouse in between. The calendar is controlled: write the selection and the
@@ -124,7 +125,9 @@ const dsb::Component<CalendarProps> kCalendar{
                p.weekNumbers = true;
              }},
         {.name = "Bookable days",
-         .doc = "Only weekdays from the 7th to the 23rd can be picked; the rest is struck through.",
+         .doc = "Only weekdays from the 7th to the 23rd can be picked; the rest is struck through, "
+                "and "
+                "the arrows are off, as no other month holds a day to pick.",
          .args =
              [](CalendarProps& p) {
                p.today = kToday;

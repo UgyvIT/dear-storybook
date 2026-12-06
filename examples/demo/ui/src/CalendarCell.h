@@ -6,7 +6,10 @@
 
 #include <imgui.h>
 
+#include "CalendarDates.h"
+#include "CalendarGrid.h"
 #include "Draw.h"
+#include "demo/ui/Calendar.h"
 #include "demo/ui/Size.h"
 
 namespace demo::ui::detail {
@@ -26,6 +29,22 @@ struct DayLook {
   bool disabled = false;  ///< Cannot be picked: struck through.
   bool marked = false;    ///< A dot under the number.
 };
+
+/// An arrow button to a neighbouring month, as the item pass found it.
+struct ArrowState {
+  bool enabled = true;  ///< The limits leave a month that way.
+  bool hovered = false;
+  bool held = false;
+  bool clicked = false;
+};
+
+/// Draws the arrows and, between them, the month and year shown.
+void DrawHeader(ImDrawList& list, const Grid& grid, YearMonth shown, const ArrowState& previous,
+                const ArrowState& next, Size size);
+
+/// Draws the weekday names over the columns, and the ISO week numbers before the rows when the
+/// grid has a column for them.
+void DrawLabels(ImDrawList& list, const Grid& grid, const CalendarProps& props, YearMonth shown);
 
 /// Draws a day in the square at `min` with side `side`.
 void DrawDay(ImDrawList& list, ImVec2 min, float side, const DayLook& look);

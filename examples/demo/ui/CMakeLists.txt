@@ -11,6 +11,9 @@ add_library(demo_ui STATIC
     src/CalendarCell.h
     src/CalendarDates.cpp
     src/CalendarDates.h
+    src/CalendarGrid.h
+    src/CalendarNav.cpp
+    src/CalendarNav.h
     src/Card.cpp
     src/Checkbox.cpp
     src/Color.cpp

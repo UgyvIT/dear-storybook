@@ -54,6 +54,13 @@ YearMonth Step(YearMonth shown, int months) {
   return {.year = index / kMonths, .month = (index % kMonths) + 1};
 }
 
+int DaysIn(YearMonth month) {
+  const chrono::year_month_day_last last{
+      chrono::year{month.year},
+      chrono::month_day_last{chrono::month{static_cast<unsigned>(month.month)}}};
+  return static_cast<int>(static_cast<unsigned>(last.day()));
+}
+
 bool IsValid(const Date& date) {
   return date.year >= 1 && date.year <= kLastYear && date.month >= 1 && date.month <= kMonths
          && date.day >= 1 && ToChrono(date).ok();

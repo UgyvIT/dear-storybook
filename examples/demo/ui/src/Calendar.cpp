@@ -12,39 +12,16 @@
 
 #include "CalendarCell.h"
 #include "CalendarDates.h"
+#include "CalendarNav.h"
 #include "Draw.h"
 #include "demo/ui/Theme.h"
 
 namespace demo::ui {
 namespace {
 
+using detail::Grid;
 using detail::kGridDays;
-using detail::kWeekDays;
 using detail::YearMonth;
-
-// Rows of the calendar, each one day tall: the header, the weekday names and six weeks.
-constexpr int kRows = 8;
-constexpr int kFirstWeekRow = 2;
-
-// Where the parts go: square cells, a gap under the header, and a column of week numbers
-// before the days when they are shown.
-struct Grid {
-  ImVec2 origin{};
-  float side = 0.0F;
-  float gap = 0.0F;
-  int lead = 0;  // 1 with week numbers
-
-  [[nodiscard]] float Width() const { return side * static_cast<float>(kWeekDays + lead); }
-  [[nodiscard]] float Height() const { return (side * static_cast<float>(kRows)) + gap; }
-  // The top-left corner of the cell in `column` (0 for the week numbers, when shown) of `row`.
-  [[nodiscard]] ImVec2 At(int column, int row) const {
-    return {origin.x + (side * static_cast<float>(column)),
-            origin.y + (side * static_cast<float>(row)) + (row > 0 ? gap : 0.0F)};
-  }
-  [[nodiscard]] ImVec2 Day(int cell) const {
-    return At(lead + (cell % kWeekDays), kFirstWeekRow + (cell / kWeekDays));
-  }
-};
 
 // One cell of the month grid, as the item pass found it.
 struct DayItem {
@@ -55,62 +32,49 @@ struct DayItem {
   bool hovered = false;
   bool held = false;
   bool clicked = false;
+  bool focused = false;     // has keyboard focus
+  bool wantsFocus = false;  // takes keyboard focus this frame: the keyboard paged to it
 };
 
 using Days = std::array<DayItem, kGridDays>;
 
-// An arrow button, as the item pass found it.
-struct Arrow {
-  bool hovered = false;
-  bool held = false;
-  bool clicked = false;
-};
-
-std::string LongDate(const Date& date) {
-  return std::format("{} {} {}", date.day, detail::MonthName(date.month), date.year);
-}
-
-// Why `day` cannot be picked; empty when it can.
-std::string Unavailable(const Date& day, const CalendarProps& props) {
-  if (!detail::IsValid(day)) {
-    return "Outside the calendar";
-  }
-  if (detail::IsValid(props.earliest) && day < props.earliest) {
-    return std::format("Available from {}", LongDate(props.earliest));
-  }
-  if (detail::IsValid(props.latest) && props.latest < day) {
-    return std::format("Available until {}", LongDate(props.latest));
-  }
-  if (props.disableWeekends && detail::IsWeekend(day)) {
-    return "Weekends are not available";
-  }
-  return {};
-}
-
-Arrow SubmitArrow(const char* id, ImVec2 min, float side, const char* tooltip) {
+// The arrow to the previous or the next (`forward`) month; disabled when the limits leave no
+// month that way.
+detail::ArrowState SubmitArrow(const char* id, ImVec2 min, float side, bool enabled, bool forward) {
   ImGui::SetCursorScreenPos(min);
-  Arrow arrow;
+  detail::ArrowState arrow{.enabled = enabled};
+  ImGui::BeginDisabled(!enabled);
   arrow.clicked = ImGui::InvisibleButton(id, ImVec2(side, side), ImGuiButtonFlags_EnableNav);
   arrow.hovered = ImGui::IsItemHovered();
   arrow.held = ImGui::IsItemActive();
   if (arrow.hovered) {
     ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-    ImGui::SetItemTooltip("%s", tooltip);
   }
+  if (enabled) {
+    ImGui::SetItemTooltip("%s", forward ? "Next month" : "Previous month");
+  } else {
+    ImGui::SetItemTooltip("%s",
+                          forward ? "No later day can be picked" : "No earlier day can be picked");
+  }
+  ImGui::EndDisabled();
   return arrow;
 }
 
 // The item of one day: it takes the mouse and keyboard focus; drawing comes later.
 void SubmitDay(const Grid& grid, const CalendarProps& props, int cell, DayItem& item) {
-  const std::string why = Unavailable(item.date, props);
+  const std::string why = detail::Unavailable(item.date, props);
   item.enabled = why.empty();
   ImGui::PushID(cell);
   ImGui::BeginDisabled(!item.enabled);
   ImGui::SetCursorScreenPos(grid.Day(cell));
+  if (item.wantsFocus) {
+    ImGui::SetKeyboardFocusHere();
+  }
   item.clicked =
       ImGui::InvisibleButton("##day", ImVec2(grid.side, grid.side), ImGuiButtonFlags_EnableNav);
   item.hovered = ImGui::IsItemHovered();
   item.held = ImGui::IsItemActive();
+  item.focused = ImGui::IsItemFocused();
   if (item.hovered) {
     ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
   }
@@ -129,6 +93,7 @@ Days SubmitDays(const Grid& grid, const CalendarProps& props, YearMonth shown) {
     item.outside = item.date.year != shown.year || item.date.month != shown.month;
     item.shown = !item.outside || props.outsideDays;
     if (item.shown) {
+      item.wantsFocus = detail::TakeFocus(item.date);
       SubmitDay(grid, props, cell, item);
     }
   }
@@ -172,40 +137,6 @@ detail::DayLook LookOf(const DayItem& item, const CalendarProps& props, const Sp
   return look;
 }
 
-void DrawHeader(ImDrawList& list, const Grid& grid, YearMonth shown, const Arrow& previous,
-                const Arrow& next, Size size) {
-  const Theme& theme = CurrentTheme();
-  detail::DrawArrowButton(list, grid.At(0, 0), grid.side, detail::ChevronDirection::Left,
-                          previous.hovered, previous.held);
-  detail::DrawArrowButton(list, ImVec2(grid.origin.x + grid.Width() - grid.side, grid.origin.y),
-                          grid.side, detail::ChevronDirection::Right, next.hovered, next.held);
-  const detail::ScopedFont font(theme.fonts.semibold, theme.metrics.ForSize(size).fontSize);
-  const std::string title = std::format("{} {}", detail::MonthName(shown.month), shown.year);
-  detail::DrawCentred(list, grid.origin, ImVec2(grid.Width(), grid.side), theme.colors.text, title);
-}
-
-// The weekday names over the columns, and the week numbers before the rows.
-void DrawLabels(ImDrawList& list, const Grid& grid, const CalendarProps& props, YearMonth shown) {
-  const Theme& theme = CurrentTheme();
-  const detail::ScopedFont font(theme.fonts.regular, theme.metrics.type.caption);
-  const ImVec2 cell(grid.side, grid.side);
-  for (int column = 0; column < kWeekDays; ++column) {
-    detail::DrawCentred(list, grid.At(grid.lead + column, 1), cell, theme.colors.textSecondary,
-                        detail::WeekdayName(props.weekStart, column));
-  }
-  if (grid.lead == 0) {
-    return;
-  }
-  detail::DrawCentred(list, grid.At(0, 1), cell, theme.colors.textMuted, "Wk");
-  // A row's ISO week is its Monday's: the first column, or the second when Sunday leads.
-  const int monday = props.weekStart == WeekStart::Sunday ? 1 : 0;
-  for (int row = 0; row < kGridDays / kWeekDays; ++row) {
-    const Date day = detail::GridDay(shown, props.weekStart, (row * kWeekDays) + monday);
-    const std::string week = detail::IsValid(day) ? std::format("{}", detail::IsoWeek(day)) : "";
-    detail::DrawCentred(list, grid.At(0, kFirstWeekRow + row), cell, theme.colors.textMuted, week);
-  }
-}
-
 void DrawDays(ImDrawList& list, const Grid& grid, const CalendarProps& props, const Days& days,
               const Date& hovered) {
   const Span band = BandSpan(props, hovered);
@@ -240,6 +171,20 @@ void ShowMonth(YearMonth month, CalendarResult& result) {
   result.month = month.month;
 }
 
+// PageUp or PageDown while `focused` has keyboard focus: another month, and the same day of it
+// (or its last) takes the focus there.
+void Page(const CalendarProps& props, YearMonth shown, const Date& focused,
+          CalendarResult& result) {
+  const YearMonth target = detail::Reachable(shown, detail::PagedMonths(), props);
+  if (target == shown) {
+    return;
+  }
+  ShowMonth(target, result);
+  detail::RequestFocus({.year = target.year,
+                        .month = target.month,
+                        .day = std::min(focused.day, detail::DaysIn(target))});
+}
+
 }  // namespace
 
 CalendarResult Calendar(const char* id, const CalendarProps& props) {
@@ -260,22 +205,26 @@ CalendarResult Calendar(const char* id, const CalendarProps& props) {
   ImDrawListSplitter splitter;
   splitter.Split(&list, 2);
   splitter.SetCurrentChannel(&list, 1);
-  const Arrow previous = SubmitArrow("##previous", grid.At(0, 0), grid.side, "Previous month");
-  const Arrow next =
-      SubmitArrow("##next", ImVec2(grid.origin.x + grid.Width() - grid.side, grid.origin.y),
-                  grid.side, "Next month");
+  const detail::ArrowState previous = SubmitArrow(
+      "##previous", grid.At(0, 0), grid.side, detail::Reachable(shown, -1, props) != shown, false);
+  const detail::ArrowState next = SubmitArrow("##next", grid.NextArrow(), grid.side,
+                                              detail::Reachable(shown, 1, props) != shown, true);
   const Days days = SubmitDays(grid, props, shown);
   const auto under_mouse = std::ranges::find_if(days, [](const DayItem& d) { return d.hovered; });
   result.hovered = under_mouse != days.end() ? under_mouse->date : Date{};
 
   splitter.SetCurrentChannel(&list, 0);
-  DrawHeader(list, grid, shown, previous, next, props.size);
-  DrawLabels(list, grid, props, shown);
+  detail::DrawHeader(list, grid, shown, previous, next, props.size);
+  detail::DrawLabels(list, grid, props, shown);
   DrawDays(list, grid, props, days, result.hovered);
   splitter.Merge(&list);
 
   if (previous.clicked || next.clicked) {
-    ShowMonth(detail::Step(shown, previous.clicked ? -1 : 1), result);
+    ShowMonth(detail::Reachable(shown, previous.clicked ? -1 : 1, props), result);
+  }
+  const auto focused = std::ranges::find_if(days, [](const DayItem& d) { return d.focused; });
+  if (focused != days.end()) {
+    Page(props, shown, focused->date, result);
   }
   const auto clicked = std::ranges::find_if(days, [](const DayItem& d) { return d.clicked; });
   if (clicked != days.end()) {

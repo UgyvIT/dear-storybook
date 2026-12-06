@@ -66,10 +66,11 @@ struct CalendarResult {
 /// A month grid for picking a day or a range of days, with arrows to the neighbouring months.
 /// Six rows always, so that the calendar keeps its size from month to month. The picked day
 /// takes the accent, a range's inner days a neutral band, today an outline; days that cannot be
-/// picked are dimmed and say why in a tooltip. Every day takes keyboard focus: the arrow keys
-/// move between days and Enter picks one. The calendar is controlled: it shows the props and
-/// reports a new selection or month in the result. `id` is the Dear ImGui id, unique in the
-/// window ("##due-date").
+/// picked are dimmed and say why in a tooltip, and the arrows stop at the months the limits
+/// allow. Every day takes keyboard focus: the arrow keys move between days, Enter picks one,
+/// PageUp and PageDown turn the month (with Shift, the year). The calendar is controlled: it shows
+/// the props and reports a new selection or month in the result. `id` is the Dear ImGui id, unique
+/// in the window ("##due-date").
 CalendarResult Calendar(const char* id, const CalendarProps& props = {});
 
 template <class V>

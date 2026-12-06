@@ -102,6 +102,43 @@ void DrawArrowButton(ImDrawList& list, ImVec2 min, float side, ChevronDirection 
               hovered ? c.text : c.textSecondary, direction);
 }
 
+void DrawHeader(ImDrawList& list, const Grid& grid, YearMonth shown, const ArrowState& previous,
+                const ArrowState& next, Size size) {
+  const Theme& theme = CurrentTheme();
+  ImGui::BeginDisabled(!previous.enabled);  // dims the arrow as it dimmed the item
+  DrawArrowButton(list, grid.At(0, 0), grid.side, ChevronDirection::Left, previous.hovered,
+                  previous.held);
+  ImGui::EndDisabled();
+  ImGui::BeginDisabled(!next.enabled);
+  DrawArrowButton(list, grid.NextArrow(), grid.side, ChevronDirection::Right, next.hovered,
+                  next.held);
+  ImGui::EndDisabled();
+  const ScopedFont font(theme.fonts.semibold, theme.metrics.ForSize(size).fontSize);
+  const std::string title = std::format("{} {}", MonthName(shown.month), shown.year);
+  DrawCentred(list, grid.origin, ImVec2(grid.Width(), grid.side), theme.colors.text, title);
+}
+
+void DrawLabels(ImDrawList& list, const Grid& grid, const CalendarProps& props, YearMonth shown) {
+  const Theme& theme = CurrentTheme();
+  const ScopedFont font(theme.fonts.regular, theme.metrics.type.caption);
+  const ImVec2 cell(grid.side, grid.side);
+  for (int column = 0; column < kWeekDays; ++column) {
+    DrawCentred(list, grid.At(grid.lead + column, 1), cell, theme.colors.textSecondary,
+                WeekdayName(props.weekStart, column));
+  }
+  if (grid.lead == 0) {
+    return;
+  }
+  DrawCentred(list, grid.At(0, 1), cell, theme.colors.textMuted, "Wk");
+  // A row's ISO week is its Monday's: the first column, or the second when Sunday leads.
+  const int monday = props.weekStart == WeekStart::Sunday ? 1 : 0;
+  for (int row = 0; row < kGridDays / kWeekDays; ++row) {
+    const Date day = GridDay(shown, props.weekStart, (row * kWeekDays) + monday);
+    const std::string week = IsValid(day) ? std::format("{}", IsoWeek(day)) : "";
+    DrawCentred(list, grid.At(0, kFirstWeekRow + row), cell, theme.colors.textMuted, week);
+  }
+}
+
 void DrawCentred(ImDrawList& list, ImVec2 min, ImVec2 size, ImU32 color, std::string_view text) {
   const float width = ImGui::CalcTextSize(text.data(), text.data() + text.size()).x;
   DrawText(list,

@@ -2,6 +2,7 @@
 
 // Calendar arithmetic for demo::ui::Calendar, on std::chrono's proleptic Gregorian calendar.
 
+#include <compare>
 #include <string_view>
 
 #include "demo/ui/Calendar.h"
@@ -15,8 +16,8 @@ inline constexpr int kWeekDays = 7;
 /// A month of a year.
 struct YearMonth {
   int year = 0;
-  int month = 0;  ///< 1 to 12.
-  bool operator==(const YearMonth&) const = default;
+  int month = 0;                                       ///< 1 to 12.
+  auto operator<=>(const YearMonth&) const = default;  // in calendar order
 };
 
 /// `shown` within the calendar's range: years 1 to 9999, months 1 to 12.
@@ -24,6 +25,9 @@ struct YearMonth {
 
 /// The month `months` after `shown` (before, if negative).
 [[nodiscard]] YearMonth Step(YearMonth shown, int months);
+
+/// The number of days in `month`: 28 to 31.
+[[nodiscard]] int DaysIn(YearMonth month);
 
 /// Whether `date` names a day that exists.
 [[nodiscard]] bool IsValid(const Date& date);
