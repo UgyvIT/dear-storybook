@@ -95,6 +95,12 @@ TEST_F(WorkbenchRenderTest, ReplacesTheModesViewport) {
 TEST_F(WorkbenchRenderTest, TakesOnlyAViewportAsTheViewport) {
   EXPECT_EQ(Refusal({.story = "layout-card--default", .setup = {.viewport = "light"}}).code,
             ErrorCode::kInvalidArgument);
+  // A comma would start a token of another axis: the light theme, or a scale.
+  for (const char* const viewport : {"phone,light", "phone,200"}) {
+    EXPECT_EQ(Refusal({.story = "layout-card--default", .setup = {.viewport = viewport}}).code,
+              ErrorCode::kInvalidArgument)
+        << viewport;
+  }
 }
 
 TEST_F(WorkbenchRenderTest, ForcesStatesOntoTheTarget) {

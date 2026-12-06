@@ -2,6 +2,7 @@
 
 #include <format>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "dsb/base/strings.h"
@@ -37,7 +38,13 @@ Expected<Mode> ResolveMode(std::string_view mode, std::string_view viewport,
   if (!parsed || viewport.empty()) {
     return parsed;
   }
-  // The explicit axis keeps a word like "light" from being taken for another axis.
+  // The explicit axis keeps a word like "light" from being taken for another axis, and a comma
+  // from starting a token of another axis.
+  if (viewport.find(',') != std::string_view::npos) {
+    return MakeError(ErrorCode::kInvalidArgument,
+                     std::format("'{}' is not one viewport; write a preset, auto or WxH", viewport),
+                     "viewport");
+  }
   return ParseMode(std::format("viewport={}", viewport), space, *parsed);
 }
 
