@@ -21,13 +21,12 @@ struct CodeBlockOptions {
   /// no shape to keep. Only for text without spans.
   bool wrap = false;
   float width = 0.0F;  ///< The box's width in pixels; 0: the rest of the content region.
-  float font_size = type_size::kMono;  ///< Unscaled; the Docs tab passes prose_size::kCode.
 };
 
-/// Draws `text` in monospace in a sunken box as wide as the panel (or `options.width`) and as
-/// high as the text, coloured by `spans` (see HighlightCpp; empty: all of it in the primary
-/// text colour). Lines wider than the box scroll sideways unless `options` wraps them, so code
-/// keeps its shape.
+/// Draws `text` in monospace (prose_size::kCode: code blocks are read) in a sunken box as wide as
+/// the panel (or `options.width`) and as high as the text, coloured by `spans` (see HighlightCpp;
+/// empty: all of it in the primary text colour). Lines wider than the box scroll sideways unless
+/// `options` wraps them, so code keeps its shape.
 void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
                std::span<const Token> spans, const CodeBlockOptions& options = {});
 

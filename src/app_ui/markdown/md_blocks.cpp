@@ -16,13 +16,13 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr float kListIndent = 24.0F;   // per list level; the item's marker sits in it
-constexpr float kQuoteIndent = 16.0F;  // per quote level; the quote's bar sits in it
-constexpr float kQuoteBar = 3.0F;
-constexpr float kBulletInset = 12.0F;  // from the item's text to the bullet's centre
-constexpr float kBulletRadius = 2.5F;
-constexpr float kNumberGap = 6.0F;  // from an item's number to its text
-constexpr ImVec2 kCellPadding{10.0F, 6.0F};
+constexpr float kListIndent = 30.0F;   // per list level; the item's marker sits in it
+constexpr float kQuoteIndent = 20.0F;  // per quote level; the quote's bar sits in it
+constexpr float kQuoteBar = 4.0F;
+constexpr float kBulletInset = 15.0F;  // from the item's text to the bullet's centre
+constexpr float kBulletRadius = 3.0F;
+constexpr float kNumberGap = 8.0F;  // from an item's number to its text
+constexpr ImVec2 kCellPadding{13.0F, 8.0F};
 
 InlineLook BodyLook(const Tokens& t) {
   return {.font = t.fonts.regular,
@@ -35,13 +35,13 @@ InlineLook HeadingLook(const Tokens& t, int level) {
   InlineLook look{.font = t.fonts.semibold, .color = t.colors->text_primary};
   if (level <= 1) {
     look.size = prose_size::kHeading1;
-    look.line_height = 36.0F;
+    look.line_height = 46.0F;
   } else if (level == 2) {
     look.size = prose_size::kHeading2;
-    look.line_height = 30.0F;
+    look.line_height = 38.0F;
   } else if (level == 3) {
     look.size = prose_size::kHeading3;
-    look.line_height = 26.0F;
+    look.line_height = 34.0F;
   } else {  // levels 4 to 6: body size, set apart by weight alone
     look.size = prose_size::kBody;
     look.line_height = prose_size::kBodyLineHeight;
@@ -131,20 +131,20 @@ void Table(const Tokens& t, const MdBlock& block, float width) {
 BlockMargins MarginsOf(const MdBlock& block) noexcept {
   switch (block.kind) {
     case MdBlockKind::kHeading:
-      return block.level <= 2 ? BlockMargins{.top = 24.0F, .bottom = 10.0F}
-                              : BlockMargins{.top = 18.0F, .bottom = 8.0F};
+      return block.level <= 2 ? BlockMargins{.top = 30.0F, .bottom = 13.0F}
+                              : BlockMargins{.top = 24.0F, .bottom = 10.0F};
     case MdBlockKind::kListItem:
-      return {.top = 4.0F, .bottom = 4.0F};
+      return {.top = 5.0F, .bottom = 5.0F};
     case MdBlockKind::kRule:
-      return {.top = 20.0F, .bottom = 20.0F};
+      return {.top = 26.0F, .bottom = 26.0F};
     case MdBlockKind::kParagraph:
     case MdBlockKind::kCode:
     case MdBlockKind::kTable:
       break;
   }
   // Inside a list item, a block continues the item and stays closer to it.
-  return block.list_depth > 0 ? BlockMargins{.top = 8.0F, .bottom = 8.0F}
-                              : BlockMargins{.top = 12.0F, .bottom = 12.0F};
+  return block.list_depth > 0 ? BlockMargins{.top = 10.0F, .bottom = 10.0F}
+                              : BlockMargins{.top = 16.0F, .bottom = 16.0F};
 }
 
 float IndentOf(const MdBlock& block) noexcept {
@@ -166,8 +166,7 @@ void DrawBlock(const Tokens& tokens, const MdBlock& block, std::span<const Token
       InlineText(tokens, block.spans, BodyLook(tokens), width);
       break;
     case MdBlockKind::kCode:
-      CodeBlock(tokens, "##code", block.code, highlight,
-                {.width = width, .font_size = prose_size::kCode});
+      CodeBlock(tokens, "##code", block.code, highlight, {.width = width});
       break;
     case MdBlockKind::kRule:
       Rule(tokens, width);

@@ -87,17 +87,18 @@ void CodePanel::Header(const Tokens& tokens, std::string_view caption, Part part
   const bool copied = copied_ == part && ImGui::GetTime() - copied_at_ < kCopiedSeconds;
   const char32_t icon = copied ? icons::kCheck : icons::kCopy;
   const std::string word = copied ? "Copied" : "Copy";
-  // The caption is smaller than the button's text: centre it on the button's line.
+  // The caption, in the tab's prose type, and the button share a line, centred on each other.
   const float top = ImGui::GetCursorPosY();
-  float caption_height = 0.0F;
+  const float button = ImGui::GetFrameHeight();
+  const float caption_height = tokens.Px(prose_size::kSmall);  // the font size is the line
+  const float line = std::max(caption_height, button);
   {
-    const FontScope font(tokens.fonts.semibold, type_size::kCaption);
-    caption_height = ImGui::GetTextLineHeight();
+    const FontScope font(tokens.fonts.semibold, prose_size::kSmall);
+    ImGui::SetCursorPosY(top + std::round((line - ImGui::GetTextLineHeight()) * 0.5F));
+    Text(tokens, caption, TextTone::kSecondary);
   }
-  ImGui::SetCursorPosY(top + std::round((ImGui::GetFrameHeight() - caption_height) * 0.5F));
-  SectionLabel(tokens, caption);
   ImGui::SameLine();
-  ImGui::SetCursorPosY(top);
+  ImGui::SetCursorPosY(top + std::round((line - button) * 0.5F));
   // Right-aligned: the width of what Button shows, the icon, a space and the word.
   const std::string shown = assets::IconUtf8(icon) + " " + word;
   const float width =

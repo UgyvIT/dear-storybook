@@ -17,13 +17,13 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr float kCardMinWidth = 168.0F;
-constexpr float kCardGap = 12.0F;
-constexpr float kWellInset = 6.0F;     // around the thumbnail's well, inside the card
-constexpr float kWellHeight = 96.0F;   // the thumbnail's well
-constexpr float kPicturePad = 8.0F;    // around the picture, inside the well
-constexpr float kNameHeight = 34.0F;   // the name's strip under the well
-constexpr float kNamePadding = 10.0F;  // left and right of the name
+constexpr float kCardMinWidth = 216.0F;
+constexpr float kCardGap = 16.0F;
+constexpr float kWellInset = 8.0F;     // around the thumbnail's well, inside the card
+constexpr float kWellHeight = 124.0F;  // the thumbnail's well
+constexpr float kPicturePad = 10.0F;   // around the picture, inside the well
+constexpr float kNameHeight = 44.0F;   // the name's strip under the well
+constexpr float kNamePadding = 13.0F;  // left and right of the name
 constexpr float kThumbnailSide = 320.0F;
 
 const ImVec4& CardFill(const Palette& p, bool current, bool hovered) {
@@ -61,7 +61,7 @@ void Picture(const Tokens& t, ThumbnailCache::Thumbnail thumbnail, ImVec2 min, I
 }
 
 void Name(const Tokens& t, const GalleryStory& story, bool current, ImVec2 min, ImVec2 max) {
-  const FontScope font(current ? t.fonts.semibold : t.fonts.regular, type_size::kTreeRow);
+  const FontScope font(current ? t.fonts.semibold : t.fonts.regular, prose_size::kSmall);
   const ColorScope color(ImGuiCol_Text,
                          current ? t.colors->text_primary : t.colors->text_secondary);
   const float top = std::round(min.y + ((max.y - min.y - ImGui::GetFontSize()) * 0.5F));

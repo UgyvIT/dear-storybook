@@ -16,9 +16,9 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr float kSectionGap = 36.0F;  // above a section's heading
-constexpr float kHeadingGap = 12.0F;  // below it, before the section's content
-constexpr float kPathGap = 4.0F;      // between the title and the path
+constexpr float kSectionGap = 46.0F;  // above a section's heading
+constexpr float kHeadingGap = 16.0F;  // below it, before the section's content
+constexpr float kPathGap = 5.0F;      // between the title and the path
 
 float HeadingHeight(const Tokens& tokens) {
   const FontScope font(tokens.fonts.semibold, prose_size::kHeading2);

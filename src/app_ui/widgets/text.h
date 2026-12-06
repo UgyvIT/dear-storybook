@@ -30,7 +30,7 @@ void MonoText(const Tokens& tokens, std::string_view text, TextTone tone = TextT
 /// A section label: upper case, 12 px SemiBold, muted ("DISPLAY").
 void SectionLabel(const Tokens& tokens, std::string_view text);
 
-/// A heading of the Docs tab in SemiBold; `level` 1 to 3 (28, 22 or 18 px, prose_size).
+/// A heading of the Docs tab in SemiBold; `level` 1 to 3 (36, 28 or 24 px, prose_size).
 void Heading(const Tokens& tokens, std::string_view text, int level);
 
 }  // namespace dsb::app_ui

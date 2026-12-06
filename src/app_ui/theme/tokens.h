@@ -85,16 +85,16 @@ inline constexpr float kMono = 13.0F;
 inline constexpr float kIcon = 16.0F;
 }  // namespace type_size
 
-/// The Docs tab's type, in unscaled pixels like type_size. Docs are read rather than scanned,
-/// so their type is a step larger than the panels', as on documentation sites.
+/// The type of the Docs and Code tabs, in unscaled pixels like type_size. They are read rather
+/// than scanned, so no text in them is smaller than 18 px; their spacing grows in proportion.
 namespace prose_size {
-inline constexpr float kBody = 16.0F;
-inline constexpr float kBodyLineHeight = 26.0F;
-inline constexpr float kCode = 14.0F;      ///< Inline code, code blocks, prop names and types.
-inline constexpr float kTable = 14.0F;     ///< The props table's constraints and descriptions.
-inline constexpr float kHeading1 = 28.0F;  ///< The component's name.
-inline constexpr float kHeading2 = 22.0F;  ///< The sections: Props, Stories, Usage.
-inline constexpr float kHeading3 = 18.0F;  ///< The story's name.
+inline constexpr float kBody = 21.0F;
+inline constexpr float kBodyLineHeight = 34.0F;
+inline constexpr float kCode = 18.0F;      ///< Inline code, code blocks, prop names and types.
+inline constexpr float kSmall = 18.0F;     ///< The smallest: tables, the path, story names, notes.
+inline constexpr float kHeading1 = 36.0F;  ///< The component's name.
+inline constexpr float kHeading2 = 28.0F;  ///< The sections: Props, Stories, Usage.
+inline constexpr float kHeading3 = 24.0F;  ///< The story's name.
 }  // namespace prose_size
 
 /// The workbench's font faces. ImGui 1.92 rasterizes a face at whatever size is pushed with

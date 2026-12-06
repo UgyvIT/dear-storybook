@@ -18,8 +18,8 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr float kCodePadding = 4.0F;  // inside an inline code chip, before and after the code
-constexpr float kChipRadius = 3.0F;
+constexpr float kCodePadding = 5.0F;  // inside an inline code chip, before and after the code
+constexpr float kChipRadius = 4.0F;
 constexpr float kCodeScale = prose_size::kCode / prose_size::kBody;  // code is a size smaller
 // Emphasis: the horizontal shift per pixel above the baseline, about 11 degrees.
 constexpr float kSlant = 0.2F;

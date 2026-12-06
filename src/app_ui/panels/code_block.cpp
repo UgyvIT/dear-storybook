@@ -11,8 +11,8 @@
 namespace dsb::app_ui {
 namespace {
 
-constexpr ImVec2 kPadding{12.0F, 10.0F};
-constexpr float kGutterGap = 16.0F;   // between the line numbers and the code
+constexpr ImVec2 kPadding{16.0F, 13.0F};
+constexpr float kGutterGap = 20.0F;   // between the line numbers and the code
 constexpr float kLineSpacing = 1.4F;  // a line's height for the font's size: room to read
 
 // The height of one line of code: the font's size and the room above and below it.
@@ -142,7 +142,7 @@ const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept {
 void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
                std::span<const Token> spans, const CodeBlockOptions& options) {
   const Palette& p = *tokens.colors;
-  const FontScope mono(tokens.fonts.mono, options.font_size);
+  const FontScope mono(tokens.fonts.mono, prose_size::kCode);
   const ImVec2 padding(tokens.Px(kPadding.x), tokens.Px(kPadding.y));
   const float width = options.width > 0.0F ? options.width : ImGui::GetContentRegionAvail().x;
   const Layout layout = Measure(tokens, text, options.wrap && spans.empty(), options.line_numbers,

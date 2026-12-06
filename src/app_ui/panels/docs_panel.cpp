@@ -15,16 +15,17 @@
 #include "panels/props_table.h"
 #include "panels/story_gallery.h"
 #include "widgets/empty_state.h"
+#include "widgets/scopes.h"
 #include "widgets/text.h"
 
 namespace dsb::app_ui {
 namespace {
 
-constexpr float kMaxWidth = 760.0F;       // the column: long lines are hard to read
-constexpr float kTopPadding = 6.0F;       // besides the window's, so the title has room to breathe
-constexpr float kDescriptionGap = 20.0F;  // between the path and the docs
-constexpr float kStoryDocGap = 24.0F;     // above the story's own doc
-constexpr float kBottomGap = 24.0F;       // below the last section, so it does not touch the edge
+constexpr float kMaxWidth = 980.0F;       // the column: long lines are hard to read
+constexpr float kTopPadding = 8.0F;       // besides the window's, so the title has room to breathe
+constexpr float kDescriptionGap = 26.0F;  // between the path and the docs
+constexpr float kStoryDocGap = 30.0F;     // above the story's own doc
+constexpr float kBottomGap = 30.0F;       // below the last section, so it does not touch the edge
 constexpr double kCopiedSeconds = 1.5;    // how long the copy button says "Copied"
 
 // Indents everything drawn while it lives; ImGui::Indent(0) would indent by the default.
@@ -78,6 +79,8 @@ void DocsPanel::Draw(AppContext& app) {
   const float width = std::min(available, tokens.Px(kMaxWidth));
   {
     const IndentScope column(std::floor((available - width) * 0.5F));
+    // Plain text, such as the path, in the smallest prose size; the rest sets its own.
+    const FontScope prose(tokens.fonts.regular, prose_size::kSmall);
     ImGui::Dummy(ImVec2(0.0F, tokens.Px(kTopPadding)));
     DocsTitle(tokens, page->info);
     DocsGap(tokens, kDescriptionGap);
@@ -134,8 +137,7 @@ void DocsPanel::DrawUsage(const Tokens& tokens, const DocsPage& page, float widt
     ImGui::SetClipboardText(page.info.snippet.c_str());
     copied_at_ = ImGui::GetTime();
   }
-  CodeBlock(tokens, "##usage", page.info.snippet, snippet_spans_,
-            {.width = width, .font_size = prose_size::kCode});
+  CodeBlock(tokens, "##usage", page.info.snippet, snippet_spans_, {.width = width});
 }
 
 void DocsPanel::RenderThumbnail(const AppContext& app) {
