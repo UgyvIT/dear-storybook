@@ -1,7 +1,9 @@
 #include "canvas_rulers.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 
 namespace dsb::app_ui {
 namespace {
@@ -36,9 +38,17 @@ std::vector<RulerTick> RulerTicks(float origin, float zoom, float from, float to
   if (zoom <= 0.0F || scale.minor <= 0 || to <= from) {
     return ticks;
   }
-  const auto step = static_cast<float>(scale.minor);
-  const auto first = static_cast<int>(std::ceil((from - origin) / zoom / step));
-  const auto last = static_cast<int>(std::floor((to - origin) / zoom / step));
+  // Only ticks whose story pixel an int holds: a story panned beyond them leaves no ticks, and
+  // neither the indices nor their values overflow.
+  const double step = scale.minor;
+  const double limit = std::floor(std::numeric_limits<int>::max() / step);
+  const double low = std::max(std::ceil((double{from} - origin) / zoom / step), -limit);
+  const double high = std::min(std::floor((double{to} - origin) / zoom / step), limit);
+  if (!(low <= high)) {  // also NaN
+    return ticks;
+  }
+  const auto first = static_cast<int>(low);
+  const auto last = static_cast<int>(high);
   for (int index = first; index <= last && static_cast<int>(ticks.size()) < kMaxTicks; ++index) {
     const int value = index * scale.minor;
     ticks.push_back({.screen = origin + (static_cast<float>(value) * zoom),

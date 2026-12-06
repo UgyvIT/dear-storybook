@@ -37,5 +37,23 @@ TEST(RulerTicks, IsEmptyForADegenerateRange) {
   EXPECT_TRUE(RulerTicks(0.0F, 0.0F, 0.0F, 10.0F, {}).empty());
 }
 
+// An image panned beyond where an int names its pixels (a saved pan can be anything) leaves the
+// ruler blank, rather than counting ticks that overflow.
+TEST(RulerTicks, IsEmptyWhereTheStoryIsBeyondCounting) {
+  constexpr RulerScale kScale{.minor = 10, .major = 50};
+  EXPECT_TRUE(RulerTicks(-1e10F, 1.0F, 0.0F, 800.0F, kScale).empty());
+  EXPECT_TRUE(RulerTicks(1e10F, 1.0F, 0.0F, 800.0F, kScale).empty());
+  EXPECT_TRUE(RulerTicks(-3e38F, 0.25F, 0.0F, 800.0F, kScale).empty());
+}
+
+// Where part of the visible range is still countable, those ticks are kept.
+TEST(RulerTicks, KeepsTheTicksAnIntCanCount) {
+  constexpr RulerScale kScale{.minor = 10, .major = 50};
+  constexpr float kLastTick = 2'147'483'640.0F;  // the last multiple of 10 an int holds
+  const std::vector<RulerTick> ticks = RulerTicks(-kLastTick + 400.0F, 1.0F, 0.0F, 800.0F, kScale);
+  ASSERT_FALSE(ticks.empty());
+  EXPECT_LE(ticks.back().value, 2'147'483'640);
+}
+
 }  // namespace
 }  // namespace dsb::app_ui
