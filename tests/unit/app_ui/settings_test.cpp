@@ -227,5 +227,14 @@ TEST(LoadSettings, SurvivesACorruptSettingsFile) {
   EXPECT_EQ(warnings.size(), 1U);
 }
 
+TEST(LoadSettings, SurvivesADirectoryWhereTheSettingsFileShouldBe) {
+  const testing::TempDir temp;
+  std::filesystem::create_directory(temp.Path() / "settings.json");
+  Warnings warnings;
+  EXPECT_EQ(LoadSettings(temp.Path(), &warnings), Settings{});
+  ASSERT_EQ(warnings.size(), 1U);
+  EXPECT_NE(warnings[0].find("settings.json"), std::string::npos) << warnings[0];
+}
+
 }  // namespace
 }  // namespace dsb::app_ui
