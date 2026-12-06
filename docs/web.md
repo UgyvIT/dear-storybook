@@ -91,7 +91,9 @@ it is composed, and its correction replaces it; a tap that moves the caret leave
 The workbench's Copy buttons put their text on the system's clipboard. Where the browser does
 not allow a program to copy by itself (Safari often, and every browser on a page served over
 plain HTTP, as `--lan` serves it), a sheet shows the text with a Copy button of the page's own,
-which the browser accepts because it is tapped.
+which the browser accepts because it is tapped. Ctrl+V (Cmd+V on a Mac) in a text field of the
+workbench pastes what the system's clipboard holds: the page has the browser paste into the
+same invisible input and forwards the text.
 
 In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
 past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin

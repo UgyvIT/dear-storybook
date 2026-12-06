@@ -385,6 +385,30 @@
   }
   keyboard.addEventListener("input", (event) => forwardTyping(event.isComposing));
   keyboard.addEventListener("compositionend", () => forwardTyping(false));
+  // Ctrl+V, Cmd+V on a Mac: the letter V of the keyboard layout, or the key in V's place where
+  // the layout has no Latin letters, as the browser's own shortcut reads it.
+  function isPasteKey(event) {
+    const latin = /^[a-z]$/i.test(event.key);
+    const letter = latin ? event.key.toLowerCase() : (event.code === "KeyV" ? "v" : "");
+    return letter === "v" && (event.ctrlKey || event.metaKey) && !event.altKey;
+  }
+  // SDL's clipboard holds only what the workbench copied, so pasting into a text field of the
+  // workbench takes the system's clipboard from the browser instead: the key does not reach SDL
+  // (which would paste its own clipboard as well), the browser pastes into the hidden input, and
+  // the input forwards the text as it does a phone's typing. Then the workbench has the focus
+  // back. Before SDL's own key handling, which listens on the window too, but not first.
+  window.addEventListener("keydown", (event) => {
+    if (!isPasteKey(event) || !Module._dsb_web_text_wanted?.()) {
+      return;
+    }
+    event.stopImmediatePropagation();
+    if (document.activeElement !== keyboard) {
+      keyboard.value = kKept;
+      forwarded = [];
+      keyboard.focus({ preventScroll: true });
+      setTimeout(() => Module.canvas.focus({ preventScroll: true }));  // after the paste
+    }
+  }, true);
 
   // The workbench's Copy buttons (the program calls this). It copies a frame after the tap,
   // which most browsers still count as part of it; where the browser refuses (Safari, or any
