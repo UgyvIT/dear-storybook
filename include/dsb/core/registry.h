@@ -66,7 +66,7 @@ class Registry {
 
   /// Validates the entry (non-empty title, stories with names, unique ids), assigns ids and
   /// back-pointers, and inserts it in order.
-  Expected<void> Add(ComponentEntry entry);
+  [[nodiscard]] Expected<void> Add(ComponentEntry entry);
   /// Appends stories to the component with the id or exact title `id_or_title`, validated as
   /// Add validates a component's: each needs a name and something to draw, and an id the
   /// component does not have yet. All of them are added, in order, or none. `model` then
@@ -76,8 +76,8 @@ class Registry {
   /// no stories and an invalid story; the component keeps its stories and model. Meant for
   /// registration time, like Add: pointers to the component's stories found earlier are
   /// invalidated.
-  Expected<void> AddStories(std::string_view id_or_title, std::vector<StoryEntry> stories,
-                            std::any model);
+  [[nodiscard]] Expected<void> AddStories(std::string_view id_or_title,
+                                          std::vector<StoryEntry> stories, std::any model);
   void RecordError(Error error);
 
   [[nodiscard]] std::vector<const ComponentEntry*> Components() const;
