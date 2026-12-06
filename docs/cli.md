@@ -281,6 +281,10 @@ prints `error: This storybook was built without the GUI; configure it with -DDSB
 build/dev/examples/demo/storybook/demo_storybook gui --story inputs-checkbox--checked --mode light
 ```
 
+The workbench's mode pickers offer the host's themes, scales and viewport presets. A mode may
+also have a scale or a viewport size of its own, such as `--mode dark,175,800x600`: the picker
+then lists it after the offered values, selected, until another one is picked.
+
 In the web build, the page's address gives these options:
 `demo_storybook.html?story=inputs-checkbox--checked&mode=light` runs the command above. See
 [the workbench in the browser](web.md#links).
