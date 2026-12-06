@@ -18,7 +18,8 @@ namespace dsb {
 [[nodiscard]] Expected<std::string> ReadTextFile(const std::filesystem::path& path);
 
 /// Writes a file so that readers never observe partial content: the data goes to a temporary
-/// sibling which then replaces the target by rename. Missing parent directories are created.
+/// sibling which then replaces the target by rename, taking over the permissions of the file
+/// it replaces. Missing parent directories are created.
 [[nodiscard]] Expected<void> WriteFileAtomic(const std::filesystem::path& path,
                                              std::span<const std::uint8_t> bytes);
 [[nodiscard]] Expected<void> WriteFileAtomic(const std::filesystem::path& path,

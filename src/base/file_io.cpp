@@ -33,6 +33,23 @@ std::filesystem::path TemporarySibling(const std::filesystem::path& path) {
   return temporary;
 }
 
+// Gives `temporary` the permissions of the file at `path` it is to replace, if there is one:
+// it was created with the defaults, which would widen a private file or narrow a shared one.
+Expected<void> KeepPermissions(const std::filesystem::path& path,
+                               const std::filesystem::path& temporary) {
+  std::error_code error;
+  const std::filesystem::file_status target = std::filesystem::status(path, error);
+  if (error || !std::filesystem::is_regular_file(target)) {
+    return {};  // nothing there yet, or nothing a rename could replace
+  }
+  std::filesystem::permissions(temporary, target.permissions(),
+                               std::filesystem::perm_options::replace, error);
+  if (error) {
+    return IoError("keep the permissions of", path, error);
+  }
+  return {};
+}
+
 template <class Container>
 Expected<Container> ReadFile(const std::filesystem::path& path) {
   std::error_code error;
@@ -106,6 +123,11 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     }
   }
 
+  if (Expected<void> kept = KeepPermissions(path, temporary); !kept) {
+    std::error_code ignored;
+    std::filesystem::remove(temporary, ignored);
+    return kept;
+  }
   std::error_code error;
   std::filesystem::rename(temporary, path, error);
   if (error) {
