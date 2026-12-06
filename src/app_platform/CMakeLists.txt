@@ -1,6 +1,7 @@
-# dsb_app_platform: the native shell of the graphical workbench. An SDL3 window with an OpenGL
-# 3.2 core context, the Dear ImGui context with its SDL3 and OpenGL 3 backends, and an idle
-# throttled main loop that runs a PlatformClient one frame at a time. Built with DSB_BUILD_GUI.
+# dsb_app_platform: the shell of the graphical workbench. An SDL3 window with an OpenGL 3.2 core
+# context (WebGL 2 in the browser), the Dear ImGui context with its SDL3 and OpenGL 3 backends,
+# and an idle throttled main loop that runs a PlatformClient one frame at a time. Built with
+# DSB_BUILD_GUI.
 dsb_add_library(dsb_app_platform
     HEADERS
         "${PROJECT_SOURCE_DIR}/include/dsb/app_platform/platform_client.h"
@@ -16,7 +17,6 @@ dsb_add_library(dsb_app_platform
         imgui_backends.h
         main_loop.cpp
         main_loop.h
-        run_platform_app_native.cpp
         sdl_error.cpp
         sdl_error.h
         sdl_video.cpp
@@ -31,6 +31,13 @@ dsb_add_library(dsb_app_platform
     PRIVATE
         dsb_imgui_backends
         SDL3::SDL3)
+
+# Natively the shell runs its loop itself; in the browser, the page calls it once per refresh.
+if(EMSCRIPTEN)
+    target_sources(dsb_app_platform PRIVATE run_platform_app_web.cpp)
+else()
+    target_sources(dsb_app_platform PRIVATE run_platform_app_native.cpp)
+endif()
 
 # White-box access to the shell's internals for their unit tests; no library links this.
 add_library(dsb_app_platform_internals INTERFACE)

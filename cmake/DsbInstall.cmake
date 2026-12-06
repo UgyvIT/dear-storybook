@@ -9,7 +9,8 @@
 # - the public headers under include/dsb/, and Dear ImGui's headers and configuration under
 #   include/dearstorybook/imgui/, so that they never clash with another ImGui on the system;
 # - main.cpp, which DearStorybook::workbench compiles into each storybook executable;
-# - DearStorybookConfig.cmake, its version file, and the dsb_add_storybook() module.
+# - DearStorybookConfig.cmake, its version file, and the dsb_add_storybook() module with the
+#   web page template it uses under Emscripten.
 #
 # A consumer then writes
 #
@@ -68,8 +69,12 @@ function(_dsb_install_package)
         "${build_dir}/DearStorybookConfigVersion.cmake"
         "${PROJECT_SOURCE_DIR}/cmake/DsbStorybook.cmake"
         "${PROJECT_SOURCE_DIR}/cmake/DsbDeterminism.cmake"
+        "${PROJECT_SOURCE_DIR}/cmake/DsbWeb.cmake"
         "${PROJECT_SOURCE_DIR}/cmake/DsbStorybookInfo.cpp.in"
         DESTINATION "${DSB_INSTALL_CMAKEDIR}"
+        COMPONENT ${_dsb_install_component})
+    install(FILES "${PROJECT_SOURCE_DIR}/cmake/web/shell.html"
+        DESTINATION "${DSB_INSTALL_CMAKEDIR}/web"
         COMPONENT ${_dsb_install_component})
 endfunction()
 

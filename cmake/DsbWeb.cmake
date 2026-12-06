@@ -1,0 +1,52 @@
+# dsb_web_storybook(<name> [CONFIG <file>])
+#
+# Turns the storybook executable <name> into a web page; dsb_add_storybook calls it when the
+# build targets Emscripten. The page is <name>.html with <name>.js and <name>.wasm beside it, in
+# ${CMAKE_BINARY_DIR}/web, the directory to serve over HTTP (browsers refuse to load
+# WebAssembly from file:// URLs). It:
+#
+# - links with WebGL 2 (OpenGL ES 3.0, which the GUI's renderer uses), a memory that grows on
+#   demand, and the page template web/shell.html beside this module;
+# - embeds CONFIG, the project config baked in as the default, at the same path in the page's
+#   in-memory file system, so that the storybook finds it where the native one would;
+# - exits the runtime when main returns without having started the workbench (a bad link,
+#   no WebGL 2), so that the page can show why.
+#
+# Every C++ translation unit must be compiled with -fwasm-exceptions (cmake/toolchains/
+# emscripten.cmake does so): a failing story is reported by catching an exception.
+include_guard(GLOBAL)
+
+set_property(GLOBAL PROPERTY DSB_WEB_SHELL "${CMAKE_CURRENT_LIST_DIR}/web/shell.html")
+
+function(dsb_web_storybook name)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "CONFIG" "")
+    if(NOT CMAKE_CXX_FLAGS MATCHES "-f(wasm-)?exceptions")
+        message(WARNING
+            "dsb_web_storybook(${name}): CMAKE_CXX_FLAGS has neither -fwasm-exceptions nor "
+            "-fexceptions, so Emscripten aborts the page where DearStorybook would report a "
+            "failing story. Use cmake/toolchains/emscripten.cmake or add -fwasm-exceptions to "
+            "the compile and link flags.")
+    endif()
+
+    get_property(shell GLOBAL PROPERTY DSB_WEB_SHELL)
+    set_target_properties(${name} PROPERTIES
+        SUFFIX ".html"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/web")
+    target_link_options(${name} PRIVATE
+        -sMIN_WEBGL_VERSION=2
+        -sMAX_WEBGL_VERSION=2
+        -sGL_ENABLE_GET_PROC_ADDRESS
+        -sALLOW_MEMORY_GROWTH
+        -sSTACK_SIZE=1MB
+        -sENVIRONMENT=web
+        -sEXIT_RUNTIME
+        "SHELL:--shell-file \"${shell}\"")
+    set_property(TARGET ${name} APPEND PROPERTY LINK_DEPENDS "${shell}")
+
+    if(arg_CONFIG)
+        # --embed-file reads <source>@<destination>; a literal @ in a path is written @@.
+        string(REPLACE "@" "@@" config "${arg_CONFIG}")
+        target_link_options(${name} PRIVATE "SHELL:--embed-file \"${config}@${config}\"")
+        set_property(TARGET ${name} APPEND PROPERTY LINK_DEPENDS "${arg_CONFIG}")
+    endif()
+endfunction()

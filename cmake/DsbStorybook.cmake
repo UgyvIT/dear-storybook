@@ -22,11 +22,15 @@
 #   output goes into the build tree.
 # - <name>_update_baselines: a target that runs `<name> test --update-baselines`.
 #
+# Built with Emscripten, <name> is a web page instead (see DsbWeb.cmake), and neither the tests
+# nor the update target exist: a page cannot write baselines.
+#
 # Our own build policies (warnings, clang-tidy) are not applied, because consumers have theirs;
 # call them on <name>_stories as needed.
 include_guard(GLOBAL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/DsbDeterminism.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/DsbWeb.cmake")
 
 set_property(GLOBAL PROPERTY DSB_STORYBOOK_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
@@ -65,6 +69,11 @@ function(dsb_add_storybook name)
     add_executable(${name} "${info_source}")
     target_link_libraries(${name} PRIVATE ${name}_stories DearStorybook::workbench)
     set_target_properties(${name} ${name}_stories PROPERTIES FOLDER "${name}")
+
+    if(EMSCRIPTEN)
+        dsb_web_storybook(${name} CONFIG "${config}")
+        return()
+    endif()
 
     if(NOT arg_NO_TESTS)
         set(out "${CMAKE_CURRENT_BINARY_DIR}/${name}-tests")

@@ -1,0 +1,172 @@
+<!doctype html>
+<!--
+  The page around a DearStorybook storybook built with Emscripten (see cmake/DsbWeb.cmake).
+  Emscripten replaces the SCRIPT placeholder below with the storybook's loader. The workbench
+  takes over the whole page once it starts; until then this page says what is happening, and
+  if the storybook cannot start, why.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DearStorybook</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0e0e0e;
+    color: #d4d4d4;
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    outline: none;
+  }
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    box-sizing: border-box;
+    background: #0e0e0e;
+  }
+  .product { color: #8a8a8a; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .title { color: #e6e6e6; font-size: 16px; font-weight: 600; }
+  .progress { position: relative; width: 180px; height: 2px; overflow: hidden; background: #1f1f1f; }
+  .progress::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    background: #bdbdbd;
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  @keyframes slide { from { left: -40%; } to { left: 100%; } }
+  .details {
+    max-width: min(760px, 100%);
+    max-height: 50vh;
+    overflow: auto;
+    margin: 0;
+    padding: 12px 14px;
+    background: #161616;
+    border: 1px solid #262626;
+    color: #a3a3a3;
+    font: 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .hint { max-width: 560px; color: #8a8a8a; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="loading" class="screen">
+  <div class="product">DearStorybook</div>
+  <div class="title" id="loading-title">Loading the storybook</div>
+  <div class="progress"></div>
+</div>
+<script>
+  "use strict";
+  // The storybook's name is the page's: demo_storybook.html serves demo_storybook.
+  const storybook = decodeURIComponent(location.pathname.split("/").pop() || "")
+    .replace(/\.html?$/, "") || "storybook";
+  document.getElementById("loading-title").textContent = `Loading ${storybook}`;
+
+  // The last lines the storybook wrote to stderr: what went wrong, when it stops.
+  const errorLines = [];
+  const kMaxErrorLines = 40;
+
+  // Replaces whatever is on the page with an explanation. A new element, because the workbench
+  // moves the page's own elements out of sight while it runs.
+  function showProblem(title, hint) {
+    document.getElementById("loading")?.remove();
+    const screen = document.createElement("div");
+    screen.className = "screen";
+    screen.setAttribute("role", "alert");
+    const product = document.createElement("div");
+    product.className = "product";
+    product.textContent = "DearStorybook";
+    const heading = document.createElement("div");
+    heading.className = "title";
+    heading.textContent = title;
+    screen.append(product, heading);
+    if (errorLines.length > 0) {
+      const details = document.createElement("pre");
+      details.className = "details";
+      details.textContent = errorLines.join("\n");
+      screen.append(details);
+    }
+    if (hint) {
+      const text = document.createElement("div");
+      text.className = "hint";
+      text.textContent = hint;
+      screen.append(text);
+    }
+    document.body.append(screen);
+  }
+
+  const kServeHint = "Serve this directory over HTTP (browsers do not run WebAssembly from " +
+                     "file:// pages), for example with tools/build-web.sh --serve.";
+  const hasWebGl2 = Boolean(document.createElement("canvas").getContext("webgl2"));
+
+  var Module = {
+    canvas: document.getElementById("canvas"),
+    // Without WebGL 2 the workbench cannot draw: say so instead of starting it.
+    noInitialRun: !hasWebGl2,
+    print: (text) => console.log(text),
+    printErr: (text) => {
+      console.error(text);
+      errorLines.push(text);
+      if (errorLines.length > kMaxErrorLines) {
+        errorLines.shift();
+      }
+    },
+    onRuntimeInitialized: () => {
+      if (hasWebGl2) {
+        document.getElementById("loading")?.remove();  // the workbench opens next
+      } else {
+        showProblem(`${storybook} needs WebGL 2`,
+                    "Use a current Firefox, Chrome, Edge or Safari, and make sure hardware " +
+                    "acceleration is turned on in its settings.");
+      }
+    },
+    // Main returned without starting the workbench, or the workbench was closed.
+    onExit: (code) => {
+      if (code === 0) {
+        showProblem(`${storybook} has ended`, "Reload the page to start it again.");
+      } else {
+        showProblem(`${storybook} could not start (exit code ${code})`,
+                    "Check the address: its story, mode and args must match the storybook.");
+      }
+    },
+    onAbort: () => {
+      if (location.protocol === "file:") {
+        showProblem(`${storybook} could not be loaded`, kServeHint);
+      } else {
+        showProblem(`${storybook} stopped unexpectedly`,
+                    "The browser console has the details. Reload the page to start again.");
+      }
+    },
+  };
+
+  window.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLScriptElement) {
+      showProblem(`${storybook} could not be loaded`, kServeHint);
+    }
+  }, true);
+
+  // Keys go to the workbench as soon as it is clicked.
+  Module.canvas.addEventListener("pointerdown", () => Module.canvas.focus());
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

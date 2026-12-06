@@ -33,8 +33,12 @@ Expected<SdlWindowPtr> CreateMainWindow(const WindowOptions& options, float cont
   if (!SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable)) {
     usable = SDL_Rect{};  // unknown: only the scaled size counts
   }
-  const SDL_WindowFlags flags =
+  SDL_WindowFlags flags =
       SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#ifdef __EMSCRIPTEN__
+  // In the browser the page is the window: the canvas fills it and follows its size.
+  flags |= SDL_WINDOW_FILL_DOCUMENT;
+#endif
   SDL_Window* const window =
       SDL_CreateWindow(options.title.c_str(), ScaledSize(options.width, content_scale, usable.w),
                        ScaledSize(options.height, content_scale, usable.h), flags);

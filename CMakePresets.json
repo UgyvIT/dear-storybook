@@ -139,6 +139,20 @@
         "lhs": "${hostSystemName}",
         "rhs": "Darwin"
       }
+    },
+    {
+      "name": "emscripten",
+      "displayName": "Web (Emscripten)",
+      "description": "Release build of the workbench for the browser (WebAssembly, WebGL 2); tools/build-web.sh runs it in the emsdk Docker image",
+      "inherits": "base",
+      "generator": "Unix Makefiles",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/emscripten.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "DSB_BUILD_GUI": "ON",
+        "DSB_BUILD_TESTS": "OFF",
+        "DSB_INSTALL": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -191,6 +205,11 @@
       "name": "ci-macos",
       "configurePreset": "ci-macos",
       "jobs": 8
+    },
+    {
+      "name": "emscripten",
+      "configurePreset": "emscripten",
+      "jobs": 4
     }
   ],
   "testPresets": [
