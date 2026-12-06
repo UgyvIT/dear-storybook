@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -60,9 +61,14 @@ class StorySession {
   /// ForcedState) and returns the metrics of each, in order; stops at the first failure.
   [[nodiscard]] Expected<std::vector<FrameMetrics>> Settle(const RenderOptions& options = {});
 
-  /// The last frame as an image (see the class comment for its extent). Rasterized on first
-  /// use and kept until the next frame; empty before the first successful frame.
+  /// The last frame as an image (see the class comment for its extent); empty before the first
+  /// successful frame. Rasterized on first use after a frame, unless that frame would rasterize
+  /// exactly as the one before: then the previous image is kept (see CaptureVersion).
   [[nodiscard]] const Image& Capture();
+  /// Names the picture Capture() returned last: unique across sessions in the process, and new
+  /// each time the session rasterizes. The same version means the same pixels, so a caller can
+  /// skip copying or uploading it again. 0 before the first capture.
+  [[nodiscard]] std::uint64_t CaptureVersion() const;
   /// What the software renderer counted while rasterizing the current capture.
   [[nodiscard]] const render::RenderStats& CaptureStats() const;
   /// The part of the canvas Capture() covers, in canvas pixels. Capture() has this size times

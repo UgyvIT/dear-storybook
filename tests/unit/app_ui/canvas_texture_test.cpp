@@ -1,5 +1,7 @@
 #include "canvas_texture.h"
 
+#include <cstdint>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 
@@ -21,11 +23,12 @@ class CanvasTextureTest : public ::testing::Test {
   CanvasTextureTest() : baseline_(TexturesAfterAFrame(ui_)) {}
 
   // Updates the texture to `image` and draws it 1:1; returns where it landed.
-  ImVec2 Show(const Image& image, int frames = 2) {
+  ImVec2 Show(const Image& image, int frames = 2) { return Show(image, 0, frames); }
+  ImVec2 Show(const Image& image, std::uint64_t version, int frames = 2) {
     ImVec2 at;
     ui_.Frames(
         [&] {
-          texture_.Update(image);
+          texture_.Update(image, version);
           at = ImGui::GetCursorScreenPos();
           ImGui::Image(texture_.Ref(), texture_.Size());
         },
@@ -82,6 +85,16 @@ TEST_F(CanvasTextureTest, KeepsThePictureWhenTheImageIsEmpty) {
   static_cast<void>(Show(Image(8, 6, kRed)));
   const ImVec2 at = Show(Image());
   EXPECT_EQ(PixelAt(at), kRed);
+}
+
+TEST_F(CanvasTextureTest, SkipsAPictureItShowsAlready) {
+  constexpr std::uint64_t kVersion = 7;
+  ui_.Frames([&] { texture_.Update(Image(8, 6, kRed), kVersion); }, 1);
+  // The same version stands for the same pixels: these are not even looked at.
+  ImVec2 at = Show(Image(8, 6, kGreen), kVersion);
+  EXPECT_EQ(PixelAt(at), kRed);
+  at = Show(Image(8, 6, kGreen), kVersion + 1);
+  EXPECT_EQ(PixelAt(at), kGreen);
 }
 
 TEST_F(CanvasTextureTest, ReleasesItsTextures) {

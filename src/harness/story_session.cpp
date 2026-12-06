@@ -1,11 +1,11 @@
 #include "dsb/harness/story_session.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <format>
 #include <memory>
-#include <optional>
 #include <utility>
 #include <vector>
 
@@ -17,6 +17,7 @@
 
 #include "background.h"
 #include "canvas_layout.h"
+#include "capture_key.h"
 #include "capture_region.h"
 #include "ctx_sink.h"
 #include "frame_driver.h"
@@ -28,6 +29,12 @@ namespace {
 
 // The time step of the settling frame: long enough for any UI animation to finish.
 constexpr float kSettleDeltaTime = 10.0F;
+
+// A capture version no session in the process has used.
+std::uint64_t NextCaptureVersion() {
+  static std::atomic<std::uint64_t> last{0};
+  return ++last;
+}
 
 }  // namespace
 
@@ -58,6 +65,7 @@ class StorySession::Impl {
     logs_.Clear();
     actions_.Clear();
     DropFrame();
+    ForgetCapture();
   }
 
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
@@ -80,12 +88,16 @@ class StorySession::Impl {
   }
 
   [[nodiscard]] const Image& Capture() {
-    if (!capture_) {
-      capture_ = Rasterize();
+    if (!captured_) {
+      captured_ = true;
+      showing_ = Recapture();
     }
-    return *capture_;
+    return showing_ ? capture_ : no_target_;
   }
 
+  [[nodiscard]] std::uint64_t CaptureVersion() const noexcept {
+    return showing_ ? capture_version_ : 0;
+  }
   [[nodiscard]] const render::RenderStats& CaptureStats() const noexcept { return capture_stats_; }
   [[nodiscard]] Rect ContentRect() const noexcept { return content_; }
   [[nodiscard]] Rect Canvas() const noexcept {
@@ -96,14 +108,22 @@ class StorySession::Impl {
   [[nodiscard]] const Mode& CurrentMode() const noexcept { return config_.mode; }
 
  private:
+  // The frame is gone; its capture is kept, in case the next frame would rasterize the same.
   void DropFrame() {
     has_frame_ = false;
     content_ = {};
-    capture_.reset();
+    captured_ = false;
+    showing_ = false;
+  }
+
+  // A new context has new textures: no later frame may reuse the capture.
+  void ForgetCapture() {
+    capture_ = {};
+    capture_key_.Clear();
     capture_stats_ = {};
   }
 
-  [[nodiscard]] Image Rasterize();
+  [[nodiscard]] bool Recapture();
 
   SessionConfig config_;
   std::unique_ptr<HostAdapter> owned_adapter_;  // the default adapter, when none was given
@@ -119,7 +139,12 @@ class StorySession::Impl {
   std::unique_ptr<StoryContext> context_;  // made by the next frame after a (re)start or failure
   bool has_frame_ = false;
   Rect content_{};
-  std::optional<Image> capture_;
+  bool captured_ = false;  // Capture() has looked at the current frame
+  bool showing_ = false;   // and found a picture: capture_
+  Image capture_;
+  CaptureKey capture_key_;  // what capture_ was rasterized from
+  CaptureKey next_key_;     // the current frame's, kept to reuse its memory
+  std::uint64_t capture_version_ = 0;
   render::RenderStats capture_stats_;
   Image no_target_;  // an empty image: rendering into it only acknowledges texture requests
 };
@@ -149,6 +174,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
   if (!trapped) {
     context_.reset();  // the assert left it in an undefined state
     forced_.Reset();
+    ForgetCapture();
     return Unexpected(trapped.error());
   }
   has_frame_ = true;
@@ -161,30 +187,40 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
   return metrics;
 }
 
-Image StorySession::Impl::Rasterize() {
+// Rasterizes the current frame into capture_, unless capture_ was rasterized from exactly what
+// this frame would rasterize. False when the frame has nothing to capture.
+bool StorySession::Impl::Recapture() {
   if (!has_frame_ || !context_ || content_.Empty()) {
-    return {};
+    return false;
   }
   const CurrentContextGuard active = context_->Activate();
   const ImDrawData* draw_data = ImGui::GetDrawData();
   if (draw_data == nullptr) {
-    return {};
+    return false;
   }
   // Only the captured part is rasterized: the view shifts the display origin to it.
   ImDrawData view = *draw_data;  // shares the draw lists
   view.DisplayPos = ImVec2(static_cast<float>(content_.x), static_cast<float>(content_.y));
   view.DisplaySize =
       ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
+  const Rgba8 background = BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle());
+  const bool transparent = IsTransparentZone(layout_.background);
+  next_key_.Assign(view, background, transparent, context_->Renderer().TextureGeneration());
+  if (next_key_ == capture_key_) {
+    return true;  // the same picture as before
+  }
   // The frame's pixel density: the renderer maps positions through FramebufferScale.
   const float density = view.FramebufferScale.x;
-  Image image(static_cast<int>(std::lround(static_cast<float>(content_.width) * density)),
-              static_cast<int>(std::lround(static_cast<float>(content_.height) * density)),
-              BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle()));
-  context_->Renderer().Render(view, image, &capture_stats_);
-  if (IsTransparentZone(layout_.background)) {
-    Unpremultiply(image);  // blending onto transparent black leaves premultiplied colour
+  capture_ = Image(static_cast<int>(std::lround(static_cast<float>(content_.width) * density)),
+                   static_cast<int>(std::lround(static_cast<float>(content_.height) * density)),
+                   background);
+  context_->Renderer().Render(view, capture_, &capture_stats_);
+  if (transparent) {
+    Unpremultiply(capture_);  // blending onto transparent black leaves premultiplied colour
   }
-  return image;
+  std::swap(capture_key_, next_key_);
+  capture_version_ = NextCaptureVersion();
+  return true;
 }
 
 Expected<std::unique_ptr<StorySession>> StorySession::Create(const StoryEntry& story,
@@ -235,6 +271,9 @@ Expected<std::vector<FrameMetrics>> StorySession::Settle(const RenderOptions& op
 }
 const Image& StorySession::Capture() {
   return impl_->Capture();
+}
+std::uint64_t StorySession::CaptureVersion() const {
+  return impl_->CaptureVersion();
 }
 const render::RenderStats& StorySession::CaptureStats() const {
   return impl_->CaptureStats();

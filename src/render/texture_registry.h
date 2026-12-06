@@ -29,12 +29,17 @@ class TextureRegistry {
 
   [[nodiscard]] std::size_t Size() const noexcept { return textures_.size(); }
 
+  /// Counts the requests handled: creations, updates and destructions. While it stays the same,
+  /// every texture this registry knows holds the same pixels.
+  [[nodiscard]] std::uint64_t Generation() const noexcept { return generation_; }
+
  private:
   void Create(ImTextureData& texture);
   void Destroy(ImTextureData& texture);
 
   std::unordered_map<ImTextureID, ImTextureData*> textures_;
   ImTextureID next_id_ = 1;  // sequential, so ids are the same in every run
+  std::uint64_t generation_ = 0;
 };
 
 }  // namespace dsb::render

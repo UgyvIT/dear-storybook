@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -27,8 +28,10 @@ class CanvasTexture {
   ~CanvasTexture();
 
   /// Shows `image` from the next draw on. Call between NewFrame and Render. An empty image
-  /// keeps the current picture (a story that fails keeps its last good frame on screen).
-  void Update(const Image& image);
+  /// keeps the current picture (a story that fails keeps its last good frame on screen). A
+  /// non-zero `version` names the picture (StorySession::CaptureVersion): the version shown
+  /// already is neither copied nor uploaded again.
+  void Update(const Image& image, std::uint64_t version = 0);
 
   /// The texture to draw; empty (no texture id) before the first image.
   [[nodiscard]] ImTextureRef Ref() const noexcept;
@@ -45,6 +48,7 @@ class CanvasTexture {
   void FreeRetired();
 
   ImGuiContext* context_ = nullptr;
+  std::uint64_t version_ = 0;  // of the picture in current_; 0: unnamed
   std::unique_ptr<ImTextureData> current_;
   std::vector<std::unique_ptr<ImTextureData>> retired_;
 };

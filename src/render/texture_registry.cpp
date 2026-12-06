@@ -13,6 +13,7 @@ void TextureRegistry::Process(ImVector<ImTextureData*>* textures) {
         break;
       case ImTextureStatus_WantUpdates:
         texture->SetStatus(ImTextureStatus_OK);  // pixels are read in place
+        ++generation_;
         break;
       case ImTextureStatus_WantDestroy:
         if (texture->UnusedFrames > 0) {  // like the OpenGL backend: not while still in use
@@ -56,12 +57,14 @@ void TextureRegistry::Create(ImTextureData& texture) {
   textures_[id] = &texture;
   texture.SetTexID(id);
   texture.SetStatus(ImTextureStatus_OK);
+  ++generation_;
 }
 
 void TextureRegistry::Destroy(ImTextureData& texture) {
   textures_.erase(texture.GetTexID());
   texture.SetTexID(ImTextureID_Invalid);
   texture.SetStatus(ImTextureStatus_Destroyed);
+  ++generation_;
 }
 
 }  // namespace dsb::render

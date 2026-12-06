@@ -22,11 +22,12 @@ CanvasTexture::~CanvasTexture() {
   Release();
 }
 
-void CanvasTexture::Update(const Image& image) {
+void CanvasTexture::Update(const Image& image, std::uint64_t version) {
   FreeRetired();
-  if (image.Empty()) {
+  if (image.Empty() || (current_ && version != 0 && version == version_)) {
     return;
   }
+  version_ = version;
   if (!current_ || current_->Width != image.Width() || current_->Height != image.Height()) {
     Replace(image.Width(), image.Height());
   }
@@ -63,6 +64,7 @@ void CanvasTexture::Release() {
   current_.reset();
   retired_.clear();
   context_ = nullptr;
+  version_ = 0;
 }
 
 void CanvasTexture::Replace(int width, int height) {

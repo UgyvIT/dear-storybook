@@ -123,5 +123,22 @@ TEST_F(TextureRegistryTest, DestroysUnsharedTexturesOnShutdown) {
   EXPECT_EQ(registry_.Size(), 0U);
 }
 
+TEST_F(TextureRegistryTest, CountsEveryChangeOfPixels) {
+  ImTextureData& texture = Add(ImTextureFormat_RGBA32, 4, 2);
+  const std::uint64_t start = registry_.Generation();
+  registry_.Process(&list_);
+  const std::uint64_t created = registry_.Generation();
+  EXPECT_GT(created, start);
+  registry_.Process(&list_);  // nothing pending
+  EXPECT_EQ(registry_.Generation(), created);
+  texture.SetStatus(ImTextureStatus_WantUpdates);
+  registry_.Process(&list_);
+  const std::uint64_t updated = registry_.Generation();
+  EXPECT_GT(updated, created);
+  RequestDestroy(texture, 1);
+  registry_.Process(&list_);
+  EXPECT_GT(registry_.Generation(), updated);
+}
+
 }  // namespace
 }  // namespace dsb::render

@@ -171,6 +171,10 @@ void SoftwareRenderer::Render(const ImDrawData& draw_data, Image& target, Render
   }
 }
 
+std::uint64_t SoftwareRenderer::TextureGeneration() const noexcept {
+  return impl_->textures.Generation();
+}
+
 void SoftwareRenderer::Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
   impl_->textures.DestroyAll(platform_io.Textures);
   io.BackendRendererUserData = nullptr;

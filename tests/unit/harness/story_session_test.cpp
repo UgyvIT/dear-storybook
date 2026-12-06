@@ -1,6 +1,7 @@
 #include "dsb/harness/story_session.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -161,6 +162,42 @@ TEST_F(StorySessionTest, ReportsTheSizeOfTheDrawData) {
   EXPECT_GE(metrics->draw_lists, 1);
   EXPECT_GE(metrics->draw_commands, 1);
   EXPECT_EQ(metrics->warnings, 0);
+}
+
+// The workbench draws a story at the display's rate; a frame that changes nothing keeps the
+// picture instead of rasterizing it again.
+TEST_F(StorySessionTest, KeepsThePictureWhileNothingChanges) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Image first = session->Capture();
+  const std::uint64_t version = session->CaptureVersion();
+  EXPECT_NE(version, 0U);
+  ASSERT_TRUE(session->Frame());
+  EXPECT_EQ(session->Capture(), first);
+  EXPECT_EQ(session->CaptureVersion(), version);
+}
+
+TEST_F(StorySessionTest, RasterizesAgainWhenTheFrameChanges) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--default");
+  const Image first = session->Capture();
+  const std::uint64_t version = session->CaptureVersion();
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", "Hellx"}}));
+  ASSERT_TRUE(session->Frame());
+  EXPECT_NE(session->Capture(), first);
+  EXPECT_NE(session->CaptureVersion(), version);
+}
+
+TEST_F(StorySessionTest, NamesEveryPictureUniquely) {
+  const std::unique_ptr<StorySession> first = Settled("test-label--default");
+  const std::unique_ptr<StorySession> second = Settled("test-label--default");
+  static_cast<void>(first->Capture());
+  static_cast<void>(second->Capture());
+  EXPECT_NE(first->CaptureVersion(), second->CaptureVersion());
+  const std::uint64_t before_restart = first->CaptureVersion();
+  first->Restart();
+  EXPECT_EQ(first->CaptureVersion(), 0U);
+  ASSERT_TRUE(first->Settle());
+  static_cast<void>(first->Capture());
+  EXPECT_NE(first->CaptureVersion(), before_restart);
 }
 
 TEST_F(StorySessionTest, RejectsAModeTheHostDoesNotOffer) {

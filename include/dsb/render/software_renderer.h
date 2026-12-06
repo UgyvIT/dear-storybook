@@ -44,6 +44,11 @@ class SoftwareRenderer {
   /// FramebufferScale.
   void Render(const ImDrawData& draw_data, Image& target, RenderStats* stats = nullptr);
 
+  /// Changes whenever Render acknowledges a texture request (a texture created, updated or
+  /// destroyed). While it stays the same, the same ImDrawData draws the same pixels, so a caller
+  /// may keep the image it rendered last.
+  [[nodiscard]] std::uint64_t TextureGeneration() const noexcept;
+
   /// Releases the textures this renderer acknowledged and removes the backend declarations.
   void Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io);
 

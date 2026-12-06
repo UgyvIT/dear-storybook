@@ -2,6 +2,7 @@ dsb_add_test(dsb_harness_tests
     SOURCES
         action_log_test.cpp
         canvas_layout_test.cpp
+        capture_key_test.cpp
         contact_sheet_golden_test.cpp
         contact_sheet_layout_test.cpp
         contact_sheet_test.cpp

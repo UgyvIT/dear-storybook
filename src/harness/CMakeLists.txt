@@ -18,6 +18,8 @@ dsb_add_library(dsb_harness DETERMINISTIC
         background.h
         canvas_layout.cpp
         canvas_layout.h
+        capture_key.cpp
+        capture_key.h
         capture_region.cpp
         capture_region.h
         contact_sheet.cpp
