@@ -66,6 +66,11 @@ class Workbench {
   /// Saves the settings and the panel layout; once, before the context goes away.
   void Shutdown();
 
+  /// What the workbench shows, as one JSON object, for automated checks of a page in a browser
+  /// (Module.dsbState() of a web build, see docs/web.md): the layout, the story and its mode,
+  /// and whether a text field waits for typing. Between frames, with the context current.
+  [[nodiscard]] std::string StateJson() const;
+
   /// The size the window had when the workbench last closed; zeros when unknown.
   [[nodiscard]] WindowSize SavedWindowSize() const;
 

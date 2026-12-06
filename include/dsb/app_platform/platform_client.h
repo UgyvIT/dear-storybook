@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 namespace dsb::app_platform {
 
 /// What the platform shell runs. The shell owns the window, the OpenGL context, the Dear ImGui
@@ -33,6 +35,11 @@ class PlatformClient {
   /// frames where the window can disappear without Shutdown: in the browser, whenever the page
   /// is hidden, which is the last sure moment before it is closed.
   virtual void Save() {}
+
+  /// What the client shows, as one JSON object, for automated checks of a page: in the browser
+  /// the shell adds the frames drawn and the content scale, and the page hands the result to
+  /// scripts as Module.dsbState(). Called between frames, with the contexts current.
+  [[nodiscard]] virtual std::string StateJson() const { return "{}"; }
 
   /// Called once after the last frame, while the ImGui and OpenGL contexts still exist: the last
   /// moment to release what lives in them. Textures that are still registered with ImGui are

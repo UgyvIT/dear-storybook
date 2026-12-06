@@ -24,7 +24,9 @@ set(required
     # Missing browser features are named before the storybook loads.
     "WebAssembly.validate(kTryCatchAll)"
     "getContext(\"webgl2\")"
-    "noInitialRun: missing !== null")
+    "noInitialRun: missing !== null"
+    # What tools/check-web-mobile.sh reads.
+    "Module.dsbState = ")
 
 set(missing "")
 foreach(fragment IN LISTS required)

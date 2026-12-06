@@ -3,12 +3,16 @@
 // refresh instead, and everything that callback works on lives on after RunPlatformApp returns.
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 
+#include <nlohmann/json.hpp>
+
 #include "dsb/app_platform/run_platform_app.h"
+#include "dsb/base/json.h"
 #include "dsb/base/log.h"
 
 #include "main_loop.h"
@@ -93,3 +97,23 @@ Expected<int> RunPlatformApp(std::unique_ptr<PlatformClient> client, const Windo
 }
 
 }  // namespace dsb::app_platform
+
+// For the page's scripts (Module.dsbState() in cmake/web/shell.html): the client's state plus
+// the frames drawn and the display's content scale, as one JSON object; an empty object while
+// no workbench runs. The text stays valid until the next call.
+extern "C" EMSCRIPTEN_KEEPALIVE const char* dsb_web_state() {
+  using dsb::app_platform::RunningApp;
+  static std::string text;
+  dsb::Json state = dsb::Json::object();
+  if (RunningApp() != nullptr) {
+    const auto& app = *RunningApp();
+    if (dsb::Expected<dsb::Json> client = dsb::ParseJson(app.client->StateJson());
+        client && client->is_object()) {
+      state = std::move(*client);
+    }
+    state["frames"] = app.loop->Frames();
+    state["contentScale"] = app.shell.content_scale;
+  }
+  text = dsb::DumpJson(state);
+  return text.c_str();
+}

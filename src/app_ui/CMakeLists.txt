@@ -160,6 +160,7 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         workbench_layout.cpp
         workbench_layout.h
         workbench_screenshot.cpp
+        workbench_state.cpp
         workbench_toolbar.cpp
         workbench_toolbar.h
         workbench_ui.cpp

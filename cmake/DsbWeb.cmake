@@ -49,6 +49,8 @@ function(dsb_web_storybook name)
         # far below, so that growing never asks for more than a phone gives.
         -sMAXIMUM_MEMORY=1gb
         -sWASM_LEGACY_EXCEPTIONS=1  # the encoding the page checks for (toolchains/emscripten)
+        # Module.dsbState() in the page reads the workbench's state through it.
+        -sEXPORTED_RUNTIME_METHODS=UTF8ToString
         -sSTACK_SIZE=1MB
         -sENVIRONMENT=web
         -sEXIT_RUNTIME

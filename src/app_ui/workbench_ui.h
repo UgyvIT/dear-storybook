@@ -42,6 +42,8 @@ class WorkbenchUi {
   void Save();
   /// Saves, before the context goes away.
   void Shutdown() { Save(); }
+  /// See Workbench::StateJson.
+  [[nodiscard]] std::string StateJson() const;
   [[nodiscard]] WindowSize SavedWindowSize() const noexcept {
     return {.width = saved_.window_width, .height = saved_.window_height};
   }

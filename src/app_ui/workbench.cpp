@@ -34,6 +34,10 @@ void Workbench::Shutdown() {
   ui_->Shutdown();
 }
 
+std::string Workbench::StateJson() const {
+  return ui_->StateJson();
+}
+
 WindowSize Workbench::SavedWindowSize() const {
   return ui_->SavedWindowSize();
 }

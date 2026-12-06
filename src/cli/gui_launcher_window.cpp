@@ -2,6 +2,7 @@
 
 #include <format>
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "dsb/app_platform/platform_client.h"
@@ -28,6 +29,7 @@ class WorkbenchClient final : public app_platform::PlatformClient {
     return workbench_.WantsContinuousFrames();
   }
   void Save() override { workbench_.Save(); }
+  [[nodiscard]] std::string StateJson() const override { return workbench_.StateJson(); }
   void Shutdown() override { workbench_.Shutdown(); }
 
  private:

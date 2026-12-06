@@ -68,6 +68,30 @@ Any static file server works as well, for example `python3 -m http.server -d bui
 Firefox, Chrome, Edge or Safari. If something is missing, the page says what, instead of staying
 blank.
 
+## Check it on an emulated phone
+
+`tools/check-web-mobile.sh` opens the built page in Chromium emulating a Pixel 7 (412 x 915 CSS
+pixels, device pixel ratio 2.625, touch) and checks that the workbench runs there: no problem
+screen, frames drawn, a story open, and a canvas that fills the screen at the device's full
+resolution. Like the build, it runs in a Docker image pinned by digest
+(`mcr.microsoft.com/playwright`, with a software renderer for WebGL 2) and needs nothing else;
+the first run downloads the image and the matching `playwright-core` package.
+
+```sh
+tools/build-web.sh && tools/check-web-mobile.sh
+```
+
+It writes a screenshot and what the page reported for each phone into
+`build/emscripten/mobile-check/`, and exits with 1 when a check fails. It is not part of `ctest`:
+it needs Docker and, once, the network. `DSB_PLAYWRIGHT_IMAGE` picks another image (its
+Playwright release must match the script's `PLAYWRIGHT_VERSION`), `DSB_MOBILE_CHECK_MEMORY` the
+container's memory limit (default `3g`).
+
+The check reads the workbench through `Module.dsbState()`, which the page offers to any script:
+an object with the layout, the open story and its mode, whether a text field waits for typing,
+the frames drawn and the content scale. An emulated phone is not a phone: how a real browser
+delivers touches, opens its keyboard and limits memory still needs a device.
+
 ## Links
 
 The page's address chooses what it opens, the way `gui --story ... --mode ... --args ...` does on
