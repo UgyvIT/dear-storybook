@@ -146,6 +146,30 @@ TEST_F(ListControlsTest, CollapsesTheList) {
   EXPECT_LT(panel_.ContentHeight(), open);
 }
 
+struct LongLabelProps {
+  std::vector<std::string> rows{"A-1", "B-2"};
+};
+
+template <class V>
+void Describe(LongLabelProps& p, V& v) {
+  v.field("rows_of_the_quarterly_report", p.rows);
+}
+
+// A header as wide as its label would reach under the reset button and take its clicks: ImGui
+// gives a click to the item drawn first.
+TEST(ListControls, ResetsAListWithALongLabelWithAClick) {
+  ControlsHarness<LongLabelProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(kFirstRemove);
+  panel.Input().Press(ImGuiKey_Space);
+  ASSERT_EQ(panel.Value().rows.size(), 1U);
+  panel.Input().Tab(3);  // "Reset all", the header, then its reset button
+  const ImVec2 reset = panel.Input().FocusedRect().Centre();
+  panel.Input().Press(ImGuiKey_Escape);
+  panel.Input().Click(reset);
+  EXPECT_EQ(panel.Value().rows, (std::vector<std::string>{"A-1", "B-2"}));
+}
+
 TEST_F(ListControlsTest, ResetsTheWholeListToItsDefault) {
   panel_.Input().Tab(kFirstRemove);
   panel_.Input().Press(ImGuiKey_Space);

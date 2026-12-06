@@ -1,6 +1,7 @@
 #include "control_row.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <string_view>
 
 #include <imgui.h>
@@ -64,10 +65,16 @@ void DrawLabelText(const describe::Field& field, float right) {
                             label.data(), label.data() + label.size(), nullptr);
 }
 
-bool DrawHeaderText(const describe::Field& field) {
+// Clipped at `right`, where the reset button starts: ImGui clips an item's hit area as it
+// clips its drawing, and gives a click to the item drawn first, so a long label would take the
+// button's clicks.
+bool DrawHeaderText(const describe::Field& field, float right) {
   const std::string_view label = field.DisplayLabel();
-  return ImGui::TreeNodeEx("##header", kHeaderFlags, "%.*s", static_cast<int>(label.size()),
-                           label.data());
+  ImGui::PushClipRect(ImVec2(-FLT_MAX, -FLT_MAX), ImVec2(right, FLT_MAX), true);
+  const bool open = ImGui::TreeNodeEx("##header", kHeaderFlags, "%.*s",
+                                      static_cast<int>(label.size()), label.data());
+  ImGui::PopClipRect();
+  return open;
 }
 
 void Reset(const describe::Field& field, const describe::Field& default_field,
@@ -125,7 +132,7 @@ bool DrawLabelCell(const describe::Field& field, const DrawContext& ctx, const E
       ImGui::GetStyleColorVec4(field.meta.read_only ? ImGuiCol_TextDisabled : ImGuiCol_Text));
   bool open = true;
   if (header) {
-    open = DrawHeaderText(field);
+    open = DrawHeaderText(field, reset_x);
   } else {
     DrawLabelText(field, reset_x);
   }
