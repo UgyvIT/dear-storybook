@@ -90,6 +90,21 @@ TEST_F(CompactShellTest, AStoryPickedInTheListOpensOnTheCanvas) {
   EXPECT_EQ(workbench_.State().compact_view, "canvas");
 }
 
+// A sheet left open when the layout turns wide is no longer drawn, so it cannot close: it must
+// not keep the workbench's shortcuts off.
+TEST_F(CompactShellTest, ShortcutsWorkAgainWhenTheWindowWidensUnderAnOpenSheet) {
+  input_.Frames(3);
+  input_.Click(BarItem(4));  // More
+  input_.Frames(2);
+  ASSERT_TRUE(Shown("##more"));
+  ImGui::GetIO().DisplaySize = ImVec2(1280.0F, 800.0F);
+  input_.Frames(3);
+  ASSERT_EQ(workbench_.State().layout, LayoutClass::kDesktop);
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_K));
+  input_.Frames(2);
+  EXPECT_TRUE(ImGui::GetIO().WantTextInput);  // the palette's field has the keyboard
+}
+
 TEST_F(CompactShellTest, TheDockLayoutComesBackWhenTheWindowWidens) {
   ImGuiIO& io = ImGui::GetIO();
   io.DisplaySize = ImVec2(1280.0F, 800.0F);

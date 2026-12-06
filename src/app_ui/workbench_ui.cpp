@@ -138,9 +138,11 @@ void WorkbenchUi::Frame() {
   const ImVec2 display = ImGui::GetIO().DisplaySize;
   state_.layout =
       ClassifyLayout(ImVec2(display.x / tokens_.scale, display.y / tokens_.scale), state_.touch);
-  // An overlay that had the keyboard before this frame answers its own keys in it.
-  const bool overlay_keys =
-      palette_.HasKeyboard() || shortcuts_.HasKeyboard() || compact_.SheetOpen();
+  // An overlay that had the keyboard before this frame answers its own keys in it. A compact
+  // sheet only while the compact layout draws it: left open when the layout turned wide, it
+  // cannot close and must not keep the shortcuts off.
+  const bool overlay_keys = palette_.HasKeyboard() || shortcuts_.HasKeyboard()
+                            || (state_.layout == LayoutClass::kCompact && compact_.SheetOpen());
   DrawBars();
   DrawPanels(DrawBanner());
   palette_.Draw(app_);
