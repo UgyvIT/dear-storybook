@@ -11,8 +11,8 @@ namespace dsb::harness {
 namespace {
 
 constexpr int kLine = 14;  // the default font size
-constexpr Rgba8 kCheckerEven{0x1A, 0x1D, 0x26, 0xFF};
-constexpr Rgba8 kCheckerOdd{0x20, 0x24, 0x2F, 0xFF};
+constexpr Rgba8 kCheckerEven{0x1C, 0x1C, 0x1C, 0xFF};
+constexpr Rgba8 kCheckerOdd{0x24, 0x24, 0x24, 0xFF};
 
 // Opaque, and every pixel different.
 Image Pattern(int width, int height) {
