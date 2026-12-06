@@ -13,6 +13,13 @@ namespace demo::ui::detail {
 /// of the usual item spacing. Draws nothing for an empty label.
 void FieldLabel(std::string_view text);
 
+/// A label with a reading at its right end, such as a slider's value or a progress bar's
+/// percentage: one line `width` wide in the small size, followed by the field label gap. The
+/// label is cut to leave the reading its room; `label_font` gives its weight. An empty reading
+/// leaves the label the whole line.
+void FieldLabelLine(std::string_view label, std::string_view reading, float width,
+                    ImFont* label_font);
+
 /// `logical` pixels at the theme's scale, or the available width for 0.
 [[nodiscard]] float FieldWidth(float logical);
 

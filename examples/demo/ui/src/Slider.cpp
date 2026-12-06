@@ -8,6 +8,7 @@
 #include <imgui.h>
 
 #include "Draw.h"
+#include "Field.h"
 #include "demo/ui/Theme.h"
 
 namespace demo::ui {
@@ -63,26 +64,8 @@ std::string FormatValue(float value, const SliderProps& props) {
 
 // The line above the track: the label at the left, the value at the right.
 void LabelLine(const SliderProps& props, float value, float width) {
-  const Theme& theme = CurrentTheme();
-  const Metrics& m = theme.metrics;
-  const detail::ScopedFont font(theme.fonts.regular, m.type.small);
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
-                      ImVec2(ImGui::GetStyle().ItemSpacing.x, m.field.labelGap));
-  ImGui::Dummy(ImVec2(width, ImGui::GetFontSize()));
-  ImGui::PopStyleVar();
-  const ImVec2 min = ImGui::GetItemRectMin();
-  ImDrawList& list = *ImGui::GetWindowDrawList();
-  float value_width = 0.0F;
-  if (props.showValue) {
-    const std::string text = FormatValue(value, props);
-    const detail::FittedText fitted = detail::FitText(text, width);
-    value_width = fitted.width + m.spacing;
-    detail::DrawText(list, ImVec2(min.x + width - fitted.width, min.y), theme.colors.textSecondary,
-                     fitted);
-  }
-  const detail::ScopedFont label_font(theme.fonts.semibold, m.type.small);
-  detail::DrawText(list, min, theme.colors.text,
-                   detail::FitText(props.label, std::max(0.0F, width - value_width)));
+  detail::FieldLabelLine(props.label, props.showValue ? FormatValue(value, props) : std::string(),
+                         width, CurrentTheme().fonts.semibold);
 }
 
 struct ThumbState {

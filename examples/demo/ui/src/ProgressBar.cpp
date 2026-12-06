@@ -8,6 +8,7 @@
 #include <imgui.h>
 
 #include "Draw.h"
+#include "Field.h"
 #include "demo/ui/Theme.h"
 
 namespace demo::ui {
@@ -29,25 +30,10 @@ float SweepPhase(bool still) {
 
 // The line above the track: the label at the left, the percentage at the right.
 void LabelLine(const ProgressBarProps& props, float value, float width) {
-  const Theme& theme = CurrentTheme();
-  const Metrics& m = theme.metrics;
-  const detail::ScopedFont font(theme.fonts.regular, m.type.small);
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
-                      ImVec2(ImGui::GetStyle().ItemSpacing.x, m.field.labelGap));
-  ImGui::Dummy(ImVec2(width, ImGui::GetFontSize()));
-  ImGui::PopStyleVar();
-  const ImVec2 min = ImGui::GetItemRectMin();
-  ImDrawList& list = *ImGui::GetWindowDrawList();
-  float percent_width = 0.0F;
-  if (props.showPercent && !props.indeterminate) {
-    const std::string text = std::format("{:.0f} %", value * 100.0F);
-    const detail::FittedText percent = detail::FitText(text, width);
-    percent_width = percent.width + m.spacing;
-    detail::DrawText(list, ImVec2(min.x + width - percent.width, min.y), theme.colors.textSecondary,
-                     percent);
-  }
-  detail::DrawText(list, min, theme.colors.text,
-                   detail::FitText(props.label, std::max(0.0F, width - percent_width)));
+  const bool percent = props.showPercent && !props.indeterminate;
+  detail::FieldLabelLine(props.label,
+                         percent ? std::format("{:.0f} %", value * 100.0F) : std::string(), width,
+                         CurrentTheme().fonts.regular);
 }
 
 ImU32 FillColor(Tone tone, const Palette& c) {

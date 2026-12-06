@@ -21,6 +21,27 @@ void FieldLabel(std::string_view text) {
   ImGui::PopStyleVar();
 }
 
+void FieldLabelLine(std::string_view label, std::string_view reading, float width,
+                    ImFont* label_font) {
+  const Theme& theme = CurrentTheme();
+  const Metrics& m = theme.metrics;
+  const ScopedFont font(theme.fonts.regular, m.type.small);
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+                      ImVec2(ImGui::GetStyle().ItemSpacing.x, m.field.labelGap));
+  ImGui::Dummy(ImVec2(width, ImGui::GetFontSize()));
+  ImGui::PopStyleVar();
+  const ImVec2 min = ImGui::GetItemRectMin();
+  ImDrawList& list = *ImGui::GetWindowDrawList();
+  float reading_width = 0.0F;
+  if (!reading.empty()) {
+    const FittedText fitted = FitText(reading, width);
+    reading_width = fitted.width + m.spacing;
+    DrawText(list, ImVec2(min.x + width - fitted.width, min.y), theme.colors.textSecondary, fitted);
+  }
+  const ScopedFont weight(label_font, m.type.small);
+  DrawText(list, min, theme.colors.text, FitText(label, std::max(0.0F, width - reading_width)));
+}
+
 float FieldWidth(float logical) {
   if (logical > 0.0F) {
     return std::round(logical * CurrentTheme().options.scale);
