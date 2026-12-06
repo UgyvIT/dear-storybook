@@ -10,7 +10,8 @@ struct IconButtonOptions {
   bool selected = false;       ///< A toggle that is on: accent icon on the selection colour.
   std::string_view tooltip{};  ///< Names the action: the button has no text of its own.
   std::string_view keys{};     ///< The action's shortcut, shown in the tooltip.
-  float size = 0.0F;           ///< The square's side in unscaled pixels; 0 = the frame height.
+  float size =
+      0.0F;  ///< The square's side in unscaled pixels (see Tokens::Hit); 0 = the frame height.
 };
 
 /// A square, borderless button showing one Lucide icon. The background appears only on hover,

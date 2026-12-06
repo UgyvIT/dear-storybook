@@ -20,7 +20,7 @@ struct RowInput {
   bool expand = false;     ///< Right arrow while the row has the keyboard focus.
 };
 
-/// Draws `row` at the cursor as one full-width tree row (metrics::kTreeRowHeight) and reports
+/// Draws `row` at the cursor as one full-width tree row (Hit(metrics::kTreeRowHeight)) and reports
 /// what the user did; the caller decides what that means. The row is a real ImGui item, so
 /// keyboard navigation moves through the rows with Up and Down. Story rows show a star at their
 /// right end while hovered, and always for favourites. Call it with the ID stack unique per

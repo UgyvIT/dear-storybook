@@ -41,9 +41,10 @@ class WorkbenchUi {
   /// Stories animate, so a running one needs every frame; a failed or missing one does not.
   /// Fingers on the screen need every frame too.
   [[nodiscard]] bool WantsContinuousFrames() const;
-  /// Takes a finger event between frames; see TouchTranslator.
+  /// Takes a finger event between frames; see TouchTranslator. Once the finger's input has
+  /// been answered, the workbench is sized for touch (AppState::touch).
   void Touch(const TouchPoint& point) {
-    state_.touch = true;
+    finger_ = true;
     touch_.OnTouch(point);
   }
   /// Saves the settings and the dock layout when the options name a settings directory; any
@@ -72,6 +73,7 @@ class WorkbenchUi {
 
   void Restore();
   void ApplyChromeTheme();
+  void FollowPointer();
   void DrawBars();
   /// The registration banner while there is something to report; returns its height.
   float DrawBanner();
@@ -102,6 +104,12 @@ class WorkbenchUi {
   std::array<Panel*, 3> compact_more_{&code_, &actions_, &logs_};
   CompactShell compact_{{&sidebar_, &canvas_, &controls_, &docs_}, compact_more_};
   TouchTranslator touch_;
+  /// A finger has been used since the workbench was last sized for touch.
+  bool finger_ = false;
+  /// ImGui::GetTime() when a finger was last on the workbench.
+  double last_touch_ = 0.0;
+  /// How long after the last finger a moving mouse is not taken for a mouse.
+  static constexpr double kTouchHysteresis = 1.0;
   bool banner_dismissed_ = false;
   std::string opened_story_{};
   SessionLook opened_look_{};

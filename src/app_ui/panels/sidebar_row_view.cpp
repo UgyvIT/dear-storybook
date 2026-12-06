@@ -138,7 +138,7 @@ void DrawStory(ImDrawList& list, const Tokens& t, const SidebarRow& row, const R
            selected ? p.accent : p.text_muted);
   // The star's place stays free, so a name never runs under the star when it appears.
   Span span{.x = x + t.Px(type_size::kIcon + kIconGap),
-            .end = rect.max.x - t.Px(kRowPadding + kStarSize + kGap)};
+            .end = rect.max.x - t.Px(kRowPadding + kGap) - t.Hit(kStarSize)};
   const FontScope font(t.fonts.regular, type_size::kTreeRow);
   if (row.section != RowSection::kTree && row.story->component != nullptr) {
     // Outside the tree the component names the story: "Status badge / Warning".
@@ -176,7 +176,7 @@ ImVec4 StarColor(const Palette& p, bool favourite, bool hovered) {
 // The favourite toggle at the row's right end; returns whether it was clicked. It stays out
 // of keyboard navigation, since it only exists while the mouse is over the row.
 bool Star(const Tokens& t, const RowRect& row, bool favourite) {
-  const float side = t.Px(kStarSize);
+  const float side = t.Hit(kStarSize);
   const RowRect box{.min = ImVec2(row.max.x - t.Px(kRowPadding) - side, CentredY(row, side)),
                     .max = ImVec2(row.max.x - t.Px(kRowPadding), CentredY(row, side) + side)};
   ImGui::SetCursorScreenPos(box.min);
@@ -191,7 +191,7 @@ bool Star(const Tokens& t, const RowRect& row, bool favourite) {
 }  // namespace
 
 RowInput DrawSidebarRow(const Tokens& tokens, const SidebarRow& row, const RowLook& look) {
-  const float height = tokens.Px(metrics::kTreeRowHeight);
+  const float height = tokens.Hit(metrics::kTreeRowHeight);
   const ImVec2 min = ImGui::GetCursorScreenPos();
   const RowRect rect{.min = min,
                      .max = ImVec2(min.x + ImGui::GetContentRegionAvail().x, min.y + height)};

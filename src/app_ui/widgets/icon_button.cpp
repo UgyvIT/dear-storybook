@@ -34,7 +34,7 @@ Look LookOf(const Palette& p, bool selected, bool hovered, bool held) {
 bool IconButton(const Tokens& tokens, const char* id, char32_t icon,
                 const IconButtonOptions& options) {
   const float side =
-      options.size > 0.0F ? tokens.Px(options.size) : std::round(ImGui::GetFrameHeight());
+      options.size > 0.0F ? tokens.Hit(options.size) : std::round(ImGui::GetFrameHeight());
   const ImVec2 min = ImGui::GetCursorScreenPos();
   const ImVec2 max(min.x + side, min.y + side);
   const bool clicked = ImGui::InvisibleButton(id, ImVec2(side, side), ImGuiButtonFlags_EnableNav);

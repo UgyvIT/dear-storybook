@@ -55,7 +55,7 @@ bool ListRows(const Tokens& tokens, std::span<const std::string> names, int& sel
     const IdScope row(index);
     const std::string& name = names[static_cast<std::size_t>(index)];
     const ImVec2 min = ImGui::GetCursorScreenPos();
-    const ImVec2 max(min.x + width, min.y + tokens.Px(kListRowHeight));
+    const ImVec2 max(min.x + width, min.y + tokens.Hit(kListRowHeight));
     if (ImGui::InvisibleButton("##row", ImVec2(width, max.y - min.y), ImGuiButtonFlags_EnableNav)
         && index != selected) {
       selected = index;

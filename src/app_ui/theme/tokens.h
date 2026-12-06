@@ -4,6 +4,7 @@
 // and widgets draw with these instead of literal values, so the two chrome themes and HiDPI
 // scaling apply everywhere at once.
 
+#include <algorithm>
 #include <optional>
 #include <string_view>
 
@@ -72,6 +73,8 @@ inline constexpr float kSidebarWidth = 280.0F;
 inline constexpr float kSidebarMinWidth = 200.0F;
 inline constexpr float kRightPanelWidth = 340.0F;
 inline constexpr float kRightPanelMinWidth = 260.0F;
+/// The least side of anything a finger taps, with Tokens::touch: rows, buttons, fields.
+inline constexpr float kTouchTarget = 44.0F;
 }  // namespace metrics
 
 /// Font sizes in unscaled pixels; ImGui applies the DPI scale (style.FontScaleDpi).
@@ -112,9 +115,15 @@ struct Tokens {
   const Palette* colors = &PaletteOf(ChromeTheme::kDark);  ///< Never null.
   Fonts fonts{};
   float scale = 1.0F;  ///< The display's content scale (HiDPI).
+  bool touch = false;  ///< Sized for a finger: see Hit and ApplyTheme.
 
   /// `unscaled` pixels at the current scale.
   [[nodiscard]] float Px(float unscaled) const noexcept { return unscaled * scale; }
+  /// The side of something tapped or clicked: `unscaled` pixels, but with touch at least
+  /// metrics::kTouchTarget, at the current scale.
+  [[nodiscard]] float Hit(float unscaled) const noexcept {
+    return Px(touch ? std::max(unscaled, metrics::kTouchTarget) : unscaled);
+  }
 };
 
 }  // namespace dsb::app_ui

@@ -70,6 +70,11 @@ and size; restarting the story; and the command palette. Windows narrower than 7
 (900 with a finger, or lower than 560 with a finger, such as a phone held sideways) get this
 layout, on the desktop too; the docked layout comes back as it was when the window widens.
 
+Once a finger has been used, everything it taps grows to at least 44 pixels: story rows,
+buttons, fields and the rows of the sheets; scrollbars thin to an indicator, as the finger drags
+the content itself. The first tap still lands where it was aimed: the workbench grows after it.
+A mouse moved a second or more after the last touch sizes it back.
+
 ### Other servers
 
 Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web

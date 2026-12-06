@@ -8,6 +8,7 @@
 #include <vector>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "dsb/base/log.h"
 
@@ -118,6 +119,7 @@ void WorkbenchUi::ApplyChromeTheme() {
   tokens_.theme = state_.chrome_theme;
   tokens_.colors = &PaletteOf(state_.chrome_theme);
   tokens_.scale = InterfaceScale(content_scale_, state_.ui_scale_percent);
+  tokens_.touch = state_.touch;
   applied_ui_scale_ = state_.ui_scale_percent;
   ApplyTheme(tokens_, ImGui::GetStyle());
 }
@@ -125,7 +127,8 @@ void WorkbenchUi::ApplyChromeTheme() {
 void WorkbenchUi::Frame() {
   touch_.Update(ImGui::GetIO());  // the fingers' mouse input, for the next frame
   // Fonts follow style.FontScaleDpi at their new size, so a larger interface stays sharp.
-  if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent) {
+  if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent
+      || tokens_.touch != state_.touch) {
     ApplyChromeTheme();
   }
   const ImVec2 display = ImGui::GetIO().DisplaySize;
@@ -143,6 +146,31 @@ void WorkbenchUi::Frame() {
   }
   SyncStory();
   story_.Tick(canvas_.TakeInput());
+  FollowPointer();  // after the frame: its widgets answered the input at the size it was aimed at
+}
+
+// A finger sizes the workbench for touch, but only once ImGui has applied all of its input:
+// resized earlier, the workbench would move a tap's target from under it. A mouse that moves a
+// while after the last finger lifted sizes it back (a browser moves its mouse right after a
+// tap, too).
+void WorkbenchUi::FollowPointer() {
+  const ImGuiIO& io = ImGui::GetIO();
+  if (touch_.Busy()) {
+    last_touch_ = ImGui::GetTime();
+    return;
+  }
+  const bool settled =
+      !ImGui::IsAnyMouseDown() && ImGui::GetCurrentContext()->InputEventsQueue.empty();
+  if (finger_ && settled) {
+    finger_ = false;
+    state_.touch = true;
+    return;
+  }
+  const bool mouse_moved = io.MouseSource == ImGuiMouseSource_Mouse
+                           && (io.MouseDelta.x != 0.0F || io.MouseDelta.y != 0.0F);
+  if (state_.touch && mouse_moved && ImGui::GetTime() - last_touch_ > kTouchHysteresis) {
+    state_.touch = false;
+  }
 }
 
 void WorkbenchUi::DrawBars() {

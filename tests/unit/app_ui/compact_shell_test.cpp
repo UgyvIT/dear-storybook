@@ -92,8 +92,8 @@ TEST_F(CompactShellTest, TheDockLayoutComesBackWhenTheWindowWidens) {
   EXPECT_TRUE(Shown("##dock-host"));
 }
 
-// The phone layout as a phone shows it, at two device pixels to a logical one: every view of
-// the bottom bar in turn, the More sheet, then the mode sheet.
+// The phone layout as a phone shows it, sized for a finger at two device pixels to a logical
+// one: every view of the bottom bar in turn, the More sheet, then the mode sheet.
 class CompactShellGolden : public CompactShellTest {
  protected:
   CompactShellGolden() : CompactShellTest(2.0F) {}
@@ -108,6 +108,7 @@ class CompactShellGolden : public CompactShellTest {
 TEST_P(CompactShellGolden, MatchesTheBaselines) {
   workbench_.State().chrome_theme = GetParam();
   workbench_.State().selected_story_id = "display-status-badge--warning";
+  workbench_.State().touch = true;  // sized for a finger, as on a phone
   input_.Frames(3);
   static constexpr std::array<std::string_view, 5> kViews = {"stories", "canvas", "controls",
                                                              "docs", "more"};

@@ -83,7 +83,7 @@ float DrawDetail(ImDrawList& list, const Tokens& tokens, const RowRect& row,
 }  // namespace
 
 float PaletteRowHeight(const Tokens& tokens) {
-  return tokens.Px(kRowHeight);
+  return tokens.Hit(kRowHeight);
 }
 
 PaletteRowInput DrawPaletteRow(const Tokens& tokens, const PaletteItem& item,

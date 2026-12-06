@@ -42,8 +42,15 @@ class CanvasPanel final : public Panel {
   static void Fit(AppState& state);
 
  private:
+  /// The toolbar's buttons that a narrow toolbar leaves out, as it has room for them.
+  struct ToolbarRoom {
+    bool zoom_buttons = true;  ///< Zoom in and out; the keys, the palette and pinching still zoom.
+    bool actual_size = true;
+  };
+
   void DrawToolbar(const AppContext& app);
-  void DrawZoomControls(const AppContext& app) const;
+  [[nodiscard]] static ToolbarRoom RoomFor(const Tokens& tokens, float width);
+  void DrawZoomControls(const AppContext& app, ToolbarRoom room) const;
   static void DrawViewToggles(const AppContext& app);
   /// The background and forced-state pills, when they fit before the screen x `right`.
   void DrawStoryControls(const AppContext& app, float right);

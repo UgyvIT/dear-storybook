@@ -4,13 +4,28 @@ namespace dsb::app_ui {
 
 void ApplyTheme(const Tokens& tokens, ImGuiStyle& style) {
   style = ImGuiStyle();
-  ApplyMetrics(style);
+  ApplyMetrics(style, tokens.touch);
   ApplyColors(*tokens.colors, style);
   style.ScaleAllSizes(tokens.scale);
   style.FontScaleDpi = tokens.scale;
 }
 
-void ApplyMetrics(ImGuiStyle& style) {
+namespace {
+
+constexpr float kTouchItemSpacing = 8.0F;
+constexpr float kTouchScrollbar = 4.0F;
+constexpr float kTouchGrab = 20.0F;
+
+void ApplyTouchMetrics(ImGuiStyle& style) {
+  style.FramePadding.y = (metrics::kTouchTarget - type_size::kBody) * 0.5F;
+  style.ItemSpacing.y = kTouchItemSpacing;
+  style.ScrollbarSize = kTouchScrollbar;
+  style.GrabMinSize = kTouchGrab;
+}
+
+}  // namespace
+
+void ApplyMetrics(ImGuiStyle& style, bool touch) {
   style.FontSizeBase = type_size::kBody;
   style.WindowPadding = ImVec2(metrics::kWindowPadding, metrics::kWindowPadding);
   style.FramePadding = metrics::kFramePadding;
@@ -47,6 +62,9 @@ void ApplyMetrics(ImGuiStyle& style) {
   style.TabCloseButtonMinWidthUnselected = -1.0F;  // panels cannot be closed from their tabs
   style.TabCloseButtonMinWidthSelected = -1.0F;
   style.DisabledAlpha = 0.45F;
+  if (touch) {
+    ApplyTouchMetrics(style);
+  }
 }
 
 }  // namespace dsb::app_ui

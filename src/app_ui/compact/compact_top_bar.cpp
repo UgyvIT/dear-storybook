@@ -80,7 +80,7 @@ bool DrawTitle(const AppContext& app, const TopBarLayout& layout) {
 
 TopBarLayout LayOutTopBar(const Tokens& tokens, ImVec2 min, ImVec2 max) {
   TopBarLayout layout;
-  layout.button = tokens.Px(kButton);
+  layout.button = tokens.Hit(kButton);
   const float y = std::round(min.y + ((max.y - min.y - layout.button) * 0.5F));
   float x = max.x - tokens.Px(kEdge);
   for (auto button = layout.buttons.rbegin(); button != layout.buttons.rend(); ++button) {

@@ -1,6 +1,7 @@
 // The canvas panel's toolbar: the zoom controls, the view toggles (rulers, grid, frame), the
 // story controls and, at the right end, restart.
 
+#include <algorithm>
 #include <format>
 #include <string>
 
@@ -21,7 +22,12 @@ namespace {
 
 constexpr float kToolbarInset = 8.0F;
 constexpr float kButtonGap = 2.0F;
+constexpr float kFitGap = 8.0F;  // between the zoom and the fit buttons
 constexpr float kGroupGap = 12.0F;
+constexpr int kToggles = 3;
+// Room kept for the zoom label ("Fit · 100%"): a fixed width, so that zooming does not make
+// buttons come and go.
+constexpr float kZoomLabelWidth = 72.0F;
 
 void PaintToolbarBackground(const Tokens& tokens, ImVec2 min, ImVec2 max) {
   ImDrawList& list = *ImGui::GetWindowDrawList();
@@ -44,12 +50,14 @@ std::string ZoomLabel(bool fit, float zoom) {
 void CanvasPanel::DrawToolbar(const AppContext& app) {
   const Tokens& tokens = *app.tokens;
   const ImVec2 min = ImGui::GetCursorScreenPos();
-  const float height = tokens.Px(metrics::kCanvasToolbarHeight);
+  // Taller than the design's when its buttons are, as with touch.
+  const float height = std::max(tokens.Px(metrics::kCanvasToolbarHeight),
+                                ImGui::GetFrameHeight() + tokens.Px(kToolbarInset));
   const ImVec2 max(min.x + ImGui::GetContentRegionAvail().x, min.y + height);
   PaintToolbarBackground(tokens, min, max);
   const float inset = (height - ImGui::GetFrameHeight()) * 0.5F;
   ImGui::SetCursorScreenPos(ImVec2(min.x + tokens.Px(kToolbarInset), min.y + inset));
-  DrawZoomControls(app);
+  DrawZoomControls(app, RoomFor(tokens, max.x - min.x));
   Gap(tokens, kGroupGap);
   DrawViewToggles(app);
   Gap(tokens, kGroupGap);
@@ -66,32 +74,53 @@ void CanvasPanel::DrawToolbar(const AppContext& app) {
   ImGui::SetCursorScreenPos(ImVec2(min.x, max.y));
 }
 
-void CanvasPanel::DrawZoomControls(const AppContext& app) const {
+// What fits from the left inset to the restart button: the zoom label, fit, the toggles and the
+// gaps always; then the actual-size button, then the zoom buttons. The story's pills check
+// their own room.
+CanvasPanel::ToolbarRoom CanvasPanel::RoomFor(const Tokens& tokens, float width) {
+  const float button = ImGui::GetFrameHeight();
+  const float gap = tokens.Px(kButtonGap);
+  const float always = tokens.Px((2.0F * kToolbarInset) + kZoomLabelWidth + kFitGap) + button
+                       + tokens.Px(2.0F * kGroupGap) + (kToggles * button) + ((kToggles - 1) * gap)
+                       + button;
+  const float actual_size = gap + button;
+  const float zoom_buttons = 2.0F * (button + gap);
+  return {.zoom_buttons = always + actual_size + zoom_buttons <= width,
+          .actual_size = always + actual_size <= width};
+}
+
+void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) const {
   const Tokens& tokens = *app.tokens;
   AppState& state = *app.state;
-  if (IconButton(tokens, "##zoom-out", icons::kZoomOut,
-                 {.tooltip = "Zoom out", .keys = FormatChord(shortcut::kZoomOut)})) {
-    ZoomOut(state);
+  if (room.zoom_buttons) {
+    if (IconButton(tokens, "##zoom-out", icons::kZoomOut,
+                   {.tooltip = "Zoom out", .keys = FormatChord(shortcut::kZoomOut)})) {
+      ZoomOut(state);
+    }
+    Gap(tokens);
   }
-  Gap(tokens);
   ImGui::AlignTextToFramePadding();
   Text(tokens, ZoomLabel(state.canvas.fit, shown_zoom_), TextTone::kSecondary);
-  Gap(tokens);
-  if (IconButton(tokens, "##zoom-in", icons::kZoomIn,
-                 {.tooltip = "Zoom in", .keys = FormatChord(shortcut::kZoomIn)})) {
-    ZoomIn(state);
+  if (room.zoom_buttons) {
+    Gap(tokens);
+    if (IconButton(tokens, "##zoom-in", icons::kZoomIn,
+                   {.tooltip = "Zoom in", .keys = FormatChord(shortcut::kZoomIn)})) {
+      ZoomIn(state);
+    }
   }
-  Gap(tokens, 8.0F);
+  Gap(tokens, kFitGap);
   if (IconButton(tokens, "##fit", icons::kMaximize,
                  {.selected = state.canvas.fit,
                   .tooltip = "Fit to canvas",
                   .keys = FormatChord(shortcut::kZoomFit)})) {
     Fit(state);
   }
-  Gap(tokens);
-  if (IconButton(tokens, "##actual", icons::kRatio,
-                 {.tooltip = "Actual size", .keys = FormatChord(shortcut::kZoomActualSize)})) {
-    ActualSize(state);
+  if (room.actual_size) {
+    Gap(tokens);
+    if (IconButton(tokens, "##actual", icons::kRatio,
+                   {.tooltip = "Actual size", .keys = FormatChord(shortcut::kZoomActualSize)})) {
+      ActualSize(state);
+    }
   }
 }
 
