@@ -1,5 +1,6 @@
 #include "matrix_service.h"
 
+#include <cstdint>
 #include <format>
 #include <utility>
 #include <vector>
@@ -67,6 +68,17 @@ Expected<Image> ComposeSheet(const StoryEntry& story, const std::vector<MatrixCe
 
 }  // namespace
 
+Expected<void> CountCellPixels(std::uint64_t& covered, const Image& image, std::uint64_t limit) {
+  covered += static_cast<std::uint64_t>(image.Width()) * static_cast<std::uint64_t>(image.Height());
+  if (covered > limit) {
+    return MakeError(ErrorCode::kInvalidArgument,
+                     std::format("The modes' images cover more than the {} pixels a contact sheet "
+                                 "can hold: render fewer modes, or smaller viewports or scales",
+                                 limit));
+  }
+  return {};
+}
+
 Expected<MatrixResult> RenderModeMatrix(const Registry& registry, HostAdapter& adapter,
                                         std::span<const std::string> default_modes,
                                         const MatrixParams& params) {
@@ -86,9 +98,13 @@ Expected<MatrixResult> RenderModeMatrix(const Registry& registry, HostAdapter& a
   }
   MatrixResult result{.story = (*story)->id};
   std::vector<Image> images(modes->size());
+  std::uint64_t covered = 0;  // every image stays in memory until the sheet is drawn
   for (std::size_t i = 0; i < modes->size(); ++i) {
     result.cells.push_back(
         RenderCell(**story, *config, (*modes)[i], params.setup.args, space, images[i]));
+    if (Expected<void> fits = CountCellPixels(covered, images[i]); !fits) {
+      return Unexpected(std::move(fits).error());
+    }
   }
   Expected<Image> sheet = ComposeSheet(**story, result.cells, images, params);
   if (!sheet) {

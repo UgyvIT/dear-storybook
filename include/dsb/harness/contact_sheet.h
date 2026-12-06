@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <string>
 
@@ -21,6 +22,12 @@ struct ContactSheetOptions {
   std::string title{};         ///< A heading above the grid, when not empty.
   std::string theme = "dark";  ///< A DefaultHostAdapter theme: "dark" or "light".
 };
+
+/// The most pixels the images of one sheet can have together: every cell is at least as large
+/// as its image, so images that cover more never fit in kMaxImageExtent. A caller that makes
+/// the images one by one can stop once they do, instead of holding them all for a refusal.
+inline constexpr std::uint64_t kMaxContactSheetPixels =
+    std::uint64_t{kMaxImageExtent} * std::uint64_t{kMaxImageExtent};
 
 /// Lays images out in a grid, each under its caption, and draws the sheet as one image: the
 /// mode matrix, the baseline / actual / diff triptych of a failed snapshot and report
