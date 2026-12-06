@@ -133,6 +133,13 @@ Expected<void> ReadBuildSection(const Json& root, const std::filesystem::path& b
         Expected<void> status =
             FirstFailure({ReadPath(reader, "cwd", base, read.cwd),
                           ReadInt(reader, "timeoutSec", 1, kMaxTimeoutSec, read.timeout_sec)});
+        // Empty, the build would run wherever the server was started.
+        if (status && read.cwd.empty()) {
+          return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
+                                  .message = "'/build/cwd' must name a directory; leave it out "
+                                             "for the project root",
+                                  .context = "/build/cwd"});
+        }
         if (status) {
           build = std::move(read);
         }

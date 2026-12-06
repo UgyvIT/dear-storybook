@@ -79,6 +79,13 @@ TEST(ParseProjectConfig, RefusesAnEmptySnapshotDir) {
   EXPECT_EQ(error.context, "/snapshotDir");
 }
 
+// Empty, the build would run wherever the server was started.
+TEST(ParseProjectConfig, RefusesAnEmptyBuildDirectory) {
+  const Error error = Refusal(R"({"build": {"command": ["make"], "cwd": ""}})");
+  EXPECT_EQ(error.code, ErrorCode::kInvalidArgument);
+  EXPECT_EQ(error.context, "/build/cwd");
+}
+
 TEST(ParseProjectConfig, SuggestsTheClosestNameForAnUnknownMember) {
   const Error error = Refusal(R"({"snapshotsDir": "x"})");
   EXPECT_NE(error.message.find("snapshotDir"), std::string::npos) << error.message;
