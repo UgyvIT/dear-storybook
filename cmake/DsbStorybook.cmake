@@ -59,11 +59,20 @@ function(dsb_add_storybook name)
     target_link_libraries(${name}_stories PUBLIC DearStorybook::dsb ${arg_LINK})
     dsb_target_deterministic_fp(${name}_stories)
 
+    # Baked in as the storybook sees them. A page has only its in-memory file system, where
+    # dsb_web_storybook embeds the config, and the build machine's paths would be published.
+    set(DSB_STORYBOOK_CONFIG "${config}")
+    set(DSB_STORYBOOK_SNAPSHOT_DIR "${snapshot_dir}")
+    if(EMSCRIPTEN)
+        if(config)
+            dsb_web_path(DSB_STORYBOOK_CONFIG "${config}")
+        endif()
+        dsb_web_path(DSB_STORYBOOK_SNAPSHOT_DIR "${snapshot_dir}")
+    endif()
+
     get_property(module_dir GLOBAL PROPERTY DSB_STORYBOOK_MODULE_DIR)
     set(info_source "${CMAKE_CURRENT_BINARY_DIR}/${name}_storybook_info.cpp")
     set(DSB_STORYBOOK_NAME "${name}")
-    set(DSB_STORYBOOK_CONFIG "${config}")
-    set(DSB_STORYBOOK_SNAPSHOT_DIR "${snapshot_dir}")
     configure_file("${module_dir}/DsbStorybookInfo.cpp.in" "${info_source}" @ONLY)
 
     add_executable(${name} "${info_source}")

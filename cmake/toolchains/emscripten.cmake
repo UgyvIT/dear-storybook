@@ -36,5 +36,12 @@ include("${_dsb_emscripten_toolchain}")
 # DearStorybook reports a failing story by catching the exception its ImGui assertion throws,
 # and Emscripten does not catch C++ exceptions unless asked to. WebAssembly's native exception
 # handling is the fast way; it must be on for every C++ translation unit and for the link.
-set(CMAKE_CXX_FLAGS_INIT "-fwasm-exceptions")
+#
+# A page is meant to be published, and the build machine's directories mean nothing in it: the
+# file names the compiler writes into the code (__FILE__ in assertions, the std::source_location
+# of each story) are made relative to the build and source trees.
+set(_dsb_relative_file_names
+    "-ffile-prefix-map=${CMAKE_BINARY_DIR}/= -ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
+set(CMAKE_C_FLAGS_INIT "${_dsb_relative_file_names}")
+set(CMAKE_CXX_FLAGS_INIT "-fwasm-exceptions ${_dsb_relative_file_names}")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-fwasm-exceptions")

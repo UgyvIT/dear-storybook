@@ -13,6 +13,12 @@ namespace {
 
 namespace fs = std::filesystem;
 
+#ifdef __EMSCRIPTEN__
+constexpr bool kInWebPage = true;
+#else
+constexpr bool kInWebPage = false;
+#endif
+
 Unexpected<Error> Refused(std::string message, std::string context) {
   return MakeError(ErrorCode::kFailedPrecondition, std::move(message), std::move(context));
 }
@@ -37,6 +43,13 @@ Expected<fs::path> Canonical(const fs::path& path, std::string_view what) {
 }  // namespace
 
 Expected<fs::path> ResolveStoryFile(const ComponentEntry& component, const ProjectConfig& config) {
+  if constexpr (kInWebPage) {
+    // A page has only its in-memory file system: the project's files are not there.
+    return Refused(
+        "A web page cannot write the story files: copy the code into the story file, "
+        "or save from the native workbench",
+        component.title);
+  }
   if (config.stories_dir.empty()) {
     return Refused("Saving stories is not enabled: set storiesDir in dearstorybook.json",
                    config.config_file.string());

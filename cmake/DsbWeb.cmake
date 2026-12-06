@@ -7,8 +7,9 @@
 #
 # - links with WebGL 2 (OpenGL ES 3.0, which the GUI's renderer uses), a memory that grows on
 #   demand, and the page template web/shell.html beside this module;
-# - embeds CONFIG, the project config baked in as the default, at the same path in the page's
-#   in-memory file system, so that the storybook finds it where the native one would;
+# - embeds CONFIG, the project config baked in as the default, in the page's in-memory file
+#   system at dsb_web_path(CONFIG), where dsb_add_storybook tells the storybook to look: the
+#   page has no use for the build machine's directories, and would publish them;
 # - exits the runtime when main returns without having started the workbench (a bad link,
 #   no WebGL 2), so that the page can show why.
 #
@@ -17,6 +18,13 @@
 include_guard(GLOBAL)
 
 set_property(GLOBAL PROPERTY DSB_WEB_SHELL "${CMAKE_CURRENT_LIST_DIR}/web/shell.html")
+
+# dsb_web_path(<out-var> <file>): where a page finds <file> of the build machine, which
+# dsb_web_storybook embeds: /storybook/<file name>, in the page's in-memory file system.
+function(dsb_web_path out file)
+    cmake_path(GET file FILENAME name)
+    set(${out} "/storybook/${name}" PARENT_SCOPE)
+endfunction()
 
 function(dsb_web_storybook name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "CONFIG" "")
@@ -45,8 +53,11 @@ function(dsb_web_storybook name)
 
     if(arg_CONFIG)
         # --embed-file reads <source>@<destination>; a literal @ in a path is written @@.
-        string(REPLACE "@" "@@" config "${arg_CONFIG}")
-        target_link_options(${name} PRIVATE "SHELL:--embed-file \"${config}@${config}\"")
+        dsb_web_path(destination "${arg_CONFIG}")
+        string(REPLACE "@" "@@" source "${arg_CONFIG}")
+        string(REPLACE "@" "@@" destination "${destination}")
+        target_link_options(${name} PRIVATE
+            "SHELL:--embed-file \"${source}@${destination}\"")
         set_property(TARGET ${name} APPEND PROPERTY LINK_DEPENDS "${arg_CONFIG}")
     endif()
 endfunction()
