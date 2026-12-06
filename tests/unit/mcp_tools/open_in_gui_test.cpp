@@ -62,6 +62,12 @@ TEST_F(WithoutWindowTest, IsNotOffered) {
   EXPECT_EQ(WorkbenchInstructions({}).find("open_in_gui"), std::string::npos);
 }
 
+TEST_F(OpenInGuiTest, SaysEachCallOpensAnotherWindow) {
+  EXPECT_EQ(ListedTool("open_in_gui").at("annotations"),
+            Json::parse(R"({"readOnlyHint": false, "destructiveHint": false,
+                "idempotentHint": false, "openWorldHint": false})"));
+}
+
 TEST_F(OpenInGuiTest, StartsTheGuiCommandAtTheStoryInTheCanonicalMode) {
   const Json result = Structured("open_in_gui", {{"story", "display-status-badge--default"},
                                                  {"mode", "150,LIGHT"},

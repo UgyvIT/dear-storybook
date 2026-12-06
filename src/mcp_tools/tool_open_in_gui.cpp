@@ -81,6 +81,8 @@ mcp::Tool OpenInGuiTool(const services::WorkbenchService& service, GuiLauncher l
               "to show the user a result; to look yourself, use render.",
           .input_schema = schemas::OpenInGuiInput(),
           .output_schema = schemas::OpenInGuiOutput(),
+          // Each call opens another window: not a read a client may repeat or allow unasked.
+          .annotations = {.read_only = false, .destructive = false, .idempotent = false},
           .handler = [&service, launcher = std::move(launcher)](const Json& arguments) {
             const Expected<Opening> opening = ReadOpening(arguments, service);
             if (!opening) {
