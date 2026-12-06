@@ -30,6 +30,12 @@ TEST_F(EnsureWithinTest, AcceptsFilesInsideTheRootWhetherOrNotTheyExist) {
   EXPECT_TRUE(EnsureWithin(Root() / "", Root() / "card.png"));  // a trailing separator
 }
 
+TEST_F(EnsureWithinTest, AcceptsARootNotMadeYetGivenWithATrailingSeparator) {
+  const std::filesystem::path root = temp_.Path() / "baselines" / "";  // the first update
+  EXPECT_TRUE(EnsureWithin(root, temp_.Path() / "baselines" / "card.png"));
+  EXPECT_FALSE(EnsureWithin(root, temp_.Path() / "baselines"));  // the root itself
+}
+
 TEST_F(EnsureWithinTest, AcceptsDotDotThatStaysInside) {
   EXPECT_TRUE(EnsureWithin(Root(), Root() / "card" / ".." / "badge" / "dark.png"));
 }
