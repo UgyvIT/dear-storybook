@@ -258,6 +258,11 @@ Result: `story`, `cells` (each with `mode` and either `metrics` or `error` with 
 `message`, `context`: a mode the story fails in does not stop the others) and `sheet`
 (`width`, `height`). One image block follows.
 
+The sheet is at most 16384 pixels wide and high, before `maxImageSize` scales it down, and the
+cells are drawn at their full size. A matrix whose images could not fit is refused: as soon as
+the images drawn so far cover more than 16384 × 16384 pixels, the call stops with an error,
+instead of drawing every mode first.
+
 ### run_tests
 
 Runs the smoke and snapshot tests, as `test` does on the command line
