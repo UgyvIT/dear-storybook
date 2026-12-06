@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -49,6 +50,25 @@ TEST(RunBuild, RunsInTheConfiguredDirectory) {
   const dsb::testing::TempDir temp;
   BuildConfig build = Cmake({"-E", "touch", "built.txt"});
   build.cwd = temp.Path();
+  EXPECT_TRUE(Built(build).built);
+  EXPECT_TRUE(std::filesystem::exists(temp.Path() / "built.txt"));
+}
+
+// The project's own tool, named relative to build.cwd, wherever the server was started.
+TEST(RunBuild, FindsARelativeProgramFromTheConfiguredDirectory) {
+  const dsb::testing::TempDir temp;
+  const std::filesystem::path cmake(DSB_CMAKE_COMMAND);
+  std::filesystem::create_directories(temp.Path() / "tools");
+  std::error_code error;
+  std::filesystem::create_symlink(cmake, temp.Path() / "tools" / cmake.filename(), error);
+  if (error) {
+    GTEST_SKIP() << "symbolic links are not available: " << error.message();
+  }
+  const BuildConfig build{
+      .command = {(std::filesystem::path(".") / "tools" / cmake.filename()).string(), "-E", "touch",
+                  "built.txt"},
+      .cwd = temp.Path(),
+      .timeout_sec = 120};
   EXPECT_TRUE(Built(build).built);
   EXPECT_TRUE(std::filesystem::exists(temp.Path() / "built.txt"));
 }

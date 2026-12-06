@@ -393,7 +393,7 @@ See [Visual testing](visual-testing.md#diffs-and-tolerances).
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `command` | array of strings | none | The build command: the program (looked up on `PATH`) and its arguments, run without a shell. Without it, `reload` fails and says so. |
+| `command` | array of strings | none | The build command: the program (looked up on `PATH`; a relative path with a directory, such as `./scripts/build.sh`, starts from `cwd`) and its arguments, run without a shell. Without it, `reload` fails and says so. |
 | `cwd` | path | the project root | The directory the command runs in; not empty. |
 | `timeoutSec` | integer, 1 to 86400 | `600` | The command is stopped after this many seconds. |
 

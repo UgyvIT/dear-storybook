@@ -3,6 +3,7 @@
 #include "dsb/services/build_runner.h"
 
 #include <chrono>
+#include <filesystem>
 #include <format>
 #include <string>
 #include <string_view>
@@ -27,6 +28,16 @@ std::string Tail(std::string_view text, std::size_t limit) {
   return std::string(tail);
 }
 
+// A relative program with a directory in it, such as ./scripts/build.sh, is the project's own:
+// it starts from build.cwd, where the build runs, not from wherever the server was started.
+std::string Program(const BuildConfig& build) {
+  const std::filesystem::path program(build.command.front());
+  if (program.is_relative() && program.has_parent_path() && !build.cwd.empty()) {
+    return (build.cwd / program).lexically_normal().string();
+  }
+  return build.command.front();
+}
+
 }  // namespace
 
 Expected<BuildResult> RunBuild(const BuildConfig& build) {
@@ -36,7 +47,7 @@ Expected<BuildResult> RunBuild(const BuildConfig& build) {
                                        "dearstorybook.json to let reload rebuild the storybook",
                             .context = "/build/command"});
   }
-  const ProcessSpec spec{.program = build.command.front(),
+  const ProcessSpec spec{.program = Program(build),
                          .args = {build.command.begin() + 1, build.command.end()},
                          .working_dir = build.cwd};
   LogInfo("build", "Running {} in {}", build.command.front(), build.cwd.string());
