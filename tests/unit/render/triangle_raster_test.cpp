@@ -1,12 +1,17 @@
 #include "triangle_raster.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <format>
+#include <optional>
+#include <random>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "support/image_matchers.h"
+#include "triangle_setup.h"
 
 namespace dsb::render {
 namespace {
@@ -142,6 +147,87 @@ TEST_F(TriangleRasterTest, ModulatesTexelsByVertexColour) {
   RasterizeTriangle({Vertex(0, 0, kRed), Vertex(8, 0, kRed), Vertex(0, 8, kRed)}, texture,
                     target_.Bounds(), target_, stats_);
   EXPECT_THAT(target_, HasPixel(1, 1, (Rgba8{128, 0, 0, 255})));
+}
+
+// Whether the triangle covers pixel (x, y) by the definition: all three edge functions cover
+// its centre. The rasterizer must agree pixel for pixel, though it does not test each one.
+bool CoversByDefinition(const std::optional<TriangleSetup>& setup, int x, int y) {
+  return setup && setup->bounds.Contains(x, y)
+         && std::ranges::all_of(
+             setup->edges, [x, y](const EdgeFunction& edge) { return edge.Covers(edge.At(x, y)); });
+}
+
+constexpr int kCoverageSize = 32;
+
+// Random triangles over a 32 x 32 target: slivers, vertices on pixel centres and half pixels
+// (so that centres fall exactly on edges and the top-left rule decides), both windings, and
+// random clip rectangles.
+class RandomTriangles {
+ public:
+  [[nodiscard]] std::array<RasterVertex, 3> Vertices() {
+    std::array<RasterVertex, 3> vertices{};
+    for (RasterVertex& vertex : vertices) {
+      vertex = {.position = {Position(), Position()}, .u = 0.5F, .v = 0.5F, .colour = kWhite};
+    }
+    if (kind_(random_) == 0) {  // a sliver: the third vertex next to the second
+      vertices[2].position = {vertices[1].position.x + 3, vertices[1].position.y - 200};
+    }
+    return vertices;
+  }
+
+  [[nodiscard]] Rect Clip() {
+    const int x = pixel_(random_);
+    const int y = pixel_(random_);
+    return {x, y, std::uniform_int_distribution<int>(0, kCoverageSize - x)(random_),
+            std::uniform_int_distribution<int>(0, kCoverageSize - y)(random_)};
+  }
+
+ private:
+  std::int32_t Position() {
+    std::int32_t value = coordinate_(random_);
+    if (kind_(random_) == 0) {
+      value -= value % kHalfPixel;  // on a pixel centre or edge
+    }
+    return value;
+  }
+
+  // NOLINTNEXTLINE(bugprone-random-generator-seed): the same triangles on every run.
+  std::mt19937 random_{20261206U};
+  std::uniform_int_distribution<std::int32_t> coordinate_{-4 * kSubpixelScale,
+                                                          (kCoverageSize + 4) * kSubpixelScale};
+  std::uniform_int_distribution<int> kind_{0, 3};
+  std::uniform_int_distribution<int> pixel_{0, kCoverageSize - 1};
+};
+
+// Draws the triangle in opaque white over black and checks every pixel against the definition.
+void ExpectCoverageByDefinition(const std::array<RasterVertex, 3>& vertices, const Rect& clip) {
+  const WhiteTexture white;
+  Image target(kCoverageSize, kCoverageSize, kBlack);
+  RasterStats stats;
+  RasterizeTriangle(vertices, white.View(), clip, target, stats);
+  const std::optional<TriangleSetup> setup =
+      SetupTriangle({vertices[0].position, vertices[1].position, vertices[2].position});
+  std::int64_t covered = 0;
+  for (int y = 0; y < kCoverageSize; ++y) {
+    for (int x = 0; x < kCoverageSize; ++x) {
+      const bool expected = clip.Contains(x, y) && CoversByDefinition(setup, x, y);
+      covered += expected ? 1 : 0;
+      ASSERT_EQ(target.At(x, y), expected ? kWhite : kBlack) << std::format("pixel ({}, {})", x, y);
+    }
+  }
+  EXPECT_EQ(stats.pixels, covered);
+}
+
+TEST(TriangleRasterCoverage, MatchesTheEdgeFunctionsPixelForPixel) {
+  RandomTriangles triangles;
+  for (int round = 0; round < 3000; ++round) {
+    SCOPED_TRACE(std::format("triangle {}", round));
+    const std::array<RasterVertex, 3> vertices = triangles.Vertices();
+    ExpectCoverageByDefinition(vertices, triangles.Clip());
+    if (::testing::Test::HasFatalFailure()) {
+      return;
+    }
+  }
 }
 
 }  // namespace
