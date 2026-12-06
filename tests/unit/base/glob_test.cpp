@@ -18,6 +18,13 @@ TEST(GlobMatch, StarMatchesAnyRunIncludingSlashes) {
   EXPECT_FALSE(GlobMatch("a*b*c", "a/x/b/y"));
 }
 
+TEST(GlobMatch, StarStaysAWildcardOverAStarInTheText) {
+  EXPECT_TRUE(GlobMatch("a*", "a*b"));
+  EXPECT_TRUE(GlobMatch("Rating/*", "Rating/*****"));
+  EXPECT_TRUE(GlobMatch("*b", "*b"));
+  EXPECT_FALSE(GlobMatch("a*c", "a*b"));
+}
+
 TEST(GlobMatch, QuestionMarkMatchesExactlyOneCodePoint) {
   EXPECT_TRUE(GlobMatch("Kijelz?k/*", "Kijelzők/Állapotcímke"));
   EXPECT_FALSE(GlobMatch("a?c", "ac"));

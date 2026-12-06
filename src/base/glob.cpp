@@ -21,13 +21,15 @@ bool Match(std::u32string_view pattern, std::u32string_view text) {
   std::size_t star = std::u32string_view::npos;
   std::size_t star_text = 0;
 
+  // A star is a wildcard first, also where the text holds a star itself.
   while (t < text.size()) {
-    if (p < pattern.size() && (pattern[p] == U'?' || FoldAscii(pattern[p]) == FoldAscii(text[t]))) {
-      ++p;
-      ++t;
-    } else if (p < pattern.size() && pattern[p] == U'*') {
+    if (p < pattern.size() && pattern[p] == U'*') {
       star = p++;
       star_text = t;
+    } else if (p < pattern.size()
+               && (pattern[p] == U'?' || FoldAscii(pattern[p]) == FoldAscii(text[t]))) {
+      ++p;
+      ++t;
     } else if (star != std::u32string_view::npos) {
       p = star + 1;
       t = ++star_text;
