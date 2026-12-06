@@ -79,5 +79,18 @@ TEST(ParseDouble, AcceptsOnlyCompleteNumbers) {
   EXPECT_FALSE(ParseDouble("").has_value());
 }
 
+static_assert(LowerAscii('A') == 'a' && LowerAscii('z') == 'z' && LowerAscii('@') == '@'
+              && LowerAscii('[') == '[');
+
+TEST(HexDigitValue, ReadsBothCasesAndNothingElse) {
+  EXPECT_EQ(HexDigitValue('0'), 0);
+  EXPECT_EQ(HexDigitValue('9'), 9);
+  EXPECT_EQ(HexDigitValue('a'), 10);
+  EXPECT_EQ(HexDigitValue('F'), 15);
+  for (const char other : {'g', 'G', '/', ':', '@', '`', ' ', '\0'}) {
+    EXPECT_FALSE(HexDigitValue(other).has_value()) << other;
+  }
+}
+
 }  // namespace
 }  // namespace dsb

@@ -1,5 +1,6 @@
 #include "dsb/base/slug.h"
 
+#include "dsb/base/strings.h"
 #include "dsb/base/utf8.h"
 
 #include "transliteration.h"
@@ -13,10 +14,6 @@ constexpr bool IsAsciiAlnum(char32_t c) noexcept {
 
 constexpr bool IsApostrophe(char32_t c) noexcept {
   return c == U'\'' || c == U'’';
-}
-
-constexpr char LowerAscii(char32_t c) noexcept {
-  return static_cast<char>((c >= U'A' && c <= U'Z') ? c - U'A' + U'a' : c);
 }
 
 // Accumulates slug text and collapses separator runs into a single, never-leading dash.
@@ -44,7 +41,7 @@ std::string Slugify(std::string_view utf8_text) {
   SlugBuilder builder;
   for (const char32_t c : utf8::Decode(utf8_text)) {
     if (IsAsciiAlnum(c)) {
-      const char lower = LowerAscii(c);
+      const char lower = LowerAscii(static_cast<char>(c));
       builder.Append(std::string_view(&lower, 1));
     } else if (IsApostrophe(c)) {
       continue;

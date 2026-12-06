@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "dsb/base/strings.h"
+
 namespace dsb::mcp {
 namespace {
 
@@ -19,19 +21,6 @@ bool IsSimpleVariableName(std::string_view name) {
                              [](char c) { return IsAlphanumeric(c) || c == '_' || c == '.'; });
 }
 
-std::optional<int> HexValue(char c) {
-  if (c >= '0' && c <= '9') {
-    return c - '0';
-  }
-  if (c >= 'a' && c <= 'f') {
-    return c - 'a' + 10;
-  }
-  if (c >= 'A' && c <= 'F') {
-    return c - 'A' + 10;
-  }
-  return std::nullopt;
-}
-
 std::optional<std::string> PercentDecode(std::string_view text) {
   std::string decoded;
   decoded.reserve(text.size());
@@ -43,8 +32,8 @@ std::optional<std::string> PercentDecode(std::string_view text) {
     if (i + 2 >= text.size()) {  // a complete escape needs two more characters
       return std::nullopt;
     }
-    const std::optional<int> high = HexValue(text[i + 1]);
-    const std::optional<int> low = HexValue(text[i + 2]);
+    const std::optional<int> high = HexDigitValue(text[i + 1]);
+    const std::optional<int> low = HexDigitValue(text[i + 2]);
     if (!high || !low) {
       return std::nullopt;
     }

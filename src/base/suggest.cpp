@@ -5,14 +5,9 @@
 #include <numeric>
 #include <vector>
 
+#include "dsb/base/strings.h"
+
 namespace dsb {
-namespace {
-
-constexpr char LowerAscii(char c) noexcept {
-  return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-}
-
-}  // namespace
 
 std::size_t EditDistance(std::string_view a, std::string_view b) {
   // Optimal string alignment distance (Damerau-Levenshtein without repeated edits of one

@@ -1,5 +1,7 @@
 #include "skill.h"
 
+#include "dsb/base/strings.h"
+
 #include "skill_texts.h"
 
 namespace dsb::mcp_tools {
@@ -8,7 +10,7 @@ std::string SkillName(std::string_view program) {
   std::string name;
   bool separate = false;
   for (const char c : program) {
-    const char lower = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+    const char lower = LowerAscii(c);
     if ((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9')) {
       if (separate && !name.empty()) {
         name += '-';

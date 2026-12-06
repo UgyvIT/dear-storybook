@@ -65,16 +65,6 @@ std::string PercentEncode(std::string_view text) {
   return encoded;
 }
 
-// The value of one hex digit, either case.
-std::optional<unsigned> HexValue(char c) noexcept {
-  const char upper = c >= 'a' && c <= 'f' ? static_cast<char>(c - 'a' + 'A') : c;
-  const std::size_t digit = kHexDigits.find(upper);
-  if (digit == std::string_view::npos) {
-    return std::nullopt;
-  }
-  return static_cast<unsigned>(digit);
-}
-
 Unexpected<Error> InvalidLink(std::string message, std::string_view key) {
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(key));
 }
@@ -88,13 +78,13 @@ Expected<std::string> PercentDecode(std::string_view text, std::string_view key)
       decoded += text[i] == '+' ? ' ' : text[i];
       continue;
     }
-    const std::optional<unsigned> high = i + 1 < text.size() ? HexValue(text[i + 1]) : std::nullopt;
-    const std::optional<unsigned> low = i + 2 < text.size() ? HexValue(text[i + 2]) : std::nullopt;
+    const std::optional<int> high = i + 1 < text.size() ? HexDigitValue(text[i + 1]) : std::nullopt;
+    const std::optional<int> low = i + 2 < text.size() ? HexDigitValue(text[i + 2]) : std::nullopt;
     if (!high || !low) {
       return InvalidLink(
           std::format("Bad percent escape '{}' in the link's {}", text.substr(i, 3), key), key);
     }
-    decoded += static_cast<char>((*high << 4U) | *low);
+    decoded += static_cast<char>((*high * 16) + *low);
     i += 2;
   }
   if (!utf8::IsValid(decoded)) {

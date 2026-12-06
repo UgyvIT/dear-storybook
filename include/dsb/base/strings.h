@@ -29,6 +29,25 @@ template <class Range>
   return joined;
 }
 
+/// `c` lower-cased if it is an ASCII letter, else as it is.
+[[nodiscard]] constexpr char LowerAscii(char c) noexcept {
+  return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+}
+
+/// The value of the hexadecimal digit `c`, in either case; empty for any other character.
+[[nodiscard]] constexpr std::optional<int> HexDigitValue(char c) noexcept {
+  if (c >= '0' && c <= '9') {
+    return c - '0';
+  }
+  if (c >= 'a' && c <= 'f') {
+    return c - 'a' + 10;
+  }
+  if (c >= 'A' && c <= 'F') {
+    return c - 'A' + 10;
+  }
+  return std::nullopt;
+}
+
 /// Lower-cases ASCII letters; every other byte (including UTF-8 sequences) is kept as is.
 [[nodiscard]] std::string ToLowerAscii(std::string_view text);
 

@@ -6,6 +6,8 @@
 #include <cstddef>
 #include <format>
 
+#include "dsb/base/strings.h"
+
 namespace dsb::describe {
 namespace {
 
@@ -15,22 +17,9 @@ int ToByte(float channel) {
   return static_cast<int>(std::lround(std::clamp(channel, 0.0F, 1.0F) * kChannelMax));
 }
 
-std::optional<int> HexDigit(char c) {
-  if (c >= '0' && c <= '9') {
-    return c - '0';
-  }
-  if (c >= 'a' && c <= 'f') {
-    return c - 'a' + 10;
-  }
-  if (c >= 'A' && c <= 'F') {
-    return c - 'A' + 10;
-  }
-  return std::nullopt;
-}
-
 std::optional<float> ParseChannel(std::string_view two_digits) {
-  const std::optional<int> high = HexDigit(two_digits[0]);
-  const std::optional<int> low = HexDigit(two_digits[1]);
+  const std::optional<int> high = HexDigitValue(two_digits[0]);
+  const std::optional<int> low = HexDigitValue(two_digits[1]);
   if (!high || !low) {
     return std::nullopt;
   }
