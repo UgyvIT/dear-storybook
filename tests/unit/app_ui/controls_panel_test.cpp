@@ -80,6 +80,13 @@ TEST_F(ControlsPanelTest, OpensTheSaveDialogWithACodePreview) {
   EXPECT_FALSE(popup_open_);
 }
 
+TEST_F(ControlsPanelTest, SaysWhenTheSelectedStoryDidNotOpen) {
+  host_.Open({.story = "display-status-badge--missing"});
+  input_.Frames(3);
+  EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/controls_panel_open_failure_dark.png",
+                                               ui_.Render()));
+}
+
 TEST(ControlsPanel, ShowsAnEmptyStateWithoutAStory) {
   UiHarness ui;
   dsb::testing::FixtureStorybook stories;

@@ -14,8 +14,8 @@
 
 #include "deep_link.h"
 #include "panels/code_block.h"
+#include "panels/no_session.h"
 #include "widgets/button.h"
-#include "widgets/empty_state.h"
 #include "widgets/scopes.h"
 #include "widgets/text.h"
 
@@ -55,9 +55,7 @@ void CodePanel::Draw(AppContext& app) {
   const Tokens& tokens = *app.tokens;
   harness::StorySession* session = app.story->Session();
   if (session == nullptr) {
-    static_cast<void>(EmptyState(tokens, {.icon = icons::kCodeXml,
-                                          .title = "No story selected",
-                                          .body = "Pick a story in the sidebar to see its code."}));
+    DrawNoSession(app, icons::kCodeXml, "see its code");
     return;
   }
   Update(BuildStoryCode(*app.service, app.story->Params().story, *session, target_));

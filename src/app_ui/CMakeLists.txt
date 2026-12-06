@@ -98,6 +98,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         panels/feed.h
         panels/logs_panel.cpp
         panels/logs_panel.h
+        panels/no_session.cpp
+        panels/no_session.h
         panels/props_rows.cpp
         panels/props_rows.h
         panels/props_table.cpp

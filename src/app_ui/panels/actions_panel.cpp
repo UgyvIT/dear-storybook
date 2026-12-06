@@ -8,6 +8,7 @@
 #include <imgui.h>
 
 #include "panels/feed.h"
+#include "panels/no_session.h"
 #include "theme/color.h"
 #include "widgets/badge.h"
 #include "widgets/button.h"
@@ -175,10 +176,7 @@ void ActionsPanel::Draw(AppContext& app) {
   const Tokens& tokens = *app.tokens;
   const harness::StorySession* session = app.story->Session();
   if (session == nullptr) {
-    static_cast<void>(
-        EmptyState(tokens, {.icon = icons::kZap,
-                            .title = "No story selected",
-                            .body = "Pick a story in the sidebar to see its actions."}));
+    DrawNoSession(app, icons::kZap, "see its actions");
     return;
   }
   Track(*session);

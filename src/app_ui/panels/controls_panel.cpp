@@ -6,6 +6,7 @@
 #include "dsb/controls/controls.h"
 #include "dsb/describe/json_codec.h"
 
+#include "panels/no_session.h"
 #include "widgets/button.h"
 #include "widgets/empty_state.h"
 #include "widgets/text.h"
@@ -35,10 +36,7 @@ void ControlsPanel::Draw(AppContext& app) {
   StoryHost& story = *app.story;
   harness::StorySession* session = story.Session();
   if (session == nullptr) {
-    static_cast<void>(
-        EmptyState(tokens, {.icon = icons::kSlidersHorizontal,
-                            .title = "No story selected",
-                            .body = "Pick a story in the sidebar to edit its props."}));
+    DrawNoSession(app, icons::kSlidersHorizontal, "edit its props");
     return;
   }
   if (session->Args().Reflect().fields.empty()) {

@@ -10,6 +10,7 @@
 #include "dsb/harness/story_session.h"
 
 #include "panels/feed.h"
+#include "panels/no_session.h"
 #include "theme/color.h"
 #include "widgets/badge.h"
 #include "widgets/empty_state.h"
@@ -172,9 +173,7 @@ void LogsPanel::Draw(AppContext& app) {
   const Tokens& tokens = *app.tokens;
   const harness::StorySession* session = app.story->Session();
   if (session == nullptr) {
-    static_cast<void>(EmptyState(tokens, {.icon = icons::kScrollText,
-                                          .title = "No story selected",
-                                          .body = "Pick a story in the sidebar to see its logs."}));
+    DrawNoSession(app, icons::kScrollText, "see its logs");
     return;
   }
   static_cast<void>(Segmented(tokens, "##level", filter_labels_, filter_));
