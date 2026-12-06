@@ -87,6 +87,9 @@ Expected<AppendTarget> PrepareAppend(const ComponentEntry& component, const Proj
                                  file->string(), variable),
                      file->string());
   }
+  if (Expected<void> writable = EnsureWritable(*file); !writable) {
+    return Unexpected(std::move(writable).error());
+  }
   return AppendTarget{.file = std::move(file).value(), .content = std::move(content).value()};
 }
 

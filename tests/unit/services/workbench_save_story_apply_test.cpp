@@ -1,4 +1,6 @@
 #include <filesystem>
+#include <fstream>
+#include <ios>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -127,6 +129,22 @@ TEST_F(WorkbenchSaveStoryApplyTest, RefusesANameWhoseVariableTheFileDeclares) {
   EXPECT_NE(second.error().message.find("kSavedDisplayStatusBadgeWaiting2"), std::string::npos)
       << second.error().message;
   EXPECT_EQ(StoryFileText(), once);
+}
+
+// As a version control system that locks files leaves it: the atomic write would replace it.
+TEST_F(WorkbenchSaveStoryApplyTest, RefusesAReadOnlyStoryFile) {
+  fs::permissions(StoryFile(), fs::perms::owner_read);
+  if (std::ofstream(StoryFile(), std::ios::app).is_open()) {
+    fs::permissions(StoryFile(), fs::perms::owner_read | fs::perms::owner_write);
+    GTEST_SKIP() << "permissions do not restrict this user";
+  }
+  const Error error = Refusal();
+  const fs::perms after = fs::status(StoryFile()).permissions();
+  fs::permissions(StoryFile(), fs::perms::owner_read | fs::perms::owner_write);
+  EXPECT_EQ(error.code, ErrorCode::kFailedPrecondition);
+  EXPECT_NE(error.message.find("read-only"), std::string::npos) << error.message;
+  EXPECT_EQ(StoryFileText(), kStoryFileText);
+  EXPECT_EQ(after, fs::perms::owner_read);
 }
 
 TEST_F(WorkbenchSaveStoryApplyTest, ReportsASavedStoryWithoutApplying) {

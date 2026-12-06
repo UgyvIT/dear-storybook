@@ -21,4 +21,9 @@ namespace dsb::services {
 [[nodiscard]] Expected<std::filesystem::path> ResolveStoryFile(const ComponentEntry& component,
                                                                const ProjectConfig& config);
 
+/// Fails with kFailedPrecondition when `file`, an existing story file, may not be written:
+/// read-only, as a version control system that locks files leaves it. The atomic write that
+/// appends to it would replace it anyway wherever its directory is writable.
+[[nodiscard]] Expected<void> EnsureWritable(const std::filesystem::path& file);
+
 }  // namespace dsb::services

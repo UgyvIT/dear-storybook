@@ -1,6 +1,8 @@
 #include "story_file.h"
 
 #include <format>
+#include <fstream>
+#include <ios>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -41,6 +43,19 @@ Expected<fs::path> Canonical(const fs::path& path, std::string_view what) {
 }
 
 }  // namespace
+
+Expected<void> EnsureWritable(const fs::path& file) {
+  // Opened for appending, which changes nothing: the system decides, with whatever access
+  // control lists and ownership it has.
+  const std::ofstream probe(file, std::ios::app | std::ios::binary);
+  if (!probe.is_open()) {
+    return Refused(std::format("The story file {} is read-only; make it writable (or check it "
+                               "out) to save stories into it",
+                               file.string()),
+                   file.string());
+  }
+  return {};
+}
 
 Expected<fs::path> ResolveStoryFile(const ComponentEntry& component, const ProjectConfig& config) {
   if constexpr (kInWebPage) {
