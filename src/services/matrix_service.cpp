@@ -12,6 +12,7 @@
 
 #include "lookup.h"
 #include "render_setup.h"
+#include "story_args.h"
 
 namespace dsb::services {
 namespace {
@@ -95,6 +96,9 @@ Expected<MatrixResult> RenderModeMatrix(const Registry& registry, HostAdapter& a
   const Expected<harness::SessionConfig> config = ResolveSessionConfig({}, params.setup, adapter);
   if (!config) {
     return Unexpected(config.error());
+  }
+  if (auto args = StoryArgsWith(**story, params.setup.args); !args) {
+    return Unexpected(std::move(args).error());
   }
   MatrixResult result{.story = (*story)->id};
   std::vector<Image> images(modes->size());

@@ -30,19 +30,6 @@ struct AppendTarget {
   std::string content{};
 };
 
-// The args the story is saved with: its own, with the overrides applied, as render does.
-Expected<std::unique_ptr<ArgsInstance>> SavedArgs(const StoryEntry& story, const Json& overrides) {
-  Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
-  if (!args || overrides.is_null() || (overrides.is_object() && overrides.empty())) {
-    return args;
-  }
-  describe::FieldTree tree = (*args)->Reflect();
-  if (Expected<void> applied = describe::ApplyJson(tree, overrides, (*args)->Buffers()); !applied) {
-    return Unexpected(std::move(applied).error());
-  }
-  return args;
-}
-
 Expected<std::string> SavedCode(const StoryEntry& story, std::string_view name,
                                 ArgsInstance& args) {
   const ComponentEntry& component = *story.component;
@@ -136,7 +123,8 @@ Expected<SaveStoryResult> SaveNewStory(const ProjectContext& project,
   if (!id) {
     return Unexpected(std::move(id).error());
   }
-  const Expected<std::unique_ptr<ArgsInstance>> args = SavedArgs(story, params.args);
+  // The story is saved with its own args, the overrides applied.
+  const Expected<std::unique_ptr<ArgsInstance>> args = StoryArgsWith(story, params.args);
   if (!args) {
     return Unexpected(args.error());
   }

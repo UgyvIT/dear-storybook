@@ -1,6 +1,11 @@
 #include "story_args.h"
 
 #include <format>
+#include <utility>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/describe/json_codec.h"
 
 namespace dsb::services {
 
@@ -10,6 +15,19 @@ Expected<std::unique_ptr<ArgsInstance>> MakeStoryArgs(const StoryEntry& story) {
     return Unexpected(Error{.code = ErrorCode::kInternal,
                             .message = std::format("Story '{}' makes no args", story.id),
                             .context = story.id});
+  }
+  return args;
+}
+
+Expected<std::unique_ptr<ArgsInstance>> StoryArgsWith(const StoryEntry& story,
+                                                      const Json& overrides) {
+  Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
+  if (!args || overrides.is_null() || (overrides.is_object() && overrides.empty())) {
+    return args;
+  }
+  describe::FieldTree tree = (*args)->Reflect();
+  if (Expected<void> applied = describe::ApplyJson(tree, overrides, (*args)->Buffers()); !applied) {
+    return Unexpected(std::move(applied).error());
   }
   return args;
 }

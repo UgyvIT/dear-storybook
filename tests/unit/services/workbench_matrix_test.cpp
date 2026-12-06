@@ -106,6 +106,16 @@ TEST_F(WorkbenchMatrixTest, RefusesAMistakeInTheSetupOnce) {
   EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);
 }
 
+// Args are the same in every mode too: ones that do not fit fail the call with their own error,
+// not every cell with a copy of it.
+TEST_F(WorkbenchMatrixTest, RefusesArgsThatDoNotFitOnce) {
+  const Expected<MatrixResult> result = service_.RenderMatrix(
+      {.story = "display-status-badge--default", .setup = {.args = Json{{"txt", "x"}}}});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);
+  EXPECT_NE(result.error().message.find("txt"), std::string::npos) << result.error().message;
+}
+
 TEST_F(WorkbenchMatrixTest, RefusesAnInvalidModeExpression) {
   const Expected<MatrixResult> result =
       service_.RenderMatrix({.story = "layout-card--default", .modes = {"dark,sepia"}});
