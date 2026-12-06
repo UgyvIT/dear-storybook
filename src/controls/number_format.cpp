@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <limits>
+
+#include "dsb/describe/control_hint.h"
 
 namespace dsb::controls {
 namespace {
@@ -60,11 +63,17 @@ std::string NumberFormat(const describe::Field& field) {
 }
 
 float DragSpeed(const describe::FieldMeta& meta, describe::FieldKind kind) noexcept {
-  if (meta.step && *meta.step > 0.0) {
+  // ImGui multiplies the speed by the mouse's move: an infinite one would give NaN for no move.
+  constexpr double kMaxSpeed = std::numeric_limits<float>::max();
+  if (meta.step && *meta.step > 0.0 && *meta.step <= kMaxSpeed) {
     return static_cast<float>(*meta.step);
   }
-  if (meta.min && meta.max && *meta.max > *meta.min) {
-    return static_cast<float>((*meta.max - *meta.min) * kRangeDragFraction);
+  if (meta.min && meta.max && *meta.max > *meta.min
+      && describe::SliderCanShow(kind, *meta.min, *meta.max)) {
+    const double speed = (*meta.max - *meta.min) * kRangeDragFraction;
+    if (speed <= kMaxSpeed) {
+      return static_cast<float>(speed);
+    }
   }
   const bool integer = kind == describe::FieldKind::kInt || kind == describe::FieldKind::kUInt;
   return integer ? kIntegerDragSpeed : kFloatDragSpeed;

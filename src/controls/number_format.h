@@ -17,8 +17,9 @@ namespace dsb::controls {
 /// ("%g px"), with '%' escaped.
 [[nodiscard]] std::string NumberFormat(const describe::Field& field);
 
-/// The value change per dragged pixel: the step; else 1/200 of the range; else 1 for integers
-/// and 0.1 otherwise.
+/// The value change per dragged pixel: the step; else 1/200 of the range, if a slider could show
+/// it (describe::SliderCanShow); else 1 for integers and 0.1 otherwise. A step or range whose
+/// speed would not fit in a float is passed over.
 [[nodiscard]] float DragSpeed(const describe::FieldMeta& meta, describe::FieldKind kind) noexcept;
 
 /// `value` on the nearest multiple of the step counted from the minimum (or 0), rounded to the

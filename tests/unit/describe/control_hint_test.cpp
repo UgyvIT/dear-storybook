@@ -1,7 +1,10 @@
 #include "dsb/describe/control_hint.h"
 
+#include <limits>
+
 #include <gtest/gtest.h>
 
+#include "dsb/describe/field.h"
 #include "dsb/describe/reflector.h"
 
 #include "support/sample_components.h"
@@ -18,6 +21,33 @@ TEST(ChooseControl, PicksSlidersOnlyForFullRanges) {
   const FieldTree tree = Reflect(props);
   EXPECT_EQ(ControlOf(tree, "/maxWidth"), ControlHint::kSlider);
   EXPECT_EQ(ControlOf(tree, "/limit"), ControlHint::kDrag);
+}
+
+Field Number(FieldKind kind, double min, double max) {
+  Field field;
+  field.kind = kind;
+  field.meta.min = min;
+  field.meta.max = max;
+  return field;
+}
+
+// A slider takes at most half of what its type holds (ImGui asserts past that), so a wider
+// range, such as "any value from 0", gets a drag.
+TEST(ChooseControl, LeavesRangesTooWideForASliderToADrag) {
+  constexpr double kMaxDouble = std::numeric_limits<double>::max();
+  constexpr double kTwoTo62 = 4611686018427387904.0;
+  constexpr double kTwoTo63 = 9223372036854775808.0;
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kFloat, 0.0, kMaxDouble)), ControlHint::kDrag);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kFloat, -kMaxDouble, 0.0)), ControlHint::kDrag);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kFloat, 0.0, kMaxDouble / 2.0)), ControlHint::kSlider);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kInt, -kTwoTo62, kTwoTo62)), ControlHint::kDrag);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kInt, -kTwoTo62, kTwoTo62 - 1024.0)),
+            ControlHint::kSlider);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kInt, -kTwoTo62 - 1024.0, 0.0)), ControlHint::kDrag);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kUInt, 0.0, kTwoTo63)), ControlHint::kDrag);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kUInt, 0.0, kTwoTo63 - 2048.0)), ControlHint::kSlider);
+  EXPECT_EQ(ChooseControl(Number(FieldKind::kFloat, std::numeric_limits<double>::quiet_NaN(), 1.0)),
+            ControlHint::kDrag);
 }
 
 TEST(ChooseControl, PicksTextControlsFromStringMetadata) {

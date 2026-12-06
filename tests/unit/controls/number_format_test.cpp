@@ -50,6 +50,22 @@ TEST(DragSpeed, FollowsTheStepThenTheRange) {
   EXPECT_FLOAT_EQ(DragSpeed({}, FieldKind::kFloat), 0.1F);
 }
 
+// A speed too large for a float would be infinite, and a drag along the other axis would then
+// multiply it by 0 into NaN.
+TEST(DragSpeed, FallsBackWhenTheStepOrRangeIsTooLargeForAFloat) {
+  constexpr double kMax = std::numeric_limits<double>::max();
+  EXPECT_FLOAT_EQ(DragSpeed({.min = 0.0, .max = kMax}, FieldKind::kFloat), 0.1F);
+  EXPECT_FLOAT_EQ(DragSpeed({.min = -kMax, .max = kMax}, FieldKind::kInt), 1.0F);
+  EXPECT_FLOAT_EQ(DragSpeed({.step = 1e300}, FieldKind::kFloat), 0.1F);
+}
+
+// A range too wide for a slider is beyond covering by hand: the type's own speed drags it.
+TEST(DragSpeed, TakesOnlyARangeASliderCouldShow) {
+  constexpr auto kMaxU64 = static_cast<double>(std::numeric_limits<std::uint64_t>::max());
+  EXPECT_FLOAT_EQ(DragSpeed({.min = 0.0, .max = kMaxU64}, FieldKind::kUInt), 1.0F);
+  EXPECT_FLOAT_EQ(DragSpeed({.min = 0.0, .max = 2000.0}, FieldKind::kUInt), 10.0F);
+}
+
 TEST(SnapToStep, CountsStepsFromTheMinimum) {
   const FieldMeta even{.min = 2.0, .max = 12.0, .step = 2.0};
   EXPECT_DOUBLE_EQ(SnapToStep(7.0, even), 8.0);

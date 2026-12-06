@@ -1,3 +1,6 @@
+#include <cstdint>
+#include <limits>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 
@@ -115,6 +118,38 @@ TEST_F(SegmentedControlTest, StepsIntegersFromTheMinimum) {
   panel_.Input().Type("7");
   panel_.Input().Press(ImGuiKey_Enter);
   EXPECT_EQ(panel_.Value().columns, 8);
+}
+
+// "Any value from 0": ranges as wide as their types, too wide for a slider.
+struct WideRangeProps {
+  double size = 10.0;
+  std::uint64_t id = 7;
+};
+
+template <class V>
+void Describe(WideRangeProps& p, V& v) {
+  v.field("size", p.size).range(0.0, std::numeric_limits<double>::max());
+  v.field("id", p.id).range(0.0, static_cast<double>(std::numeric_limits<std::uint64_t>::max()));
+}
+
+// They get drags at their type's own speed: a slider would assert, and a speed from the range
+// would cover it in 200 pixels.
+TEST(WideRangeControls, DragsAtTheTypesOwnSpeed) {
+  ControlsHarness<WideRangeProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();
+  panel.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
+  const ImVec2 size = panel.Input().FocusedRect().Centre();
+  panel.Input().Tab();
+  panel.Input().Press(ImGuiKey_Escape);
+  const ImVec2 id = panel.Input().FocusedRect().Centre();
+  panel.Input().Drag(size, ImVec2(size.x, size.y + 40.0F));  // across the drag's axis
+  EXPECT_DOUBLE_EQ(panel.Value().size, 10.0);
+  const ImVec2 beside(size.x - 20.0F, size.y);  // a second press on the spot would double-click
+  panel.Input().Drag(beside, ImVec2(beside.x + 40.0F, beside.y));
+  EXPECT_DOUBLE_EQ(panel.Value().size, 14.0);  // 0.1 per pixel
+  panel.Input().Drag(id, ImVec2(id.x + 40.0F, id.y));
+  EXPECT_EQ(panel.Value().id, 47U);  // 1 per pixel
 }
 
 TEST(ControlsVisibility, SkipsHiddenFieldsUnlessAsked) {

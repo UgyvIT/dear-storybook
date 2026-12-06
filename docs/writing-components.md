@@ -92,7 +92,7 @@ uses designated initializers, which must follow that order.
 | --- | --- |
 | `.doc(text)` | The description in the docs table, the JSON Schema `description` and the controls' tooltip. Give one to every member whose meaning is not obvious. |
 | `.label(text)` | The label the controls panel shows instead of the name; the JSON Schema `title`. |
-| `.range(min, max)` | A slider instead of a drag field; `minimum` and `maximum` in the schema. |
+| `.range(min, max)` | A slider instead of a drag field, unless the range is wider than half of what the type holds (`.range(0, DBL_MAX)` stays a clamped drag field); `minimum` and `maximum` in the schema. |
 | `.step(step)` | The step of drag fields and sliders; `multipleOf` (whole-number steps of integers) or `x-dsb-step` in the schema. |
 | `.unit(unit)` | A suffix in the control and the docs; `x-dsb-unit` in the schema. |
 | `.multiline()` | A multi-line text box. |
