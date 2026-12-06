@@ -1,5 +1,7 @@
 #include "panels/save_story_dialog.h"
 
+#include <string_view>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -96,6 +98,29 @@ TEST_F(SaveStoryDialogOnADesktop, KeepsItsWidthAndSitsInTheMiddle) {
   EXPECT_FLOAT_EQ(dialog->Size.x, 460.0F + (2.0F * 16.0F));
   EXPECT_NEAR(dialog->Pos.x + (dialog->Size.x * 0.5F), 640.0F, 1.0F);
   EXPECT_NEAR(dialog->Pos.y + (dialog->Size.y * 0.5F), 400.0F, 1.0F);
+}
+
+TEST_F(SaveStoryDialogOnADesktop, CopyCodeCopiesTheStoryAsPreviewed) {
+  ImGui::SetClipboardText("");
+  Open();
+  input_.Type("Waiting again");
+  input_.Frames(2);
+  input_.Tab(2);  // past the code to Copy code: the fixture has no file to append to
+  input_.Press(ImGuiKey_Enter);
+  const std::string_view copied = ImGui::GetClipboardText();
+  EXPECT_NE(copied.find("\"Waiting again\""), std::string_view::npos) << copied;
+}
+
+TEST_F(SaveStoryDialogOnADesktop, ANameItCannotUseLeavesNothingToCopy) {
+  ImGui::SetClipboardText("");
+  Open();
+  input_.Type("Warning");  // the name of a story the component has
+  input_.Frames(2);
+  input_.Tab(1);  // the reason replaces the code, and Copy code is off: on to Cancel
+  input_.Press(ImGuiKey_Enter);
+  input_.Frames(2);
+  EXPECT_EQ(Dialog(), nullptr);
+  EXPECT_STREQ(ImGui::GetClipboardText(), "");
 }
 
 }  // namespace
