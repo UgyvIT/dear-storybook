@@ -9,9 +9,10 @@
 <head>
 <meta charset="utf-8">
 <!-- The workbench zooms and scrolls by itself: the browser must not, on a phone either. The
-     keyboard resizes the page instead of covering it; the page runs into the notch's corners
-     and keeps its controls out of them itself. -->
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+     keyboard resizes the page instead of covering it. The page stays inside the screen's safe
+     area, where browsers keep it by default: the workbench does not keep its controls out of a
+     notch or from under the home indicator itself. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <title>DearStorybook</title>
 <style>
@@ -119,7 +120,7 @@
     max-width: 640px;
     width: 100%;
     margin: 0 auto;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    padding: 16px;
     box-sizing: border-box;
     background: #1f1f1f;
     border-top: 1px solid #333333;

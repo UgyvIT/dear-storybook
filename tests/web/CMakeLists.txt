@@ -12,7 +12,14 @@ add_test(NAME WebShell.CheckReportsADesktopOnlyPage
 set_tests_properties(WebShell.CheckReportsADesktopOnlyPage PROPERTIES
     PASS_REGULAR_EXPRESSION "lacks:.*user-scalable=no.*touch-action: none;")
 
+add_test(NAME WebShell.CheckReportsAPageUnderTheNotch
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/notch_shell.html" -P "${check}")
+set_tests_properties(WebShell.CheckReportsAPageUnderTheNotch PROPERTIES
+    PASS_REGULAR_EXPRESSION "reaches past the safe area")
+
 set_tests_properties(
     WebShell.PreparesTouchScreensAndNamesMissingFeatures
     WebShell.CheckReportsADesktopOnlyPage
+    WebShell.CheckReportsAPageUnderTheNotch
     PROPERTIES LABELS unit)
