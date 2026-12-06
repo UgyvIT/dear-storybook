@@ -12,13 +12,13 @@
 
 namespace dsb::services {
 
-Expected<void> CheckBackground(std::string_view zone, const ModeSpace& space) {
+Expected<std::string> ResolveBackground(std::string_view zone, const ModeSpace& space) {
   if (zone.empty()) {
-    return {};
+    return std::string();
   }
   for (const std::string& known : space.backgrounds) {
     if (EqualsIgnoreCaseAscii(known, zone)) {
-      return {};
+      return known;
     }
   }
   const std::vector<std::string_view> known(space.backgrounds.begin(), space.backgrounds.end());
@@ -54,11 +54,12 @@ Expected<harness::SessionConfig> ResolveSessionConfig(const Mode& mode, const Re
   if (!forced) {
     return Unexpected(forced.error());
   }
-  if (Expected<void> valid = CheckBackground(setup.background, adapter.Modes()); !valid) {
-    return Unexpected(std::move(valid).error());
+  Expected<std::string> background = ResolveBackground(setup.background, adapter.Modes());
+  if (!background) {
+    return Unexpected(std::move(background).error());
   }
   return harness::SessionConfig{
-      .mode = mode, .adapter = &adapter, .background = setup.background, .forced = *forced};
+      .mode = mode, .adapter = &adapter, .background = std::move(*background), .forced = *forced};
 }
 
 }  // namespace dsb::services

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include "dsb/base/expected.h"
@@ -15,9 +16,11 @@ namespace dsb::services {
 [[nodiscard]] Expected<Mode> ResolveMode(std::string_view mode, std::string_view viewport,
                                          const ModeSpace& space);
 
-/// Succeeds when `zone` is empty (the story's own background) or one of the host's background
-/// zones, compared ASCII case-insensitively; the error lists the zones and the closest one.
-[[nodiscard]] Expected<void> CheckBackground(std::string_view zone, const ModeSpace& space);
+/// `zone` as the host spells it: empty for empty (the story's own background), otherwise the
+/// host's background zone that equals it ASCII case-insensitively. The harness and the host
+/// adapter compare zone names exactly. The error lists the zones and the closest one.
+[[nodiscard]] Expected<std::string> ResolveBackground(std::string_view zone,
+                                                      const ModeSpace& space);
 
 /// The session configuration for drawing in `mode`: forced states parsed, the background
 /// checked against the host's zones. `adapter` must outlive the session.

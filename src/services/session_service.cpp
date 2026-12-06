@@ -1,5 +1,6 @@
 #include "session_service.h"
 
+#include <string>
 #include <utility>
 
 #include "lookup.h"
@@ -25,13 +26,14 @@ Expected<std::unique_ptr<harness::StorySession>> OpenStorySession(const Registry
   if (Expected<void> valid = ValidateMode(params.mode, space); !valid) {
     return Unexpected(std::move(valid).error());
   }
-  if (Expected<void> valid = CheckBackground(params.background, space); !valid) {
-    return Unexpected(std::move(valid).error());
+  Expected<std::string> background = ResolveBackground(params.background, space);
+  if (!background) {
+    return Unexpected(std::move(background).error());
   }
   Expected<std::unique_ptr<harness::StorySession>> session =
       harness::StorySession::Create(**story, {.mode = params.mode,
                                               .adapter = &adapter,
-                                              .background = params.background,
+                                              .background = std::move(*background),
                                               .forced = params.forced});
   if (!session) {
     return session;

@@ -69,6 +69,15 @@ TEST_F(WorkbenchSessionTest, RefusesAModeTheHostDoesNotOffer) {
   EXPECT_NE(error.message.find("sepia"), std::string::npos) << error.message;
 }
 
+TEST_F(WorkbenchSessionTest, DrawsOnABackgroundSpelledInAnotherCase) {
+  const auto session = Open({.story = "layout-card--default", .background = "TRANSPARENT"});
+  ASSERT_NE(session, nullptr);
+  ASSERT_TRUE(session->Frame());  // an auto-sized story measures itself first
+  ASSERT_TRUE(session->Frame());
+  ASSERT_FALSE(session->Capture().Empty());
+  EXPECT_EQ(session->Capture().At(0, 0).a, 0);
+}
+
 TEST_F(WorkbenchSessionTest, RefusesAnUnknownBackground) {
   const Error error =
       Refusal({.story = "display-status-badge--default", .background = "checkerboard"});

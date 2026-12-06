@@ -118,6 +118,13 @@ TEST_F(WorkbenchRenderTest, DrawsOnTheChosenBackground) {
   EXPECT_EQ(result.image.At(0, 0).a, 0);
 }
 
+// The check ignores case, so the harness, which does not, must get the host's spelling.
+TEST_F(WorkbenchRenderTest, DrawsOnABackgroundSpelledInAnotherCase) {
+  const RenderResult result =
+      Render({.story = "layout-card--default", .setup = {.background = "Transparent"}});
+  EXPECT_EQ(result.image.At(0, 0).a, 0);
+}
+
 TEST_F(WorkbenchRenderTest, RefusesAnUnknownBackground) {
   const Error error = Refusal({.story = "layout-card--default", .setup = {.background = "sunkn"}});
   EXPECT_EQ(error.context, "sunkn");
