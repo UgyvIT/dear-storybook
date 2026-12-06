@@ -85,6 +85,17 @@ TEST(SettingsJson, KeepsDefaultsForDamagedMembersAndWarns) {
   EXPECT_EQ(warnings.size(), 10U);
 }
 
+TEST(SettingsJson, KeepsThePanWhenAComponentIsNoFloat) {
+  for (const Json& pan :
+       {Json::array({1e300, 2}), Json::array({2, -1e39}), Json::array({"1", 2})}) {
+    Warnings warnings;
+    const Settings read = SettingsFromJson({{"canvas", {{"pan", pan}}}}, &warnings);
+    EXPECT_EQ(read.canvas.pan.x, Settings{}.canvas.pan.x) << pan;
+    EXPECT_EQ(read.canvas.pan.y, Settings{}.canvas.pan.y) << pan;
+    EXPECT_EQ(warnings.size(), 1U) << pan;
+  }
+}
+
 TEST(SettingsJson, WarnsOnceForAnInterfaceSizeOutOfRange) {
   Warnings warnings;
   EXPECT_EQ(SettingsFromJson({{"uiScale", 500}}, &warnings).ui_scale_percent, kDefaultUiScale);

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <format>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -24,8 +25,13 @@ Error Invalid(std::string message, std::string pointer) {
                .context = std::move(pointer)};
 }
 
-bool IsFinite(const Json& value) {
-  return value.is_number() && std::isfinite(value.get<double>());
+// A finite number a float can hold: a larger double does not convert to one.
+bool IsFloat(const Json& value) {
+  if (!value.is_number()) {
+    return false;
+  }
+  const auto number = value.get<double>();
+  return std::isfinite(number) && std::abs(number) <= std::numeric_limits<float>::max();
 }
 
 // Reads the members of one object into values that already hold the defaults. A missing
@@ -83,8 +89,8 @@ class TolerantReader {
     if (member == nullptr) {
       return;
     }
-    if (!member->is_array() || member->size() != 2 || !IsFinite(member->at(0))
-        || !IsFinite(member->at(1))) {
+    if (!member->is_array() || member->size() != 2 || !IsFloat(member->at(0))
+        || !IsFloat(member->at(1))) {
       Warn(Invalid(std::format("Expected [x, y] for '{}'", key), reader_.PointerTo(key)));
       return;
     }
