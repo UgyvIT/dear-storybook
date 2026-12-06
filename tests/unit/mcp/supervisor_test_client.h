@@ -21,6 +21,8 @@
 #include "dsb/mcp/supervisor.h"
 #include "dsb/mcp/transport.h"
 
+#include "line_framing.h"
+
 namespace dsb::mcp::testing {
 
 class QueueTransport final : public Transport {
@@ -52,7 +54,11 @@ class QueueTransport final : public Transport {
     return read;
   }
 
+  // Refuses a line with a line break inside, as the stdio and memory transports do.
   [[nodiscard]] Expected<void> Write(std::string_view line) override {
+    if (Expected<void> valid = CheckOutboundLine(line); !valid) {
+      return valid;
+    }
     {
       const std::scoped_lock lock(mutex_);
       written_.emplace_back(line);

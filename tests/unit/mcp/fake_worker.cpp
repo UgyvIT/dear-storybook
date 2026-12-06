@@ -3,6 +3,7 @@
 //   crash   logs, prints "boom: something broke" and exits with 70 without answering
 //   slow    answers after 300 ms
 //   hang    never answers
+//   stray   prints a progress line with a carriage return inside, as a story might, then answers
 // Every result is {"pid", "method", "tool", "initialized"}, the last telling whether an
 // initialize request came before.
 
@@ -57,6 +58,8 @@ int main() {
       std::this_thread::sleep_for(std::chrono::milliseconds(300));
     } else if (tool == "hang") {
       std::this_thread::sleep_for(std::chrono::hours(1));
+    } else if (tool == "stray") {
+      std::cout << "50%\r60%\n" << std::flush;
     }
     const nlohmann::json reply = {
         {"jsonrpc", "2.0"},

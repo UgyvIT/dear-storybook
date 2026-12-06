@@ -17,6 +17,7 @@
 #include "dsb/base/log.h"
 #include "dsb/mcp/line_peek.h"
 
+#include "line_framing.h"
 #include "rpc_errors.h"
 #include "supervisor_replies.h"
 #include "worker_link.h"
@@ -150,6 +151,12 @@ struct Supervisor::Impl {
   // ---- the worker's reader thread
 
   void OnWorkerLine(std::uint64_t id, std::string_view line) {
+    // A carriage return inside a line, such as a story's progress output, cannot go out as one
+    // line; written, the refusal would end every later write to the client.
+    if (!CheckOutboundLine(line)) {
+      LogWarn(kLogCategory, "Dropped a line of the worker's output with a line break inside it");
+      return;
+    }
     const LinePeek peek = PeekLine(line);
     if (peek.kind == LinePeek::Kind::kResponse) {
       const std::scoped_lock lock(mutex);

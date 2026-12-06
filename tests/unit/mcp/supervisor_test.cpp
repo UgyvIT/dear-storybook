@@ -112,6 +112,16 @@ TEST(Supervisor, AnswersLinesThatAreNoMessagesItself) {
   EXPECT_EQ(running.Client().ReplyTo(nullptr)["error"]["code"], kParseError);
 }
 
+// Such a line cannot go out as one line; its refusal used to end every later write to the client.
+TEST(Supervisor, DropsAWorkerLineWithACarriageReturnInsideAndServesOn) {
+  Supervisor supervisor(Info(), Options());
+  RunningSupervisor running(supervisor);
+  EXPECT_EQ(running.Call(1, "stray")["result"]["tool"], "stray");
+  EXPECT_EQ(running.Call(2, "render")["result"]["tool"], "render");
+  running.Stop();
+  EXPECT_TRUE(running.Served());
+}
+
 TEST(Supervisor, AnswersTheRequestsOfACrashedWorkerAndStartsANewOne) {
   const LogCapture log;
   Supervisor supervisor(Info(), Options());
