@@ -24,11 +24,7 @@ using process_pump::Pump;
 
 Expected<ProcessResult> RunProcess(const ProcessSpec& spec, std::string_view input,
                                    std::chrono::milliseconds timeout) {
-  const Expected<ProcessSpec> prepared = process_native::Prepare(spec);
-  if (!prepared) {
-    return Unexpected(prepared.error());
-  }
-  Expected<std::unique_ptr<process_native::Child>> spawned = process_native::SpawnPiped(*prepared);
+  Expected<std::unique_ptr<process_native::Child>> spawned = process_native::StartPiped(spec);
   if (!spawned) {
     return Unexpected(std::move(spawned).error());
   }

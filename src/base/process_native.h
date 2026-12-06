@@ -63,6 +63,9 @@ class Child {
 /// Starts `spec`, which Prepare returned, with piped stdio.
 [[nodiscard]] Expected<std::unique_ptr<Child>> SpawnPiped(const ProcessSpec& spec);
 
+/// Prepares `spec` and starts it with piped stdio: what every piped child goes through.
+[[nodiscard]] Expected<std::unique_ptr<Child>> StartPiped(const ProcessSpec& spec);
+
 /// Starts `spec`, which Prepare returned, detached; its process id.
 [[nodiscard]] Expected<int> SpawnDetached(const ProcessSpec& spec);
 

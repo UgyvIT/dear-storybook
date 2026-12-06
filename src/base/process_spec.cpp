@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <format>
+#include <memory>
 #include <string>
 #include <system_error>
 
@@ -29,6 +30,14 @@ Expected<ProcessSpec> Prepare(const ProcessSpec& spec) {
     }
   }
   return prepared;
+}
+
+Expected<std::unique_ptr<Child>> StartPiped(const ProcessSpec& spec) {
+  const Expected<ProcessSpec> prepared = Prepare(spec);
+  if (!prepared) {
+    return Unexpected(prepared.error());
+  }
+  return SpawnPiped(*prepared);
 }
 
 }  // namespace dsb::process_native
