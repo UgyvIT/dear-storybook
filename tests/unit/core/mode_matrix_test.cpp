@@ -45,6 +45,13 @@ TEST(ExpandModeMatrix, UnitesExpressionsWithoutDuplicates) {
             (Strings{"dark-normal-100", "light-normal-100", "dark-normal-150"}));
 }
 
+// An empty expression would otherwise add the base mode, dark here.
+TEST(ExpandModeMatrix, LeavesOutEmptyExpressions) {
+  EXPECT_EQ(Ids({"light;"}), (Strings{"light-normal-100"}));
+  EXPECT_EQ(Ids({"light;; ", " ", "compact"}), (Strings{"light-normal-100", "dark-compact-100"}));
+  EXPECT_EQ(Ids({";"}), (Strings{"dark-normal-100"}));  // nothing at all: the base, as for {}
+}
+
 TEST(ExpandModeMatrix, IgnoresRepeatedAlternatives) {
   EXPECT_EQ(Ids({"dark,Dark,dark"}), (Strings{"dark-normal-100"}));
 }

@@ -30,7 +30,7 @@ inline constexpr std::size_t kMaxModeMatrixSize = 256;
 /// the same axis are alternatives and different axes combine as a cartesian product, so
 /// "dark,light" with scales "100,150" is four modes while "light,compact,125" is one. The
 /// axis lists add alternatives to every expression. Expressions -- separate entries or parts
-/// separated by ';' -- are united.
+/// separated by ';' -- are united; empty ones are left out.
 ///
 /// The result has no duplicates and a stable order: expressions in turn, and within one the
 /// axes vary in the order theme, accent, density, locale, scale, viewport, motion, the last

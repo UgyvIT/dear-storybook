@@ -96,7 +96,7 @@ Where a list of modes is wanted, DearStorybook takes mode matrix expressions:
 
 - Within one expression, tokens of the same axis are alternatives, and different axes combine as
   a cartesian product. `dark,light,100,150` is four modes; `light,compact,125` is one.
-- Several expressions, given as separate entries or separated by `;` in one entry, are united.
+- Several expressions, given as separate entries or separated by `;` in one entry, are united; empty ones are left out.
   `dark;light` is two modes.
 - Axis lists add alternatives to every expression. `test --modes dark,light --scale 100,150` is
   four modes; `--theme dark,light --density compact` alone is two.
