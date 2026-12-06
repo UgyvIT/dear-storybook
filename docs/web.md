@@ -85,7 +85,7 @@ A tap on a text field opens the phone's keyboard; a swipe that starts on one scr
 opening it, and a tap elsewhere lets it go. The page does this with an invisible text input that
 takes the focus while it handles the tap, the only moment a phone allows it, and forwards what
 is typed to the workbench, predictive text included: a word the keyboard composes shows while
-it is composed, and its correction replaces it.
+it is composed, and its correction replaces it; a tap that moves the caret leaves it as typed.
 
 The workbench's Copy buttons put their text on the system's clipboard. Where the browser does
 not allow a program to copy by itself (Safari often, and every browser on a page served over

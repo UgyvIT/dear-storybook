@@ -335,9 +335,11 @@
       return;  // the mouse events the browser makes of the tap focus the canvas: the keyboard goes
     }
     event.preventDefault();  // or they would take the focus back at once
+    // The tap moved the caret, or to another field: a composition in progress stays where it
+    // was typed, and what the keyboard sends next starts afresh at the caret.
+    keyboard.value = kKept;
+    forwarded = [];
     if (document.activeElement !== keyboard) {
-      keyboard.value = kKept;
-      forwarded = [];
       keyboard.focus({ preventScroll: true });
       requestAnimationFrame(releaseKeyboard);
     }

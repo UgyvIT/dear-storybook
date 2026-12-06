@@ -231,6 +231,24 @@ const kSteps = [
         ? `the committed word did not replace the composed one: ${JSON.stringify(search)}`
         : null;
   },
+  async (page) => {
+    // A tap moves the caret: a composition in progress stays as typed, and what the keyboard
+    // sends after the tap starts afresh instead of correcting it.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.imeSetComposition", { text: "xy", selectionStart: 2, selectionEnd: 2 });
+    const composing = await stateWhen(page, (s) => s.search === "warningxy");
+    await hold(page, kSearchBox, 120);  // past the text: the caret goes to its end
+    await cdp.send("Input.insertText", { text: "xz" });
+    const kept = await stateWhen(page, (s) => s.search === "warningxyxz");
+    await cdp.detach();
+    const search = (await page.evaluate(() => Module.dsbState())).search;
+    if (composing === null) {
+      return `a word being composed did not show in the search box: ${JSON.stringify(search)}`;
+    }
+    return kept === null
+        ? `a tap did not end the composition where it was typed: ${JSON.stringify(search)}`
+        : null;
+  },
 ];
 
 // What must hold on every phone once the workbench runs; each returns null or what went wrong.
