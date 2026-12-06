@@ -13,7 +13,7 @@ constexpr float kTopPadding = 8.0F;
 
 }  // namespace
 
-bool BottomSheet::Begin(const Tokens& tokens, const char* id) {
+bool BottomSheet::Begin(const Tokens& tokens, const char* id, float inset) {
   const ImGuiViewport& viewport = *ImGui::GetMainViewport();
   const float width = viewport.WorkSize.x;
   ImGui::SetNextWindowPos(ImVec2(viewport.WorkPos.x, viewport.WorkPos.y + viewport.WorkSize.y),
@@ -24,7 +24,8 @@ bool BottomSheet::Begin(const Tokens& tokens, const char* id) {
   const ColorScope colors({{ImGuiCol_PopupBg, WithAlpha(tokens.colors->bg_raised, 0.0F)}});
   const StyleScope border(ImGuiStyleVar_PopupBorderSize, 0.0F);
   const StyleScope rounding(ImGuiStyleVar_PopupRounding, 0.0F);
-  const StyleScope padding(ImGuiStyleVar_WindowPadding, ImVec2(0.0F, tokens.Px(kTopPadding)));
+  const StyleScope padding(ImGuiStyleVar_WindowPadding,
+                           ImVec2(tokens.Px(inset), tokens.Px(kTopPadding)));
   if (!gate_.Begin(id)) {
     return false;
   }

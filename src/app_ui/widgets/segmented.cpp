@@ -1,7 +1,10 @@
 #include "widgets/segmented.h"
 
+#include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <utility>
+#include <vector>
 
 #include <imgui.h>
 
@@ -18,11 +21,11 @@ float SegmentWidth(const Tokens& tokens, const std::string& label) {
   return std::round(ImGui::CalcTextSize(label.c_str()).x + (2.0F * tokens.Px(kSegmentPadding)));
 }
 
-// One segment; returns whether it was clicked.
-bool Segment(const Tokens& tokens, const std::string& label, bool selected, float height) {
+// One segment `width` pixels wide; returns whether it was clicked.
+bool Segment(const Tokens& tokens, const std::string& label, bool selected, float height,
+             float width) {
   const Palette& p = *tokens.colors;
   const ImVec2 min = ImGui::GetCursorScreenPos();
-  const float width = SegmentWidth(tokens, label);
   const bool clicked =
       ImGui::InvisibleButton(label.c_str(), ImVec2(width, height), ImGuiButtonFlags_EnableNav);
   const bool hovered = ImGui::IsItemHovered();
@@ -45,14 +48,34 @@ bool Segment(const Tokens& tokens, const std::string& label, bool selected, floa
 
 }  // namespace
 
-bool Segmented(const Tokens& tokens, const char* id, std::span<const std::string> labels,
-               int& selected) {
-  const IdScope scope(id);
-  const float height = std::round(ImGui::GetFrameHeight());
+float SegmentedWidth(const Tokens& tokens, std::span<const std::string> labels) {
   float width = 0.0F;
   for (const std::string& label : labels) {
     width += SegmentWidth(tokens, label);
   }
+  return width;
+}
+
+bool Segmented(const Tokens& tokens, const char* id, std::span<const std::string> labels,
+               int& selected, float width) {
+  const IdScope scope(id);
+  const float height = std::round(ImGui::GetFrameHeight());
+  std::vector<float> widths;
+  widths.reserve(labels.size());
+  for (const std::string& label : labels) {
+    widths.push_back(SegmentWidth(tokens, label));
+  }
+  const float natural = SegmentedWidth(tokens, labels);
+  if (!labels.empty() && width > natural) {
+    const auto count = static_cast<float>(labels.size());
+    const float equal = std::floor(width / count);
+    const float extra = std::floor((width - natural) / count);
+    const bool even = std::ranges::max(widths) <= equal;
+    for (float& segment : widths) {
+      segment = even ? equal : segment + extra;
+    }
+  }
+  width = std::accumulate(widths.begin(), widths.end(), 0.0F);
   const ImVec2 min = ImGui::GetCursorScreenPos();
   ImGui::GetWindowDrawList()->AddRectFilled(min, ImVec2(min.x + width, min.y + height),
                                             ToU32(tokens.colors->bg_sunken),
@@ -66,8 +89,8 @@ bool Segmented(const Tokens& tokens, const char* id, std::span<const std::string
       ImGui::SameLine();
     }
     const IdScope segment(index);
-    if (Segment(tokens, labels[static_cast<std::size_t>(index)], index == selected, height)
-        && index != selected) {
+    const auto at = static_cast<std::size_t>(index);
+    if (Segment(tokens, labels[at], index == selected, height, widths[at]) && index != selected) {
       selected = index;
       changed = true;
     }

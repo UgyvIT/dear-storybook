@@ -1,44 +1,18 @@
 #include <array>
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "compact_fixture.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
-#include "workbench_fixture.h"
 
 namespace dsb::app_ui {
 namespace {
-
-constexpr int kPhoneWidth = 390;  // logical pixels, as a phone's browser reports them
-constexpr int kPhoneHeight = 844;
-constexpr float kBarHeight = 56.0F;
-
-// The workbench on a phone-sized window: compact, with or without a finger.
-class CompactShellTest : public WorkbenchUiTest {
- protected:
-  explicit CompactShellTest(float scale = 1.0F)
-      : WorkbenchUiTest({.deterministic = true}, static_cast<int>(kPhoneWidth * scale),
-                        static_cast<int>(kPhoneHeight * scale), scale),
-        scale_(scale) {}
-
-  // The centre of the bottom bar's item `index`: Stories, Canvas, Controls, Docs, More.
-  [[nodiscard]] ImVec2 BarItem(int index) const {
-    const float width = static_cast<float>(kPhoneWidth) / 5.0F;
-    return {((static_cast<float>(index) + 0.5F) * width) * scale_,
-            (static_cast<float>(kPhoneHeight) - (kBarHeight * 0.5F)) * scale_};
-  }
-
-  static bool Shown(const char* window) {
-    const ImGuiWindow* found = ImGui::FindWindowByName(window);
-    return found != nullptr && found->WasActive;
-  }
-
-  float scale_;
-};
 
 TEST_F(CompactShellTest, ShowsTheCanvasAloneWithoutTheDockSpace) {
   input_.Frames(3);
@@ -118,26 +92,34 @@ TEST_F(CompactShellTest, TheDockLayoutComesBackWhenTheWindowWidens) {
   EXPECT_TRUE(Shown("##dock-host"));
 }
 
-// The phone layout as a phone shows it: 390 x 844 logical pixels at three pixels each, every
-// view of the bottom bar in turn, the More sheet last.
+// The phone layout as a phone shows it, at two device pixels to a logical one: every view of
+// the bottom bar in turn, the More sheet, then the mode sheet.
 class CompactShellGolden : public CompactShellTest {
  protected:
-  CompactShellGolden() : CompactShellTest(3.0F) {}
+  CompactShellGolden() : CompactShellTest(2.0F) {}
+
+  void ExpectBaseline(std::string_view shot) {
+    const std::string name = "app_ui/compact_" + std::string(shot) + "_"
+                             + std::string(ChromeThemeName(GetParam())) + ".png";
+    EXPECT_TRUE(dsb::testing::MatchesGoldenImage(name, ui_.Render())) << name;
+  }
 };
 
 TEST_P(CompactShellGolden, MatchesTheBaselines) {
   workbench_.State().chrome_theme = GetParam();
   workbench_.State().selected_story_id = "display-status-badge--warning";
   input_.Frames(3);
-  static constexpr std::array<const char*, 5> kViews = {"stories", "canvas", "controls", "docs",
-                                                        "more"};
+  static constexpr std::array<std::string_view, 5> kViews = {"stories", "canvas", "controls",
+                                                             "docs", "more"};
   for (std::size_t item = 0; item < kViews.size(); ++item) {
     input_.Click(BarItem(static_cast<int>(item)));
     input_.Frames(4);
-    const std::string name = "app_ui/compact_" + std::string(kViews.at(item)) + "_"
-                             + std::string(ChromeThemeName(GetParam())) + ".png";
-    EXPECT_TRUE(dsb::testing::MatchesGoldenImage(name, ui_.Render())) << name;
+    ExpectBaseline(kViews.at(item));
   }
+  input_.Click(ImVec2(100.0F * scale_, 200.0F * scale_));  // beside the More sheet
+  input_.Click(TopBarButton(0));
+  input_.Frames(4);
+  ExpectBaseline("mode");
 }
 
 std::string ThemeName(const ::testing::TestParamInfo<ChromeTheme>& theme) {

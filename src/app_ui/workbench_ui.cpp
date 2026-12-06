@@ -132,7 +132,8 @@ void WorkbenchUi::Frame() {
   state_.layout =
       ClassifyLayout(ImVec2(display.x / tokens_.scale, display.y / tokens_.scale), state_.touch);
   // An overlay that had the keyboard before this frame answers its own keys in it.
-  const bool overlay_keys = palette_.HasKeyboard() || shortcuts_.HasKeyboard();
+  const bool overlay_keys =
+      palette_.HasKeyboard() || shortcuts_.HasKeyboard() || compact_.SheetOpen();
   DrawBars();
   DrawPanels(DrawBanner());
   palette_.Draw(app_);
@@ -145,13 +146,17 @@ void WorkbenchUi::Frame() {
 }
 
 void WorkbenchUi::DrawBars() {
+  if (state_.layout == LayoutClass::kCompact) {
+    if (BeginToolbar(tokens_, LayoutClass::kCompact)) {
+      compact_.DrawTopBar(app_);
+    }
+    EndToolbar();
+    return;  // the bottom bar takes the status bar's place
+  }
   if (BeginToolbar(tokens_)) {
     DrawWorkbenchToolbar(app_, space_, options_.program);
   }
   EndToolbar();
-  if (state_.layout == LayoutClass::kCompact) {
-    return;  // the bottom bar takes the status bar's place
-  }
   if (BeginStatusBar(tokens_)) {
     DrawStatusBar(app_, !options_.deterministic);
   }
@@ -163,7 +168,7 @@ float WorkbenchUi::DrawBanner() {
   if (errors.empty() || banner_dismissed_) {
     return 0.0F;
   }
-  banner_dismissed_ = DrawRegistrationBanner(tokens_, errors, BelowToolbar(tokens_));
+  banner_dismissed_ = DrawRegistrationBanner(tokens_, errors, BelowToolbar(tokens_, state_.layout));
   return RegistrationBannerHeight(tokens_);
 }
 
@@ -176,7 +181,7 @@ DefaultLayout WorkbenchUi::Layout() {
 void WorkbenchUi::DrawPanels(float banner) {
   if (state_.layout == LayoutClass::kCompact) {
     // The dock space is left out, not changed: it comes back as it was when the window widens.
-    compact_.Draw(app_, BelowToolbar(tokens_) + banner);
+    compact_.Draw(app_, BelowToolbar(tokens_, state_.layout) + banner);
     return;
   }
   if (BeginDockHost(tokens_, banner)) {

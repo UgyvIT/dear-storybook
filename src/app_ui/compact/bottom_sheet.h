@@ -16,8 +16,9 @@ class BottomSheet {
   void Open() noexcept { gate_.Toggle(); }
   [[nodiscard]] bool IsOpen() const noexcept { return gate_.HasKeyboard(); }
 
-  /// Begins the sheet's window while it is open; false: draw nothing and do not call End.
-  [[nodiscard]] bool Begin(const Tokens& tokens, const char* id);
+  /// Begins the sheet's window while it is open, its contents `inset` unscaled pixels in from
+  /// the sides; false: draw nothing and do not call End.
+  [[nodiscard]] bool Begin(const Tokens& tokens, const char* id, float inset = 0.0F);
   /// Whether it should close: Escape, or a tap beside it.
   [[nodiscard]] bool ShouldClose() const { return gate_.ShouldClose(); }
   /// Closes it when `close`, and ends its window.

@@ -25,6 +25,10 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         compact/compact_nav.h
         compact/compact_shell.cpp
         compact/compact_shell.h
+        compact/compact_top_bar.cpp
+        compact/compact_top_bar.h
+        compact/mode_sheet.cpp
+        compact/mode_sheet.h
         commands.h
         deep_link.cpp
         deep_link.h
@@ -33,6 +37,8 @@ dsb_add_library(dsb_app_ui DETERMINISTIC
         imgui_flags.h
         layout_class.cpp
         layout_class.h
+        mode_choices.cpp
+        mode_choices.h
         markdown/inline_layout.cpp
         markdown/inline_layout.h
         markdown/inline_text.cpp

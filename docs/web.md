@@ -63,7 +63,10 @@ that need a secure origin, such as copying to the clipboard from the page.
 
 On a narrow screen the workbench shows one view at a time instead of docked panels: Stories,
 Canvas, Controls and Docs in a bar along the bottom, and the other panels (Code, Actions, Logs)
-behind "More". A story picked in Stories opens on the Canvas. Windows narrower than 720 pixels
+behind "More". A story picked in Stories opens on the Canvas. The bar along the top names the
+open story (tap it for the story list) and holds three buttons: the mode sheet, which picks the
+story's theme, accent, density, scale, viewport and background and the workbench's appearance
+and size; restarting the story; and the command palette. Windows narrower than 720 pixels
 (900 with a finger, or lower than 560 with a finger, such as a phone held sideways) get this
 layout, on the desktop too; the docked layout comes back as it was when the window widens.
 

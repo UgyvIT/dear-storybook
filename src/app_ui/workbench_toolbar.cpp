@@ -12,6 +12,7 @@
 #include "dsb/assets/icons.h"
 #include "dsb/assets/icons_lucide.h"
 
+#include "mode_choices.h"
 #include "shortcuts.h"
 #include "theme/color.h"
 #include "widgets/icon_button.h"
@@ -27,58 +28,7 @@ namespace {
 constexpr float kGroupGap = 20.0F;
 constexpr float kPillGap = 6.0F;
 constexpr float kPaletteButtonWidth = 200.0F;
-constexpr std::string_view kAutoViewport = "auto";
 constexpr std::string_view kUiScaleLabel = "UI";
-
-int IndexOf(const std::vector<std::string>& values, std::string_view value) {
-  const auto found = std::ranges::find(values, value);
-  return found == values.end() ? 0 : static_cast<int>(std::distance(values.begin(), found));
-}
-
-// A pill for one axis; nothing when the axis has a single value, as there is nothing to pick.
-bool AxisPill(const Tokens& tokens, const char* id, std::string_view label,
-              const std::vector<std::string>& values, int& selected) {
-  if (values.size() < 2) {
-    return false;
-  }
-  ImGui::SameLine(0.0F, tokens.Px(kPillGap));
-  return PillDropdown(tokens, id, label, values, selected);
-}
-
-void TextAxis(const Tokens& tokens, const char* id, std::string_view label,
-              const std::vector<std::string>& values, std::string& value) {
-  int selected = IndexOf(values, value);
-  if (AxisPill(tokens, id, label, values, selected)) {
-    value = values.at(static_cast<std::size_t>(selected));
-  }
-}
-
-void ViewportAxis(const Tokens& tokens, const ModeSpace& space, Viewport& viewport) {
-  std::vector<std::string> names{std::string(kAutoViewport)};
-  for (const Viewport& preset : space.viewports) {
-    names.push_back(preset.preset);
-  }
-  int selected = viewport.IsAuto() ? 0 : IndexOf(names, viewport.preset);
-  if (AxisPill(tokens, "##viewport", "Viewport", names, selected)) {
-    viewport =
-        selected == 0 ? Viewport{} : space.viewports.at(static_cast<std::size_t>(selected - 1));
-  }
-}
-
-void ScaleAxis(const Tokens& tokens, const ModeSpace& space, int& scale_percent) {
-  std::vector<std::string> names;
-  names.reserve(space.scales.size());
-  for (const int scale : space.scales) {
-    names.push_back(std::format("{}%", scale));
-  }
-  const auto found = std::ranges::find(space.scales, scale_percent);
-  int selected = found == space.scales.end()
-                     ? 0
-                     : static_cast<int>(std::distance(space.scales.begin(), found));
-  if (AxisPill(tokens, "##scale", "Scale", names, selected)) {
-    scale_percent = space.scales.at(static_cast<std::size_t>(selected));
-  }
-}
 
 void DrawBrand(const Tokens& tokens, std::string_view program) {
   ImGui::AlignTextToFramePadding();
@@ -201,12 +151,14 @@ void DrawWorkbenchToolbar(const AppContext& app, const ModeSpace& space, std::st
   DrawBrand(tokens, program);
   ImGui::SameLine(0.0F, tokens.Px(kGroupGap));
   ImGui::Dummy(ImVec2());
-  TextAxis(tokens, "##theme", "Theme", space.themes, mode.theme);
-  TextAxis(tokens, "##accent", "Accent", space.accents, mode.accent);
-  TextAxis(tokens, "##density", "Density", space.densities, mode.density);
-  TextAxis(tokens, "##locale", "Locale", space.locales, mode.locale);
-  ScaleAxis(tokens, space, mode.scale_percent);
-  ViewportAxis(tokens, space, mode.viewport);
+  // A pill for every axis that offers a choice.
+  for (ModeChoice& choice : ModeChoices(space, mode)) {
+    ImGui::SameLine(0.0F, tokens.Px(kPillGap));
+    const std::string id = "##" + std::string(ModeAxisId(choice.axis));
+    if (PillDropdown(tokens, id.c_str(), choice.label, choice.names, choice.selected)) {
+      PickModeValue(space, choice.axis, choice.selected, mode);
+    }
+  }
   DrawRightGroup(app, right, ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x);
 }
 

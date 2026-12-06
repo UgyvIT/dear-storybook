@@ -4,6 +4,7 @@
 // dock host between them, and the panels' own windows docked in it.
 
 #include "imgui_flags.h"
+#include "layout_class.h"
 #include "panel.h"
 #include "theme/tokens.h"
 
@@ -15,8 +16,9 @@ inline constexpr ImGuiWindowFlags kFixedWindowFlags =
     CombineFlags(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoMove, ImGuiWindowFlags_NoDocking,
                  ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-/// Begins the toolbar strip across the top of the main viewport; always call EndToolbar.
-[[nodiscard]] bool BeginToolbar(const Tokens& tokens);
+/// Begins the toolbar strip across the top of the main viewport, taller in the compact
+/// `layout`; always call EndToolbar.
+[[nodiscard]] bool BeginToolbar(const Tokens& tokens, LayoutClass layout = LayoutClass::kDesktop);
 void EndToolbar();
 /// Begins the status bar strip across the bottom, in the caption font; always call
 /// EndStatusBar.
@@ -24,7 +26,7 @@ void EndToolbar();
 void EndStatusBar();
 
 /// The y coordinate right below the toolbar, where a banner goes.
-[[nodiscard]] float BelowToolbar(const Tokens& tokens);
+[[nodiscard]] float BelowToolbar(const Tokens& tokens, LayoutClass layout = LayoutClass::kDesktop);
 
 /// Begins the window that holds the dock space between the bars, `banner` pixels lower for a
 /// banner under the toolbar; always call EndDockHost.

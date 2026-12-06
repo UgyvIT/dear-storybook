@@ -1,0 +1,107 @@
+#include <cstddef>
+
+#include <gtest/gtest.h>
+#include <imgui.h>
+#include <imgui_internal.h>
+
+#include "compact_fixture.h"
+#include "mode_choices.h"
+#include "support/scripted_input.h"
+
+namespace dsb::app_ui {
+namespace {
+
+constexpr int kModeButton = 0;
+constexpr int kPaletteButton = 2;
+
+class CompactTopBarTest : public CompactShellTest {
+ protected:
+  void OpenModeSheet() {
+    input_.Click(TopBarButton(kModeButton));
+    input_.Frames(2);
+  }
+
+  // How many values the sheet's story rows offer: Tab passes one item per value.
+  [[nodiscard]] int StoryValues() {
+    const ModeSpace& space = workbench_.App().service->Modes();
+    std::size_t values = space.backgrounds.size();
+    for (const ModeChoice& choice : ModeChoices(space, workbench_.State().mode)) {
+      values += choice.names.size();
+    }
+    return static_cast<int>(values);
+  }
+
+  // Tabs to the sheet's item `index`, counted from 1, and activates it.
+  void Activate(int index) {
+    input_.Tab(index);
+    input_.Press(ImGuiKey_Enter);
+  }
+};
+
+TEST_F(CompactTopBarTest, TakesTheToolbarsPlace) {
+  input_.Frames(3);
+  const ImGuiWindow* bar = ImGui::FindWindowByName("##toolbar");
+  ASSERT_NE(bar, nullptr);
+  EXPECT_FLOAT_EQ(bar->Size.y, 48.0F);
+  const TopBarLayout layout = TopBar();
+  EXPECT_GE(layout.button, 40.0F);
+  EXPECT_LT(layout.title_max.x, layout.buttons[0].x);
+}
+
+TEST_F(CompactTopBarTest, TheStoryNameShowsTheStoryList) {
+  input_.Frames(3);
+  const TopBarLayout layout = TopBar();
+  input_.Click(ImVec2((layout.title_min.x + layout.title_max.x) * 0.5F,
+                      (layout.title_min.y + layout.title_max.y) * 0.5F));
+  EXPECT_EQ(workbench_.State().compact_view, "sidebar");
+}
+
+TEST_F(CompactTopBarTest, ThePaletteButtonOpensTheCommandPalette) {
+  input_.Frames(3);
+  input_.Click(TopBarButton(kPaletteButton));
+  input_.Frames(2);
+  EXPECT_TRUE(Shown("##command-palette"));
+}
+
+TEST_F(CompactTopBarTest, TheModeSheetPicksTheStorysMode) {
+  input_.Frames(3);
+  OpenModeSheet();
+  EXPECT_TRUE(Shown("##mode-sheet"));
+  Activate(2);  // Theme: light
+  EXPECT_EQ(workbench_.State().mode.theme, "light");
+  input_.Frames(2);
+  EXPECT_TRUE(Shown("##mode-sheet"));  // open for the next change
+  input_.Click(ImVec2(200.0F, 120.0F));
+  input_.Frames(2);
+  EXPECT_FALSE(Shown("##mode-sheet"));
+}
+
+TEST_F(CompactTopBarTest, TheModeSheetPicksTheBackground) {
+  input_.Frames(3);
+  OpenModeSheet();
+  const ModeSpace& space = workbench_.App().service->Modes();
+  ASSERT_GE(space.backgrounds.size(), 2U);
+  Activate(StoryValues());  // the last background
+  EXPECT_EQ(workbench_.State().canvas.background, space.backgrounds.back());
+}
+
+TEST_F(CompactTopBarTest, TheModeSheetSetsUpTheWorkbench) {
+  input_.Frames(3);
+  OpenModeSheet();
+  Activate(StoryValues() + 2);  // Appearance: light
+  EXPECT_EQ(workbench_.State().chrome_theme, ChromeTheme::kLight);
+  input_.Frames(2);
+  Activate(2);  // from Light, past Smaller, to Larger
+  EXPECT_EQ(workbench_.State().ui_scale_percent, 110);
+}
+
+TEST_F(CompactTopBarTest, ShortcutsWaitWhileASheetIsOpen) {
+  input_.Frames(3);
+  OpenModeSheet();
+  input_.Press(ImGuiKey_Slash);  // "Search stories" would show the story list
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().compact_view, "canvas");
+}
+
+}  // namespace
+}  // namespace dsb::app_ui

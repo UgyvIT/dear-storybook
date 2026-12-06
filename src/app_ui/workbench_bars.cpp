@@ -16,10 +16,11 @@ struct Strip {
   ImVec2 size;
 };
 
-Strip ToolbarStrip(const Tokens& tokens) {
+Strip ToolbarStrip(const Tokens& tokens, LayoutClass layout = LayoutClass::kDesktop) {
   const ImGuiViewport& viewport = *ImGui::GetMainViewport();
-  return {.pos = viewport.WorkPos,
-          .size = ImVec2(viewport.WorkSize.x, tokens.Px(metrics::kToolbarHeight))};
+  const float height =
+      layout == LayoutClass::kCompact ? metrics::kCompactToolbarHeight : metrics::kToolbarHeight;
+  return {.pos = viewport.WorkPos, .size = ImVec2(viewport.WorkSize.x, tokens.Px(height))};
 }
 
 Strip StatusStrip(const Tokens& tokens) {
@@ -51,8 +52,9 @@ bool BeginStrip(const char* id, const Tokens& tokens, const Strip& strip, float 
 
 }  // namespace
 
-bool BeginToolbar(const Tokens& tokens) {
-  return BeginStrip("##toolbar", tokens, ToolbarStrip(tokens), ImGui::GetFrameHeight(), true);
+bool BeginToolbar(const Tokens& tokens, LayoutClass layout) {
+  return BeginStrip("##toolbar", tokens, ToolbarStrip(tokens, layout), ImGui::GetFrameHeight(),
+                    true);
 }
 
 bool BeginStatusBar(const Tokens& tokens) {
@@ -71,8 +73,8 @@ void EndStatusBar() {
   ImGui::End();
 }
 
-float BelowToolbar(const Tokens& tokens) {
-  const Strip top = ToolbarStrip(tokens);
+float BelowToolbar(const Tokens& tokens, LayoutClass layout) {
+  const Strip top = ToolbarStrip(tokens, layout);
   return top.pos.y + top.size.y;
 }
 

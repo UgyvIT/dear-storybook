@@ -63,6 +63,7 @@ inline constexpr float kRadiusControl = 4.0F;  ///< Inputs and buttons.
 inline constexpr float kRadiusPanel = 6.0F;    ///< Panels, popups and cards.
 inline constexpr float kRadiusPill = 999.0F;   ///< Pills and chips: fully round ends.
 inline constexpr float kToolbarHeight = 40.0F;
+inline constexpr float kCompactToolbarHeight = 48.0F;  ///< The compact layout's top bar.
 inline constexpr float kCanvasToolbarHeight = 32.0F;
 inline constexpr float kStatusBarHeight = 24.0F;
 inline constexpr float kTreeRowHeight = 26.0F;

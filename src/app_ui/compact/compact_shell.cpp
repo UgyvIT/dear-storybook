@@ -11,6 +11,7 @@
 #include "dsb/assets/icons_lucide.h"
 
 #include "compact/compact_nav.h"
+#include "compact/compact_top_bar.h"
 #include "theme/color.h"
 #include "widgets/scopes.h"
 #include "workbench_bars.h"
@@ -101,6 +102,20 @@ void CompactShell::Draw(AppContext& app, float top) {
   }
   DrawBar(app);
   DrawMoreSheet(app);
+  mode_.Draw(app);
+}
+
+void CompactShell::DrawTopBar(const AppContext& app) {
+  switch (DrawCompactTopBar(app)) {
+    case TopBarTap::kTitle:
+      app.state->compact_view = std::string(bar_[0]->Id());
+      break;
+    case TopBarTap::kMode:
+      mode_.Open();
+      break;
+    case TopBarTap::kNone:
+      break;
+  }
 }
 
 void CompactShell::DrawBar(AppContext& app) {
