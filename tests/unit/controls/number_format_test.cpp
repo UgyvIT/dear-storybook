@@ -1,5 +1,8 @@
 #include "number_format.h"
 
+#include <cstdint>
+#include <limits>
+
 #include <gtest/gtest.h>
 
 namespace dsb::controls {
@@ -65,6 +68,24 @@ TEST(SnapToStep, StaysInTheRange) {
 
 TEST(SnapToStep, LeavesValuesWithoutAStepAlone) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.123, {.min = 0.0, .max = 1.0}), 0.123);
+}
+
+TEST(RoundToInteger, RoundsToTheNearestInteger) {
+  EXPECT_EQ(RoundToInteger<std::int64_t>(2.5), 3);
+  EXPECT_EQ(RoundToInteger<std::int64_t>(-2.4), -2);
+  EXPECT_EQ(RoundToInteger<std::uint64_t>(41.6), 42U);
+  EXPECT_EQ(RoundToInteger<std::int64_t>(std::numeric_limits<double>::quiet_NaN()), 0);
+}
+
+TEST(RoundToInteger, HoldsValuesBeyondTheTypeToItsLimits) {
+  using Signed = std::numeric_limits<std::int64_t>;
+  using Unsigned = std::numeric_limits<std::uint64_t>;
+  EXPECT_EQ(RoundToInteger<std::int64_t>(1e19), Signed::max());
+  EXPECT_EQ(RoundToInteger<std::int64_t>(-1e19), Signed::lowest());
+  EXPECT_EQ(RoundToInteger<std::uint64_t>(1e20), Unsigned::max());
+  EXPECT_EQ(RoundToInteger<std::uint64_t>(-5.0), 0U);
+  EXPECT_EQ(RoundToInteger<std::uint64_t>(std::numeric_limits<double>::infinity()),
+            Unsigned::max());
 }
 
 }  // namespace

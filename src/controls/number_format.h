@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+#include <limits>
 #include <string>
 
 #include "dsb/describe/field.h"
@@ -23,5 +25,28 @@ namespace dsb::controls {
 /// step's decimals. A value past the range ends on the last step inside it, so the result is
 /// always on the grid. Unchanged without a step.
 [[nodiscard]] double SnapToStep(double value, const describe::FieldMeta& meta) noexcept;
+
+/// `value` rounded to the nearest integer of type `T`, held to its limits: a bound or a step
+/// beyond what `T` can hold ends on the limit (std::llround would be undefined there). NaN
+/// gives 0.
+template <class T>
+[[nodiscard]] T RoundToInteger(double value) noexcept {
+  static_assert(std::numeric_limits<T>::is_integer);
+  if (std::isnan(value)) {
+    return T{};
+  }
+  const double rounded = std::round(value);
+  // As doubles the lowest value is exact (-2^63 or 0), while the maximum rounds up to 2^63 or
+  // 2^64, the first value past the range.
+  const auto lowest = static_cast<double>(std::numeric_limits<T>::lowest());
+  const auto past_max = static_cast<double>(std::numeric_limits<T>::max());
+  if (rounded <= lowest) {
+    return std::numeric_limits<T>::lowest();
+  }
+  if (rounded >= past_max) {
+    return std::numeric_limits<T>::max();
+  }
+  return static_cast<T>(rounded);
+}
 
 }  // namespace dsb::controls

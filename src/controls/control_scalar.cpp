@@ -1,7 +1,6 @@
 #include "control_scalar.h"
 
 #include <array>
-#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -34,7 +33,7 @@ struct NumberTraits<ImS64> {
   static FieldValue To(ImS64 value) {
     return FieldValue(std::in_place_type<std::int64_t>, static_cast<std::int64_t>(value));
   }
-  static ImS64 FromDouble(double value) { return static_cast<ImS64>(std::llround(value)); }
+  static ImS64 FromDouble(double value) { return RoundToInteger<ImS64>(value); }
 };
 
 template <>
@@ -47,9 +46,7 @@ struct NumberTraits<ImU64> {
   static FieldValue To(ImU64 value) {
     return FieldValue(std::in_place_type<std::uint64_t>, static_cast<std::uint64_t>(value));
   }
-  static ImU64 FromDouble(double value) {
-    return value <= 0.0 ? 0 : static_cast<ImU64>(std::llround(value));
-  }
+  static ImU64 FromDouble(double value) { return RoundToInteger<ImU64>(value); }
 };
 
 template <>
