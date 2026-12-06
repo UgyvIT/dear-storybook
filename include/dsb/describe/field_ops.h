@@ -93,6 +93,14 @@ template <class T>
         .element_prototype = &detail::TypePrototype<detail::ContainerElement<T>>,
     };
     return kOps;
+  } else if constexpr (SignedInteger<T> || UnsignedInteger<T>) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetScalar<T>,
+        .set = &detail::SetScalar<T>,
+        .lowest = &detail::LowestInteger<T>,
+        .highest = &detail::HighestInteger<T>,
+    };
+    return kOps;
   } else if constexpr (Vec4Like<T> || Vec2Like<T>) {
     static constexpr FieldOps kOps{
         .get = &detail::GetVector<T>,

@@ -3,6 +3,7 @@
 #include <concepts>
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -91,6 +92,25 @@ template <class T>
   } else {
     static_assert(StringLike<T>);
     return std::string(value);
+  }
+}
+
+/// FieldOps::lowest and highest for integers.
+template <class T>
+[[nodiscard]] FieldValue LowestInteger() {
+  if constexpr (SignedInteger<T>) {
+    return static_cast<std::int64_t>(std::numeric_limits<T>::lowest());
+  } else {
+    return std::uint64_t{0};
+  }
+}
+
+template <class T>
+[[nodiscard]] FieldValue HighestInteger() {
+  if constexpr (SignedInteger<T>) {
+    return static_cast<std::int64_t>(std::numeric_limits<T>::max());
+  } else {
+    return static_cast<std::uint64_t>(std::numeric_limits<T>::max());
   }
 }
 

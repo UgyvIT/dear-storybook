@@ -1,5 +1,6 @@
 #include "control_scalar.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <limits>
@@ -60,25 +61,33 @@ struct NumberTraits<double> {
   static double FromDouble(double value) { return value; }
 };
 
-// The range a control enforces: the field's bounds, the type's limits for a missing one.
+// The range a control enforces: the field's bounds within what its C++ type holds, which Set
+// refuses anything past (an int8_t has no room for 200), and the edited type's limits for the
+// rest.
 template <class T>
 struct Bounds {
   T min = std::numeric_limits<T>::lowest();
   T max = std::numeric_limits<T>::max();
-  bool clamped = false;  // whether the field has any bound
+  bool clamped = false;  // narrower than the edited type
 };
 
 template <class T>
-Bounds<T> BoundsOf(const describe::FieldMeta& meta) {
+Bounds<T> BoundsOf(const Field& field) {
+  using Traits = NumberTraits<T>;
   Bounds<T> bounds;
-  if (meta.min) {
-    bounds.min = NumberTraits<T>::FromDouble(*meta.min);
-    bounds.clamped = true;
+  if (field.ops->lowest != nullptr && field.ops->highest != nullptr) {
+    bounds.min = Traits::From(field.ops->lowest());
+    bounds.max = Traits::From(field.ops->highest());
   }
-  if (meta.max) {
-    bounds.max = NumberTraits<T>::FromDouble(*meta.max);
-    bounds.clamped = true;
+  if (field.meta.min) {
+    bounds.min = std::max(bounds.min, Traits::FromDouble(*field.meta.min));
   }
+  if (field.meta.max) {
+    bounds.max = std::min(bounds.max, Traits::FromDouble(*field.meta.max));
+  }
+  bounds.min = std::min(bounds.min, bounds.max);
+  bounds.clamped =
+      bounds.min != std::numeric_limits<T>::lowest() || bounds.max != std::numeric_limits<T>::max();
   return bounds;
 }
 
@@ -86,7 +95,7 @@ template <class T>
 bool EditNumber(const Field& field, describe::ArgBuffers& buffers) {
   using Traits = NumberTraits<T>;
   T value = Traits::From(field.Get());
-  const Bounds<T> bounds = BoundsOf<T>(field.meta);
+  const Bounds<T> bounds = BoundsOf<T>(field);
   const std::string format = NumberFormat(field);
   bool edited = false;
   if (describe::ChooseControl(field) == describe::ControlHint::kSlider) {

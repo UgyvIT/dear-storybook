@@ -40,6 +40,10 @@ struct FieldOps {
   /// kGroup: a field describing a value-initialized instance of the struct, i.e. the values its
   /// members take when a designated initializer omits them. Same storage rules as above.
   const Field& (*type_prototype)() = nullptr;
+  /// kInt and kUInt: the lowest and highest values of the C++ type, as Get gives them (int64 or
+  /// uint64). Set refuses anything past them, so controls stop there.
+  FieldValue (*lowest)() = nullptr;
+  FieldValue (*highest)() = nullptr;
 };
 
 /// One reflected props field: its description and a typed handle to the live member.

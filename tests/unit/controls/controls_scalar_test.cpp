@@ -69,10 +69,11 @@ TEST_F(ScalarControlsTest, EditsANumberWithoutARangeInItsDragBox) {
   EXPECT_EQ(panel_.Value().limit, 42U);
 }
 
-TEST_F(ScalarControlsTest, KeepsTheValueWhenTheTypeCannotHoldTheInput) {
+// As a range clamps them: the type holds no more.
+TEST_F(ScalarControlsTest, ClampsTypedNumbersToWhatTheTypeHolds) {
   TypeInto(kLimit, "99999999999");  // more than an unsigned int holds
-  EXPECT_EQ(panel_.Value().limit, 10U);
-  EXPECT_EQ(panel_.ChangedFrames(), 0);
+  EXPECT_EQ(panel_.Value().limit, std::numeric_limits<unsigned int>::max());
+  EXPECT_EQ(panel_.ChangedFrames(), 1);
 }
 
 TEST_F(ScalarControlsTest, PicksAnEnumeratorFromTheCombo) {
@@ -118,6 +119,31 @@ TEST_F(SegmentedControlTest, StepsIntegersFromTheMinimum) {
   panel_.Input().Type("7");
   panel_.Input().Press(ImGuiKey_Enter);
   EXPECT_EQ(panel_.Value().columns, 8);
+}
+
+// A narrow integer without a range of its own.
+struct NarrowProps {
+  std::int8_t level = 100;
+};
+
+template <class V>
+void Describe(NarrowProps& p, V& v) {
+  v.field("level", p.level);
+}
+
+// Set refuses what an int8_t cannot hold: a fast drag, which jumps past the limit, must stop at
+// it rather than short of it.
+TEST(NarrowIntegerControls, DragsUpToTheTypesLimits) {
+  ControlsHarness<NarrowProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();
+  panel.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
+  const ImVec2 level = panel.Input().FocusedRect().Centre();
+  panel.Input().Drag(level, ImVec2(level.x + 160.0F, level.y));  // 40 a step, 1 per pixel
+  EXPECT_EQ(static_cast<int>(panel.Value().level), 127);
+  const ImVec2 beside(level.x - 20.0F, level.y);  // a second press on the spot would double-click
+  panel.Input().Drag(beside, ImVec2(beside.x - 300.0F, beside.y));
+  EXPECT_EQ(static_cast<int>(panel.Value().level), -128);
 }
 
 // "Any value from 0": ranges as wide as their types, too wide for a slider.
