@@ -53,6 +53,15 @@ bool Inside(const CanvasArea& area, ImVec2 point) {
          && point.y < area.max.y;
 }
 
+// Shows the story at `zoom`; from the fit, centred as the fit showed it.
+void ZoomTo(CanvasOptions& canvas, float zoom) {
+  canvas.zoom = zoom;
+  if (canvas.fit) {
+    canvas.pan = {};
+  }
+  canvas.fit = false;
+}
+
 }  // namespace
 
 std::string CanvasCaption(const Viewport& viewport, ImVec2 image) {
@@ -189,19 +198,11 @@ harness::FrameInput CanvasPanel::TakeInput() {
 }
 
 void CanvasPanel::ZoomIn(AppState& state) const {
-  state.canvas.zoom = app_ui::ZoomIn(shown_zoom_);
-  if (state.canvas.fit) {
-    state.canvas.pan = {};
-  }
-  state.canvas.fit = false;
+  ZoomTo(state.canvas, app_ui::ZoomIn(shown_zoom_));
 }
 
 void CanvasPanel::ZoomOut(AppState& state) const {
-  state.canvas.zoom = app_ui::ZoomOut(shown_zoom_);
-  if (state.canvas.fit) {
-    state.canvas.pan = {};
-  }
-  state.canvas.fit = false;
+  ZoomTo(state.canvas, app_ui::ZoomOut(shown_zoom_));
 }
 
 void CanvasPanel::ActualSize(AppState& state) {
