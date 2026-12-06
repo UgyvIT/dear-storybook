@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 
 #include <imgui.h>
 
@@ -11,6 +12,7 @@
 #include <imgui_impl_sdl3.h>
 
 #include "imgui_backends.h"
+#include "touch_input.h"
 
 namespace dsb::app_platform {
 
@@ -82,8 +84,15 @@ void MainLoop::PollEvents() {
 }
 
 void MainLoop::HandleEvent(const SDL_Event& event) {
-  ImGui_ImplSDL3_ProcessEvent(&event);
   pacer_.OnActivity();
+  // Fingers go to the client, not to the SDL backend, which knows only mice.
+  if (const std::optional<TouchEvent> touch = ToTouchEvent(event, *window_)) {
+    if (!client_->Touch(*touch)) {
+      touch_mouse_.Feed(*touch, ImGui::GetIO());
+    }
+    return;
+  }
+  ImGui_ImplSDL3_ProcessEvent(&event);
   switch (event.type) {
     case SDL_EVENT_QUIT:
       quit_requested_ = true;

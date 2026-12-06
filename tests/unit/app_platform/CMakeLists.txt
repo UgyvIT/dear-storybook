@@ -13,8 +13,10 @@ dsb_add_test(dsb_app_platform_ui_tests
         gl_readback.h
         main_loop_test.cpp
         run_platform_app_test.cpp
+        shell_fixture.h
         streaming_texture_client.cpp
         streaming_texture_client.h
+        touch_input_test.cpp
     LIBRARIES
         dsb_app_platform
         dsb_app_platform_internals

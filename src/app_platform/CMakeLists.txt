@@ -25,6 +25,10 @@ dsb_add_library(dsb_app_platform
         sdl_window.h
         shell.cpp
         shell.h
+        touch_fallback.cpp
+        touch_fallback.h
+        touch_input.cpp
+        touch_input.h
     PUBLIC
         dsb_base
         dsb_imgui

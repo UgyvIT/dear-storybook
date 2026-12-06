@@ -4,10 +4,12 @@
 #include <SDL3/SDL_video.h>
 
 #include "sdl_error.h"
+#include "touch_input.h"
 
 namespace dsb::app_platform {
 
 Expected<std::unique_ptr<SdlVideo>> SdlVideo::Start() {
+  ReportTouchesAsTouchesOnly();  // the main loop hands fingers to the client
   if (!SDL_Init(SDL_INIT_VIDEO)) {
     return Unexpected(SdlError(ErrorCode::kUnsupported, "Could not start SDL video"));
   }

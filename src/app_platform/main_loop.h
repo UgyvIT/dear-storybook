@@ -7,6 +7,7 @@
 
 #include "frame_pacer.h"
 #include "gl_functions.h"
+#include "touch_fallback.h"
 
 union SDL_Event;
 struct SDL_Window;
@@ -14,8 +15,9 @@ struct SDL_Window;
 namespace dsb::app_platform {
 
 /// The shell's main loop: waits for or polls SDL events as the FramePacer decides, feeds them to
-/// Dear ImGui, runs one client frame at a time and presents it. Expects the window, the OpenGL
-/// context and the ImGui context with its backends to be set up and current.
+/// Dear ImGui (finger events to the client first), runs one client frame at a time and presents
+/// it. Expects the window, the OpenGL context and the ImGui context with its backends to be set
+/// up and current.
 ///
 /// Run drives the loop itself, blocking until it ends. Where the display drives it instead (the
 /// browser calls back once per refresh and must get control back in between), the caller calls
@@ -50,6 +52,7 @@ class MainLoop {
   const WindowOptions* options_;
   const GlFunctions* gl_;
   FramePacer pacer_;
+  TouchMouse touch_mouse_;  ///< For the touches the client does not take.
   bool quit_requested_ = false;
   int frames_ = 0;
   std::uint64_t last_frame_start_ns_ = 0;  ///< SDL_GetTicksNS when Refresh last rendered.

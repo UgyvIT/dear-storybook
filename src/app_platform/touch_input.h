@@ -1,0 +1,21 @@
+#pragma once
+
+#include <optional>
+
+#include "dsb/app_platform/platform_client.h"
+
+union SDL_Event;
+struct SDL_Window;
+
+namespace dsb::app_platform {
+
+/// Asks SDL to report touches as touches only. By default it also makes a mouse of the first
+/// finger (and on some platforms fingers of the mouse), so that a touch would reach the client
+/// twice. Before SDL_Init.
+void ReportTouchesAsTouchesOnly();
+
+/// `event` as the client sees it when it is a finger event, in `window`'s coordinates (SDL's
+/// are fractions of the window's size); nullopt for every other event.
+[[nodiscard]] std::optional<TouchEvent> ToTouchEvent(const SDL_Event& event, SDL_Window& window);
+
+}  // namespace dsb::app_platform

@@ -1,8 +1,21 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 namespace dsb::app_platform {
+
+/// A finger on a touch screen, as the shell received it from the platform.
+struct TouchEvent {
+  /// kCancel: the system took the touch away (a gesture of its own, an incoming call); whatever
+  /// the finger started must not complete.
+  enum class Phase : std::uint8_t { kDown, kMove, kUp, kCancel };
+  Phase phase = Phase::kDown;
+  std::int64_t finger = 0;  ///< The same from the finger's kDown to its kUp or kCancel.
+  float x = 0.0F;           ///< In window coordinates, those of Dear ImGui's mouse.
+  float y = 0.0F;
+  double time = 0.0;  ///< Seconds, monotonic.
+};
 
 /// What the platform shell runs. The shell owns the window, the OpenGL context, the Dear ImGui
 /// context with its SDL3 and OpenGL 3 backends, and the main loop; the client owns everything it
@@ -40,6 +53,12 @@ class PlatformClient {
   /// the shell adds the frames drawn and the content scale, and the page hands the result to
   /// scripts as Module.dsbState(). Called between frames, with the contexts current.
   [[nodiscard]] virtual std::string StateJson() const { return "{}"; }
+
+  /// A finger touched the window, moved on it or left it; true to take the touch. The shell
+  /// makes no mouse of fingers by itself: the touches a client does not take, it turns into the
+  /// mouse input a mouse-only client expects (the first finger down moves the mouse and holds
+  /// its left button, the others are ignored until it lifts, and nothing stays hovered after).
+  [[nodiscard]] virtual bool Touch(const TouchEvent& /*event*/) { return false; }
 
   /// Called once after the last frame, while the ImGui and OpenGL contexts still exist: the last
   /// moment to release what lives in them. Textures that are still registered with ImGui are
