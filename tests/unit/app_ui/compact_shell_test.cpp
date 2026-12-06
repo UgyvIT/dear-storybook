@@ -36,6 +36,20 @@ TEST_F(CompactShellTest, TheBottomBarPicksTheView) {
   EXPECT_EQ(workbench_.State().compact_view, "docs");
 }
 
+// A tap on the top bar's title shows the story list, where the canvas is not drawn to give up
+// the keyboard: the press has moved the focus off it already, so the workbench's shortcuts work.
+TEST_F(CompactShellTest, ATapOnTheTitleLeavesTheKeyboardToTheWorkbench) {
+  input_.Frames(3);
+  input_.Click(ImVec2(kPhoneWidth * 0.5F, kPhoneHeight * 0.5F));  // the story, centred
+  ASSERT_TRUE(workbench_.State().canvas_has_input);
+  const TopBarLayout bar = TopBar();
+  input_.Click(ImVec2((bar.title_min.x + bar.title_max.x) * 0.5F,
+                      (bar.title_min.y + bar.title_max.y) * 0.5F));
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().compact_view, "sidebar");
+  EXPECT_FALSE(workbench_.State().canvas_has_input);
+}
+
 TEST_F(CompactShellTest, MoreOpensASheetWithTheOtherViews) {
   input_.Frames(3);
   input_.Click(BarItem(4));
