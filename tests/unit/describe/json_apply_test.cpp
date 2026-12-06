@@ -224,5 +224,15 @@ TEST(ApplyJson, RejectsReadOnlyFields) {
   EXPECT_EQ(result.error().message, "'note' is read-only");
 }
 
+// The props' own values coming back, as a structural edit of the controls sends them.
+TEST(ApplyJson, SetsReadOnlyFieldsWhenTheValuesAreThePropsOwn) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  tree.Find("/note")->meta.read_only = true;
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"note":"x"})"), buffers, ReadOnly::kSet));
+  EXPECT_EQ(props.note, "x");
+}
+
 }  // namespace
 }  // namespace dsb::describe

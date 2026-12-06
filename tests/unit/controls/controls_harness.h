@@ -76,7 +76,8 @@ class ControlsHarness {
 
   void Apply(const Json& args) {
     Reset();
-    const Expected<void> applied = describe::ApplyJson(tree_, args, buffers_);
+    const Expected<void> applied =
+        describe::ApplyJson(tree_, args, buffers_, describe::ReadOnly::kSet);
     if (!applied) {
       ADD_FAILURE() << "The structural edit did not apply: " << applied.error().message;
     }

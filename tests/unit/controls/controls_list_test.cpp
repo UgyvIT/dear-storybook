@@ -1,4 +1,5 @@
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -41,6 +42,29 @@ TEST_F(ListControlsTest, AddsAnElementWithTheDefaultValue) {
   panel_.Input().Press(ImGuiKey_Space);
   EXPECT_EQ(Rows(), (std::vector<std::string>{"A-1", "B-2", ""}));
   EXPECT_EQ(panel_.StructuralEdits(), 1);
+}
+
+// A structural edit sends the whole args back, the read-only ones too: the harness, like the
+// workbench, must take them, or the edit is lost.
+struct VersionedListProps {
+  std::vector<std::string> rows{"A-1"};
+  std::string_view version = "1.0";
+};
+
+template <class V>
+void Describe(VersionedListProps& p, V& v) {
+  v.field("rows", p.rows);
+  v.field("version", p.version).readonly();
+}
+
+TEST(ListControls, AddsAnElementNextToAReadOnlyField) {
+  ControlsHarness<VersionedListProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(kAdd);
+  panel.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(panel.Value().rows, (std::vector<std::string>{"A-1", ""}));
+  EXPECT_EQ(panel.Value().version, "1.0");
+  EXPECT_EQ(panel.StructuralEdits(), 1);
 }
 
 TEST_F(ListControlsTest, RemovesAnElement) {

@@ -20,8 +20,9 @@ struct ControlsOptions {
 struct ControlsResult {
   bool changed = false;  ///< A value was edited; the props instance holds it already.
   /// The whole args after an edit that adds or removes fields (a list element, an optional's
-  /// value, a container reset). Not applied: the caller resets the instance and applies it,
-  /// which invalidates the tree, so it reflects again.
+  /// value, a container reset). Not applied: the caller resets the instance and applies it with
+  /// describe::ReadOnly::kSet (read-only fields keep their values in it), which invalidates the
+  /// tree, so it reflects again.
   std::optional<Json> structural_edit;
   bool reset_all = false;  ///< "Reset all" was pressed; the caller resets the instance.
 };

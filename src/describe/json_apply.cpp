@@ -37,7 +37,7 @@ Unexpected<Error> UnknownMember(const std::vector<Field>& fields, std::string_vi
 /// Walks the partial JSON alongside the field tree and writes every member it names.
 class Applier {
  public:
-  explicit Applier(ArgBuffers& buffers) : buffers_(&buffers) {}
+  Applier(ArgBuffers& buffers, ReadOnly read_only) : buffers_(&buffers), read_only_(read_only) {}
 
   Expected<void> ApplyMembers(std::vector<Field>& fields, const Json& object,
                               const std::string& pointer) {
@@ -54,7 +54,7 @@ class Applier {
   }
 
   Expected<void> ApplyField(Field& field, const Json& value) {
-    if (field.meta.read_only) {
+    if (field.meta.read_only && read_only_ == ReadOnly::kRefuse) {
       return MakeError(ErrorCode::kInvalidArgument, std::format("'{}' is read-only", field.name),
                        field.path);
     }
@@ -109,16 +109,18 @@ class Applier {
   }
 
   ArgBuffers* buffers_;
+  ReadOnly read_only_;
 };
 
 }  // namespace
 
-Expected<void> ApplyJson(FieldTree& tree, const Json& partial, ArgBuffers& buffers) {
+Expected<void> ApplyJson(FieldTree& tree, const Json& partial, ArgBuffers& buffers,
+                         ReadOnly read_only) {
   if (!partial.is_object()) {
     return MakeError(ErrorCode::kInvalidArgument,
                      std::format("Args must be a JSON object, got {}", JsonTypeName(partial)), "");
   }
-  return Applier(buffers).ApplyMembers(tree.fields, partial, "");
+  return Applier(buffers, read_only).ApplyMembers(tree.fields, partial, "");
 }
 
 }  // namespace dsb::describe

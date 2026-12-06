@@ -3,6 +3,8 @@
 #include <imgui.h>
 
 #include "dsb/assets/icons_lucide.h"
+#include "dsb/base/expected.h"
+#include "dsb/base/log.h"
 #include "dsb/controls/controls.h"
 #include "dsb/describe/json_codec.h"
 
@@ -25,7 +27,12 @@ void DrawEditor(StoryHost& story) {
     story.ResetArgs();
   } else if (result.structural_edit) {
     args.Reset();
-    static_cast<void>(story.Session()->ApplyArgsJson(*result.structural_edit));
+    describe::FieldTree tree = args.Reflect();
+    if (const Expected<void> applied = describe::ApplyJson(
+            tree, *result.structural_edit, args.Buffers(), describe::ReadOnly::kSet);
+        !applied) {
+      LogWarn("controls", "The edit could not be applied: {}", applied.error().ToString());
+    }
   }
 }
 
