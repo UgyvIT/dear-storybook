@@ -48,6 +48,8 @@ TEST(CppTypeName, ComposesContainerNames) {
   EXPECT_EQ(CppTypeName<std::optional<sample::Tone>>(), "std::optional<Tone>");
   EXPECT_EQ((CppTypeName<std::span<const sample::Column>>()), "std::span<const Column>");
   EXPECT_EQ(CppTypeName<std::span<int>>(), "std::span<int>");
+  EXPECT_EQ(CppTypeName<std::span<const char*>>(), "std::span<const char*>");
+  EXPECT_EQ(CppTypeName<std::span<const char* const>>(), "std::span<const char* const>");
   EXPECT_EQ(CppTypeName<std::vector<std::vector<int>>>(), "std::vector<std::vector<int>>");
 }
 

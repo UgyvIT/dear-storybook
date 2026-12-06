@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,6 +47,37 @@ void Describe(DialogProps& p, V& v) {
   v.field("big", p.big);
   v.field("small", p.small);
   v.field("precise", p.precise);
+}
+
+struct Tagged {
+  std::span<const std::string_view> tags;
+};
+
+template <class V>
+void Describe(Tagged& t, V& v) {
+  v.field("tags", t.tags);
+}
+
+/// Spans of pointers, optionals of braced values, and two spans whose array names meet.
+struct ListsProps {
+  std::span<const char* const> names;
+  std::span<const char*> labels;
+  std::optional<sample::Color> tint;
+  std::optional<sample::Size2> size;
+  std::optional<std::vector<float>> weights;
+  std::span<const std::string_view> footerTags;
+  Tagged footer;
+};
+
+template <class V>
+void Describe(ListsProps& p, V& v) {
+  v.field("names", p.names);
+  v.field("labels", p.labels);
+  v.field("tint", p.tint);
+  v.field("size", p.size);
+  v.field("weights", p.weights);
+  v.field("footerTags", p.footerTags);
+  v.field("footer", p.footer);
 }
 
 }  // namespace
@@ -163,6 +195,20 @@ TEST(BuildCppSnippet, DeclaresAStaticArrayForEachChangedSpan) {
   EXPECT_EQ(Snippet(props),
             "static const std::string_view kTags[] = {\"new\", \"hot\"};\n"
             "Table(\"##id\", {.tags = kTags});\n");
+}
+
+// A const in front would make the characters const, not the pointers: "const const char*" is
+// not C++ at all.
+TEST(BuildCppSnippet, DeclaresSpansOfPointersWithTheirOwnConst) {
+  snippet_fixture::ListsProps props;
+  static constexpr std::array<const char*, 2> kNames{"a", "b"};
+  static std::array<const char*, 1> labels{"c"};
+  props.names = kNames;
+  props.labels = labels;
+  EXPECT_EQ(Snippet(props, Unwrapped()),
+            "static const char* const kNames[] = {\"a\", \"b\"};\n"
+            "static const char* kLabels[] = {\"c\"};\n"
+            "Lists(\"##id\", {.names = kNames, .labels = kLabels});\n");
 }
 
 TEST(BuildCppSnippet, WritesEmptySpansAsEmptyBraces) {

@@ -80,11 +80,13 @@ class InitializerWriter {
     if (!list.cpp_type.starts_with("std::span<") || elements.empty()) {
       return braced;
     }
-    // std::span has no initializer-list constructor before C++26: point it at an array.
-    const bool const_elements = list.cpp_type.starts_with("std::span<const ");
+    // std::span has no initializer-list constructor before C++26: point it at an array of the
+    // span's element type, as its type name spells it ("const Column", "const char* const").
+    constexpr std::string_view kSpan = "std::span<";
+    const std::string_view element =
+        list.cpp_type.substr(kSpan.size(), list.cpp_type.size() - kSpan.size() - 1);
     const std::string name = ArrayName(list.path);
-    declarations_.push_back(std::format("static {}{} {}[] = {};", const_elements ? "const " : "",
-                                        ElementPrototypeOf(list).cpp_type, name, braced));
+    declarations_.push_back(std::format("static {} {}[] = {};", element, name, braced));
     return name;
   }
 

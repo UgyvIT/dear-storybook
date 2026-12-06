@@ -64,6 +64,16 @@ class Reflector;
 template <class T>
 concept HasDescribe = requires(T& value, Reflector& visitor) { Describe(value, visitor); };
 
+namespace detail {
+
+/// `type` made const: "const Column", but "const char* const", since a const in front of a
+/// pointer type would make what it points at const instead.
+[[nodiscard]] inline std::string ConstTypeName(std::string_view type) {
+  return type.ends_with('*') ? std::string(type) + " const" : "const " + std::string(type);
+}
+
+}  // namespace detail
+
 /// The spelling used in documentation tables and messages for a field type: "float", "Tone",
 /// "std::string_view", "std::vector<Column>", "std::optional<float>".
 template <class T>
@@ -82,9 +92,10 @@ template <class T>
     return kName;
   } else if constexpr (ListType<T>) {
     using Traits = detail::ListTraits<T>;
-    static const std::string kName = std::string(Traits::kIsSpan ? "std::span<" : "std::vector<")
-                                     + (Traits::kHasConstElements ? "const " : "")
-                                     + std::string(CppTypeName<typename Traits::Element>()) + ">";
+    const std::string_view element = CppTypeName<typename Traits::Element>();
+    static const std::string kName =
+        std::string(Traits::kIsSpan ? "std::span<" : "std::vector<")
+        + (Traits::kHasConstElements ? detail::ConstTypeName(element) : std::string(element)) + ">";
     return kName;
   } else {
     return TypeName<T>();
