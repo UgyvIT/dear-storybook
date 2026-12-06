@@ -61,8 +61,16 @@ void DrawSpinner(ImDrawList& list, ImVec2 centre, float radius, ImU32 color, boo
 /// A check mark filling the square at `min` of side `size`, as in a checked box.
 void DrawCheck(ImDrawList& list, ImVec2 min, float size, ImU32 color);
 
-/// A downward chevron, `size` wide, centred on `centre`: the opener of a select.
-void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color);
+/// Where a chevron points.
+enum class ChevronDirection {
+  Down,   ///< The opener of a select.
+  Left,   ///< Back: the previous month of a calendar.
+  Right,  ///< Forward.
+};
+
+/// A chevron `size` across, centred on `centre`, pointing `direction`.
+void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color,
+                 ChevronDirection direction = ChevronDirection::Down);
 
 /// The y at which a line of the current font sits vertically centred in [top, top + height],
 /// on a whole pixel.

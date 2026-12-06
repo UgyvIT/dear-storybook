@@ -119,12 +119,22 @@ void DrawCheck(ImDrawList& list, ImVec2 min, float size, ImU32 color) {
   list.AddPolyline(points.data(), static_cast<int>(points.size()), Faded(color), stroke);
 }
 
-void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color) {
+void DrawChevron(ImDrawList& list, ImVec2 centre, float size, ImU32 color,
+                 ChevronDirection direction) {
   const float stroke = std::max(1.5F, std::round(size * 0.15F));
   const float half = size * 0.5F;
-  const std::array points{ImVec2(centre.x - half, centre.y - (half * 0.5F)),
-                          ImVec2(centre.x, centre.y + (half * 0.5F)),
-                          ImVec2(centre.x + half, centre.y - (half * 0.5F))};
+  // The tip, then the two ends, for a chevron pointing down; turned for the other directions.
+  std::array points{ImVec2(-half, -half * 0.5F), ImVec2(0.0F, half * 0.5F),
+                    ImVec2(half, -half * 0.5F)};
+  for (ImVec2& point : points) {
+    const ImVec2 offset = point;
+    if (direction == ChevronDirection::Left) {
+      point = ImVec2(-offset.y, offset.x);
+    } else if (direction == ChevronDirection::Right) {
+      point = ImVec2(offset.y, offset.x);
+    }
+    point = ImVec2(centre.x + point.x, centre.y + point.y);
+  }
   list.AddPolyline(points.data(), static_cast<int>(points.size()), Faded(color), stroke);
 }
 
