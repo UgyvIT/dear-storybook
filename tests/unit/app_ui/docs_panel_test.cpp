@@ -2,13 +2,19 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
+
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 
 #include "panel_scene.h"
 #include "support/golden_image.h"
+#include "support/sample_components.h"
 #include "support/scripted_input.h"
 
 namespace dsb::app_ui {
@@ -102,6 +108,36 @@ TEST(DocsPanel, ExplainsAStoryItCannotDescribe) {
   const std::optional<Error>& failure = scene.panel.Model().Failure();
   ASSERT_TRUE(failure.has_value());
   EXPECT_EQ(failure.value_or(Error{}).code, ErrorCode::kNotFound);
+}
+
+// The code boxes drawn in the last frame: child windows whose name holds "##code".
+int CodeBoxes() {
+  int boxes = 0;
+  for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+    if (window->WasActive && std::string_view(window->Name).find("##code") != std::string::npos) {
+      ++boxes;
+    }
+  }
+  return boxes;
+}
+
+// Both docs hold a code block second: drawn under one ID, they would share one child window,
+// and the story's code would vanish under the component's.
+TEST(DocsPanel, DrawsTheComponentsAndTheStorysDocsApart) {
+  DocsScene scene(ChromeTheme::kDark, kWidth, kHeight);
+  {
+    const ScopedRegistrationTarget target(scene.stories.Edit());
+    const Component<sample::BadgeProps> coded{
+        .title = "Display/Coded badge",
+        .doc = "Shows a badge.\n\n```cpp\nBadge();\n```",
+        .render = [](sample::BadgeProps& /*props*/, Ctx& /*ctx*/) {},
+        .stories = {{.name = "Warning",
+                     .doc = "Warning tone.\n\n```cpp\nBadge(Tone::Warning);\n```"}},
+    };
+  }
+  scene.Open({.story = "display-coded-badge--warning"}, 5);
+  ASSERT_NE(scene.panel.Model().Page(), nullptr);
+  EXPECT_EQ(CodeBoxes(), 2);
 }
 
 TEST(DocsPanel, ShowsAnEmptyStateWithoutAStory) {

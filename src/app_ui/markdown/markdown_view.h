@@ -28,6 +28,8 @@ class MarkdownView {
   [[nodiscard]] bool Empty() const noexcept { return document_.blocks.empty(); }
 
   /// Draws the document from the cursor, `width` pixels wide, and leaves the cursor below it.
+  /// Its ImGui ids are the blocks' indices: two views in one window each need an ID scope of
+  /// their own, or their code boxes, links and tables clash.
   void Draw(const Tokens& tokens, float width) const;
 
  private:

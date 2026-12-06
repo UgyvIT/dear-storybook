@@ -110,6 +110,7 @@ void DocsPanel::DrawDescription(const Tokens& tokens, const DocsPage& page, floa
     return;
   }
   if (!component_doc_.Empty()) {
+    const IdScope id("component-doc");
     component_doc_.Draw(tokens, width);
   }
   if (!story_doc_.Empty()) {
@@ -117,6 +118,7 @@ void DocsPanel::DrawDescription(const Tokens& tokens, const DocsPage& page, floa
       DocsGap(tokens, kStoryDocGap);
     }
     Heading(tokens, page.info.story.name, 3);
+    const IdScope id("story-doc");
     story_doc_.Draw(tokens, width);
   }
 }
