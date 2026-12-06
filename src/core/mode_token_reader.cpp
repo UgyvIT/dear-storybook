@@ -77,10 +77,16 @@ class TokenReader {
         if (const std::optional<int> scale = ParseScaleToken(value)) {
           return Scale(*scale);
         }
+        if (IsScaleShaped(value)) {
+          return TokenError(ScaleOutOfRange(value), token_);
+        }
         return TokenError(std::format("'{}' is not a scale; write e.g. scale=150", value), token_);
       case ModeAxis::kViewport:
         if (std::optional<Viewport> viewport = ParseViewportToken(value, *space_)) {
           return ViewportToken(std::move(*viewport));
+        }
+        if (IsSizeShaped(value)) {
+          return TokenError(ViewportOutOfRange(value), token_);
         }
         return TokenError(std::format("'{}' is not a viewport; write a preset ({}), auto or WxH",
                                       value, PresetNames(*space_)),
@@ -126,6 +132,13 @@ class TokenReader {
       return TokenError(std::format("'{}' could be the {} or the {}; write {}={} or {}={}", token_,
                                     first, second, first, token_, second, token_),
                         token_);
+    }
+    // A number or a size that no parse took holds no value in range, such as 0 or 0x0.
+    if (IsScaleShaped(token_)) {
+      return TokenError(ScaleOutOfRange(token_), token_);
+    }
+    if (IsSizeShaped(token_)) {
+      return TokenError(ViewportOutOfRange(token_), token_);
     }
     return UnknownWord();
   }

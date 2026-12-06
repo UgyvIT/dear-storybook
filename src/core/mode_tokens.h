@@ -35,6 +35,18 @@ enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMo
 [[nodiscard]] std::optional<Viewport> ParseViewportToken(std::string_view token,
                                                          const ModeSpace& space);
 
+/// Whether `token` is written as a scale, digits with an optional '%', whatever its value.
+[[nodiscard]] bool IsScaleShaped(std::string_view token) noexcept;
+/// Whether `token` is written as a size, digits 'x' digits, whatever its values.
+[[nodiscard]] bool IsSizeShaped(std::string_view token) noexcept;
+
+/// The error message for a scale outside kMinScalePercent..kMaxScalePercent, `scale` as written
+/// ("0", "0%").
+[[nodiscard]] std::string ScaleOutOfRange(std::string_view scale);
+/// The error message for a viewport outside 1..kMaxViewportExtent pixels, `size` as written
+/// ("0x600").
+[[nodiscard]] std::string ViewportOutOfRange(std::string_view size);
+
 /// One token of a mode string, classified: the axis it sets and the value.
 struct ModeToken {
   ModeAxis axis = ModeAxis::kTheme;

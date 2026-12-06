@@ -12,6 +12,8 @@
 #include "dsb/base/strings.h"
 #include "dsb/base/suggest.h"
 
+#include "mode_tokens.h"
+
 namespace dsb {
 namespace {
 
@@ -70,17 +72,15 @@ Expected<void> ValidateMode(const Mode& mode, const ModeSpace& space) {
   }
   if (mode.scale_percent < kMinScalePercent || mode.scale_percent > kMaxScalePercent) {
     return MakeError(ErrorCode::kInvalidArgument,
-                     std::format("Scale {}% is outside {}%..{}%", mode.scale_percent,
-                                 kMinScalePercent, kMaxScalePercent),
-                     "scale");
+                     detail::ScaleOutOfRange(std::to_string(mode.scale_percent)), "scale");
   }
   const Viewport& viewport = mode.viewport;
   const auto in_bounds = [](int extent) { return extent > 0 && extent <= kMaxViewportExtent; };
   if (!viewport.IsAuto() && (!in_bounds(viewport.width) || !in_bounds(viewport.height))) {
-    return MakeError(ErrorCode::kInvalidArgument,
-                     std::format("Viewport {}x{} is outside 1..{} pixels", viewport.width,
-                                 viewport.height, kMaxViewportExtent),
-                     "viewport");
+    return MakeError(
+        ErrorCode::kInvalidArgument,
+        detail::ViewportOutOfRange(std::format("{}x{}", viewport.width, viewport.height)),
+        "viewport");
   }
   return {};
 }

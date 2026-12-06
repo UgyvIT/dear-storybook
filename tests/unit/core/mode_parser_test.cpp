@@ -142,7 +142,21 @@ TEST(ParseMode, ExplainsBadExplicitValues) {
 
 TEST(ParseMode, ValidatesNumbers) {
   EXPECT_EQ(ErrorOf("5"), "Scale 5% is outside 25%..400%");
-  EXPECT_FALSE(ParseMode("9000x10", {}));
+  EXPECT_EQ(ErrorOf("9000x10"), "Viewport 9000x10 is outside 1..8192 pixels");
+}
+
+// Zero, and numbers too big for an int, are written as numbers too: they get the range, not a
+// list of every token the parser knows.
+TEST(ParseMode, GivesTheRangeForNumbersNoParseTakes) {
+  EXPECT_EQ(ErrorOf("0"), "Scale 0% is outside 25%..400%");
+  EXPECT_EQ(ErrorOf("dark,0%"), "Scale 0% is outside 25%..400%");
+  EXPECT_EQ(ErrorOf("scale=0"), "Scale 0% is outside 25%..400%");
+  EXPECT_EQ(ErrorOf("99999999999"), "Scale 99999999999% is outside 25%..400%");
+  EXPECT_EQ(ErrorOf("0x0"), "Viewport 0x0 is outside 1..8192 pixels");
+  EXPECT_EQ(ErrorOf("viewport=1280x0"), "Viewport 1280x0 is outside 1..8192 pixels");
+  EXPECT_EQ(ErrorOf("99999999999x5"), "Viewport 99999999999x5 is outside 1..8192 pixels");
+  EXPECT_NE(ErrorOf("scale=0x0").find("not a scale"), std::string::npos);
+  EXPECT_NE(ErrorOf("viewport=0").find("not a viewport"), std::string::npos);
 }
 
 TEST(ParseMode, ReportsTheOffendingTokenAsContext) {

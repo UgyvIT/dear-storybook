@@ -1,6 +1,8 @@
 #include "mode_tokens.h"
 
+#include <algorithm>
 #include <array>
+#include <format>
 #include <limits>
 #include <utility>
 
@@ -18,6 +20,17 @@ constexpr std::array<std::pair<std::string_view, ModeAxis>, 7> kAxisNames{{
     {"viewport", ModeAxis::kViewport},
     {"motion", ModeAxis::kMotion},
 }};
+
+bool IsDigits(std::string_view text) noexcept {
+  return !text.empty() && std::ranges::all_of(text, [](char c) { return c >= '0' && c <= '9'; });
+}
+
+std::string_view WithoutPercent(std::string_view token) noexcept {
+  if (token.ends_with('%')) {
+    token.remove_suffix(1);
+  }
+  return token;
+}
 
 std::optional<int> ParsePositiveInt(std::string_view text) {
   const std::optional<long long> value = ParseInt(text);
@@ -72,10 +85,7 @@ std::optional<std::string> FindName(std::span<const std::string> names, std::str
 }
 
 std::optional<int> ParseScaleToken(std::string_view token) {
-  if (token.ends_with('%')) {
-    token.remove_suffix(1);
-  }
-  return ParsePositiveInt(token);
+  return ParsePositiveInt(WithoutPercent(token));
 }
 
 std::optional<Viewport> ParseSizeToken(std::string_view token) {
@@ -99,6 +109,25 @@ std::optional<Viewport> ParseViewportToken(std::string_view token, const ModeSpa
     return *preset;
   }
   return ParseSizeToken(token);
+}
+
+bool IsScaleShaped(std::string_view token) noexcept {
+  return IsDigits(WithoutPercent(token));
+}
+
+bool IsSizeShaped(std::string_view token) noexcept {
+  const std::size_t separator = token.find_first_of("xX");
+  return separator != std::string_view::npos && IsDigits(token.substr(0, separator))
+         && IsDigits(token.substr(separator + 1));
+}
+
+std::string ScaleOutOfRange(std::string_view scale) {
+  return std::format("Scale {}% is outside {}%..{}%", WithoutPercent(scale), kMinScalePercent,
+                     kMaxScalePercent);
+}
+
+std::string ViewportOutOfRange(std::string_view size) {
+  return std::format("Viewport {} is outside 1..{} pixels", size, kMaxViewportExtent);
 }
 
 }  // namespace dsb::detail
