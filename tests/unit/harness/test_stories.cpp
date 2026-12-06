@@ -72,9 +72,12 @@ void Modifiers(const LabelProps& props, Ctx& ctx) {
   ImGuiIO& io = ImGui::GetIO();
   io.ConfigMacOSXBehaviors = props.text == "mac";
   std::string held;
-  for (const auto& [down, name] : {std::pair{io.KeyCtrl, "Ctrl "}, std::pair{io.KeySuper, "Super "},
-                                   std::pair{ImGui::IsKeyDown(ImGuiKey_LeftCtrl), "LeftCtrl "},
-                                   std::pair{ImGui::IsKeyDown(ImGuiKey_LeftSuper), "LeftSuper "}}) {
+  for (const auto& [down, name] :
+       {std::pair{io.KeyCtrl, "Ctrl "}, std::pair{io.KeySuper, "Super "},
+        std::pair{ImGui::IsKeyDown(ImGuiKey_LeftCtrl), "LeftCtrl "},
+        std::pair{ImGui::IsKeyDown(ImGuiKey_LeftSuper), "LeftSuper "},
+        std::pair{ImGui::IsKeyDown(ImGuiKey_RightCtrl), "RightCtrl "},
+        std::pair{ImGui::IsKeyDown(ImGuiKey_RightSuper), "RightSuper "}}) {
     if (down) {
       held += name;
     }

@@ -1,5 +1,7 @@
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -43,16 +45,30 @@ TEST_F(StorySessionEventsTest, LogsWhatTheStoryLogs) {
                                                     .frame = 0}));
 }
 
+// The Ctrl and Super keys the Modifiers story sees held once `keys` went down, with ImGui's Mac
+// behaviour when `text` is "mac".
+std::string HeldAfter(const testing::TestStories& stories, const char* text,
+                      std::vector<KeyEvent> keys) {
+  const std::unique_ptr<StorySession> session = stories.Session("test-label--modifiers");
+  if (!session->ApplyArgsJson(Json{{"text", text}}) || !session->Frame()  // takes it on
+      || !session->Frame({.keys = std::move(keys)})) {
+    return "the story failed";
+  }
+  return session->Actions().Entries().back().payload;
+}
+
 // A key event names the key as ImGui reports it. ImGui's Mac behaviour swaps Cmd and Ctrl as a
 // backend hands them over, so a context with it must still see Ctrl held, not Super.
 TEST_F(StorySessionEventsTest, HandsOverTheKeysAsNamedUnderTheMacBehaviour) {
+  const std::vector<KeyEvent> ctrl{{.key = ImGuiMod_Ctrl, .down = true},
+                                   {.key = ImGuiKey_LeftCtrl, .down = true},
+                                   {.key = ImGuiKey_RightCtrl, .down = true}};
+  const std::vector<KeyEvent> super{{.key = ImGuiMod_Super, .down = true},
+                                    {.key = ImGuiKey_LeftSuper, .down = true},
+                                    {.key = ImGuiKey_RightSuper, .down = true}};
   for (const char* const text : {"mac", "elsewhere"}) {
-    const std::unique_ptr<StorySession> session = stories_.Session("test-label--modifiers");
-    ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", text}}));
-    ASSERT_TRUE(session->Frame());  // the story takes on the behaviour
-    ASSERT_TRUE(session->Frame({.keys = {{.key = ImGuiMod_Ctrl, .down = true},
-                                         {.key = ImGuiKey_LeftCtrl, .down = true}}}));
-    EXPECT_EQ(session->Actions().Entries().back().payload, "Ctrl LeftCtrl ") << text;
+    EXPECT_EQ(HeldAfter(stories_, text, ctrl), "Ctrl LeftCtrl RightCtrl ") << text;
+    EXPECT_EQ(HeldAfter(stories_, text, super), "Super LeftSuper RightSuper ") << text;
   }
 }
 
