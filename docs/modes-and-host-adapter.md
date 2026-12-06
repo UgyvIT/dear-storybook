@@ -22,7 +22,9 @@ adapter, with the demo's adapter as the example.
 
 Theme, accent, density and locale are plain names. Which names exist is up to the host adapter
 (its `ModeSpace`, below). A mode that names a value the host does not offer is rejected with a
-message that lists the valid values.
+message that lists the valid values. A default the host does not offer gives way to the first
+value it lists on that axis: for a host whose themes are `day` and `night`, the default theme is
+`day`, in mode strings, tests and the workbench alike.
 
 Without a host adapter, the built-in default adapter offers:
 
