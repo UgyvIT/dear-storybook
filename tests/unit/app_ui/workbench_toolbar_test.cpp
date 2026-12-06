@@ -14,9 +14,8 @@ constexpr float kGroupGap = 20.0F;  // between the toolbar's groups, at scale 1
 // The workbench as narrow as the desktop layout gets, with a program name beside the brand.
 class WorkbenchToolbarTest : public WorkbenchUiTest {
  protected:
-  WorkbenchToolbarTest()
-      : WorkbenchUiTest({.program = "demo_storybook", .deterministic = true}, kNarrowestDesktop,
-                        600) {}
+  explicit WorkbenchToolbarTest(const char* program = "demo_storybook")
+      : WorkbenchUiTest({.program = program, .deterministic = true}, kNarrowestDesktop, 600) {}
 
   // The centre of the toolbar's button `from_right` at its right end: 0 is the workbench's
   // theme switch, 1 the command palette's icon.
@@ -47,6 +46,26 @@ TEST_F(WorkbenchToolbarTest, TheModePillsLeaveThePaletteFree) {
   input_.Click(RightButton(1));
   input_.Frames(2);
   EXPECT_TRUE(Shown("##command-palette"));
+}
+
+// A program name long enough that the left side fits only with the pills unlabelled and the
+// name gone: the narrowest toolbar there is.
+class LongProgramToolbarTest : public WorkbenchToolbarTest {
+ protected:
+  LongProgramToolbarTest() : WorkbenchToolbarTest("an_unusually_long_storybook_program_name") {}
+};
+
+TEST_F(LongProgramToolbarTest, TheUnlabelledPillsLeaveTheButtonsFree) {
+  input_.Frames(3);
+  ASSERT_EQ(workbench_.State().layout, LayoutClass::kDesktop);
+  input_.Click(RightButton(1));
+  input_.Frames(2);
+  EXPECT_TRUE(Shown("##command-palette"));
+  input_.Press(ImGuiKey_Escape);
+  input_.Frames(2);
+  input_.Click(RightButton(0));
+  input_.Frames(1);
+  EXPECT_EQ(workbench_.State().chrome_theme, ChromeTheme::kLight);
 }
 
 }  // namespace
