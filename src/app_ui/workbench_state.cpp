@@ -28,9 +28,11 @@ std::string WorkbenchUi::StateJson() const {
   state["search"] = state_.search;
   // A text field has the keyboard: a phone should show its on-screen keyboard.
   state["keyboard"] = ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().WantTextInput;
-  // What a finger last scrolled, and how far it is scrolled now.
+  // What a finger last scrolled, how far it is scrolled now, and whether it has come to rest
+  // (no finger down, no fling, no input waiting).
   if (const ImGuiWindow* scrolled = touch_.Scrolled(ImGuiAxis_Y)) {
-    state["scroll"] = {{"window", scrolled->Name}, {"y", scrolled->Scroll.y}};
+    state["scroll"] = {
+        {"window", scrolled->Name}, {"y", scrolled->Scroll.y}, {"settled", !touch_.Busy()}};
   }
   return DumpJson(state);
 }

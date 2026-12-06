@@ -13,6 +13,7 @@ struct FlingConfig {
   double sample_window = 0.08;   ///< Seconds of movement before the release that give its speed.
   float min_speed = 50.0F;       ///< Slower releases (px/s) just stop.
   float stop_speed = 4.0F;       ///< A fling ends below this speed (px/s).
+  float catch_speed = 60.0F;     ///< A touch stops a faster fling instead of tapping (px/s).
   float time_constant = 0.325F;  ///< Seconds in which a fling's speed falls to 1/e.
 };
 
@@ -38,6 +39,8 @@ class TouchScroll {
   void Update(float dt);
 
   [[nodiscard]] bool Flinging() const noexcept { return flinging_; }
+  /// A fling fast enough that a touch only stops it: one about to stop lets a tap through.
+  [[nodiscard]] bool Catches() const noexcept;
   /// The window the last scroll moved along `axis`, while it exists; null otherwise.
   [[nodiscard]] ImGuiWindow* Target(ImGuiAxis axis) const;
 
@@ -52,10 +55,13 @@ class TouchScroll {
 
   FlingConfig config_;
   std::array<ImGuiID, 2> targets_{};  ///< Per axis, the id of the window it scrolls; 0: none.
-  ImVec2 finger_;                     ///< Where the content was last moved to follow.
-  ImVec2 pending_;                    ///< Moved since the last Update.
-  std::deque<Sample> samples_;        ///< The finger's recent positions.
-  ImVec2 velocity_;                   ///< Of a fling, px/s.
+  /// Per axis, where the content should be, to the fraction of a pixel: the window keeps its
+  /// scroll rounded, which would swallow the slow end of a fling and stop it short of an end.
+  std::array<float, 2> positions_{};
+  ImVec2 finger_;               ///< Where the content was last moved to follow.
+  ImVec2 pending_;              ///< Moved since the last Update.
+  std::deque<Sample> samples_;  ///< The finger's recent positions.
+  ImVec2 velocity_;             ///< Of a fling, px/s.
   bool flinging_ = false;
 };
 

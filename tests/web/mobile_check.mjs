@@ -109,9 +109,11 @@ function barItem(viewport, index) {
 async function showView(page, index, view) {
   const at = barItem(page.viewportSize(), index);
   await page.touchscreen.tap(at.x, at.y);
-  return (await stateWhen(page, (s) => s.activeView === view)) === null
-             ? `tapping the bottom bar did not show ${view}`
-             : null;
+  if ((await stateWhen(page, (s) => s.activeView === view)) !== null) {
+    return null;
+  }
+  const state = await page.evaluate(() => Module.dsbState());
+  return `tapping the bottom bar did not show ${view}: ${JSON.stringify(state)}`;
 }
 
 // What a finger must be able to do, in order; each step returns null or what went wrong.
@@ -122,9 +124,13 @@ const kSteps = [
     const before = (await page.evaluate(() => Module.dsbState())).story;
     const height = page.viewportSize().height;
     await swipe(page, { x: 150, y: Math.round(height * 0.7) }, { x: 150, y: Math.round(height * 0.3) });
-    const state = await stateWhen(page, (s) => (s.scroll?.y ?? 0) > 0);
-    if (state === null) {
+    if ((await stateWhen(page, (s) => (s.scroll?.y ?? 0) > 0)) === null) {
       return "a swipe up the story list did not scroll it";
+    }
+    // A tap while the list still glides only stops it, as on any phone: wait until it rests.
+    const state = await stateWhen(page, (s) => s.scroll?.settled === true);
+    if (state === null) {
+      return "the story list did not stop gliding";
     }
     return state.story === before ? null : `the swipe opened ${state.story}`;
   },

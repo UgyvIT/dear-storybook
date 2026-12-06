@@ -65,6 +65,7 @@ TEST_F(ShortWorkbenchTest, StateSaysWhatAFingerScrolled) {
   EXPECT_NE(state["scroll"].value("window", "").find("tree"), std::string::npos);
   EXPECT_EQ(state.value("layout", ""), "compact");
   EXPECT_EQ(state.value("activeView", ""), "sidebar");
+  EXPECT_TRUE(state["scroll"]["settled"].is_boolean());
 }
 
 }  // namespace

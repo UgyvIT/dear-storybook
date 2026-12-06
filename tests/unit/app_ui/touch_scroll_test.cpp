@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdint>
 #include <format>
 #include <string>
@@ -61,6 +62,17 @@ class TouchScrollTest : public ::testing::Test {
     list_scroll_ = ImGui::GetScrollY();
     ImGui::EndChild();
     list_ = Centre();
+    // Beside it, a short list whose end lies between two pixels, as with the padding of a
+    // display scaled by 2.625.
+    ImGui::SameLine();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0F, 0.25F));
+    ImGui::BeginChild("short", ImVec2(80.0F, 100.0F), ImGuiChildFlags_AlwaysUseWindowPadding);
+    ImGui::PopStyleVar();
+    ImGui::Dummy(ImVec2(60.0F, 400.0F));
+    short_scroll_ = ImGui::GetScrollY();
+    short_max_ = ImGui::GetScrollMaxY();
+    ImGui::EndChild();
+    short_ = Centre();
     ImGui::BeginChild("wide", ImVec2(300.0F, 60.0F), ImGuiChildFlags_None,
                       ImGuiWindowFlags_HorizontalScrollbar);
     ImGui::Dummy(ImVec2(3000.0F, 10.0F));
@@ -82,7 +94,10 @@ class TouchScrollTest : public ::testing::Test {
   double time_ = 0.0;
   int clicks_ = 0;
   ImVec2 list_;
+  ImVec2 short_;
   ImVec2 wide_;
+  float short_scroll_ = 0.0F;
+  float short_max_ = 0.0F;
   float list_scroll_ = 0.0F;
   float wide_scroll_ = 0.0F;
   float scene_scroll_ = 0.0F;
@@ -142,6 +157,42 @@ TEST_F(TouchScrollTest, AFlingStopsAtTheEnd) {
   Frames(2);
   EXPECT_FALSE(translator_.Flinging());
   EXPECT_FLOAT_EQ(list_scroll_, 0.0F);
+}
+
+TEST_F(TouchScrollTest, AFlingStopsAtAnEndBetweenTwoPixels) {
+  Frames(2);
+  ASSERT_NE(short_max_, std::round(short_max_));
+  const ImVec2 end = Drag(short_, ImVec2(0.0F, -150.0F), 5, 0.01);  // towards the bottom
+  Touch(Phase::kUp, end, time_);
+  Frames(20);
+  EXPECT_FALSE(translator_.Flinging());          // at the end, not gliding on against it
+  EXPECT_NEAR(short_scroll_, short_max_, 1.0F);  // the window rounds its scroll
+}
+
+TEST_F(TouchScrollTest, ASlowGlideKeepsMovingBelowAPixelAFrame) {
+  Frames(2);
+  const ImVec2 end = Drag(list_, ImVec2(0.0F, -66.0F), 30, 0.04);  // 55 px/s
+  Touch(Phase::kUp, end, time_);
+  Frames(1);
+  ASSERT_TRUE(translator_.Flinging());
+  const float released = list_scroll_;
+  Frames(120);
+  EXPECT_FALSE(translator_.Flinging());
+  // The speed times the time constant: 55 px/s x 0.325 s, less the bit below the stop speed.
+  EXPECT_NEAR(list_scroll_ - released, 55.0F * 0.325F, 2.5F);
+}
+
+TEST_F(TouchScrollTest, ATapGoesThroughAFlingAboutToStop) {
+  Frames(2);
+  const ImVec2 end = Drag(list_, ImVec2(0.0F, -150.0F), 5, 0.01);
+  Touch(Phase::kUp, end, time_);
+  Frames(100);  // 3000 px/s slows to about 14 px/s
+  ASSERT_TRUE(translator_.Flinging());
+  Touch(Phase::kDown, list_, time_ + 2.0);
+  Frames(2);
+  Touch(Phase::kUp, list_, time_ + 2.1);
+  Frames();
+  EXPECT_EQ(clicks_, 1);
 }
 
 TEST_F(TouchScrollTest, ASidewaysDragScrollsTheWideRow) {

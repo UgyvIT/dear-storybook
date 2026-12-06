@@ -71,7 +71,7 @@ void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
     origin_ = last_ = ImVec2(point.x, point.y);
     origin_time_ = last_time_ = point.time;
     past_slop_ = false;
-    caught_ = scroll_.Flinging();
+    caught_ = scroll_.Catches();
     scroll_.Stop();
     MouseAt(io, origin_);
     Button(io, true);

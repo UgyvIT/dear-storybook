@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 
 #include "touch/drag_owner.h"
 
@@ -9,6 +10,9 @@ namespace dsb::app_ui {
 namespace {
 
 constexpr std::array kAxes = {ImGuiAxis_X, ImGuiAxis_Y};
+// How far a window's rounded scroll may lie from where the fling put it before the fling takes
+// the window's instead.
+constexpr float kResync = 1.0F;
 
 float Length(ImVec2 v) {
   return std::hypot(v.x, v.y);
@@ -21,6 +25,7 @@ void TouchScroll::Begin(ImGuiWindow* window, ImVec2 finger, double time) {
   for (const ImGuiAxis axis : kAxes) {
     const ImGuiWindow* target = ScrollTarget(window, axis);
     targets_[AxisIndex(axis)] = target != nullptr ? target->ID : 0;
+    positions_[AxisIndex(axis)] = target != nullptr ? target->Scroll[AxisIndex(axis)] : 0.0F;
   }
   finger_ = finger;
   samples_.push_back({.time = time, .finger = finger});
@@ -42,6 +47,10 @@ void TouchScroll::Release(double time) {
   flinging_ = Length(velocity_) >= config_.min_speed;
 }
 
+bool TouchScroll::Catches() const noexcept {
+  return flinging_ && Length(velocity_) >= config_.catch_speed;
+}
+
 void TouchScroll::Stop() {
   samples_.clear();
   velocity_ = ImVec2();
@@ -60,14 +69,23 @@ void TouchScroll::Update(float dt) {
   }
   for (const ImGuiAxis axis : kAxes) {
     ImGuiWindow* window = Target(axis);
-    if (window == nullptr || pending_[AxisIndex(axis)] == 0.0F) {
+    if (window == nullptr) {
+      continue;
+    }
+    const std::size_t index = AxisIndex(axis);
+    float& position = positions_[index];
+    if (std::abs(window->Scroll[index] - position) > kResync) {
+      position = window->Scroll[index];  // something else scrolled it meanwhile
+    }
+    if (pending_[index] == 0.0F) {
       continue;
     }
     // The content moves with the finger: down the screen shows what is above.
+    position = std::clamp(position - pending_[index], 0.0F, window->ScrollMax[index]);
     if (axis == ImGuiAxis_X) {
-      ImGui::SetScrollX(window, window->Scroll.x - pending_.x);
+      ImGui::SetScrollX(window, position);
     } else {
-      ImGui::SetScrollY(window, window->Scroll.y - pending_.y);
+      ImGui::SetScrollY(window, position);
     }
   }
   pending_ = ImVec2();
@@ -102,8 +120,8 @@ bool TouchScroll::AtEnd() const {
     if (window == nullptr || speed == 0.0F) {
       return true;  // nothing moves this way
     }
-    const float scroll = window->Scroll[AxisIndex(axis)];
-    return speed > 0.0F ? scroll <= 0.0F : scroll >= window->ScrollMax[AxisIndex(axis)];
+    const float position = positions_[AxisIndex(axis)];
+    return speed > 0.0F ? position <= 0.0F : position >= window->ScrollMax[AxisIndex(axis)];
   });
 }
 
