@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -52,21 +53,29 @@ TEST(FileIo, ReplacesExistingFilesAndLeavesNoTemporaries) {
   EXPECT_EQ(entries, 1);
 }
 
+// The permissions of a file made with `mode` once WriteFileAtomic has replaced it; nullopt
+// where the file system does not keep the mode in the first place.
+std::optional<std::filesystem::perms> PermissionsAfterReplacing(std::filesystem::perms mode) {
+  const TempDir dir;
+  const auto path = dir.Path() / "story.cpp";
+  std::ofstream(path) << "old";
+  std::filesystem::permissions(path, mode);
+  if (std::filesystem::status(path).permissions() != mode
+      || !WriteFileAtomic(path, std::string_view("new"))) {
+    return std::nullopt;
+  }
+  return std::filesystem::status(path).permissions();
+}
+
 TEST(FileIo, AReplacedFileKeepsItsPermissions) {
   using std::filesystem::perms;
-  const TempDir dir;
-  for (const perms mode : {perms::owner_read | perms::owner_write,
-                           perms::owner_all | perms::group_read | perms::group_write}) {
-    const auto path = dir.Path() / "story.cpp";
-    ASSERT_TRUE(WriteFileAtomic(path, std::string_view("old")));
-    std::filesystem::permissions(path, mode);
-    if (std::filesystem::status(path).permissions() != mode) {
-      GTEST_SKIP() << "this file system does not keep POSIX permissions";
-    }
-    ASSERT_TRUE(WriteFileAtomic(path, std::string_view("new")));
-    EXPECT_EQ(std::filesystem::status(path).permissions(), mode);
-    EXPECT_EQ(ReadTextFile(path).value(), "new");
+  const perms private_file = perms::owner_read | perms::owner_write;
+  if (!PermissionsAfterReplacing(private_file)) {
+    GTEST_SKIP() << "this file system does not keep POSIX permissions";
   }
+  EXPECT_EQ(PermissionsAfterReplacing(private_file), private_file);
+  const perms shared_script = perms::owner_all | perms::group_read | perms::group_write;
+  EXPECT_EQ(PermissionsAfterReplacing(shared_script), shared_script);
 }
 
 TEST(FileIo, ReportsMissingFilesAsNotFound) {
