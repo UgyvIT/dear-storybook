@@ -122,10 +122,14 @@ void WorkbenchUi::ApplyChromeTheme() {
   tokens_.touch = state_.touch;
   applied_ui_scale_ = state_.ui_scale_percent;
   ApplyTheme(tokens_, ImGui::GetStyle());
+  // Two taps of a finger land further apart than two clicks of a mouse.
+  ImGui::GetIO().MouseDoubleClickMaxDist =
+      tokens_.Px(state_.touch ? kDoubleTapDistance : kDoubleClickDistance);
 }
 
 void WorkbenchUi::Frame() {
   touch_.Update(ImGui::GetIO());  // the fingers' mouse input, for the next frame
+  state_.pinch = touch_.Pinch();
   // Fonts follow style.FontScaleDpi at their new size, so a larger interface stays sharp.
   if (tokens_.theme != state_.chrome_theme || applied_ui_scale_ != state_.ui_scale_percent
       || tokens_.touch != state_.touch) {

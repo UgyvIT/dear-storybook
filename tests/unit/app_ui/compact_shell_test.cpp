@@ -7,6 +7,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "dsb/app_ui/touch_point.h"
+
 #include "compact_fixture.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
@@ -90,6 +92,29 @@ TEST_F(CompactShellTest, TheDockLayoutComesBackWhenTheWindowWidens) {
   EXPECT_EQ(workbench_.State().layout, LayoutClass::kDesktop);
   EXPECT_EQ(canvas->DockId, docked);
   EXPECT_TRUE(Shown("##dock-host"));
+}
+
+TEST_F(CompactShellTest, TwoFingersOnTheCanvasZoomIn) {
+  input_.Frames(3);
+  using Phase = TouchPoint::Phase;
+  const float y = 420.0F;
+  workbench_.Touch({.phase = Phase::kDown, .finger = 1, .x = 150.0F, .y = y, .time = 1.0});
+  workbench_.Touch({.phase = Phase::kDown, .finger = 2, .x = 240.0F, .y = y, .time = 1.0});
+  input_.Frames(2);
+  for (int step = 1; step <= 5; ++step) {
+    const float spread = 10.0F * static_cast<float>(step);
+    const double time = 1.0 + (0.02 * step);
+    workbench_.Touch(
+        {.phase = Phase::kMove, .finger = 1, .x = 150.0F - spread, .y = y, .time = time});
+    workbench_.Touch(
+        {.phase = Phase::kMove, .finger = 2, .x = 240.0F + spread, .y = y, .time = time});
+    input_.Frames(1);
+  }
+  workbench_.Touch({.phase = Phase::kUp, .finger = 1, .x = 100.0F, .y = y, .time = 1.2});
+  workbench_.Touch({.phase = Phase::kUp, .finger = 2, .x = 290.0F, .y = y, .time = 1.2});
+  input_.Frames(3);
+  EXPECT_FALSE(workbench_.State().canvas.fit);
+  EXPECT_NEAR(workbench_.State().canvas.zoom, 190.0F / 90.0F, 0.01F);  // fitted at 100%
 }
 
 // The phone layout as a phone shows it, sized for a finger at two device pixels to a logical

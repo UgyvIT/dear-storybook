@@ -75,6 +75,12 @@ buttons, fields and the rows of the sheets; scrollbars thin to an indicator, as 
 the content itself. The first tap still lands where it was aimed: the workbench grows after it.
 A mouse moved a second or more after the last touch sizes it back.
 
+On the canvas, two fingers zoom around the point between them and move the story with them;
+one finger beside the story moves it (the mouse does the same with its left button there, or
+its middle button anywhere), and a double tap beside it switches between the fitted and the
+actual size. One finger on the story is the story's own input, as a mouse click is: a tap
+beside it gives the input back.
+
 ### Other servers
 
 Any static file server works as well, for example `python3 -m http.server -d build/emscripten/web

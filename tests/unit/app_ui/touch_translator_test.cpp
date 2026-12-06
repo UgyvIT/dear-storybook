@@ -158,6 +158,37 @@ TEST_F(TouchTranslatorTest, ASecondFingerEndsThePressWithoutAClick) {
   EXPECT_EQ(clicks_, 0);
 }
 
+TEST_F(TouchTranslatorTest, TwoFingersReportHowTheyPinchEachFrame) {
+  Frames(2);
+  Touch(Phase::kDown, ImVec2(100.0F, 100.0F), 1);
+  Touch(Phase::kDown, ImVec2(200.0F, 100.0F), 2);
+  Frames(1);
+  EXPECT_FALSE(translator_.Pinch().has_value());  // the pinch begins: nothing moved yet
+  // Apart to twice the distance, the centre 10 px lower.
+  Touch(Phase::kMove, ImVec2(50.0F, 110.0F), 1);
+  Touch(Phase::kMove, ImVec2(250.0F, 110.0F), 2);
+  Frames(1);
+  const PinchStep step = translator_.Pinch().value_or(PinchStep{});
+  EXPECT_FLOAT_EQ(step.scale, 2.0F);  // 1 without a step
+  EXPECT_FLOAT_EQ(step.from.y, 100.0F);
+  EXPECT_FLOAT_EQ(step.to.y, 110.0F);
+  EXPECT_FLOAT_EQ(step.start.x, 150.0F);
+  Frames(1);
+  EXPECT_FALSE(translator_.Pinch().has_value());  // still: no step
+  EXPECT_EQ(clicks_, 0);
+}
+
+TEST_F(TouchTranslatorTest, APinchEndsWhenAFingerLifts) {
+  Frames(2);
+  Touch(Phase::kDown, ImVec2(100.0F, 100.0F), 1);
+  Touch(Phase::kDown, ImVec2(200.0F, 100.0F), 2);
+  Frames(1);
+  Touch(Phase::kUp, ImVec2(200.0F, 100.0F), 2);
+  Touch(Phase::kMove, ImVec2(80.0F, 100.0F), 1);
+  Frames(1);
+  EXPECT_FALSE(translator_.Pinch().has_value());
+}
+
 TEST_F(TouchTranslatorTest, ACancelledTouchClicksNothing) {
   Frames(2);
   Touch(Phase::kDown, button_);

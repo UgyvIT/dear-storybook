@@ -99,6 +99,15 @@ void PaintCaption(ImDrawList& list, const Tokens& tokens, const CanvasLayout& la
   if (!focused) {
     return;
   }
+  if (tokens.touch) {
+    // A finger has no Escape key: a tap beside the story gives the input back.
+    constexpr std::string_view kTapBeside = "Tap beside to release";
+    const float width =
+        ImGui::CalcTextSize(kTapBeside.data(), kTapBeside.data() + kTapBeside.size()).x;
+    list.AddText(ImVec2(layout.Max().x - width, top), ToU32(tokens.colors->text_secondary),
+                 kTapBeside.data(), kTapBeside.data() + kTapBeside.size());
+    return;
+  }
   constexpr std::string_view kRelease = "to release";
   const ImVec2 keys = KeyHintSize(tokens, "Esc");
   const float text = ImGui::CalcTextSize(kRelease.data(), kRelease.data() + kRelease.size()).x;

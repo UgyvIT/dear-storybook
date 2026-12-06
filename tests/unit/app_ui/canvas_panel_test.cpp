@@ -92,6 +92,66 @@ TEST_F(CanvasPanelTest, ZoomsFromWhatIsShown) {
   EXPECT_TRUE(state_.canvas.fit);
 }
 
+TEST_F(CanvasPanelTest, TwoFingersZoomAroundTheirCentreAndCarryTheStory) {
+  Open({.story = "display-status-badge--warning"});
+  const ImVec2 centre(240.0F, 176.0F);  // the story's centre
+  state_.canvas_has_input = true;       // as the first finger's press left it
+  state_.pinch = PinchStep{.start = centre, .from = centre, .to = centre, .scale = 2.0F};
+  input_.Frames(1);
+  state_.pinch.reset();
+  EXPECT_FALSE(state_.canvas_has_input);
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 2.0F);  // fitted, the badge showed at 100%
+  const ImVec2 pan = state_.canvas.pan;
+  state_.pinch = PinchStep{.start = centre, .from = centre, .to = ImVec2(250.0F, 166.0F)};
+  input_.Frames(1);
+  state_.pinch.reset();
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 2.0F);
+  EXPECT_FLOAT_EQ(state_.canvas.pan.x, pan.x + 10.0F);
+  EXPECT_FLOAT_EQ(state_.canvas.pan.y, pan.y - 10.0F);
+}
+
+TEST_F(CanvasPanelTest, APinchThatBeganElsewhereLeavesTheCanvasAlone) {
+  Open({.story = "display-status-badge--warning"});
+  state_.pinch = PinchStep{.start = ImVec2(240.0F, 10.0F),  // on the toolbar
+                           .from = ImVec2(240.0F, 176.0F),
+                           .to = ImVec2(240.0F, 176.0F),
+                           .scale = 2.0F};
+  input_.Frames(1);
+  EXPECT_TRUE(state_.canvas.fit);
+}
+
+TEST_F(CanvasPanelTest, ADragBesideTheStoryPansIt) {
+  Open({.story = "display-status-badge--warning"});
+  const ImVec2 beside(60.0F, 280.0F);
+  input_.MoveMouse(beside);
+  ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left, true);
+  input_.Frames(2);
+  input_.MoveMouse(ImVec2(beside.x + 30.0F, beside.y - 20.0F));
+  ImGui::GetIO().AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+  input_.Frames(2);
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.pan.x, 30.0F);
+  EXPECT_FLOAT_EQ(state_.canvas.pan.y, -20.0F);
+  EXPECT_FALSE(state_.canvas_has_input);
+}
+
+TEST_F(CanvasPanelTest, ADoubleClickBesideTheStoryTogglesFit) {
+  Open({.story = "display-status-badge--warning"});
+  state_.canvas = CanvasOptions{.zoom = 3.0F, .fit = false, .pan = ImVec2(40.0F, 0.0F)};
+  input_.Frames(2);
+  const ImVec2 beside(20.0F, 300.0F);
+  input_.Click(beside);
+  input_.Click(beside);
+  EXPECT_TRUE(state_.canvas.fit);
+  input_.Frames(60);  // a second: past the double-click time
+  input_.Click(beside);
+  EXPECT_TRUE(state_.canvas.fit);  // one click leaves it
+  input_.Click(beside);
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.0F);
+}
+
 TEST_F(CanvasPanelTest, RendersTheStorySharpWhenZoomedIn) {
   Open({.story = "display-status-badge--warning"});
   state_.canvas = CanvasOptions{.zoom = 3.0F, .fit = false};

@@ -26,6 +26,7 @@ std::string WorkbenchUi::StateJson() const {
   state["storyRuns"] = story_.Session() != nullptr && !story_.Failure().has_value();
   state["uiScale"] = state_.ui_scale_percent;
   state["search"] = state_.search;
+  state["canvas"] = {{"fit", state_.canvas.fit}, {"zoom", state_.canvas.zoom}};
   // A text field has the keyboard: a phone should show its on-screen keyboard.
   state["keyboard"] = ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().WantTextInput;
   // What a finger last scrolled, how far it is scrolled now, and whether it has come to rest

@@ -110,6 +110,10 @@ class WorkbenchUi {
   double last_touch_ = 0.0;
   /// How long after the last finger a moving mouse is not taken for a mouse.
   static constexpr double kTouchHysteresis = 1.0;
+  /// How far apart, in unscaled pixels, the two clicks of a double click may land; Dear
+  /// ImGui's default, and for two taps of a finger.
+  static constexpr float kDoubleClickDistance = 6.0F;
+  static constexpr float kDoubleTapDistance = 24.0F;
   bool banner_dismissed_ = false;
   std::string opened_story_{};
   SessionLook opened_look_{};

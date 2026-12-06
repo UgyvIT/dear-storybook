@@ -49,6 +49,8 @@ class CanvasPanel final : public Panel {
   };
 
   void DrawToolbar(const AppContext& app);
+  // Moves the story `by` screen pixels; a fitted one first keeps the zoom the fit gave it.
+  void Pan(CanvasOptions& options, ImVec2 by) const;
   [[nodiscard]] static ToolbarRoom RoomFor(const Tokens& tokens, float width);
   void DrawZoomControls(const AppContext& app, ToolbarRoom room) const;
   static void DrawViewToggles(const AppContext& app);

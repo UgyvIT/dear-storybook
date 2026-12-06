@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <optional>
+#include <utility>
 
 #include <imgui_internal.h>
 
@@ -55,6 +57,37 @@ void TouchTranslator::Update(ImGuiIO& io) {
   queue_.clear();
   Decide(io);
   scroll_.Update(io.DeltaTime);
+  pinch_step_ = StepPinch();
+}
+
+std::optional<PinchStep> TouchTranslator::StepPinch() {
+  if (gesture_ != Gesture::kPinch || fingers_.size() < 2) {
+    pinch_.reset();
+    return std::nullopt;
+  }
+  const Finger& first = fingers_[0];
+  const Finger& second = fingers_[1];
+  const PinchPair now{
+      .first = first.id,
+      .second = second.id,
+      .centre = ImVec2((first.at.x + second.at.x) * 0.5F, (first.at.y + second.at.y) * 0.5F),
+      .spread = std::max(std::hypot(first.at.x - second.at.x, first.at.y - second.at.y), 1.0F)};
+  const std::optional<PinchPair> before = std::exchange(pinch_, now);
+  if (!before) {
+    pinch_start_ = now.centre;
+    return std::nullopt;
+  }
+  if (before->first != now.first || before->second != now.second) {
+    return std::nullopt;  // another pair: it starts from where it is, without a jump
+  }
+  if (before->centre.x == now.centre.x && before->centre.y == now.centre.y
+      && before->spread == now.spread) {
+    return std::nullopt;
+  }
+  return PinchStep{.start = pinch_start_,
+                   .from = before->centre,
+                   .to = now.centre,
+                   .scale = now.spread / before->spread};
 }
 
 bool TouchTranslator::Busy() const {
@@ -64,7 +97,7 @@ bool TouchTranslator::Busy() const {
 }
 
 void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
-  fingers_.push_back(point.finger);
+  fingers_.push_back({.id = point.finger, .at = ImVec2(point.x, point.y)});
   if (gesture_ == Gesture::kNone) {
     gesture_ = Gesture::kPress;
     primary_ = point.finger;
@@ -88,6 +121,11 @@ void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
 }
 
 void TouchTranslator::Move(const TouchPoint& point, ImGuiIO& io) {
+  for (Finger& finger : fingers_) {
+    if (finger.id == point.finger) {
+      finger.at = ImVec2(point.x, point.y);
+    }
+  }
   if (point.finger != primary_ || gesture_ == Gesture::kPinch || gesture_ == Gesture::kNone) {
     return;
   }
@@ -106,7 +144,7 @@ void TouchTranslator::Move(const TouchPoint& point, ImGuiIO& io) {
 }
 
 void TouchTranslator::Lift(const TouchPoint& point, ImGuiIO& io) {
-  std::erase(fingers_, point.finger);
+  std::erase_if(fingers_, [&point](const Finger& finger) { return finger.id == point.finger; });
   if (gesture_ == Gesture::kPinch) {
     if (fingers_.empty()) {
       gesture_ = Gesture::kNone;

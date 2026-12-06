@@ -48,6 +48,11 @@ std::optional<CanvasProbe> Probe(StoryHost& story, const CanvasLayout& layout, I
   return CanvasProbe{.x = pixel->x, .y = pixel->y, .color = capture.At(x, y)};
 }
 
+bool Inside(const CanvasArea& area, ImVec2 point) {
+  return point.x >= area.min.x && point.y >= area.min.y && point.x < area.max.x
+         && point.y < area.max.y;
+}
+
 }  // namespace
 
 std::string CanvasCaption(const Viewport& viewport, ImVec2 image) {
@@ -132,28 +137,51 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   if (focused && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || !ImGui::IsWindowFocused())) {
     focused = false;
   }
-  if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0F)) {
-    if (options.fit) {
-      options = CanvasOptions{.zoom = shown_zoom_,
-                              .fit = false,
-                              .rulers = options.rulers,
-                              .grid = options.grid,
-                              .frame = options.frame,
-                              .pan = {},
-                              .background = options.background};
-    }
-    options.pan = ImVec2(options.pan.x + io.MouseDelta.x, options.pan.y + io.MouseDelta.y);
+  // The middle button pans anywhere; the left one, or a finger, beside the story.
+  const bool beside = !layout.Contains(io.MouseClickedPos[ImGuiMouseButton_Left]);
+  if (ImGui::IsItemActive()
+      && (ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0F)
+          || (beside && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0F)))) {
+    Pan(options, io.MouseDelta);
   }
   if (hovered && !focused && io.KeyCtrl && io.MouseWheel != 0.0F) {
     const float zoom =
         io.MouseWheel > 0.0F ? app_ui::ZoomIn(shown_zoom_) : app_ui::ZoomOut(shown_zoom_);
     ZoomAt(options, area, layout, io.MousePos, zoom);
   }
+  // Two fingers that began on the canvas zoom around their centre and carry the story along.
+  if (const std::optional<PinchStep>& pinch = app.state->pinch;
+      pinch && Inside(area, pinch->start)) {
+    focused = false;  // the first finger's press was for the view, not the story
+    ZoomAt(options, area, layout, pinch->from, shown_zoom_ * pinch->scale);
+    Pan(options, ImVec2(pinch->to.x - pinch->from.x, pinch->to.y - pinch->from.y));
+  }
+  // A double click or tap beside the story fits it, or shows it at its real size.
+  if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && beside) {
+    if (options.fit) {
+      ActualSize(*app.state);
+    } else {
+      Fit(*app.state);
+    }
+  }
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
                                              app.story->PictureSize());
+}
+
+void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
+  if (by.x == 0.0F && by.y == 0.0F) {
+    return;  // held still: a click, which must not undo the fit
+  }
+  if (options.fit) {
+    // Fitted, the story has no pan of its own: it moves from where the fit shows it.
+    options.fit = false;
+    options.zoom = shown_zoom_;
+    options.pan = {};
+  }
+  options.pan = ImVec2(options.pan.x + by.x, options.pan.y + by.y);
 }
 
 harness::FrameInput CanvasPanel::TakeInput() {

@@ -116,6 +116,21 @@ async function showView(page, index, view) {
   return `tapping the bottom bar did not show ${view}: ${JSON.stringify(state)}`;
 }
 
+// Two fingers around `centre` move apart from `from` to `to` pixels.
+async function pinch(page, centre, from, to, steps = 10) {
+  const cdp = await page.context().newCDPSession(page);
+  const points = (spread) => [{ x: centre.x - spread / 2, y: centre.y, id: 1 },
+                              { x: centre.x + spread / 2, y: centre.y, id: 2 }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(from) });
+  for (let step = 1; step <= steps; ++step) {
+    await page.waitForTimeout(16);
+    await cdp.send("Input.dispatchTouchEvent",
+                   { type: "touchMove", touchPoints: points(from + (to - from) * step / steps) });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
 // What a finger must be able to do, in order; each step returns null or what went wrong.
 const kSteps = [
   (page) => showView(page, 0, "sidebar"),
@@ -135,6 +150,14 @@ const kSteps = [
     return state.story === before ? null : `the swipe opened ${state.story}`;
   },
   (page) => showView(page, 2, "controls"),
+  (page) => showView(page, 1, "canvas"),
+  async (page) => {
+    // Two fingers spread on the canvas: the story grows.
+    const { width, height } = page.viewportSize();
+    await pinch(page, { x: Math.round(width / 2), y: Math.round(height / 2) }, 80, 200);
+    const state = await stateWhen(page, (s) => s.canvas?.fit === false && s.canvas.zoom > 1.5);
+    return state === null ? "pinching the canvas did not zoom in" : null;
+  },
 ];
 
 // What must hold on every phone once the workbench runs; each returns null or what went wrong.

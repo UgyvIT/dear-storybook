@@ -20,6 +20,7 @@
 
 #include "layout_class.h"
 #include "theme/tokens.h"
+#include "touch/pinch.h"
 #include "ui_scale.h"
 
 namespace dsb::app_ui {
@@ -71,8 +72,10 @@ struct AppState {
   LayoutClass layout = LayoutClass::kDesktop;
   /// The panel (its Id) the compact layout shows.
   std::string compact_view = "canvas";
-  /// A finger has been used on the workbench.
+  /// The workbench is sized for a finger: one has been used, and no mouse since.
   bool touch = false;
+  /// What two fingers did this frame, for the canvas to zoom and pan; not saved.
+  std::optional<PinchStep> pinch{};
 };
 
 /// Moves `story_id` to the front of the recents, dropping an older entry for it and the
