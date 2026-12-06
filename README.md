@@ -58,9 +58,9 @@ for example `python3 -m http.server -d build/emscripten/web 8080`. The address c
 (`?story=feedback-alert--warning&mode=light`), and the Code panel copies such links. See
 [the workbench in the browser](docs/web.md).
 
-The demo storybook (`examples/demo`) documents and tests a small component library of 15
-components: buttons, inputs, feedback, layout, navigation and a data table. It is built exactly
-as your own storybook would be.
+The demo storybook (`examples/demo`) documents and tests a small component library of 16
+components: buttons, inputs, feedback, layout, navigation, a calendar and a data table. It is
+built exactly as your own storybook would be.
 
 ## Your own storybook
 

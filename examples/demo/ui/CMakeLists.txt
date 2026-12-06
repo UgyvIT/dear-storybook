@@ -6,6 +6,11 @@ add_library(demo_ui STATIC
     src/Alert.cpp
     src/Avatar.cpp
     src/Button.cpp
+    src/Calendar.cpp
+    src/CalendarCell.cpp
+    src/CalendarCell.h
+    src/CalendarDates.cpp
+    src/CalendarDates.h
     src/Card.cpp
     src/Checkbox.cpp
     src/Color.cpp
@@ -45,6 +50,7 @@ target_sources(demo_ui PUBLIC
         include/demo/ui/Alert.h
         include/demo/ui/Avatar.h
         include/demo/ui/Button.h
+        include/demo/ui/Calendar.h
         include/demo/ui/Card.h
         include/demo/ui/Checkbox.h
         include/demo/ui/DataTable.h

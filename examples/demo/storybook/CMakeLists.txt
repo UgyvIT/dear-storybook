@@ -6,6 +6,7 @@ dsb_add_storybook(demo_storybook
         stories/Alert.stories.cpp
         stories/Avatar.stories.cpp
         stories/Button.stories.cpp
+        stories/Calendar.stories.cpp
         stories/Card.stories.cpp
         stories/Checkbox.stories.cpp
         stories/DataTable.stories.cpp

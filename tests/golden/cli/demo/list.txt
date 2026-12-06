@@ -38,6 +38,14 @@ feedback-progress-bar--half                Feedback/Progress bar/Half
 feedback-progress-bar--complete            Feedback/Progress bar/Complete
 feedback-progress-bar--indeterminate       Feedback/Progress bar/Indeterminate
 feedback-progress-bar--danger              Feedback/Progress bar/Danger
+inputs-calendar--default                   Inputs/Calendar/Default
+inputs-calendar--picked-day                Inputs/Calendar/Picked day
+inputs-calendar--range                     Inputs/Calendar/Range
+inputs-calendar--week-numbers              Inputs/Calendar/Week numbers
+inputs-calendar--sunday-first              Inputs/Calendar/Sunday first
+inputs-calendar--bookable-days             Inputs/Calendar/Bookable days
+inputs-calendar--with-events               Inputs/Calendar/With events
+inputs-calendar--all-sizes                 Inputs/Calendar/All sizes
 inputs-checkbox--unchecked                 Inputs/Checkbox/Unchecked
 inputs-checkbox--checked                   Inputs/Checkbox/Checked
 inputs-checkbox--indeterminate             Inputs/Checkbox/Indeterminate
@@ -73,4 +81,4 @@ navigation-tabs--two-tabs                  Navigation/Tabs/Two tabs
 navigation-tabs--many-tabs                 Navigation/Tabs/Many tabs
 navigation-tabs--with-badges               Navigation/Tabs/With badges
 navigation-tabs--disabled-tab              Navigation/Tabs/Disabled tab
-74 stories
+82 stories

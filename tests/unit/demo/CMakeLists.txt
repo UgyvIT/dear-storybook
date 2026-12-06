@@ -5,6 +5,8 @@ dsb_add_test(demo_ui_tests
         alert_test.cpp
         avatar_test.cpp
         button_test.cpp
+        calendar_dates_test.cpp
+        calendar_test.cpp
         card_test.cpp
         checkbox_test.cpp
         component_harness.h
@@ -24,3 +26,5 @@ dsb_add_test(demo_ui_tests
     LIBRARIES
         demo_ui
         dsb_test_render_support)
+# The calendar's date arithmetic is tested through its private header.
+target_include_directories(demo_ui_tests PRIVATE "${PROJECT_SOURCE_DIR}/examples/demo/ui/src")

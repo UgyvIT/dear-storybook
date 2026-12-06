@@ -24,12 +24,12 @@ using dsb::Json;
 using dsb::Registry;
 using dsb::StoryEntry;
 
-// The demo components of the plan's section 6, by title.
-constexpr std::array<std::string_view, 15> kTitles{
-    "Actions/Button",     "Data/Data table",      "Display/Avatar",        "Display/Status badge",
-    "Feedback/Alert",     "Feedback/Empty state", "Feedback/Progress bar", "Inputs/Checkbox",
-    "Inputs/Radio group", "Inputs/Select",        "Inputs/Slider",         "Inputs/Switch",
-    "Inputs/Text field",  "Layout/Card",          "Navigation/Tabs"};
+// The demo components, by title.
+constexpr std::array<std::string_view, 16> kTitles{
+    "Actions/Button",  "Data/Data table",      "Display/Avatar",        "Display/Status badge",
+    "Feedback/Alert",  "Feedback/Empty state", "Feedback/Progress bar", "Inputs/Calendar",
+    "Inputs/Checkbox", "Inputs/Radio group",   "Inputs/Select",         "Inputs/Slider",
+    "Inputs/Switch",   "Inputs/Text field",    "Layout/Card",           "Navigation/Tabs"};
 
 const Registry& Demo() {
   return Registry::Global();

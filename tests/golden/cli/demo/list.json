@@ -235,6 +235,54 @@
       "hasPlay": false
     },
     {
+      "id": "inputs-calendar--default",
+      "component": "inputs-calendar",
+      "name": "Default",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--picked-day",
+      "component": "inputs-calendar",
+      "name": "Picked day",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--range",
+      "component": "inputs-calendar",
+      "name": "Range",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--week-numbers",
+      "component": "inputs-calendar",
+      "name": "Week numbers",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--sunday-first",
+      "component": "inputs-calendar",
+      "name": "Sunday first",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--bookable-days",
+      "component": "inputs-calendar",
+      "name": "Bookable days",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--with-events",
+      "component": "inputs-calendar",
+      "name": "With events",
+      "hasPlay": false
+    },
+    {
+      "id": "inputs-calendar--all-sizes",
+      "component": "inputs-calendar",
+      "name": "All sizes",
+      "hasPlay": false
+    },
+    {
       "id": "inputs-checkbox--unchecked",
       "component": "inputs-checkbox",
       "name": "Unchecked",
