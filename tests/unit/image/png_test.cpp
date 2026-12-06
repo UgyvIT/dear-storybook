@@ -136,6 +136,23 @@ TEST(DecodePng, RejectsOversizedImagesBeforeDecoding) {
             "PNG of 20000x1 pixels exceeds the limit of 16384 pixels per side");
 }
 
+// 16384x16384 RGBA at 16 bits: within the size limit, but stb's int-sized buffer for the
+// inflated data overflows and its allocation fails without a reason, which was formatted as a
+// null string. Signature, IHDR, an IDAT of one byte and IEND (stb does not check CRCs): 58 bytes.
+TEST(DecodePng, RejectsImagesWhoseDataStbCannotHold) {
+  const std::vector<std::uint8_t> png{
+      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0,   0,   0,   13, 'I', 'H', 'D',
+      'R',  0,    0,    0x40, 0,    0,    0,    0x40, 0,   16,  6,   0,  0,   0,   0,
+      0,    0,    0,    0,    0,    0,    1,    'I',  'D', 'A', 'T', 0,  0,   0,   0,
+      0,    0,    0,    0,    0,    'I',  'E',  'N',  'D', 0,   0,   0,  0};
+  ASSERT_EQ(png.size(), 58U);
+  const Expected<Image> image = DecodePng(png);
+  ASSERT_FALSE(image);
+  EXPECT_EQ(image.error().code, ErrorCode::kUnsupported);
+  EXPECT_EQ(image.error().message,
+            "PNG of 16384x16384 pixels at 16 bits per channel holds more than 2 GiB of image data");
+}
+
 TEST(PngFile, RoundTripsThroughTheFileSystem) {
   const testing::TempDir dir;
   const std::filesystem::path path = dir.Path() / "nested" / "story" / "dark.png";

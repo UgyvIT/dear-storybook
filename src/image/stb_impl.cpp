@@ -8,3 +8,11 @@
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <stb_image_write.h>
+
+namespace dsb {
+
+void ClearStbFailureReason() noexcept {
+  stbi__g_failure_reason = nullptr;
+}
+
+}  // namespace dsb

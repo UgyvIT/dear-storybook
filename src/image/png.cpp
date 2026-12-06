@@ -43,12 +43,26 @@ std::uint32_t ReadBigEndian32(std::span<const std::uint8_t, 4> bytes) {
          | (std::uint32_t{bytes[2]} << 8U) | std::uint32_t{bytes[3]};
 }
 
+// The bytes stb inflates the image data into, as it sizes them: per row, each channel's samples
+// and a filter byte. Zero for a colour type PNG does not have, which stb reports itself.
+std::uint64_t InflatedBytes(std::uint32_t width, std::uint32_t height, std::uint8_t bit_depth,
+                            std::uint8_t colour_type) {
+  constexpr std::array<std::uint8_t, 7> kChannelsOfType{1, 0, 3, 1, 2, 0, 4};
+  if (colour_type >= kChannelsOfType.size()) {
+    return 0;
+  }
+  const std::uint64_t row_bytes_per_channel = ((std::uint64_t{width} * bit_depth) + 7) / 8;
+  return (row_bytes_per_channel * height * kChannelsOfType.at(colour_type)) + height;
+}
+
 // Rejects oversized images from the IHDR chunk, before anything is allocated. Every PNG starts
-// with signature, IHDR length, "IHDR", width, height.
+// with signature, IHDR length, "IHDR", width, height, bit depth, colour type.
 Expected<void> CheckDeclaredSize(std::span<const std::uint8_t> bytes) {
   constexpr std::size_t kWidthOffset = 16;
   constexpr std::size_t kHeightOffset = 20;
-  if (bytes.size() < kHeightOffset + 4) {
+  constexpr std::size_t kBitDepthOffset = 24;
+  constexpr std::size_t kColourTypeOffset = 25;
+  if (bytes.size() <= kColourTypeOffset) {
     return MakeError(ErrorCode::kParse, "Truncated PNG: the image header is incomplete");
   }
   const std::uint32_t width = ReadBigEndian32(bytes.subspan(kWidthOffset).first<4>());
@@ -58,6 +72,15 @@ Expected<void> CheckDeclaredSize(std::span<const std::uint8_t> bytes) {
     return MakeError(ErrorCode::kUnsupported,
                      std::format("PNG of {}x{} pixels exceeds the limit of {} pixels per side",
                                  width, height, kMaxImageExtent));
+  }
+  // stb sizes that buffer with an int: past it, the allocation fails without a reason.
+  const std::uint8_t bit_depth = bytes[kBitDepthOffset];
+  if (InflatedBytes(width, height, bit_depth, bytes[kColourTypeOffset])
+      > static_cast<std::uint64_t>(std::numeric_limits<int>::max())) {
+    return MakeError(ErrorCode::kUnsupported,
+                     std::format("PNG of {}x{} pixels at {} bits per channel holds more than "
+                                 "2 GiB of image data",
+                                 width, height, bit_depth));
   }
   return {};
 }
@@ -97,11 +120,13 @@ Expected<Image> DecodePng(std::span<const std::uint8_t> bytes) {
   int width = 0;
   int height = 0;
   int channels_in_file = 0;
+  ClearStbFailureReason();  // a failure that sets none must not show an earlier one
   const std::unique_ptr<stbi_uc, StbFree> pixels(stbi_load_from_memory(
       bytes.data(), static_cast<int>(bytes.size()), &width, &height, &channels_in_file, kChannels));
   if (!pixels) {
-    return MakeError(ErrorCode::kParse,
-                     std::format("Corrupt or unsupported PNG data ({})", stbi_failure_reason()));
+    const char* reason = stbi_failure_reason();  // null when an allocation failed
+    return MakeError(ErrorCode::kParse, std::format("Corrupt or unsupported PNG data ({})",
+                                                    reason != nullptr ? reason : "out of memory"));
   }
   Image image(width, height);
   std::copy_n(pixels.get(), image.Bytes().size(), image.Bytes().begin());

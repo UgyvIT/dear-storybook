@@ -12,3 +12,10 @@
 #define STBI_NO_HDR
 #define STBI_MAX_DIMENSIONS dsb::kMaxImageExtent  // NOLINT(cppcoreguidelines-macro-usage)
 #define STBI_WRITE_NO_STDIO
+
+namespace dsb {
+/// Forgets stb's last failure reason on this thread: stb does not set one when an allocation
+/// fails, so the reason of an earlier failure would be reported instead. Defined in
+/// stb_impl.cpp, where stb's variable is.
+void ClearStbFailureReason() noexcept;
+}  // namespace dsb
