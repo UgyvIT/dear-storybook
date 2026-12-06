@@ -144,11 +144,13 @@ void Table(const Tokens& t, const MdBlock& block, float width) {
     return;
   }
   const InlineLook header = HeaderLook(t);
+  int cell_id = 0;  // a table gives its cells no ID scope, and each numbers its links from 0
   for (std::size_t row = 0; row < block.rows.size(); ++row) {
     const bool is_header = std::cmp_less(row, block.header_rows);
     ImGui::TableNextRow(is_header ? ImGuiTableRowFlags_Headers : ImGuiTableRowFlags_None);
     for (const MdCell& cell : block.rows[row]) {
       ImGui::TableNextColumn();
+      const IdScope id(cell_id++);
       InlineText(t, cell, is_header ? header : BodyLook(t), ImGui::GetContentRegionAvail().x);
     }
   }

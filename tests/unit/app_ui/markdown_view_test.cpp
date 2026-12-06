@@ -128,6 +128,30 @@ TEST(MarkdownView, ATableThatFitsDoesNotScroll) {
   EXPECT_EQ(TableBox(), nullptr);
 }
 
+// Each cell numbers its links from 0, and a table gives its cells no ID scope of their own: the
+// two links would share one ID, and only the first would answer a click.
+TEST(MarkdownView, GivesTheLinksOfEveryTableCellAnIdOfTheirOwn) {
+  UiHarness ui(ChromeTheme::kDark, 320, 200);
+  MarkdownView view;
+  view.SetSource(
+      "| Link |\n"
+      "| --- |\n"
+      "| [first](https://example.com/a) |\n"
+      "| [second](https://example.com/b) |\n");
+  dsb::testing::ScriptedInput input(ui.Fixture(), UiHarness::InPanel([&] {
+                                      view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x);
+                                    }));
+  input.Frames(2);
+  int links_hovered = 0;
+  for (int y = 12; y < 140; y += 4) {  // down the column, over both links
+    input.MoveMouse(ImVec2(36.0F, static_cast<float>(y)));
+    input.Frames(3);
+    links_hovered += ImGui::GetMouseCursor() == ImGuiMouseCursor_Hand ? 1 : 0;
+    EXPECT_EQ(ImGui::GetCurrentContext()->DebugDrawIdConflictsId, 0U) << "at y " << y;
+  }
+  EXPECT_GT(links_hovered, 0);
+}
+
 class MarkdownViewGolden : public ::testing::TestWithParam<ChromeTheme> {};
 
 TEST_P(MarkdownViewGolden, DrawsASampleDocument) {
