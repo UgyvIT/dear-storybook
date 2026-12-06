@@ -60,5 +60,22 @@ TEST(PeekLine, CallsAnythingElseInvalid) {
   }
 }
 
+// The worker refuses these with an error that has no id, so the supervisor must not wait for an
+// answer by their id; the server refuses them instead.
+TEST(PeekLine, CallsIdsOfOtherTypesInvalid) {
+  for (const char* line : {R"({"jsonrpc":"2.0","id":true,"method":"ping"})",
+                           R"({"jsonrpc":"2.0","id":{},"method":"ping"})",
+                           R"({"jsonrpc":"2.0","id":[1],"result":{}})"}) {
+    EXPECT_EQ(PeekLine(line).kind, Kind::kInvalid) << line;
+  }
+}
+
+// Copying an id nested this deep would overflow the stack.
+TEST(PeekLine, CallsLinesNestedTooDeepInvalid) {
+  const std::string deep = R"({"jsonrpc":"2.0","method":"ping","id":)" + std::string(100000, '[')
+                           + std::string(100000, ']') + "}";
+  EXPECT_EQ(PeekLine(deep).kind, Kind::kInvalid);
+}
+
 }  // namespace
 }  // namespace dsb::mcp

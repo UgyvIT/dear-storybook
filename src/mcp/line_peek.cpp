@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "dsb/mcp/json_rpc.h"
+
 namespace dsb::mcp {
 namespace {
 
@@ -25,6 +27,9 @@ bool Keep(int depth, Event event, const Json& parsed, bool& in_params) {
 }  // namespace
 
 LinePeek PeekLine(std::string_view line) {
+  if (JsonNestingDepth(line) > kMaxJsonDepth) {
+    return {};  // copying such an id would overflow the stack; the server refuses the line
+  }
   bool in_params = false;
   const Json message = Json::parse(
       line,
@@ -39,6 +44,9 @@ LinePeek PeekLine(std::string_view line) {
   const auto id = message.find("id");
   const auto method = message.find("method");
   const bool has_id = id != message.end() && !id->is_null();
+  if (has_id && !RequestId::FromJson(*id)) {
+    return {};  // true, {} or [1]: no request the worker answers by its id
+  }
   if (method != message.end() && method->is_string()) {
     peek.method = method->get<std::string>();
     peek.kind = has_id ? LinePeek::Kind::kRequest : LinePeek::Kind::kNotification;
