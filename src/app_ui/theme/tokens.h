@@ -85,6 +85,18 @@ inline constexpr float kMono = 13.0F;
 inline constexpr float kIcon = 16.0F;
 }  // namespace type_size
 
+/// The Docs tab's type, in unscaled pixels like type_size. Docs are read rather than scanned,
+/// so their type is a step larger than the panels', as on documentation sites.
+namespace prose_size {
+inline constexpr float kBody = 16.0F;
+inline constexpr float kBodyLineHeight = 26.0F;
+inline constexpr float kCode = 14.0F;      ///< Inline code, code blocks, prop names and types.
+inline constexpr float kTable = 14.0F;     ///< The props table's constraints and descriptions.
+inline constexpr float kHeading1 = 28.0F;  ///< The component's name.
+inline constexpr float kHeading2 = 22.0F;  ///< The sections: Props, Stories, Usage.
+inline constexpr float kHeading3 = 18.0F;  ///< The story's name.
+}  // namespace prose_size
+
 /// The workbench's font faces. ImGui 1.92 rasterizes a face at whatever size is pushed with
 /// it, so one ImFont per face serves every size of type_size.
 struct Fonts {

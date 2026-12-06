@@ -22,30 +22,29 @@ constexpr float kQuoteBar = 3.0F;
 constexpr float kBulletInset = 12.0F;  // from the item's text to the bullet's centre
 constexpr float kBulletRadius = 2.5F;
 constexpr float kNumberGap = 6.0F;  // from an item's number to its text
-constexpr float kBodyLineHeight = 22.0F;
 constexpr ImVec2 kCellPadding{10.0F, 6.0F};
 
 InlineLook BodyLook(const Tokens& t) {
   return {.font = t.fonts.regular,
-          .size = type_size::kBody,
+          .size = prose_size::kBody,
           .color = t.colors->text_secondary,
-          .line_height = kBodyLineHeight};
+          .line_height = prose_size::kBodyLineHeight};
 }
 
 InlineLook HeadingLook(const Tokens& t, int level) {
   InlineLook look{.font = t.fonts.semibold, .color = t.colors->text_primary};
   if (level <= 1) {
-    look.size = type_size::kHeading1;
-    look.line_height = 32.0F;
+    look.size = prose_size::kHeading1;
+    look.line_height = 36.0F;
   } else if (level == 2) {
-    look.size = type_size::kHeading2;
-    look.line_height = 28.0F;
+    look.size = prose_size::kHeading2;
+    look.line_height = 30.0F;
   } else if (level == 3) {
-    look.size = type_size::kHeading3;
-    look.line_height = 24.0F;
+    look.size = prose_size::kHeading3;
+    look.line_height = 26.0F;
   } else {  // levels 4 to 6: body size, set apart by weight alone
-    look.size = type_size::kBody;
-    look.line_height = kBodyLineHeight;
+    look.size = prose_size::kBody;
+    look.line_height = prose_size::kBodyLineHeight;
   }
   return look;
 }
@@ -57,7 +56,7 @@ void ListMarker(const Tokens& t, const MdBlock& item) {
     const MdSpan number{.text = std::to_string(*item.number) + "."};
     float width = 0.0F;
     {
-      const FontScope font(t.fonts.regular, type_size::kBody);
+      const FontScope font(t.fonts.regular, prose_size::kBody);
       width = ImGui::CalcTextSize(number.text.c_str()).x;
     }
     // Drawn as inline text, so the number shares the item's baseline exactly.
@@ -71,7 +70,7 @@ void ListMarker(const Tokens& t, const MdBlock& item) {
   ImDrawList& list = *ImGui::GetWindowDrawList();
   const ImU32 color = ToU32(t.colors->text_muted);
   const ImVec2 centre(std::round(text.x - t.Px(kBulletInset)) + 0.5F,
-                      std::round(text.y + (t.Px(kBodyLineHeight) * 0.5F)) + 0.5F);
+                      std::round(text.y + (t.Px(prose_size::kBodyLineHeight) * 0.5F)) + 0.5F);
   const float radius = t.Px(kBulletRadius);
   if (item.list_depth <= 1) {
     list.AddCircleFilled(centre, radius, color);
@@ -167,7 +166,8 @@ void DrawBlock(const Tokens& tokens, const MdBlock& block, std::span<const Token
       InlineText(tokens, block.spans, BodyLook(tokens), width);
       break;
     case MdBlockKind::kCode:
-      CodeBlock(tokens, "##code", block.code, highlight, {.width = width});
+      CodeBlock(tokens, "##code", block.code, highlight,
+                {.width = width, .font_size = prose_size::kCode});
       break;
     case MdBlockKind::kRule:
       Rule(tokens, width);

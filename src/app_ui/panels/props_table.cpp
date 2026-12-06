@@ -37,11 +37,11 @@ void Cell(std::string_view text, ImFont* font, float size, const ImVec4& color) 
 void Row(const Tokens& t, const PropRow& row) {
   const Palette& p = *t.colors;
   ImGui::TableNextRow();
-  Cell(row.name, t.fonts.mono, type_size::kMono, p.text_primary);
-  Cell(row.type, t.fonts.mono, type_size::kMono, p.info);
-  Cell(row.default_value, t.fonts.mono, type_size::kMono, p.text_secondary);
-  Cell(row.constraints, t.fonts.regular, type_size::kTreeRow, p.text_secondary);
-  Cell(row.doc, t.fonts.regular, type_size::kTreeRow, p.text_secondary);
+  Cell(row.name, t.fonts.mono, prose_size::kCode, p.text_primary);
+  Cell(row.type, t.fonts.mono, prose_size::kCode, p.info);
+  Cell(row.default_value, t.fonts.mono, prose_size::kCode, p.text_secondary);
+  Cell(row.constraints, t.fonts.regular, prose_size::kTable, p.text_secondary);
+  Cell(row.doc, t.fonts.regular, prose_size::kTable, p.text_secondary);
 }
 
 }  // namespace

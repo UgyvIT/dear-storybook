@@ -134,7 +134,8 @@ void DocsPanel::DrawUsage(const Tokens& tokens, const DocsPage& page, float widt
     ImGui::SetClipboardText(page.info.snippet.c_str());
     copied_at_ = ImGui::GetTime();
   }
-  CodeBlock(tokens, "##usage", page.info.snippet, snippet_spans_, {.width = width});
+  CodeBlock(tokens, "##usage", page.info.snippet, snippet_spans_,
+            {.width = width, .font_size = prose_size::kCode});
 }
 
 void DocsPanel::RenderThumbnail(const AppContext& app) {

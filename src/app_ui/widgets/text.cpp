@@ -20,9 +20,9 @@ void Unformatted(std::string_view text) {
 
 float HeadingSize(int level) noexcept {
   if (level <= 1) {
-    return type_size::kHeading1;
+    return prose_size::kHeading1;
   }
-  return level == 2 ? type_size::kHeading2 : type_size::kHeading3;
+  return level == 2 ? prose_size::kHeading2 : prose_size::kHeading3;
 }
 
 }  // namespace

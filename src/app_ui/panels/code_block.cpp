@@ -1,6 +1,7 @@
 #include "panels/code_block.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -11,7 +12,18 @@ namespace dsb::app_ui {
 namespace {
 
 constexpr ImVec2 kPadding{12.0F, 10.0F};
-constexpr float kGutterGap = 16.0F;  // between the line numbers and the code
+constexpr float kGutterGap = 16.0F;   // between the line numbers and the code
+constexpr float kLineSpacing = 1.4F;  // a line's height for the font's size: room to read
+
+// The height of one line of code: the font's size and the room above and below it.
+float CodeLineHeight() {
+  return std::round(ImGui::GetFontSize() * kLineSpacing);
+}
+
+// How far a line's text sits below the line's top, so that it is centred in the line.
+float TextOffset() {
+  return std::round((CodeLineHeight() - ImGui::GetFontSize()) * 0.5F);
+}
 
 // The lines of `text` without their line ends; a final line end starts no empty line.
 std::vector<std::string_view> Lines(std::string_view text) {
@@ -101,7 +113,7 @@ Layout Measure(const Tokens& tokens, std::string_view text, bool wrap, bool line
   layout.gutter =
       line_numbers ? TextWidth(std::to_string(layout.lines.size())) + tokens.Px(kGutterGap) : 0.0F;
   layout.content = ImVec2(layout.gutter + code_width,
-                          ImGui::GetTextLineHeight() * static_cast<float>(layout.lines.size()));
+                          CodeLineHeight() * static_cast<float>(layout.lines.size()));
   layout.scrolls = layout.content.x > inner_width;
   return layout;
 }
@@ -130,7 +142,7 @@ const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept {
 void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
                std::span<const Token> spans, const CodeBlockOptions& options) {
   const Palette& p = *tokens.colors;
-  const FontScope mono(tokens.fonts.mono, type_size::kMono);
+  const FontScope mono(tokens.fonts.mono, options.font_size);
   const ImVec2 padding(tokens.Px(kPadding.x), tokens.Px(kPadding.y));
   const float width = options.width > 0.0F ? options.width : ImGui::GetContentRegionAvail().x;
   const Layout layout = Measure(tokens, text, options.wrap && spans.empty(), options.line_numbers,
@@ -144,20 +156,24 @@ void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
   if (ImGui::BeginChild(id, ImVec2(width, height),
                         ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding,
                         ImGuiWindowFlags_HorizontalScrollbar)) {
-    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    const ImVec2 box = ImGui::GetCursorScreenPos();
     ImDrawList& list = *ImGui::GetWindowDrawList();
-    const float line_height = ImGui::GetTextLineHeight();
-    if (layout.wrapped) {
-      list.AddText(ImGui::GetFont(), ImGui::GetFontSize(), origin, ToU32(p.text_primary),
-                   text.data(), text.data() + text.size(), layout.content.x);
-    } else if (spans.empty()) {
-      DrawPlain(list, p, layout.lines, ImVec2(origin.x + layout.gutter, origin.y), line_height);
+    if (layout.wrapped) {  // a command line: ImGui wraps it at the font's own line height
+      list.AddText(ImGui::GetFont(), ImGui::GetFontSize(), box, ToU32(p.text_primary), text.data(),
+                   text.data() + text.size(), layout.content.x);
     } else {
-      DrawSpans(list, p, text, spans, ImVec2(origin.x + layout.gutter, origin.y), line_height);
-    }
-    if (options.line_numbers && !layout.wrapped) {
-      DrawLineNumbers(list, p, layout.lines.size(), origin, layout.gutter - tokens.Px(kGutterGap),
-                      line_height);
+      const float line_height = CodeLineHeight();
+      const ImVec2 origin(box.x, box.y + TextOffset());
+      const ImVec2 code(origin.x + layout.gutter, origin.y);
+      if (spans.empty()) {
+        DrawPlain(list, p, layout.lines, code, line_height);
+      } else {
+        DrawSpans(list, p, text, spans, code, line_height);
+      }
+      if (options.line_numbers) {
+        DrawLineNumbers(list, p, layout.lines.size(), origin, layout.gutter - tokens.Px(kGutterGap),
+                        line_height);
+      }
     }
     ImGui::Dummy(layout.content);  // the scroll range
   }

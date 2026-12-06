@@ -21,7 +21,7 @@ constexpr float kHeadingGap = 12.0F;  // below it, before the section's content
 constexpr float kPathGap = 4.0F;      // between the title and the path
 
 float HeadingHeight(const Tokens& tokens) {
-  const FontScope font(tokens.fonts.semibold, type_size::kHeading2);
+  const FontScope font(tokens.fonts.semibold, prose_size::kHeading2);
   return ImGui::GetTextLineHeight();
 }
 
