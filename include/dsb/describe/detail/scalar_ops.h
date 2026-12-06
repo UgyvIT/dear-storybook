@@ -134,7 +134,12 @@ template <class T>
     });
   } else {
     static_assert(std::same_as<T, const char*>);
-    return WithAlternative<std::string>(field, value, [&](const std::string& v) {
+    return WithAlternative<std::string>(field, value, [&](const std::string& v) -> Expected<void> {
+      // A null pointer reads as "": when "" comes back, it stays null, which components may
+      // tell apart from an empty string.
+      if (v.empty() && target == nullptr) {
+        return {};
+      }
       return store(buffers.StoreCString(field.data, v));
     });
   }

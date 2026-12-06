@@ -52,5 +52,21 @@ TEST(ApplyJson, TakesTheLargestFloatsBackFromTheirOwnJson) {
   EXPECT_FALSE(ApplyJson(card_tree, Parse(R"({"padding":[3.4028236e38,0]})"), buffers));
 }
 
+// A null const char* reads as "": a structural edit of the controls, which sends the args back
+// whole, must not turn it into a pointer to an empty string.
+TEST(ApplyJson, KeepsANullStringNullWhenItsEmptyValueComesBack) {
+  BadgeProps props;
+  props.tooltip = nullptr;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, ToJson(tree), buffers));
+  EXPECT_EQ(props.tooltip, nullptr);
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"tooltip":"Waiting"})"), buffers));
+  EXPECT_STREQ(props.tooltip, "Waiting");
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"tooltip":""})"), buffers));  // a string stays one
+  ASSERT_NE(props.tooltip, nullptr);
+  EXPECT_STREQ(props.tooltip, "");
+}
+
 }  // namespace
 }  // namespace dsb::describe
