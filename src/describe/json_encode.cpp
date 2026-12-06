@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -47,6 +49,29 @@ Json MembersToJson(std::span<const Field> fields) {
   return object;
 }
 
+bool IsNan(const Json& value) {
+  return value.is_number_float() && std::isnan(value.get<double>());
+}
+
+// JSON's own == follows IEEE 754, where NaN equals nothing, and != with it is false as well.
+bool SameJson(const Json& a, const Json& b) {
+  if (IsNan(a) || IsNan(b)) {
+    return IsNan(a) && IsNan(b);
+  }
+  if (a.is_array() && b.is_array()) {
+    return a.size() == b.size()
+           && std::equal(a.begin(), a.end(), b.begin(),
+                         [](const Json& x, const Json& y) { return SameJson(x, y); });
+  }
+  if (a.is_object() && b.is_object()) {
+    return a.size() == b.size() && std::ranges::all_of(a.items(), [&b](const auto& member) {
+             const auto other = b.find(member.key());
+             return other != b.end() && SameJson(member.value(), *other);
+           });
+  }
+  return a == b;
+}
+
 Json DiffMembers(std::span<const Field> current, std::span<const Field> defaults) {
   Json diff = Json::object();
   const std::size_t count = std::min(current.size(), defaults.size());
@@ -59,9 +84,8 @@ Json DiffMembers(std::span<const Field> current, std::span<const Field> defaults
       }
       continue;
     }
-    Json value = FieldToJson(field);
-    if (value != FieldToJson(defaults[i])) {
-      diff[field.name] = std::move(value);
+    if (!SameFieldValue(field, defaults[i])) {
+      diff[field.name] = FieldToJson(field);
     }
   }
   return diff;
@@ -87,6 +111,10 @@ Json FieldToJson(const Field& field) {
     default:
       return std::visit(ValueToJson{}, field.Get());
   }
+}
+
+bool SameFieldValue(const Field& a, const Field& b) {
+  return SameJson(FieldToJson(a), FieldToJson(b));
 }
 
 Json ToJson(const FieldTree& tree) {

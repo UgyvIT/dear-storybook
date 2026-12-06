@@ -1,3 +1,6 @@
+#include <cstddef>
+#include <limits>
+
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -90,6 +93,48 @@ TEST(ToJsonDiff, UsesPartialObjectsForGroupsAndWholeValuesForContainers) {
   CardProps card_defaults;
   EXPECT_EQ(DumpJson(ToJsonDiff(Reflect(card), Reflect(card_defaults))),
             R"({"footer":{"secondaryLabel":"Back"}})");
+}
+
+TEST(ToJsonDiff, CountsANanAsAChange) {
+  BadgeProps current;
+  current.maxWidth = std::numeric_limits<float>::quiet_NaN();
+  BadgeProps defaults;
+  EXPECT_TRUE(ToJsonDiff(Reflect(current), Reflect(defaults)).contains("maxWidth"));
+}
+
+constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
+
+// Field `index` of two props, as SameFieldValue sees them.
+template <class Props>
+bool SameField(Props a, Props b, std::size_t index) {
+  return SameFieldValue(Reflect(a).fields.at(index), Reflect(b).fields.at(index));
+}
+
+TEST(SameFieldValue, TakesANanForTheSameAsANanOnly) {
+  constexpr std::size_t kMaxWidth = 3;
+  BadgeProps nan;
+  nan.maxWidth = kNan;
+  EXPECT_TRUE(SameField(nan, nan, kMaxWidth));
+  EXPECT_FALSE(SameField(nan, BadgeProps{}, kMaxWidth));
+  EXPECT_FALSE(SameField(BadgeProps{}, nan, kMaxWidth));
+  EXPECT_TRUE(SameField(BadgeProps{}, BadgeProps{}, kMaxWidth));
+}
+
+TEST(SameFieldValue, ComparesListsAndGroupsMemberByMember) {
+  constexpr std::size_t kWeights = 2;
+  TableProps nan;
+  nan.weights = {0.25F, kNan};
+  TableProps longer;
+  longer.weights = {0.25F, 0.75F, 1.0F};
+  EXPECT_TRUE(SameField(nan, nan, kWeights));
+  EXPECT_FALSE(SameField(nan, TableProps{}, kWeights));
+  EXPECT_FALSE(SameField(longer, TableProps{}, kWeights));
+
+  constexpr std::size_t kFooter = 3;
+  CardProps back;
+  back.footer.secondaryLabel = "Back";
+  EXPECT_TRUE(SameField(CardProps{}, CardProps{}, kFooter));
+  EXPECT_FALSE(SameField(back, CardProps{}, kFooter));
 }
 
 }  // namespace

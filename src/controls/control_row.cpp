@@ -87,10 +87,7 @@ bool IsModified(const describe::Field& field, const describe::Field* default_fie
   if (default_field == nullptr || default_field->kind != field.kind) {
     return false;
   }
-  if (describe::IsScalarKind(field.kind)) {
-    return field.Get() != default_field->Get();
-  }
-  return describe::FieldToJson(field) != describe::FieldToJson(*default_field);
+  return !describe::SameFieldValue(field, *default_field);
 }
 
 bool ApplyValue(const describe::Field& field, const describe::FieldValue& value,

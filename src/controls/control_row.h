@@ -11,8 +11,8 @@ namespace dsb::controls {
 /// The ImGui label of every value editor; rows push the field's path as ID scope.
 inline constexpr const char* kValueId = "##value";
 
-/// Whether `field` differs from `default_field` (the same path in the defaults tree): by value
-/// for scalars, by JSON for containers. False without a default of the same kind.
+/// Whether `field` differs from `default_field` (the same path in the defaults tree), as
+/// describe::SameFieldValue compares them. False without a default of the same kind.
 [[nodiscard]] bool IsModified(const describe::Field& field, const describe::Field* default_field);
 
 /// Writes `value` into the field; true when it was accepted. A value the C++ type cannot hold

@@ -1,6 +1,7 @@
 #include "dsb/describe/cpp_initializer.h"
 
 #include <array>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -50,6 +51,16 @@ TEST(BuildCppInitializer, WritesColoursAndVectorsAsFloatLists) {
   const CppInitializer initializer = Initializer(props);
   EXPECT_EQ(initializer.designators,
             (Strings{".accent = {1.0f, 0.5f, 0.25f, 1.0f}", ".padding = {4.0f, 2.0f}"}));
+}
+
+TEST(BuildCppInitializer, NamesTheLimitsOfInfiniteAndUndefinedNumbers) {
+  BadgeProps props;
+  props.ratio = -std::numeric_limits<double>::infinity();
+  props.maxWidth = std::numeric_limits<float>::quiet_NaN();
+  const CppInitializer initializer = Initializer(props);
+  EXPECT_EQ(initializer.designators,
+            (Strings{".maxWidth = std::numeric_limits<float>::quiet_NaN()",
+                     ".ratio = -std::numeric_limits<double>::infinity()"}));
 }
 
 TEST(BuildCppInitializer, CastsAnEnumValueWithoutAName) {

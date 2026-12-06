@@ -21,6 +21,11 @@ class ArgBuffers;
 /// The JSON value of one field, including its children.
 [[nodiscard]] Json FieldToJson(const Field& field);
 
+/// Whether two fields hold the same value, children included: what "changed" means for diffs,
+/// snippets and the controls' marks. Unlike comparing their JSON, a NaN equals a NaN and
+/// differs from any number.
+[[nodiscard]] bool SameFieldValue(const Field& a, const Field& b);
+
 /// All fields as one object, in declaration order.
 [[nodiscard]] Json ToJson(const FieldTree& tree);
 

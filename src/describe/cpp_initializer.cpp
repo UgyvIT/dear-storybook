@@ -9,8 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
 #include "dsb/base/strings.h"
 #include "dsb/describe/json_codec.h"
 
@@ -33,7 +31,7 @@ class InitializerWriter {
                                        std::span<const Field> reference) {
     std::vector<std::string> designators;
     for (std::size_t i = 0; i < current.size() && i < reference.size(); ++i) {
-      if (FieldToJson(current[i]) != FieldToJson(reference[i])) {
+      if (!SameFieldValue(current[i], reference[i])) {
         designators.push_back(std::format(".{} = {}", current[i].name, Value(current[i])));
       }
     }
