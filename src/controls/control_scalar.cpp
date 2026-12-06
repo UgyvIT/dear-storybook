@@ -91,6 +91,17 @@ Bounds<T> BoundsOf(const Field& field) {
   return bounds;
 }
 
+// Clamped when asked. ImGui rounds a dragged floating-point value to what its format shows,
+// which is right for the decimals of a step but not for "%g" without one: that keeps only 6
+// significant digits.
+ImGuiSliderFlags NumberFlags(const Field& field, bool clamp) {
+  unsigned flags = clamp ? static_cast<unsigned>(ImGuiSliderFlags_AlwaysClamp) : 0U;
+  if (!field.meta.step) {
+    flags |= static_cast<unsigned>(ImGuiSliderFlags_NoRoundToFormat);
+  }
+  return static_cast<ImGuiSliderFlags>(flags);
+}
+
 template <class T>
 bool EditNumber(const Field& field, describe::ArgBuffers& buffers) {
   using Traits = NumberTraits<T>;
@@ -100,15 +111,14 @@ bool EditNumber(const Field& field, describe::ArgBuffers& buffers) {
   bool edited = false;
   if (describe::ChooseControl(field) == describe::ControlHint::kSlider) {
     edited = ImGui::SliderScalar(kValueId, Traits::kType, &value, &bounds.min, &bounds.max,
-                                 format.c_str(), ImGuiSliderFlags_AlwaysClamp);
+                                 format.c_str(), NumberFlags(field, true));
   } else {
     const bool unsigned_type =
         std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed;
     const bool clamp = bounds.clamped || unsigned_type;  // never below 0 for unsigned
     edited = ImGui::DragScalar(kValueId, Traits::kType, &value, DragSpeed(field.meta, field.kind),
                                clamp ? &bounds.min : nullptr, clamp ? &bounds.max : nullptr,
-                               format.c_str(),
-                               clamp ? ImGuiSliderFlags_AlwaysClamp : ImGuiSliderFlags_None);
+                               format.c_str(), NumberFlags(field, clamp));
   }
   ClaimTouchDrag();  // a finger drags the value, not the panel
   if (!edited) {
@@ -152,9 +162,9 @@ bool DrawVec2(const Field& field, describe::ArgBuffers& buffers) {
   const auto min = clamp ? static_cast<float>(*field.meta.min) : 0.0F;
   const auto max = clamp ? static_cast<float>(*field.meta.max) : 0.0F;
   const std::string format = NumberFormat(field);
-  const bool edited = ImGui::DragFloat2(
-      kValueId, components.data(), DragSpeed(field.meta, field.kind), min, max, format.c_str(),
-      clamp ? ImGuiSliderFlags_AlwaysClamp : ImGuiSliderFlags_None);
+  const bool edited =
+      ImGui::DragFloat2(kValueId, components.data(), DragSpeed(field.meta, field.kind), min, max,
+                        format.c_str(), NumberFlags(field, clamp));
   ClaimTouchDrag();  // the component under the finger, as with the mouse
   if (!edited) {
     return false;

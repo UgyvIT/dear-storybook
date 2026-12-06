@@ -13,8 +13,8 @@ namespace dsb::controls {
 
 /// The printf format a number control shows `field` with: "%lld" for signed and "%llu" for
 /// unsigned integers; floats and vectors with as many decimals as their step has, else "%g"
-/// (the shortest form, which ImGui does not round to). The unit follows after a space
-/// ("%g px"), with '%' escaped.
+/// (the shortest form; the controls keep ImGui from rounding to it). The unit follows after a
+/// space ("%g px"), with '%' escaped.
 [[nodiscard]] std::string NumberFormat(const describe::Field& field);
 
 /// The value change per dragged pixel: the step; else 1/200 of the range, if a slider could show
