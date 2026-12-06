@@ -7,10 +7,15 @@
 namespace dsb::services {
 namespace {
 
+// An empty path, or one made absolute against a working directory that is gone, fails here:
+// weakly_canonical would turn the empty result into an empty root that every path is inside.
 Expected<std::filesystem::path> Resolve(const std::filesystem::path& path) {
   std::error_code error;
-  std::filesystem::path resolved =
-      std::filesystem::weakly_canonical(std::filesystem::absolute(path, error), error);
+  const std::filesystem::path absolute = std::filesystem::absolute(path, error);
+  std::filesystem::path resolved;
+  if (!error) {
+    resolved = std::filesystem::weakly_canonical(absolute, error);
+  }
   if (error) {
     return Unexpected(Error{.code = ErrorCode::kIo,
                             .message = std::format("Cannot resolve the path: {}", error.message()),

@@ -54,6 +54,14 @@ TEST_F(EnsureWithinTest, RefusesTheRootItselfAndUnrelatedPaths) {
   EXPECT_EQ(Refusal(temp_.Path() / "card.png"), ErrorCode::kFailedPrecondition);
 }
 
+// The empty path has no absolute form; resolved anyway, it became a root holding every path.
+TEST_F(EnsureWithinTest, RefusesAnEmptyRootOrPath) {
+  const Expected<void> empty_root = EnsureWithin("", temp_.Path() / "card.png");
+  ASSERT_FALSE(empty_root);
+  EXPECT_EQ(empty_root.error().code, ErrorCode::kIo);
+  EXPECT_EQ(Refusal(""), ErrorCode::kIo);
+}
+
 TEST_F(EnsureWithinTest, NamesTheRootAndThePath) {
   const Expected<void> inside = EnsureWithin(Root(), temp_.Path() / "card.png");
   ASSERT_FALSE(inside);
