@@ -49,8 +49,8 @@ struct MatrixParams {
   /// Mode matrix expressions ("dark,light" or "light,compact;dark,150"). With no expressions
   /// and no axes, the story's test modes.
   std::vector<std::string> modes{};
-  ModeAxisLists axes{};  ///< Alternatives added to every expression.
-  RenderSetup setup{};
+  ModeAxisLists axes{};    ///< Alternatives added to every expression.
+  RenderSetup setup{};     ///< Its viewport must be empty: a matrix's viewports are an axis.
   int columns = 0;         ///< Of the contact sheet; 0: as square as possible.
   int max_image_side = 0;  ///< The sheet is scaled down to fit; 0 keeps it whole.
 };

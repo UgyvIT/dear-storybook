@@ -87,6 +87,13 @@ Expected<MatrixResult> RenderModeMatrix(const Registry& registry, HostAdapter& a
   if (!story) {
     return Unexpected(story.error());
   }
+  if (!params.setup.viewport.empty()) {
+    return MakeError(ErrorCode::kInvalidArgument,
+                     std::format("A matrix takes its viewports from the viewports axis, not one "
+                                 "viewport for every mode: give '{}' as a viewport there",
+                                 params.setup.viewport),
+                     "viewport");
+  }
   const ModeSpace space = adapter.Modes();
   const Expected<std::vector<Mode>> modes = MatrixModes(**story, default_modes, params, space);
   if (!modes) {

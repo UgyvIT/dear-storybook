@@ -116,6 +116,15 @@ TEST_F(WorkbenchMatrixTest, RefusesArgsThatDoNotFitOnce) {
   EXPECT_NE(result.error().message.find("txt"), std::string::npos) << result.error().message;
 }
 
+// A matrix takes its viewports from the axes; one viewport for every mode would be ignored.
+TEST_F(WorkbenchMatrixTest, RefusesAViewportOutsideTheAxes) {
+  const Expected<MatrixResult> result =
+      service_.RenderMatrix({.story = "layout-card--default", .setup = {.viewport = "phone"}});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);
+  EXPECT_NE(result.error().message.find("viewports"), std::string::npos) << result.error().message;
+}
+
 TEST_F(WorkbenchMatrixTest, RefusesAnInvalidModeExpression) {
   const Expected<MatrixResult> result =
       service_.RenderMatrix({.story = "layout-card--default", .modes = {"dark,sepia"}});
