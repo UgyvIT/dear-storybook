@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/base/json.h"
 #include "dsb/core/forced_state.h"
 
 #include "render_arguments.h"
@@ -136,6 +137,16 @@ TEST_F(RenderToolsTest, RefusesAMatrixWithTooManyColumns) {
   EXPECT_EQ(ToolErrorOf("render_matrix", {{"story", "layout-card--default"}, {"scales", "100"}})
                 .at("context"),
             "/scales");
+}
+
+// The config's mcp.imageMaxSide goes up to 8192; only a client's own value has the tools' range.
+TEST(RenderArguments, TakesTheConfigsImageSideWhenTheClientGivesNone) {
+  const Json none = Json::object();
+  const Expected<int> fallback = ReadImageSide(JsonObjectReader(none), 6000);
+  ASSERT_TRUE(fallback) << fallback.error().ToString();
+  EXPECT_EQ(*fallback, 6000);
+  const Json explicit_side{{"maxImageSize", 6000}};
+  EXPECT_FALSE(ReadImageSide(JsonObjectReader(explicit_side), 1024));
 }
 
 TEST(RenderArguments, OffersOnlyStatesTheStoriesUnderstand) {

@@ -29,7 +29,8 @@ inline constexpr long long kMaxImageSide = 4096;
 [[nodiscard]] Expected<services::RenderSetup> ReadRenderSetup(const Json& arguments,
                                                               const JsonObjectReader& reader);
 
-/// "maxImageSize": the longest side images are scaled down to; `fallback` when absent.
+/// "maxImageSize": the longest side images are scaled down to, kMinImageSide to kMaxImageSide;
+/// `fallback` when absent, which the config allows past kMaxImageSide.
 [[nodiscard]] Expected<int> ReadImageSide(const JsonObjectReader& reader, int fallback);
 
 /// The list `key` joined with commas, the form mode expressions and axis lists take.

@@ -51,6 +51,9 @@ Expected<services::RenderSetup> ReadRenderSetup(const Json& arguments,
 }
 
 Expected<int> ReadImageSide(const JsonObjectReader& reader, int fallback) {
+  if (!reader.Has("maxImageSize")) {
+    return fallback;  // mcp.imageMaxSide, which the config checked against its own, wider range
+  }
   const Expected<long long> side = reader.Int("maxImageSize", fallback);
   if (!side) {
     return Unexpected(side.error());
