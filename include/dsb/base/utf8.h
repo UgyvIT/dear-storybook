@@ -34,8 +34,9 @@ void AppendEncoded(std::string& out, char32_t code_point);
 [[nodiscard]] bool IsValid(std::string_view text) noexcept;
 
 /// The lower-case letter of `code_point` for the letters of Latin-1, Latin Extended-A (such as
-/// Hungarian Ő and Ű), basic Greek and Cyrillic; any other code point as it is. A one-to-one
-/// mapping, for comparing names without regard to case.
+/// Hungarian Ő and Ű), basic Greek and Cyrillic; any other code point as it is. Each maps to one
+/// code point, never to several (as ß would to ss), for comparing names without regard to case;
+/// a few capitals share their small letter with another, as İ and I share i.
 [[nodiscard]] char32_t LowerLetter(char32_t code_point) noexcept;
 
 /// Number of code points in `text` (malformed bytes count as one each).
