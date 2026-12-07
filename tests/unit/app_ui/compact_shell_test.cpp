@@ -8,6 +8,7 @@
 #include <imgui_internal.h>
 
 #include "dsb/app_ui/touch_point.h"
+#include "dsb/image/image.h"
 
 #include "compact_fixture.h"
 #include "support/golden_image.h"
@@ -34,6 +35,34 @@ TEST_F(CompactShellTest, TheBottomBarPicksTheView) {
   EXPECT_FALSE(Shown("##compact-canvas"));
   input_.Click(BarItem(3));
   EXPECT_EQ(workbench_.State().compact_view, "docs");
+}
+
+// Whether nothing crosses the edges between the bottom bar's items: each edge's pixels, the bar's
+// height down, are all alike.
+bool BarItemEdgesAreClear(const Image& image) {
+  const ImGuiWindow& bar =
+      dsb::testing::Found(ImGui::FindWindowByName("##bottom-bar"), "##bottom-bar window");
+  constexpr int kItems = 5;
+  const int top = static_cast<int>(bar.Pos.y) + 1;  // below the bar's top rule
+  const int bottom = static_cast<int>(bar.Pos.y + bar.Size.y);
+  for (int edge = 1; edge < kItems; ++edge) {
+    const int x = static_cast<int>(bar.Pos.x + (bar.Size.x * static_cast<float>(edge) / kItems));
+    for (int y = top; y < bottom; ++y) {
+      if (image.At(x, y) != image.At(x, top)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// At twice the size a label such as "Controls" is wider than its fifth of the screen.
+TEST_F(CompactShellTest, TheBottomBarKeepsItsItemsApartAtTwiceTheSize) {
+  workbench_.State().ui_scale_percent = 200;
+  input_.Frames(3);
+  EXPECT_TRUE(BarItemEdgesAreClear(Rendered()));
+  input_.Click(BarItem(2));
+  EXPECT_EQ(workbench_.State().compact_view, "controls");
 }
 
 // A tap on the top bar's title shows the story list, where the canvas is not drawn to give up
