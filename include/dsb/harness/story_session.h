@@ -70,9 +70,10 @@ class StorySession {
   /// successful frame. Rasterized on first use after a frame, unless that frame would rasterize
   /// exactly as the one before: then the previous image is kept (see CaptureVersion).
   [[nodiscard]] const Image& Capture();
-  /// Names the picture Capture() returned last: unique across sessions in the process, and new
-  /// each time the session rasterizes. The same version means the same pixels, so a caller can
-  /// skip copying or uploading it again. 0 before the first capture.
+  /// Names the picture Capture() returned for the current frame: unique across sessions in the
+  /// process, and new each time the session rasterizes. The same version means the same pixels,
+  /// so a caller can skip copying or uploading it again. 0 when there is none: before the
+  /// frame's Capture(), and when it returned an empty image.
   [[nodiscard]] std::uint64_t CaptureVersion() const;
   /// What the software renderer counted while rasterizing the current capture.
   [[nodiscard]] const render::RenderStats& CaptureStats() const;
