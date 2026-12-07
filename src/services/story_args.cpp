@@ -22,7 +22,7 @@ Expected<std::unique_ptr<ArgsInstance>> MakeStoryArgs(const StoryEntry& story) {
 Expected<std::unique_ptr<ArgsInstance>> StoryArgsWith(const StoryEntry& story,
                                                       const Json& overrides) {
   Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
-  if (!args || overrides.is_null() || (overrides.is_object() && overrides.empty())) {
+  if (!args || !describe::HasOverrides(overrides)) {
     return args;
   }
   describe::FieldTree tree = (*args)->Reflect();

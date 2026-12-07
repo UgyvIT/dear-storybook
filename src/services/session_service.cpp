@@ -3,18 +3,12 @@
 #include <string>
 #include <utility>
 
+#include "dsb/describe/json_codec.h"
+
 #include "lookup.h"
 #include "render_setup.h"
 
 namespace dsb::services {
-namespace {
-
-bool HasOverrides(const Json& args) {
-  return !args.is_null() && !(args.is_object() && args.empty());
-}
-
-}  // namespace
-
 Expected<std::unique_ptr<harness::StorySession>> OpenStorySession(const Registry& registry,
                                                                   HostAdapter& adapter,
                                                                   const SessionParams& params) {
@@ -38,7 +32,7 @@ Expected<std::unique_ptr<harness::StorySession>> OpenStorySession(const Registry
   if (!session) {
     return session;
   }
-  if (HasOverrides(params.args)) {
+  if (describe::HasOverrides(params.args)) {
     if (Expected<void> applied = (*session)->ApplyArgsJson(params.args, params.read_only);
         !applied) {
       return Unexpected(std::move(applied).error());

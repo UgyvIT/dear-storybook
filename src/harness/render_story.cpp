@@ -13,10 +13,6 @@
 namespace dsb::harness {
 namespace {
 
-bool HasOverrides(const Json& args) {
-  return !args.is_null() && !(args.is_object() && args.empty());
-}
-
 StoryMetrics Summarize(const std::vector<FrameMetrics>& frames, const StorySession& session,
                        const Image& image) {
   const FrameMetrics& captured = frames.back();
@@ -43,7 +39,7 @@ Expected<RenderOutput> RenderStory(const RenderRequest& request) {
     return Unexpected(std::move(created).error());
   }
   StorySession& session = **created;
-  if (HasOverrides(request.args)) {
+  if (describe::HasOverrides(request.args)) {
     if (Expected<void> applied = session.ApplyArgsJson(request.args); !applied) {
       return Unexpected(std::move(applied).error());
     }

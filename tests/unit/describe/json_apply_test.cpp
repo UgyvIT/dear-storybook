@@ -37,6 +37,15 @@ void Describe(DaysProps& p, V& v) {
   v.field("days", p.days);
 }
 
+// Null and {} leave the props as they are; anything else asks ApplyJson, even what it refuses.
+TEST(HasOverrides, TellsNullAndAnEmptyObjectFromEverythingElse) {
+  EXPECT_FALSE(HasOverrides(Json()));
+  EXPECT_FALSE(HasOverrides(Json::object()));
+  EXPECT_TRUE(HasOverrides(Parse(R"({"text":"Waiting"})")));
+  EXPECT_TRUE(HasOverrides(Json::array()));
+  EXPECT_TRUE(HasOverrides(Json(0)));
+}
+
 TEST(ApplyJson, OverridesOnlyTheNamedMembers) {
   BadgeProps props;
   ArgBuffers buffers;

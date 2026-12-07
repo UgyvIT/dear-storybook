@@ -35,6 +35,10 @@ class ArgBuffers;
 /// appear as partial objects; optionals and lists, when changed, appear whole.
 [[nodiscard]] Json ToJsonDiff(const FieldTree& current, const FieldTree& defaults);
 
+/// Whether `partial` overrides anything: false for null, which stands for no args at all, and
+/// for an empty object. Callers that take either skip ApplyJson, which refuses null.
+[[nodiscard]] bool HasOverrides(const Json& partial) noexcept;
+
 /// Applies a partial override: members missing from `partial` keep their value. A list is
 /// replaced as a whole (each element starts value-initialized), null resets an optional, and
 /// an object updates an optional's existing value. The tree must have been reflected with the

@@ -114,6 +114,10 @@ class Applier {
 
 }  // namespace
 
+bool HasOverrides(const Json& partial) noexcept {
+  return !partial.is_null() && !(partial.is_object() && partial.empty());
+}
+
 Expected<void> ApplyJson(FieldTree& tree, const Json& partial, ArgBuffers& buffers,
                          ReadOnly read_only) {
   if (!partial.is_object()) {

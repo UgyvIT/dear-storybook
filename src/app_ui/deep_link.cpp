@@ -10,6 +10,7 @@
 
 #include "dsb/base/strings.h"
 #include "dsb/base/utf8.h"
+#include "dsb/describe/json_codec.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -108,10 +109,6 @@ Expected<Json> ParseArgs(std::string_view text) {
   return args;
 }
 
-bool HasArgs(const Json& args) {
-  return !args.is_null() && !(args.is_object() && args.empty());
-}
-
 // Stores the value of a known key; unknown keys are left alone.
 Expected<void> Apply(DeepLink& link, std::string_view key, std::string_view raw) {
   if (key != "story" && key != "mode" && key != "args") {
@@ -145,7 +142,7 @@ std::string FormatCliLink(const DeepLink& link, std::string_view program) {
   if (!link.mode.empty()) {
     words.insert(words.end(), {"--mode", ShellQuote(link.mode)});
   }
-  if (HasArgs(link.args)) {
+  if (describe::HasOverrides(link.args)) {
     words.insert(words.end(), {"--args", ShellQuote(DumpJson(link.args))});
   }
   return Join(words, " ");
@@ -159,7 +156,7 @@ std::string FormatUrlQuery(const DeepLink& link) {
   if (!link.mode.empty()) {
     parameters.push_back("mode=" + PercentEncode(link.mode));
   }
-  if (HasArgs(link.args)) {
+  if (describe::HasOverrides(link.args)) {
     parameters.push_back("args=" + PercentEncode(DumpJson(link.args)));
   }
   return parameters.empty() ? std::string() : "?" + Join(parameters, "&");
