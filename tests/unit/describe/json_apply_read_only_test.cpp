@@ -95,6 +95,18 @@ TEST(ApplyJson, KeepsReadOnlyMembersOfListElementsThatComeBack) {
   EXPECT_EQ(Refusal<RowsProps>(R"({"rows":[{"id":7},{"id":1}]})"), "'id' is read-only");
 }
 
+// A read-only member left out of an element that comes back keeps its value as well.
+TEST(ApplyJson, KeepsReadOnlyMembersLeftOutOfListElements) {
+  RowsProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"rows":[{"title":"b"},{"title":"c"}]})"), buffers));
+  ASSERT_EQ(props.rows.size(), 2U);
+  EXPECT_EQ(props.rows[0].id, 7);
+  EXPECT_EQ(props.rows[0].title, "b");
+  EXPECT_EQ(props.rows[1].id, 0);  // as a new element has it
+}
+
 // A read-only value may come back in any form its field reads, such as an enum's number or a
 // colour without its alpha.
 TEST(ApplyJson, TakesReadOnlyValuesBackInEveryFormTheyAreRead) {

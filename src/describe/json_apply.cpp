@@ -130,11 +130,32 @@ class Applier {
     field.ops->resize(field, value.size(), *buffers_);
     field.ops->refresh_children(field, buffers_);
     for (std::size_t i = 0; i < value.size(); ++i) {
-      if (auto applied = ApplyField(field.children[i], value[i], Before(before, i)); !applied) {
+      Field& element = field.children[i];
+      if (auto restored = RestoreReadOnly(element, Before(before, i)); !restored) {
+        return restored;
+      }
+      if (auto applied = ApplyField(element, value[i], Before(before, i)); !applied) {
         return applied;
       }
     }
     return {};
+  }
+
+  // Gives the read-only members of a rebuilt element the values they had at its index: one its
+  // JSON leaves out stays as it was, as one it gives again does.
+  Expected<void> RestoreReadOnly(Field& field, const Json* before) {
+    if (read_only_ != ReadOnly::kRefuse || before == nullptr) {
+      return {};
+    }
+    if (field.kind == FieldKind::kGroup) {
+      for (Field& member : field.children) {
+        if (auto restored = RestoreReadOnly(member, Before(before, member.name)); !restored) {
+          return restored;
+        }
+      }
+      return {};
+    }
+    return field.meta.read_only ? ApplyField(field, *before, before) : Expected<void>{};
   }
 
   ArgBuffers* buffers_;
