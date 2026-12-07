@@ -61,6 +61,29 @@ TEST_F(DocsMarkdownTest, DocumentsTheMembersOfListElements) {
   EXPECT_TRUE(MatchesGolden("services/table.md", *docs));
 }
 
+// Props without a single field.
+struct NoProps {};
+
+template <class V>
+void Describe(NoProps& /*props*/, V& /*v*/) {}
+
+// A component with nothing to set says so in place of an empty table.
+TEST_F(DocsMarkdownTest, SaysWhenAComponentTakesNoProps) {
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<NoProps> divider{.title = "Layout/Divider",
+                                     .render = [](NoProps& /*props*/, Ctx& /*ctx*/) {}};
+  }
+  const ComponentEntry* component = registry.FindComponent("layout-divider");
+  ASSERT_NE(component, nullptr);
+  const Expected<std::string> docs = ComponentDocsMarkdown(*component);
+  ASSERT_TRUE(docs) << docs.error().ToString();
+  const std::string text = docs.value_or(std::string());
+  EXPECT_NE(text.find("## Props\n\nThe component takes no props.\n"), std::string::npos) << text;
+  EXPECT_EQ(text.find("| Prop |"), std::string::npos);
+}
+
 TEST_F(DocsMarkdownTest, RefusesAComponentWithoutStories) {
   const ComponentEntry empty{.id = "x", .title = "X"};
   const Expected<std::string> docs = ComponentDocsMarkdown(empty);
