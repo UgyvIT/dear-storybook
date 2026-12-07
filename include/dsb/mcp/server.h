@@ -35,7 +35,9 @@ struct ServerInfo {
 ///
 /// Tools, resources, skills and prompts are what callers register. A capability is advertised, and
 /// its methods answered, only once something is registered for it; until then its methods
-/// are unknown (-32601), as MCP requires for capabilities a server does not declare.
+/// are unknown (-32601), as MCP requires for capabilities a server does not declare. The one
+/// exception: resources/read also serves the files of the skills added, through which the
+/// skills extension reads them, even when no resource provider declares resources.
 ///
 /// The server is not thread-safe: register everything first, then feed it one message at a
 /// time.

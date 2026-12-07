@@ -28,8 +28,9 @@ inline constexpr int kInvalidParams = -32602;
 /// The server failed while handling a valid request.
 inline constexpr int kInternalError = -32603;
 
-/// The id of a JSON-RPC request: a string or a number, kept exactly as the client sent it so
-/// that the reply echoes it unchanged. MCP forbids null ids.
+/// The id of a JSON-RPC request: a string or a number, kept so that the reply echoes it. A
+/// string and an integer of up to 64 bits come back exactly as sent; any other number comes
+/// back as the nearest double, written its own way (1e2 as 100.0). MCP forbids null ids.
 class RequestId {
  public:
   explicit RequestId(std::string id);
