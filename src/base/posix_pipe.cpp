@@ -17,7 +17,9 @@ ssize_t WriteWithoutSigpipe(int fd, const char* data, std::size_t size) {
   return ::write(fd, data, size);
 #else
   // Block SIGPIPE for this thread, and consume the one the write raised unless one was already
-  // pending, so that the process neither dies nor sees a signal it did not cause.
+  // pending, so that the process neither dies nor sees a signal it did not cause. A write that
+  // waited for room when the reader went away raises it too, yet returns the bytes it wrote:
+  // the signal is looked for whatever the write returned.
   sigset_t pipe_signal;
   sigemptyset(&pipe_signal);
   sigaddset(&pipe_signal, SIGPIPE);
@@ -27,13 +29,13 @@ ssize_t WriteWithoutSigpipe(int fd, const char* data, std::size_t size) {
   sigset_t previous;
   ::pthread_sigmask(SIG_BLOCK, &pipe_signal, &previous);
   const ssize_t written = ::write(fd, data, size);
-  if (written < 0 && errno == EPIPE && !was_pending) {
-    const int saved = errno;
+  const int saved = errno;
+  if (!was_pending) {
     const timespec no_wait{};
     while (::sigtimedwait(&pipe_signal, nullptr, &no_wait) < 0 && errno == EINTR) {
     }
-    errno = saved;
   }
+  errno = saved;
   ::pthread_sigmask(SIG_SETMASK, &previous, nullptr);
   return written;
 #endif

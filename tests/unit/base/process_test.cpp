@@ -69,6 +69,13 @@ TEST(RunProcess, FeedsTheInputAndClosesIt) {
   EXPECT_EQ(RunChild({"echo"}).out, "");
 }
 
+// The child exits while a write of its input waits for room in the pipe: the write returns what
+// it wrote, and the SIGPIPE the system raised with it used to end this process.
+TEST(RunProcess, OutlivesAChildThatExitsWithItsInputHalfWritten) {
+  const std::string input(std::size_t{4} << 20U, 'x');
+  EXPECT_EQ(RunChild({"sleep", "200"}, input).exit_code, 0);
+}
+
 TEST(RunProcess, DrainsBothPipesSoAChattyChildNeverBlocks) {
   constexpr std::size_t kBytes = std::size_t{4} * 1024 * 1024;
   const ProcessResult result = RunChild({"flood", std::to_string(kBytes)});
