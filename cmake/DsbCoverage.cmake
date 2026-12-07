@@ -9,12 +9,12 @@ function(dsb_target_coverage target)
         return()
     endif()
     target_compile_options(${target} PRIVATE
-        "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:--coverage;-O0;-fno-inline>")
+        "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:--coverage;-O0;-fno-inline>")
     # Public: a program that links an instrumented static or object library needs the coverage
     # runtime too, even when it is not instrumented itself (dsb_add_storybook's executable). The
     # build interface only: an installed package never asks its consumers for it.
     target_link_options(${target} PUBLIC
-        "$<BUILD_INTERFACE:$<$<CXX_COMPILER_ID:GNU,Clang>:--coverage>>")
+        "$<BUILD_INTERFACE:$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:--coverage>>")
 endfunction()
 
 function(dsb_add_coverage_report_target)
