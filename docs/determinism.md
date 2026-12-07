@@ -103,8 +103,10 @@ with a new font atlas, so nothing leaks from one story into the next:
 - Every frame advances by exactly 1/60 s, whatever the wall clock does.
 - A story is run for 3 frames before it is captured (a little more with forced states). An
   auto-sized window needs its first frame to measure itself.
-- The third frame from the end uses a time step of 10 s. Time-based animations therefore reach
-  their end state, and tooltips that wait for a hover delay open, before the capture.
+- The third frame from the end uses a time step of 10 s, but never the first frame: an
+  animation a story starts there, timed on `ImGui::GetTime()`, settles too. Time-based
+  animations therefore reach their end state, and tooltips that wait for a hover delay open,
+  before the capture.
 - `ctx.Time()` advances by the same fixed steps; `ctx.Frame()` counts frames.
 - `ctx.Rng()` is a SplitMix64 generator with portable distributions, seeded with the same value
   (`0x5EED`) every time a story starts. Unlike `std::*_distribution`, its output is the same with
