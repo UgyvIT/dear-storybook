@@ -6,7 +6,6 @@
 
 #include <chrono>
 #include <cstddef>
-#include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <mutex>
@@ -19,6 +18,7 @@
 
 #include <gtest/gtest.h>
 
+#include "support/expected_access.h"
 #include "support/temp_dir.h"
 
 namespace dsb {
@@ -39,12 +39,7 @@ ProcessResult RunChild(std::vector<std::string> args, std::string_view input = {
 }
 
 ChildProcess Spawn(std::vector<std::string> args) {
-  Expected<ChildProcess> child = ChildProcess::Spawn(Child(std::move(args)));
-  if (!child) {
-    ADD_FAILURE() << child.error().ToString();
-    std::abort();  // every test needs its child
-  }
-  return std::move(child).value();
+  return testing::ValueOf(ChildProcess::Spawn(Child(std::move(args))));
 }
 
 TEST(RunProcess, ReturnsTheExitCodeAndBothOutputs) {

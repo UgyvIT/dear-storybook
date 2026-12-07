@@ -13,6 +13,7 @@
 
 #include <gtest/gtest.h>
 
+#include "support/expected_access.h"
 #include "support/temp_dir.h"
 
 namespace dsb {
@@ -51,7 +52,7 @@ TEST(FileIo, ReplacesExistingFilesAndLeavesNoTemporaries) {
   const auto path = dir.Path() / "baseline.png";
   ASSERT_TRUE(WriteFileAtomic(path, std::string_view("old content")));
   ASSERT_TRUE(WriteFileAtomic(path, std::string_view("new")));
-  EXPECT_EQ(ReadTextFile(path).value(), "new");
+  EXPECT_EQ(testing::ValueOf(ReadTextFile(path)), "new");
   const auto entries = std::distance(std::filesystem::directory_iterator(dir.Path()),
                                      std::filesystem::directory_iterator());
   EXPECT_EQ(entries, 1);
