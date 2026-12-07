@@ -29,6 +29,15 @@ TEST(DataTableNaturalOrder, ComparesLongRunsOfDigitsDigitByDigit) {
   EXPECT_TRUE(NaturalLess("0", "00001"));
 }
 
+// A comma separates thousands only before a group of three digits: "1,5" is not 15, nor "3,10"
+// 310.
+TEST(DataTableNaturalOrder, TakesACommaForAThousandsSeparatorOnlyBeforeThreeDigits) {
+  EXPECT_TRUE(NaturalLess("1,5", "4"));
+  EXPECT_TRUE(NaturalLess("3,10", "12"));
+  EXPECT_TRUE(NaturalLess("1,2345", "99"));
+  EXPECT_TRUE(NaturalLess("999", "1,000"));
+}
+
 TEST(DataTableNaturalOrder, IgnoresCaseAndPutsPrefixesFirst) {
   EXPECT_TRUE(NaturalLess("alpine", "Contoso"));
   EXPECT_TRUE(NaturalLess("Team", "Teams"));

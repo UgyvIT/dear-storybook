@@ -33,6 +33,21 @@ struct NumberSpan {
   std::size_t digits = 0;  ///< How many digits from `significant` on: the larger, the more.
 };
 
+// Whether the comma at `pos` separates thousands: exactly three digits follow it ("1,240"), not
+// one ("1,5", a list or a decimal comma) or four.
+bool IsThousandsSeparator(std::string_view text, std::string_view::size_type pos) noexcept {
+  constexpr std::string_view::size_type kGroup = 3;
+  if (text[pos] != ',' || pos + kGroup >= text.size()) {
+    return false;
+  }
+  for (std::string_view::size_type k = 1; k <= kGroup; ++k) {
+    if (!IsDigit(text[pos + k])) {
+      return false;
+    }
+  }
+  return pos + kGroup + 1 == text.size() || !IsDigit(text[pos + kGroup + 1]);
+}
+
 // The number at `pos`, read in place: a sort compares many, and must not allocate for them.
 NumberSpan ReadNumber(std::string_view text, std::string_view::size_type pos) noexcept {
   NumberSpan number;
@@ -45,7 +60,7 @@ NumberSpan ReadNumber(std::string_view text, std::string_view::size_type pos) no
         number.significant = pos;
       }
       number.digits += leading ? 0 : 1;
-    } else if (c != ',' || pos + 1 >= text.size() || !IsDigit(text[pos + 1])) {
+    } else if (!IsThousandsSeparator(text, pos)) {
       break;
     }
   }
