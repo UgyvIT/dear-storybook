@@ -162,7 +162,10 @@ void WorkbenchUi::Frame() {
   }
   palette_.Draw(app_);
   shortcuts_.Draw(app_);
-  if (!state_.canvas_has_input && !overlay_keys) {
+  // A dialog in front, such as Save as story, holds the workbench still: no shortcut may open
+  // another story or reset the args under it.
+  const bool dialog = ImGui::GetTopMostAndVisiblePopupModal() != nullptr;
+  if (!state_.canvas_has_input && !overlay_keys && !dialog) {
     static_cast<void>(DispatchShortcuts(commands_));  // every key is the story's otherwise
   }
   SyncStory();

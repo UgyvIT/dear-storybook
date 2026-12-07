@@ -14,6 +14,7 @@ namespace dsb::app_ui {
 namespace {
 
 using dsb::testing::WithAlt;
+using dsb::testing::WithShift;
 
 // The Controls panel's first field, the badge's text, in the 1280 x 800 default layout: past
 // the end of the text, so a click puts the caret there.
@@ -40,6 +41,28 @@ TEST_F(WorkbenchControlsTest, AltDownWhileTypingLeavesTheNextStoryAsItWas) {
   input_.Type("!");
   input_.Press(ImGuiKey_Enter);
   EXPECT_EQ(Text(), "\"Waiting for truck\"");
+}
+
+// Save as story is a dialog about the story it was opened for: Alt+Down waits until it closes.
+TEST_F(WorkbenchControlsTest, KeepsTheStoryWhileTheSaveDialogIsOpen) {
+  workbench_.State().selected_story_id = "display-status-badge--default";
+  input_.Frames(3);
+  input_.Click(kTextField);
+  input_.Press(ImGuiKey_Escape);          // keeps the keyboard focus on the field
+  input_.Press(WithShift(ImGuiKey_Tab));  // wraps to Save as story
+  input_.Press(ImGuiKey_Space);
+  input_.Frames(2);
+  ASSERT_TRUE(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId));
+  input_.Press(WithAlt(ImGuiKey_DownArrow));
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--default");
+  input_.Press(ImGuiKey_Escape);  // leaves the name field...
+  input_.Press(ImGuiKey_Escape);  // ...and closes the dialog
+  input_.Frames(2);
+  ASSERT_FALSE(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId));
+  input_.Press(WithAlt(ImGuiKey_DownArrow));
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--warning");
 }
 
 }  // namespace
