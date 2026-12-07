@@ -49,14 +49,19 @@ Expected<EnvelopeId, MessageError> ReadId(const Json& envelope) {
   return EnvelopeId{.id = std::move(parsed)};
 }
 
+// A refusal of the envelope goes under the id of a call, but not of a response (see
+// ParseErrorObject).
 Expected<void, MessageError> CheckVersion(const Json& envelope, const EnvelopeId& id) {
+  const bool response =
+      !envelope.contains("method") && (envelope.contains("result") || envelope.contains("error"));
+  std::optional<RequestId> reply_id = response ? std::nullopt : id.id;
   const Json* version = Member(envelope, "jsonrpc");
   if (version == nullptr) {
-    return Unexpected(InvalidRequest(id.id, R"(Missing "jsonrpc": "2.0")"));
+    return Unexpected(InvalidRequest(std::move(reply_id), R"(Missing "jsonrpc": "2.0")"));
   }
   if (!version->is_string() || version->get_ref<const std::string&>() != "2.0") {
     return Unexpected(InvalidRequest(
-        id.id,
+        std::move(reply_id),
         std::format("Unsupported JSON-RPC version {}; expected \"2.0\"", DumpJson(*version))));
   }
   return {};

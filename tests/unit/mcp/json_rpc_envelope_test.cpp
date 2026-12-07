@@ -65,6 +65,18 @@ TEST(JsonRpcEnvelope, RefusesAMissingVersionButKeepsTheId) {
   EXPECT_TRUE(Mentions(refusal, R"(Missing "jsonrpc": "2.0")")) << refusal.error.message;
 }
 
+// The id of a response numbers a request of the server's: refused under it, the refusal would
+// answer the client's own request with that number.
+TEST(JsonRpcEnvelope, RefusesAResponseWithoutAVersionWithoutItsId) {
+  for (const std::string_view line :
+       {R"({"id":7,"result":{}})",
+        R"({"jsonrpc":"1.0","id":7,"error":{"code":1,"message":"x"}})"}) {
+    const MessageError refusal = Refusal(line);
+    EXPECT_EQ(refusal.error.code, kInvalidRequest) << line;
+    EXPECT_FALSE(refusal.id.has_value()) << line;
+  }
+}
+
 TEST(JsonRpcEnvelope, RefusesOtherVersions) {
   for (const std::string_view line : {R"({"jsonrpc":"1.0","id":"a","method":"ping"})",
                                       R"({"jsonrpc":2.0,"id":"a","method":"ping"})",
