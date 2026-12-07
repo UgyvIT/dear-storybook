@@ -23,6 +23,13 @@ namespace {
 using describe::Field;
 using describe::FieldValue;
 
+constexpr double kFloatMax = std::numeric_limits<float>::max();
+
+// A bound as a float: one past what a float holds is its limit, as converting it is undefined.
+float FloatBound(double bound) {
+  return static_cast<float>(std::clamp(bound, -kFloatMax, kFloatMax));
+}
+
 template <class T>
 struct NumberTraits;
 
@@ -173,8 +180,8 @@ bool DrawVec2(const Field& field, describe::ArgBuffers& buffers) {
   describe::Vec2 value = held != nullptr ? *held : describe::Vec2{};
   std::array<float, 2> components{value.x, value.y};
   const bool clamp = field.meta.min && field.meta.max;
-  const auto min = clamp ? static_cast<float>(*field.meta.min) : 0.0F;
-  const auto max = clamp ? static_cast<float>(*field.meta.max) : 0.0F;
+  const float min = clamp ? FloatBound(*field.meta.min) : 0.0F;
+  const float max = clamp ? FloatBound(*field.meta.max) : 0.0F;
   const std::string format = NumberFormat(field);
   const bool edited =
       ImGui::DragFloat2(kValueId, components.data(), DragSpeed(field.meta, field.kind), min, max,
@@ -184,7 +191,6 @@ bool DrawVec2(const Field& field, describe::ArgBuffers& buffers) {
     return false;
   }
   if (field.meta.step) {  // each on the grid, as a number field's value
-    constexpr double kFloatMax = std::numeric_limits<float>::max();
     for (float& component : components) {
       component = static_cast<float>(
           SnapToStep(static_cast<double>(component), field.meta, -kFloatMax, kFloatMax));
