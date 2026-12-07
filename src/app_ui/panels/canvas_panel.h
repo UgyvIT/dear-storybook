@@ -58,6 +58,10 @@ class CanvasPanel final : public Panel {
   void DrawStoryControls(const AppContext& app, float right);
   void DrawStory(AppContext& app, const CanvasArea& area);
   void Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout);
+  // Pans, zooms and fits the view as the mouse, the wheel and two fingers ask; a pinch takes the
+  // keys back from the story.
+  void Navigate(AppState& state, const CanvasArea& area, const CanvasLayout& layout,
+                bool hovered) const;
 
   CanvasInput input_;
   harness::FrameInput pending_{};

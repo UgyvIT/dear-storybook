@@ -142,7 +142,6 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
 
 void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout) {
   const ImGuiIO& io = ImGui::GetIO();
-  CanvasOptions& options = app.state->canvas;
   bool& focused = app.state->canvas_has_input;
   const bool hovered = ImGui::IsItemHovered();
   if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
@@ -151,33 +150,7 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   if (focused && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || !ImGui::IsWindowFocused())) {
     focused = false;
   }
-  // The middle button pans anywhere; the left one, or a finger, beside the story.
-  const bool beside = !layout.Contains(io.MouseClickedPos[ImGuiMouseButton_Left]);
-  if (ImGui::IsItemActive()
-      && (ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0F)
-          || (beside && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0F)))) {
-    Pan(options, io.MouseDelta);
-  }
-  if (hovered && !focused && io.KeyCtrl && io.MouseWheel != 0.0F) {
-    const float zoom =
-        io.MouseWheel > 0.0F ? app_ui::ZoomIn(shown_zoom_) : app_ui::ZoomOut(shown_zoom_);
-    ZoomAt(options, area, layout, io.MousePos, zoom);
-  }
-  // Two fingers that began on the canvas zoom around their centre and carry the story along.
-  if (const std::optional<PinchStep>& pinch = app.state->pinch;
-      pinch && Inside(area, pinch->start)) {
-    focused = false;  // the first finger's press was for the view, not the story
-    ZoomAt(options, area, layout, pinch->from, shown_zoom_ * pinch->scale);
-    Pan(options, ImVec2(pinch->to.x - pinch->from.x, pinch->to.y - pinch->from.y));
-  }
-  // A double click or tap beside the story fits it, or shows it at its real size.
-  if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && beside) {
-    if (options.fit) {
-      ActualSize(*app.state);
-    } else {
-      Fit(*app.state);
-    }
-  }
+  Navigate(*app.state, area, layout, hovered);
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
   if (focused && app.story->Session()->WantsTextInput()) {
@@ -188,6 +161,38 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
                                              app.story->PictureSize());
+}
+
+void CanvasPanel::Navigate(AppState& state, const CanvasArea& area, const CanvasLayout& layout,
+                           bool hovered) const {
+  const ImGuiIO& io = ImGui::GetIO();
+  CanvasOptions& options = state.canvas;
+  // The middle button pans anywhere; the left one, or a finger, beside the story.
+  const bool beside = !layout.Contains(io.MouseClickedPos[ImGuiMouseButton_Left]);
+  if (ImGui::IsItemActive()
+      && (ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0F)
+          || (beside && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0F)))) {
+    Pan(options, io.MouseDelta);
+  }
+  if (hovered && !state.canvas_has_input && io.KeyCtrl && io.MouseWheel != 0.0F) {
+    const float zoom =
+        io.MouseWheel > 0.0F ? app_ui::ZoomIn(shown_zoom_) : app_ui::ZoomOut(shown_zoom_);
+    ZoomAt(options, area, layout, io.MousePos, zoom);
+  }
+  // Two fingers that began on the canvas zoom around their centre and carry the story along.
+  if (const std::optional<PinchStep>& pinch = state.pinch; pinch && Inside(area, pinch->start)) {
+    state.canvas_has_input = false;  // the first finger's press was for the view, not the story
+    ZoomAt(options, area, layout, pinch->from, shown_zoom_ * pinch->scale);
+    Pan(options, ImVec2(pinch->to.x - pinch->from.x, pinch->to.y - pinch->from.y));
+  }
+  // A double click or tap beside the story fits it, or shows it at its real size.
+  if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && beside) {
+    if (options.fit) {
+      ActualSize(state);
+    } else {
+      Fit(state);
+    }
+  }
 }
 
 void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
