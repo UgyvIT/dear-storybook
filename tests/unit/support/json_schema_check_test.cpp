@@ -94,5 +94,18 @@ TEST(MatchesSchema, RefusesKeywordsItCannotCheck) {
   EXPECT_NE(std::string(result.message()).find("unsupported keyword 'pattern'"), std::string::npos);
 }
 
+// Wherever they are: in a property the value leaves out, or the items of an empty array.
+TEST(MatchesSchema, RefusesKeywordsItCannotCheckWhereNoValueReaches) {
+  const Json optional_member = Json::parse(
+      R"({"type": "object", "properties": {"url": {"type": "string", "pattern": "^https://"}}})");
+  const ::testing::AssertionResult member = MatchesSchema(Json::object(), optional_member);
+  EXPECT_FALSE(member);
+  EXPECT_NE(std::string(member.message()).find("'/properties/url': unsupported keyword 'pattern'"),
+            std::string::npos)
+      << member.message();
+  const Json list = Json::parse(R"({"type": "array", "items": {"format": "uri"}})");
+  EXPECT_FALSE(MatchesSchema(Json::array(), list));
+}
+
 }  // namespace
 }  // namespace dsb::testing

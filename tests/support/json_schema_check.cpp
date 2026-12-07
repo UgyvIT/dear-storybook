@@ -7,6 +7,8 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace dsb::testing {
 namespace {
@@ -47,6 +49,37 @@ bool HasType(const Json& value, std::string_view type) {
   return type == "null" && value.is_null();
 }
 
+// The first keyword the checker does not know anywhere in `schema`, with its pointer in the
+// schema. The whole tree, sub-schemas no value reaches included (a property left out, the items
+// of an empty array), so that a schema cannot rely on a rule the tests never check.
+std::optional<std::string> UnknownKeyword(const Json& schema, const std::string& pointer) {
+  if (!schema.is_object()) {
+    return std::nullopt;  // a boolean schema; the check names anything else
+  }
+  for (const auto& [keyword, unused] : schema.items()) {
+    if (std::ranges::find(kKnownKeywords, keyword) == kKnownKeywords.end()) {
+      return std::format("at schema '{}': unsupported keyword '{}'", pointer, keyword);
+    }
+  }
+  std::vector<std::pair<std::string, const Json*>> children;
+  if (schema.contains("properties")) {
+    for (const auto& [name, member] : schema.at("properties").items()) {
+      children.emplace_back(std::format("{}/properties/{}", pointer, name), &member);
+    }
+  }
+  for (const char* const keyword : {"additionalProperties", "items"}) {
+    if (schema.contains(keyword)) {
+      children.emplace_back(std::format("{}/{}", pointer, keyword), &schema.at(keyword));
+    }
+  }
+  for (const auto& [child_pointer, child] : children) {
+    if (std::optional<std::string> found = UnknownKeyword(*child, child_pointer)) {
+      return found;
+    }
+  }
+  return std::nullopt;
+}
+
 // Checks one schema against one value; the first problem found, with its JSON pointer.
 class Checker {
  public:
@@ -57,11 +90,6 @@ class Checker {
     }
     if (!schema.is_object()) {
       return Problem(pointer, "the schema is not an object");
-    }
-    for (const auto& [keyword, unused] : schema.items()) {
-      if (std::ranges::find(kKnownKeywords, keyword) == kKnownKeywords.end()) {
-        return Problem(pointer, std::format("unsupported keyword '{}'", keyword));
-      }
     }
     std::optional<std::string> problem = CheckType(value, schema, pointer);
     if (!problem) {
@@ -182,6 +210,9 @@ class Checker {
 }  // namespace
 
 ::testing::AssertionResult MatchesSchema(const Json& value, const Json& schema) {
+  if (const std::optional<std::string> unknown = UnknownKeyword(schema, "")) {
+    return ::testing::AssertionFailure() << *unknown;
+  }
   if (const std::optional<std::string> problem = Checker().Check(value, schema, "")) {
     return ::testing::AssertionFailure() << *problem << "\nvalue: " << value.dump(2);
   }
