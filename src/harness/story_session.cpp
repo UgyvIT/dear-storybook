@@ -165,11 +165,11 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
                           .logs = &logs_,
                           .input = &input,
                           .forced = &forced_});
-    content_ = CaptureRegion(layout_);
     // The host's, so asked for here, where what it throws fails the frame.
     background_ = BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle());
     context_->Renderer().Render(*ImGui::GetDrawData(), no_target_);
     CheckTextureIds(*ImGui::GetDrawData());  // the capture would meet them outside the trap
+    content_ = CaptureRegion(layout_);       // last: a frame that fails shows nothing
   });
   if (!trapped) {
     context_.reset();  // an assertion or a host exception left it in an undefined state

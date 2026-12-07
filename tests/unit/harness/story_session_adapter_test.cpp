@@ -146,28 +146,40 @@ TEST(StorySessionAdapter, ReportsAnExceptionOfAnyTypeFromTheHost) {
             "The frame failed outside the story: an exception not derived from std::exception");
 }
 
-// Knows none of the background zones, as a host that throws for a name it does not expect.
-class UnknownZoneAdapter final : public HostAdapter {
+// Once told to forget them, knows none of the background zones, as a host that throws for a
+// name it does not expect.
+class ForgetfulZoneAdapter final : public HostAdapter {
  public:
   void ApplyMode(const Mode& /*mode*/) override {}
   void LoadFonts(float /*scale*/) override {}
   [[nodiscard]] std::optional<std::uint32_t> BackgroundColor(std::string_view zone) const override {
-    throw std::out_of_range("no zone " + std::string(zone));
+    if (forgot_) {
+      throw std::out_of_range("no zone " + std::string(zone));
+    }
+    return std::nullopt;
   }
+  void Forget() { forgot_ = true; }
+
+ private:
+  bool forgot_ = false;
 };
 
 // The background is the host's too: asked for while the frame was captured, outside the trap,
 // what it threw left Capture() and could end the program.
 TEST(StorySessionAdapter, ReportsAnExceptionFromTheBackgroundColour) {
   const testing::TestStories stories;
-  UnknownZoneAdapter adapter;
+  ForgetfulZoneAdapter adapter;
   SessionConfig config;
   config.adapter = &adapter;
   const std::unique_ptr<StorySession> session = stories.Session("test-label--default", config);
+  ASSERT_TRUE(session->Settle());
+  ASSERT_FALSE(session->ContentRect().Empty());
+  adapter.Forget();
   const Expected<FrameMetrics> frame = session->Frame();
   ASSERT_FALSE(frame);
   EXPECT_EQ(frame.error().message, "The frame failed outside the story: no zone surface");
   EXPECT_TRUE(session->Capture().Empty());
+  EXPECT_TRUE(session->ContentRect().Empty()) << "no picture, so no part of the canvas shows one";
 }
 
 }  // namespace
