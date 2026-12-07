@@ -14,9 +14,11 @@ function(dsb_target_deterministic_fp target)
         "$<$<OR:${gnu_like}>:-ffp-contract=off;-fno-fast-math>"
         "$<$<OR:${msvc}>:/fp:precise>")
 
-    # Emscripten names its processor x86 too, but WebAssembly has neither x87 nor SSE: its
-    # floating point is IEEE single and double precision already.
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86)$"
+    # A 32-bit build on x86: an i686 toolchain, or -m32 on a 64-bit host, whose processor stays
+    # x86_64. Emscripten names its processor x86 too, but WebAssembly has neither x87 nor SSE:
+    # its floating point is IEEE single and double precision already.
+    if(CMAKE_SIZEOF_VOID_P EQUAL 4
+       AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86|x86_64|AMD64|amd64)$"
        AND NOT EMSCRIPTEN)
         target_compile_options(${target} PRIVATE "$<$<OR:${gnu_like}>:-msse2;-mfpmath=sse>")
     endif()
