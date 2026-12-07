@@ -30,7 +30,7 @@ namespace dsb::testing {
 /// - test-label--modifiers: takes on ImGui's Mac behaviour when `text` is "mac", and reports the
 ///   Ctrl and Super keys it sees held as a "held" action, such as "Ctrl LeftCtrl RightCtrl ".
 /// - test-label--press-timer: a button labelled `text`; reports how long it has been held down,
-///   in whole seconds, as a "held" action: "-1" while it is not.
+///   rounded to whole seconds, as a "held" action: "-1" while it is not.
 /// - test-label--forced: reports the forced states it sees as a "forced" action.
 /// - test-label--callback: the text, then a custom draw callback.
 /// - test-card--default: the text in a component decorated with a 240 px container and the
