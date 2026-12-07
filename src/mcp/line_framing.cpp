@@ -13,7 +13,10 @@ std::optional<ReadResult> LineAssembler::Feed(char byte) {
   if (oversized_) {
     return std::nullopt;
   }
-  if (line_.size() >= max_line_bytes_) {
+  // A "\r" right at the limit may still end the line ("\r\n"), which Complete drops; any byte
+  // after it is one too many.
+  const bool may_end = byte == '\r' && line_.size() == max_line_bytes_;
+  if (line_.size() >= max_line_bytes_ && !may_end) {
     oversized_ = true;
     line_ = std::string();  // release the buffer now, not when the line finally ends
     return std::nullopt;

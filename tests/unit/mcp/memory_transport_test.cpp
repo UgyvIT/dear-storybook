@@ -61,6 +61,13 @@ TEST(MemoryTransport, DiscardsOversizedLinesAndReadsOn) {
   EXPECT_EQ(ReadAll(transport), (Lines{"<oversized 8>", "ok", "12345678", "<oversized 8>"}));
 }
 
+// The limit is on the message: a "\r" before the line end is no part of it.
+TEST(MemoryTransport, TakesALineAtTheLimitWhicheverItsEnd) {
+  MemoryTransport transport(8);
+  transport.PushInput("12345678\r\n12345678\n12345678\r9\n12345678\r");
+  EXPECT_EQ(ReadAll(transport), (Lines{"12345678", "12345678", "<oversized 8>", "12345678"}));
+}
+
 TEST(MemoryTransport, PassesBytesThroughUnchanged) {
   MemoryTransport transport;
   const std::string bytes = "\xff\xfe {\"a\":\"\xc3\xa9\"}\t";
