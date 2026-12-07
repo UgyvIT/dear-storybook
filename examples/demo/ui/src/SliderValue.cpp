@@ -10,10 +10,15 @@ int DecimalsFor(const SliderProps& props) {
   if (props.step <= 0.0F) {
     return std::abs(props.max - props.min) > 10.0F ? 0 : 2;
   }
-  constexpr int kMostDecimals = 3;
+  // A float keeps about seven significant digits; six decimals are as many as a value below 10
+  // still has.
+  constexpr int kMostDecimals = 6;
   float scaled = props.step;
   for (int decimals = 0; decimals < kMostDecimals; ++decimals) {
-    if (std::abs(scaled - std::round(scaled)) < 1e-3F) {
+    // A whole number of the last decimal: 0.1F * 10 is not exactly 1. A step below one of it,
+    // such as 0.0005 at three decimals, is no whole number however close to 0 it comes.
+    const float whole = std::round(scaled);
+    if (whole >= 1.0F && std::abs(scaled - whole) < 1e-3F * whole) {
       return decimals;
     }
     scaled *= 10.0F;

@@ -8,8 +8,9 @@
 
 namespace demo::ui::detail {
 
-/// `value` with as many decimals as the step has, so stepped values print exactly; continuous
-/// values with none over wide ranges and two over narrow ones. The unit follows after a space.
+/// `value` with as many decimals as the step has (at most six), so stepped values print exactly;
+/// continuous values with none over wide ranges and two over narrow ones. The unit follows after
+/// a space.
 [[nodiscard]] std::string SliderValueText(float value, const SliderProps& props);
 
 }  // namespace demo::ui::detail

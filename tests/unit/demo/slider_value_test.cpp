@@ -12,6 +12,12 @@ TEST(SliderValueText, PrintsTheDecimalsOfTheStep) {
   EXPECT_EQ(SliderValueText(0.3F, {.min = 0.0F, .max = 1.0F, .step = 0.1F}), "0.3");
 }
 
+// 0.0005 is within 1e-3 of a whole number already, and printed every value as "0".
+TEST(SliderValueText, PrintsTheDecimalsOfAStepBelowAThousandth) {
+  EXPECT_EQ(SliderValueText(0.0015F, {.min = 0.0F, .max = 0.01F, .step = 0.0005F}), "0.0015");
+  EXPECT_EQ(SliderValueText(0.002F, {.min = 0.0F, .max = 0.01F, .step = 0.001F}), "0.002");
+}
+
 TEST(SliderValueText, PrintsContinuousValuesByTheWidthOfTheRange) {
   EXPECT_EQ(SliderValueText(42.4F, {.min = 0.0F, .max = 100.0F}), "42");
   EXPECT_EQ(SliderValueText(0.426F, {.min = 0.0F, .max = 1.0F}), "0.43");
