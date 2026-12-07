@@ -35,7 +35,7 @@ using TestProgress = std::function<void(const snapshot::TestCaseResult&)>;
 
 struct DiffParams {
   std::string story{};
-  std::string mode{};  ///< A mode string; empty: the story's first test mode.
+  std::string mode{};  ///< A mode string; empty or blank: the story's first test mode.
 };
 
 /// A story's current image compared with its baseline, the way the snapshot test compares it.

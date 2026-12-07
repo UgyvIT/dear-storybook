@@ -10,13 +10,14 @@
 
 #include "confinement.h"
 #include "lookup.h"
+#include "mode_request.h"
 #include "snapshot_tested.h"
 
 namespace dsb::services {
 namespace {
 
 Expected<void> CheckAcceptable(const StoryEntry& story, const AcceptBaselineParams& params) {
-  if (params.mode.empty()) {
+  if (IsBlankModeEntry(params.mode)) {  // " " would be read as the default mode
     return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
                             .message = "A baseline belongs to one mode; name it (e.g. \"dark\")",
                             .context = story.id});

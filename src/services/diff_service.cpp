@@ -10,15 +10,16 @@
 #include "dsb/snapshot/test_runner.h"
 
 #include "lookup.h"
+#include "mode_request.h"
 #include "snapshot_tested.h"
 
 namespace dsb::services {
 namespace {
 
-// The mode asked for, else the first mode the story is tested in.
+// The mode asked for, else (also for a blank one) the first mode the story is tested in.
 Expected<Mode> DiffMode(const ProjectContext& project, const StoryEntry& story,
                         std::string_view mode, const ModeSpace& space) {
-  if (!mode.empty()) {
+  if (!IsBlankModeEntry(mode)) {
     return ParseMode(mode, space);
   }
   Expected<std::vector<Mode>> defaults = ExpandModeMatrix(project.config->default_modes, space);

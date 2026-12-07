@@ -125,8 +125,15 @@ TEST_F(WorkbenchBaselineTest, CanonicalizesTheMode) {
             "light-normal-150");
 }
 
+// A blank mode names none either: it used to accept the default mode's baseline.
 TEST_F(WorkbenchBaselineTest, RequiresAMode) {
   EXPECT_EQ(Refusal({.story = "layout-card--default"}), ErrorCode::kInvalidArgument);
+  for (const char* blank : {" ", ","}) {
+    EXPECT_EQ(Refusal({.story = "layout-card--default", .mode = blank}),
+              ErrorCode::kInvalidArgument)
+        << '\'' << blank << '\'';
+  }
+  EXPECT_FALSE(Store().Load("layout-card--default", "dark-normal-100"));
 }
 
 TEST_F(WorkbenchBaselineTest, RefusesUnknownStoriesAndModes) {

@@ -88,6 +88,21 @@ TEST_F(WorkbenchDiffTest, UsesTheStorysOwnModesAndTolerance) {
   EXPECT_TRUE(report.diff.passed);
 }
 
+// A blank mode names none: the story's first test mode is compared, not the default mode.
+TEST_F(WorkbenchDiffTest, TakesABlankModeForNone) {
+  ProjectConfig config = Config(temp_.Path());
+  config.default_modes = {"light"};
+  const WorkbenchService light(stories_.Get(), nullptr, std::move(config));
+  ASSERT_TRUE(light.RunTests(
+      {.filter = "layout-*", .kinds = {snapshot::TestKind::kSnapshot}, .update_baselines = true}));
+  for (const char* blank : {" ", ","}) {
+    const Expected<DiffReport> report =
+        light.Diff({.story = "layout-card--default", .mode = blank});
+    ASSERT_TRUE(report) << report.error().ToString();
+    EXPECT_EQ(report->mode_id, "light-normal-100") << '\'' << blank << '\'';
+  }
+}
+
 TEST_F(WorkbenchDiffTest, ExplainsAMissingBaseline) {
   const Expected<DiffReport> report = service_.Diff({.story = "layout-card--default"});
   ASSERT_FALSE(report);
