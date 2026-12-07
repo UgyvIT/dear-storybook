@@ -53,6 +53,14 @@ TEST(MatchesSchema, ChecksTypesBoundsAndEnumsAtTheirPointer) {
   EXPECT_NE(std::string(result.message()).find("/tags/1"), std::string::npos) << result.message();
 }
 
+// As JSON Schema does, and the MCP clients that check against it: "\xC3\xA9" is one character, é,
+// in two bytes.
+TEST(MatchesSchema, CountsTheCharactersOfAStringNotItsBytes) {
+  const Json schema = Json::parse(R"({"type": "string", "minLength": 2})");
+  EXPECT_FALSE(MatchesSchema("\xC3\xA9", schema));
+  EXPECT_TRUE(MatchesSchema("\xC3\xA9\xC3\xA9", schema));
+}
+
 TEST(MatchesSchema, CountsArrayItems) {
   EXPECT_FALSE(MatchesSchema(Json::parse(R"({"name": "Ada", "tags": ["a", "b", "c"]})"), Person()));
   EXPECT_FALSE(MatchesSchema(Json::array(), Json::parse(R"({"type": "array", "minItems": 1})")));

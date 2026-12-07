@@ -17,6 +17,13 @@ constexpr std::array<std::string_view, 17> kKnownKeywords{
     "description", "title",      "default",  "examples",
     "$schema"};
 
+// The length of UTF-8 text in characters (code points), as JSON Schema counts it: every byte but
+// those that continue a character.
+std::size_t CharacterCount(std::string_view text) {
+  return static_cast<std::size_t>(std::ranges::count_if(
+      text, [](char byte) { return (static_cast<unsigned char>(byte) & 0xC0U) != 0x80U; }));
+}
+
 bool HasType(const Json& value, std::string_view type) {
   if (type == "object") {
     return value.is_object();
@@ -117,7 +124,7 @@ class Checker {
       }
     }
     if (value.is_string() && schema.contains("minLength")
-        && value.get<std::string>().size() < schema.at("minLength").get<std::size_t>()) {
+        && CharacterCount(value.get<std::string>()) < schema.at("minLength").get<std::size_t>()) {
       return Problem(pointer, "the string is too short");
     }
     if (value.is_array() && schema.contains("minItems")
