@@ -18,6 +18,7 @@
       "description": "Alpha byte.",
       "type": "integer",
       "minimum": 0,
+      "maximum": 255,
       "default": 255,
       "x-dsb-cppType": "unsigned char",
       "x-dsb-control": "drag"

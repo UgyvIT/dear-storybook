@@ -12,28 +12,33 @@
 #include "dsb/describe/enum_traits.h"
 #include "dsb/describe/json_codec.h"
 
+#include "field_bounds.h"
+
 namespace dsb::describe {
 namespace {
 
-std::string RangeText(const FieldMeta& meta) {
+// The bounds as the schema states them, which the Docs panel reads its words from.
+std::string RangeText(const Field& field) {
+  const detail::FieldBounds bounds = detail::BoundsOf(field);
   std::string text;
-  if (meta.min && meta.max) {
-    text = std::format("range {}–{}", detail::FormatDouble(*meta.min),
-                       detail::FormatDouble(*meta.max));
-  } else if (meta.min) {
-    text = std::format("min {}", detail::FormatDouble(*meta.min));
-  } else if (meta.max) {
-    text = std::format("max {}", detail::FormatDouble(*meta.max));
+  if (bounds.min && bounds.max) {
+    text = std::format("range {}–{}", detail::FormatDouble(*bounds.min),
+                       detail::FormatDouble(*bounds.max));
+  } else if (bounds.min) {
+    text = std::format("min {}", detail::FormatDouble(*bounds.min));
+  } else if (bounds.max) {
+    text = std::format("max {}", detail::FormatDouble(*bounds.max));
   }
-  if (!meta.unit.empty()) {
-    text += text.empty() ? std::format("unit {}", meta.unit) : " " + meta.unit;
+  const std::string& unit = field.meta.unit;
+  if (!unit.empty()) {
+    text += text.empty() ? std::format("unit {}", unit) : " " + unit;
   }
   return text;
 }
 
 std::string ConstraintsText(const Field& field) {
   std::vector<std::string> parts;
-  if (std::string range = RangeText(field.meta); !range.empty()) {
+  if (std::string range = RangeText(field); !range.empty()) {
     parts.push_back(std::move(range));
   }
   if (field.meta.step) {

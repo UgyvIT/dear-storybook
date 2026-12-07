@@ -104,7 +104,8 @@ Value constraints (`range`, `step`, `unit`, `options`, `multiline`, `readonly`) 
 elements of a list or optional field; `doc`, `label` and `hidden` apply to the field itself.
 
 `.range()` is a hint for the controls and the schema. JSON args are checked against the C++ type
-(an `int` field rejects `1e12`), not against the range.
+(an `int` field rejects `1e12`), not against the range. The schema and the docs also bound an
+unsigned field at 0, and a type narrower than `int` (`std::uint8_t`) at its own limits.
 
 ### Member types
 

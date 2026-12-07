@@ -44,7 +44,10 @@ TEST(BuildDocsRows, DescribesConstraintsInWords) {
   EXPECT_EQ(RowAt(rows, "/tone").constraints, "one of: Neutral, Info, Success, Warning, Danger");
   EXPECT_EQ(RowAt(rows, "/tooltip").constraints, "suggestions: Status of the order, Waiting");
   EXPECT_EQ(RowAt(rows, "/note").constraints, "multiline");
-  EXPECT_EQ(RowAt(rows, "/limit").constraints, "");
+  // The bounds of the schema, which the Docs panel words: an unsigned type starts at 0, and a
+  // type narrower than int ends at its limits.
+  EXPECT_EQ(RowAt(rows, "/limit").constraints, "min 0");
+  EXPECT_EQ(RowAt(RowsOf<sample::SettingsProps>(), "/opacity").constraints, "range 0–255");
 }
 
 TEST(BuildDocsRows, ShowsLabelsAndPresentationFlags) {

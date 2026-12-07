@@ -71,10 +71,28 @@ TEST(BuildJsonSchema, UsesMultipleOfOnlyForStepsCountedFromAMultipleOfThem) {
 }
 
 TEST(BuildJsonSchema, BoundsUnsignedFieldsAtZero) {
-  const Json opacity = SchemaOf<sample::SettingsProps>("Settings")["properties"]["opacity"];
-  EXPECT_EQ(opacity["type"], Json("integer"));
-  EXPECT_EQ(opacity["minimum"], Json(0));
-  EXPECT_EQ(opacity["x-dsb-cppType"], Json("unsigned char"));
+  const Json limit = SchemaOf<sample::BadgeProps>("Badge")["properties"]["limit"];
+  EXPECT_EQ(limit["minimum"], Json(0));
+  EXPECT_FALSE(limit.contains("maximum"));  // the limits of int and wider are left out
+}
+
+// A value past a narrow type's limits used to pass the schema, and then ApplyJson refused it.
+TEST(BuildJsonSchema, BoundsTypesNarrowerThanIntByTheirLimits) {
+  sample::SettingsProps props;
+  FieldTree tree = Reflect(props);
+  Field& opacity = *tree.Find("/opacity");
+  const Json schema = BuildFieldSchema(opacity);
+  EXPECT_EQ(schema["type"], Json("integer"));
+  EXPECT_EQ(schema["minimum"], Json(0));
+  EXPECT_EQ(schema["maximum"], Json(255));
+  EXPECT_EQ(schema["x-dsb-cppType"], Json("unsigned char"));
+  opacity.meta.min = -10.0;
+  opacity.meta.max = 300.0;
+  const Json wide_range = BuildFieldSchema(opacity);
+  EXPECT_EQ(wide_range["minimum"], Json(0));
+  EXPECT_EQ(wide_range["maximum"], Json(255));
+  opacity.meta.max = 100.0;
+  EXPECT_EQ(BuildFieldSchema(opacity)["maximum"], Json(100));
 }
 
 TEST(BuildJsonSchema, CarriesPresentationMetadata) {

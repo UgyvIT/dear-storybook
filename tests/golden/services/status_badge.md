@@ -13,7 +13,7 @@ Shows the state of an order.
 | `filled` | `bool` | `true` |  |  |
 | `maxWidth` | `float` | `0.0` | range 0–400 px | 0 = no limit. |
 | `count` | `int` | `3` | range 0–99 |  |
-| `limit` | `unsigned int` | `10` |  |  |
+| `limit` | `unsigned int` | `10` | min 0 |  |
 | `ratio` | `double` | `0.5` | range 0–1 · step 0.05 |  |
 | `note` | `std::string` | `"owned"` | multiline |  |
 | `tooltip` | `const char*` | `"Status of the order"` | suggestions: Status of the order, Waiting |  |

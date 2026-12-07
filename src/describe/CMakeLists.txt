@@ -41,6 +41,8 @@ dsb_add_library(dsb_describe
         docs_table.cpp
         enum_traits.cpp
         field.cpp
+        field_bounds.cpp
+        field_bounds.h
         field_builder.cpp
         float_format.cpp
         json_apply.cpp

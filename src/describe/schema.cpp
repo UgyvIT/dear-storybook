@@ -12,6 +12,8 @@
 #include "dsb/describe/enum_traits.h"
 #include "dsb/describe/json_codec.h"
 
+#include "field_bounds.h"
+
 namespace dsb::describe {
 namespace {
 
@@ -29,22 +31,19 @@ Json Number(double value, bool integer) {
   return value;
 }
 
-void AddBounds(Json& schema, const FieldMeta& meta, bool integer) {
-  if (meta.min) {
-    schema["minimum"] = Number(*meta.min, integer);
+void AddBounds(Json& schema, const detail::FieldBounds& bounds, bool integer) {
+  if (bounds.min) {
+    schema["minimum"] = Number(*bounds.min, integer);
   }
-  if (meta.max) {
-    schema["maximum"] = Number(*meta.max, integer);
+  if (bounds.max) {
+    schema["maximum"] = Number(*bounds.max, integer);
   }
 }
 
 Json NumberSchema(const Field& field) {
   const bool integer = IsIntegerKind(field.kind);
   Json schema{{"type", integer ? "integer" : "number"}};
-  AddBounds(schema, field.meta, integer);
-  if (field.kind == FieldKind::kUInt && (!field.meta.min || *field.meta.min < 0.0)) {
-    schema["minimum"] = 0;
-  }
+  AddBounds(schema, detail::BoundsOf(field), integer);
   // multipleOf counts from 0 and the controls from the minimum: it is exact only where the
   // minimum is a multiple of the step. Other steps are published as x-dsb-step.
   const std::optional<double> step = field.meta.step;
@@ -83,7 +82,7 @@ Json ColorSchema() {
 
 Json Vec2Schema(const Field& field) {
   Json component{{"type", "number"}};
-  AddBounds(component, field.meta, false);
+  AddBounds(component, detail::BoundsOf(field), false);
   return Json{{"type", "array"}, {"items", std::move(component)}, {"minItems", 2}, {"maxItems", 2}};
 }
 
