@@ -151,8 +151,11 @@ TEST(RunProcess, RunsInTheGivenWorkingDirectory) {
 
 TEST(RunProcess, ResolvesARelativeProgramPathAgainstItsOwnDirectoryNotTheChilds) {
   const testing::TempDir temp;
-  const std::filesystem::path relative =
-      std::filesystem::path(".") / std::filesystem::relative(DSB_PROCESS_TEST_CHILD);
+  const std::filesystem::path child = std::filesystem::relative(DSB_PROCESS_TEST_CHILD);
+  if (child.empty()) {
+    GTEST_SKIP() << "no relative path leads to the test child, on another drive, say";
+  }
+  const std::filesystem::path relative = std::filesystem::path(".") / child;
   const Expected<ProcessResult> result =
       RunProcess({.program = relative.string(), .args = {"exit", "5"}, .working_dir = temp.Path()});
   ASSERT_TRUE(result) << result.error().ToString();
