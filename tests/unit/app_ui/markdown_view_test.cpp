@@ -30,6 +30,7 @@ std::string_view SampleDocs() {
          "- Order and delivery states in tables\n"
          "- Counts next to navigation items\n"
          "  - at most two digits\n"
+         "    - never a fraction\n"
          "- Not for actions: use a **button**\n"
          "\n"
          "### Steps\n"
@@ -37,6 +38,8 @@ std::string_view SampleDocs() {
          "1. Pick a `Tone` that matches the meaning\n"
          "2. Keep the text to one or two words\n"
          "3. Set `maxWidth` when space is tight\n"
+         "\n"
+         "#### Tip\n"
          "\n"
          "> Colour is a hint; the text is the message.\n"
          "\n"
@@ -200,7 +203,7 @@ class MarkdownViewGolden : public ::testing::TestWithParam<ChromeTheme> {};
 
 // Tall enough for the whole sample, so that every block is in the picture.
 TEST_P(MarkdownViewGolden, DrawsASampleDocument) {
-  UiHarness ui(GetParam(), 600, 1040);
+  UiHarness ui(GetParam(), 600, 1140);
   MarkdownView view;
   view.SetSource(SampleDocs());
   ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
