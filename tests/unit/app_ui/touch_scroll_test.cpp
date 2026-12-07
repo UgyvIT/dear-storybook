@@ -39,6 +39,22 @@ TEST_F(TouchScrollTest, AQuickReleaseFlingsOnAndSlowsToAStop) {
   EXPECT_FLOAT_EQ(list_scroll_, stopped);
 }
 
+// A touch the system takes away, as for an incoming call, ends where the finger was: however
+// fast it moved, the list does not glide on.
+TEST_F(TouchScrollTest, ACancelledScrollStopsWithoutAFling) {
+  Frames(2);
+  const ImVec2 end = Drag(list_, ImVec2(0.0F, -150.0F), 5, 0.01);  // fast enough to fling
+  Touch(Phase::kCancel, end, time_);
+  Frames(1);
+  EXPECT_FALSE(translator_.Scrolling());
+  EXPECT_FALSE(translator_.Flinging());
+  const float stopped = list_scroll_;
+  Frames(10);
+  EXPECT_FLOAT_EQ(list_scroll_, stopped);
+  EXPECT_FLOAT_EQ(stopped, 150.0F);
+  EXPECT_EQ(clicks_, 0);
+}
+
 TEST_F(TouchScrollTest, ATouchStopsAFlingAndDoesNotTap) {
   Frames(2);
   const ImVec2 end = Drag(list_, ImVec2(0.0F, -150.0F), 5, 0.01);
