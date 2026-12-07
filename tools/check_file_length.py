@@ -45,7 +45,8 @@ def main() -> int:
         relative = path.relative_to(root).as_posix()
         if relative in ALLOW_LIST or not path.is_file():
             continue
-        with path.open(encoding="utf-8") as handle:
+        # Lines as bytes: a file in another encoding than UTF-8 is still counted.
+        with path.open("rb") as handle:
             count = sum(1 for _ in handle)
         if count > args.max_lines:
             violations.append((relative, count))
