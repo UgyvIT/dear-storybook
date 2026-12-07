@@ -144,6 +144,13 @@ TEST_F(StorySessionTest, SettlesInTwoFramesAtLeast) {
   EXPECT_FALSE(session->Capture().Empty());
 }
 
+// The long settling step comes after the first frame, which starts what a story times from its
+// first frame; settled on that frame, such an animation saw two frames' time pass, not 10 s.
+TEST_F(StorySessionTest, SettlesWhatTheFirstFrameStarts) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--fade-in");
+  EXPECT_EQ(testing::LastActionPayload(*session), "10");
+}
+
 // A child window cut off by its parent counts only as far as it shows: the rest would add a
 // blank band below the story, as long as the part cut off.
 TEST_F(StorySessionTest, CapturesAChildWindowOnlyAsFarAsItShows) {

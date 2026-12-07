@@ -16,6 +16,7 @@ dsb_add_test(dsb_harness_tests
         imgui_context_scope_test.cpp
         log_capture_test.cpp
         render_story_test.cpp
+        settle_plan_test.cpp
         story_session_adapter_test.cpp
         story_session_events_test.cpp
         story_session_failure_test.cpp

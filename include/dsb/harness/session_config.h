@@ -42,9 +42,11 @@ struct RenderOptions {
   /// Frames to run; fewer than 2 run 2, because an auto-sized window measures itself, hidden,
   /// in its first.
   int warmup_frames = 3;
-  /// Runs the third frame from the end with a 10 s time step, so time-based animations reach
-  /// their end state and a tooltip whose delay it unlocks has the two frames ImGui needs to
-  /// open one (a new tooltip measures itself hidden).
+  /// Runs one frame with a 10 s time step, so time-based animations reach their end state: the
+  /// third from the end, but never the first, which starts what a story times from its first
+  /// frame. With a forced hover or press it comes after the press has begun, and two frames
+  /// follow it, which ImGui needs to open a tooltip whose delay it unlocks (a new tooltip
+  /// measures itself hidden); more frames run if need be.
   bool settle_animations = true;
   float delta_time = 1.0F / 60.0F;
 };

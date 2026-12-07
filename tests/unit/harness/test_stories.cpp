@@ -118,6 +118,18 @@ void PressTimer(const LabelProps& props, Ctx& ctx) {
   ctx.Action("held", std::format("{:.0f}", held));
 }
 
+// Times itself from its first frame on ImGui's clock, as a fade-in does, and reports the seconds
+// since then, rounded to whole ones.
+void FadeIn(const LabelProps& props, Ctx& ctx) {
+  ImGuiStorage& storage = *ImGui::GetStateStorage();
+  const ImGuiID start = ImGui::GetID("##fade-in-start");
+  const auto now = static_cast<float>(ImGui::GetTime());
+  const float shown = now - storage.GetFloat(start, now);
+  storage.SetFloat(start, now - shown);
+  DrawLines(props);
+  ctx.Action("shown", std::format("{:.0f}", shown));
+}
+
 // A custom draw callback: the software renderer cannot run it and counts it as skipped.
 void CustomDraw(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 
@@ -157,6 +169,7 @@ void RegisterStories() {
           {.name = "Hint", .render = Hint},
           {.name = "Modifiers", .render = Modifiers},
           {.name = "Press timer", .render = PressTimer},
+          {.name = "Fade in", .render = FadeIn},
           {.name = "Callback",
            .render =
                [](LabelProps& props, Ctx& /*ctx*/) {

@@ -28,6 +28,16 @@ struct FrameJob {
 /// positive number. ImGui's clock and the story's both advance by it.
 [[nodiscard]] float FrameDeltaTime(const FrameInput& input) noexcept;
 
+/// How a story is settled: `frames` frames, frame `settle` (counted from 0) with the long time
+/// step. Not the first frame, which starts what a story times from it: the third from the end,
+/// or after a forced hover or press (`extra_frames`, ForcedStates::ExtraSettleFrames) has begun,
+/// with two frames after it for a tooltip its delay unlocks.
+struct SettlePlan {
+  int frames = 0;
+  int settle = 0;
+};
+[[nodiscard]] SettlePlan PlanSettling(int warmup_frames, int extra_frames) noexcept;
+
 /// Runs one frame on the current context: queues the input (with the forced states' mouse),
 /// sizes the display to the canvas, lets the adapter prepare, and draws the story in its
 /// window, inside the forced states, between NewFrame and Render.

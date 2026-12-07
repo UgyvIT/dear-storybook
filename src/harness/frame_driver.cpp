@@ -125,6 +125,13 @@ float FrameDeltaTime(const FrameInput& input) noexcept {
   return std::isfinite(input.delta_time) && input.delta_time > 0.0F ? input.delta_time : kFallback;
 }
 
+SettlePlan PlanSettling(int warmup_frames, int extra_frames) noexcept {
+  // An auto-sized window measures itself, hidden, in its first frame.
+  const int asked = std::max(warmup_frames, 2) + extra_frames;
+  const int settle = std::max({asked - 3, extra_frames, 1});
+  return {.frames = std::max(asked, settle + (extra_frames > 0 ? 3 : 1)), .settle = settle};
+}
+
 Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   ImGuiIO& io = ImGui::GetIO();
   const float delta_time = FrameDeltaTime(*job.input);

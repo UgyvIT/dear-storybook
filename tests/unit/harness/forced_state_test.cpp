@@ -120,6 +120,17 @@ TEST_F(ForcedStateTest, ShowsTheTooltipOfAHoveredTarget) {
   EXPECT_GT(hovered.Bottom(), plain.Bottom());
 }
 
+// A tooltip needs two frames after the step that unlocks its delay, however few warm-up frames
+// are asked for.
+TEST_F(ForcedStateTest, ShowsTheTooltipAfterFewWarmUpFrames) {
+  SessionConfig config;
+  config.forced.hover = true;
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--hint", config);
+  ASSERT_TRUE(session->Settle({.warmup_frames = 2}));
+  EXPECT_GT(session->ContentRect().Bottom(),
+            Settled("test-label--hint", "none")->ContentRect().Bottom());
+}
+
 TEST_F(ForcedStateTest, SettlesLongerForHoverAndPress) {
   std::vector<int> longer(static_cast<std::size_t>(RenderOptions{}.warmup_frames + 3));
   std::iota(longer.begin(), longer.end(), 0);

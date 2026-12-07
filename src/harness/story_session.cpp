@@ -64,12 +64,11 @@ class StorySession::Impl {
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
 
   [[nodiscard]] Expected<std::vector<FrameMetrics>> Settle(const RenderOptions& options) {
-    const int frames = std::max(options.warmup_frames, 2) + forced_.ExtraSettleFrames();
-    const int settle = std::max(frames - 3, forced_.ExtraSettleFrames());  // after a forced press
+    const SettlePlan plan = PlanSettling(options.warmup_frames, forced_.ExtraSettleFrames());
     std::vector<FrameMetrics> metrics;
-    metrics.reserve(static_cast<std::size_t>(frames));
-    for (int i = 0; i < frames; ++i) {
-      const bool settling = options.settle_animations && i == settle;
+    metrics.reserve(static_cast<std::size_t>(plan.frames));
+    for (int i = 0; i < plan.frames; ++i) {
+      const bool settling = options.settle_animations && i == plan.settle;
       Expected<FrameMetrics> frame =
           Frame({.delta_time = settling ? kSettleDeltaTime : options.delta_time});
       if (!frame) {
