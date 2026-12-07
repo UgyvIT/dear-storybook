@@ -479,6 +479,11 @@ static const dsb::ExtraStories<StatusBadgeProps> kSavedDisplayStatusBadgeWaiting
 }  // namespace demo::ui
 ```
 
+The code opens the namespaces the props type is declared in, because it names the type and its
+enums from there. Saving therefore needs props declared at namespace scope: for props declared
+inside a class, such as `Card::Props`, the code would open a namespace named `Card` and not
+compile. Write such stories by hand.
+
 The code is always returned for review. It is appended to the component's story file only when
 asked for, and only when that file lies under `storiesDir` of `dearstorybook.json`; without a
 `storiesDir`, saving is refused. The marker line `// dsb:saved-story <id>` prevents appending the
