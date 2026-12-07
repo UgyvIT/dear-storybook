@@ -102,8 +102,13 @@ void Heading(const Tokens& tokens, std::string_view text, int level) {
 
 std::string FitToWidth(std::string_view text, float width) {
   const std::size_t line_end = text.find('\n');
-  const std::string_view line = text.substr(0, line_end);
-  const bool more_lines = line_end != std::string_view::npos;
+  std::string_view line = text.substr(0, line_end);
+  if (line_end != std::string_view::npos && line.ends_with('\r')) {
+    line.remove_suffix(1);  // "\r\n"
+  }
+  // Only a later line with something on it is cut: "done\n" ends in a line break, no more.
+  const bool more_lines =
+      line_end != std::string_view::npos && !Trim(text.substr(line_end + 1)).empty();
   if (!more_lines && ImGui::CalcTextSize(line.data(), line.data() + line.size()).x <= width) {
     return std::string(line);
   }
