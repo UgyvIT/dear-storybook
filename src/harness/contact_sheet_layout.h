@@ -35,7 +35,8 @@ inline constexpr int kPlaceholderWidth = 160;
 inline constexpr int kPlaceholderHeight = 90;
 
 /// The layout of `sizes.size()` cells (the images' sizes; empty for placeholders) in `columns`
-/// columns (0: the smallest count that makes the grid at least as tall as wide in cells), with
+/// columns (0: the smallest count whose square holds every cell, which makes the grid at least
+/// as wide as tall in cells), with
 /// text lines `line_height` high. Sizes are not checked against kMaxImageExtent.
 [[nodiscard]] SheetLayout LayOutSheet(std::span<const Rect> sizes, int columns, int line_height,
                                       bool has_title);

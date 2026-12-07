@@ -28,8 +28,8 @@ enum class DefaultFont {
 /// - the locale is not interpreted ("en" is the only one offered), nor is reduced motion:
 ///   stock ImGui widgets do not animate.
 ///
-/// A value outside Modes() falls back to the first value of its axis, so a mode written for
-/// another host still draws.
+/// A value outside Modes() draws as Mode{}'s value on its axis (the dark theme, the default
+/// accent, normal density), so a mode written for another host still draws.
 class DefaultHostAdapter final : public HostAdapter {
  public:
   void ApplyMode(const Mode& mode) override;
