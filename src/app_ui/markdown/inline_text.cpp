@@ -199,8 +199,8 @@ TextExtent MeasureInline(const Tokens& tokens, std::span<const MdSpan> spans,
                     })) {
     extent.line = std::max(extent.line, line.width);
   }
-  // A word grows across spans until a space or a line break ends it; inline code keeps room for
-  // its chip at both ends.
+  // A word grows across spans until a space, a tab or a line break ends it; inline code keeps
+  // room for its chip at both ends.
   float word = 0.0F;
   for (const MdSpan& span : spans) {
     const Face& face = pen.FaceOf(span.style);
@@ -209,7 +209,7 @@ TextExtent MeasureInline(const Tokens& tokens, std::span<const MdSpan> spans,
     word += chip;
     std::size_t start = 0;
     for (std::size_t i = 0; i <= text.size(); ++i) {
-      if (i < text.size() && text[i] != ' ' && text[i] != '\n') {
+      if (i < text.size() && !IsInlineSpace(text[i]) && text[i] != '\n') {
         continue;
       }
       word += Measure(face, text.substr(start, i - start));

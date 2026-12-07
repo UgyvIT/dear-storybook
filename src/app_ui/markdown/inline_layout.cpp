@@ -18,10 +18,6 @@ struct Piece {
   std::size_t end = 0;
 };
 
-bool IsSpace(char c) {
-  return c == ' ' || c == '\t';
-}
-
 // Every span's text cut into pieces, in order.
 std::vector<Piece> Cut(std::span<const MdSpan> spans) {
   std::vector<Piece> pieces;
@@ -35,9 +31,9 @@ std::vector<Piece> Cut(std::span<const MdSpan> spans) {
         ++begin;
         continue;
       }
-      const bool space = IsSpace(text[begin]);
+      const bool space = IsInlineSpace(text[begin]);
       std::size_t end = begin;
-      while (end < text.size() && text[end] != '\n' && IsSpace(text[end]) == space) {
+      while (end < text.size() && text[end] != '\n' && IsInlineSpace(text[end]) == space) {
         ++end;
       }
       pieces.push_back({.kind = space ? PieceKind::kSpace : PieceKind::kWord,

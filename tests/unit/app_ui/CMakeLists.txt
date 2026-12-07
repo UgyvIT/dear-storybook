@@ -24,6 +24,7 @@ dsb_add_test(dsb_app_ui_tests
         feed_test.cpp
         fuzzy_match_test.cpp
         inline_layout_test.cpp
+        inline_text_test.cpp
         layout_class_test.cpp
         input_widgets_golden_test.cpp
         input_widgets_test.cpp

@@ -20,6 +20,11 @@ struct InlineLayoutOptions {
   float code_padding = 0.0F;
 };
 
+/// Whether `c` parts two words, where a line may break: a space or a tab.
+[[nodiscard]] constexpr bool IsInlineSpace(char c) noexcept {
+  return c == ' ' || c == '\t';
+}
+
 /// The bytes [begin, begin + length) of one span's text, placed on a line.
 struct PlacedRun {
   std::size_t span = 0;  ///< Index of the span in the laid out text.
