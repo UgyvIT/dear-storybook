@@ -226,7 +226,7 @@ the same storybook program are involved, each with its own `WorkbenchService`:
   worker) and `get_logs` (its own log, into which every worker's stderr is relayed). Lines that
   are not JSON-RPC messages are answered by its own `mcp::Server`. Everything else is forwarded
   to the worker unchanged, and the worker's replies are matched to requests by ID and worker
-  generation.
+  generation; a request whose ID an unanswered one still uses is refused with error -32600.
 - The **worker** (`mcp --worker`, with `--allow-write`, `--config`, `--snapshots` and
   `--log-level` passed on, in the same working directory) serves in process: `StdioTransport`
   feeds `mcp::Server::HandleLine`, which dispatches to the tool, resource, prompt or skill

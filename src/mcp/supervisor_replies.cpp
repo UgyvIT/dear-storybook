@@ -14,10 +14,10 @@ namespace {
 // How much of a crashed worker's stderr its orphaned requests are answered with.
 constexpr std::size_t kCrashTailLines = 20;
 
-std::string Reply(const Json& id, std::string message, Json data) {
-  return Serialize(ErrorResponse(RequestId::FromJson(id), RpcError{.code = kWorkerUnavailable,
-                                                                   .message = std::move(message),
-                                                                   .data = std::move(data)}));
+std::string Reply(const Json& id, std::string message, Json data, int code = kWorkerUnavailable) {
+  return Serialize(ErrorResponse(
+      RequestId::FromJson(id),
+      RpcError{.code = code, .message = std::move(message), .data = std::move(data)}));
 }
 
 }  // namespace
@@ -67,6 +67,14 @@ std::string OrphanReply(const Json& id, std::string_view what, const WorkerExit&
 
 std::string UnstartedReply(const Json& id, const Error& error) {
   return Reply(id, std::format("The worker could not be started: {}", error.message), nullptr);
+}
+
+std::string IdInUseReply(const Json& id, std::string_view what) {
+  return Reply(id,
+               std::format("The id {} is still in use by {}, not answered yet; give each request "
+                           "an id of its own",
+                           id.dump(), what),
+               nullptr, kInvalidRequest);
 }
 
 }  // namespace dsb::mcp

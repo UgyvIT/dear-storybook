@@ -74,14 +74,22 @@ struct Supervisor::Impl {
 
   void Forward(const std::string& line, const LinePeek& peek) {
     std::unique_lock lock(mutex);
+    const bool request = peek.kind == LinePeek::Kind::kRequest;
+    if (const auto pending = request ? in_flight.find(peek.id.dump()) : in_flight.end();
+        pending != in_flight.end()) {
+      const std::string reply = IdInUseReply(peek.id, pending->second.what);
+      lock.unlock();
+      WriteClient(reply);
+      return;
+    }
     if (Expected<void> ready = EnsureWorker(lock); !ready) {
       lock.unlock();
-      if (peek.kind == LinePeek::Kind::kRequest) {
+      if (request) {
         WriteClient(UnstartedReply(peek.id, ready.error()));
       }
       return;
     }
-    if (peek.kind == LinePeek::Kind::kRequest) {
+    if (request) {
       in_flight[peek.id.dump()] = {
           .id = peek.id, .what = DescribeRequest(peek), .generation = generation};
     }

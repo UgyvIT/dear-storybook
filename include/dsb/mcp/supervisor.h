@@ -31,7 +31,8 @@ struct SupervisorOptions {
 /// Serves a client through a worker process. Lines pass through unchanged both ways, except:
 /// - calls of the tools added here run here (the worker should list them too, since
 ///   tools/list goes to the worker);
-/// - lines that are not JSON-RPC messages are answered here, as Server answers them;
+/// - lines that are not JSON-RPC messages are answered here, as Server answers them, and so
+///   are requests whose id an earlier one, not yet answered, still uses (kInvalidRequest);
 /// - when the worker exits unasked, every request it left unanswered gets kWorkerUnavailable
 ///   with the end of its stderr, and the next message starts a new worker;
 /// - a new worker is first sent the client's initialize and initialized again, and its reply

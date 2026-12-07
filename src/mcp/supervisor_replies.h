@@ -41,4 +41,8 @@ inline constexpr std::string_view kInitializedLine =
 /// The kWorkerUnavailable reply to request `id` when no worker could be started.
 [[nodiscard]] std::string UnstartedReply(const Json& id, const Error& error);
 
+/// The kInvalidRequest reply to request `id` while `what` (as DescribeRequest gives it), sent
+/// with the same id, is not answered yet: the client could not tell the replies apart.
+[[nodiscard]] std::string IdInUseReply(const Json& id, std::string_view what);
+
 }  // namespace dsb::mcp
