@@ -24,6 +24,10 @@ struct FrameJob {
   ForcedStates* forced = nullptr;
 };
 
+/// The time step of a frame with `input`: its delta_time, or 1/60 s for one that is not a
+/// positive number. ImGui's clock and the story's both advance by it.
+[[nodiscard]] float FrameDeltaTime(const FrameInput& input) noexcept;
+
 /// Runs one frame on the current context: queues the input (with the forced states' mouse),
 /// sizes the display to the canvas, lets the adapter prepare, and draws the story in its
 /// window, inside the forced states, between NewFrame and Render.

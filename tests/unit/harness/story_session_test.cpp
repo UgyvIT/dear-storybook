@@ -123,6 +123,16 @@ TEST_F(StorySessionTest, DrawsAWideCanvasOnlyAsDenseAsAnImageCanHold) {
   EXPECT_EQ(session->Capture().Width(), 5000);
 }
 
+// A frame without a usable time step counts as 1/60 s on the story's clock, as on ImGui's.
+TEST_F(StorySessionTest, AdvancesTheStorysClockByTheStepItUses) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--reporter");
+  for (const float step : {0.0F, -1.0F, std::numeric_limits<float>::quiet_NaN()}) {
+    ASSERT_TRUE(session->Frame({.delta_time = step}));
+  }
+  ASSERT_TRUE(session->Frame());
+  EXPECT_NEAR(session->Actions().Entries().back().time, 3.0 / 60.0, 1e-6);
+}
+
 TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
   const std::unique_ptr<StorySession> session = Settled("test-label--tooltip");
   const Rect content = session->ContentRect();

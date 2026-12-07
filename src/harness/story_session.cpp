@@ -180,7 +180,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
   }
   has_frame_ = true;
   const int frame = state_.frame++;
-  state_.time += static_cast<double>(input.delta_time);
+  state_.time += static_cast<double>(FrameDeltaTime(input));
   if (metrics) {
     metrics->frame = frame;
     metrics->warnings = static_cast<int>(logs_.CountAtLeast(LogLevel::kWarn) - warnings_before);

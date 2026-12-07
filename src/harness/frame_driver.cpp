@@ -21,9 +21,6 @@
 namespace dsb::harness {
 namespace {
 
-// ImGui requires a positive time step after the first frame.
-constexpr float kFallbackDeltaTime = 1.0F / 60.0F;
-
 // ImGui's Mac behaviour swaps Cmd and Ctrl as a backend hands them over. A KeyEvent already
 // names the key as ImGui reports it, so it goes in swapped, and the swap brings it back.
 ImGuiKey AsHandedOver(ImGuiKey key, const ImGuiIO& io) noexcept {
@@ -120,10 +117,15 @@ FrameMetrics CountDrawData(const ImDrawData& draw_data) {
 
 }  // namespace
 
+float FrameDeltaTime(const FrameInput& input) noexcept {
+  // ImGui requires a positive time step after the first frame.
+  constexpr float kFallback = 1.0F / 60.0F;
+  return std::isfinite(input.delta_time) && input.delta_time > 0.0F ? input.delta_time : kFallback;
+}
+
 Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   ImGuiIO& io = ImGui::GetIO();
-  const float delta_time =
-      job.input->delta_time > 0.0F ? job.input->delta_time : kFallbackDeltaTime;
+  const float delta_time = FrameDeltaTime(*job.input);
   io.DeltaTime = delta_time;
   io.DisplaySize =
       ImVec2(static_cast<float>(job.layout->width), static_cast<float>(job.layout->height));
