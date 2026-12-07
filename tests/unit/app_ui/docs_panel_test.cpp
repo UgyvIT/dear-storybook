@@ -27,9 +27,9 @@ constexpr const char* kDefault = "display-status-badge--default";
 constexpr const char* kWarning = "display-status-badge--warning";
 constexpr const char* kLongText = "display-status-badge--long-text";
 
-// Wide enough that the 760 px column has room on both sides, tall enough for the whole page.
-constexpr int kWidth = 860;
-constexpr int kHeight = 980;
+// Wide enough that the 980 px column has room on both sides, tall enough for the whole page.
+constexpr int kWidth = 1080;
+constexpr int kHeight = 1320;
 
 TEST(DocsPanel, AsksTheServiceOncePerStory) {
   DocsScene scene(ChromeTheme::kDark, kWidth, kHeight);
