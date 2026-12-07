@@ -86,6 +86,17 @@ TEST(LayoutInline, BreaksAWordWiderThanTheLineBetweenCharacters) {
   EXPECT_EQ(Texts(spans, lines), (std::vector<std::string>{"ab", "abc", "def", "ghi", "j"}));
 }
 
+// A word wider than the line, across two spans: where its first span leaves no room for a
+// character of the second, that one starts the next line rather than overflow this one.
+TEST(LayoutInline, BreaksAWordWiderThanTheLineWhereItsSpansMeet) {
+  const std::vector<MdSpan> spans{{.text = "abc"}, {.text = "defg", .style = {.strong = true}}};
+  const std::vector<InlineLine> lines = Layout(spans, 35.0F);
+  EXPECT_EQ(Texts(spans, lines), (std::vector<std::string>{"abc", "def", "g"}));
+  for (const InlineLine& line : lines) {
+    EXPECT_LE(line.width, 35.0F);
+  }
+}
+
 TEST(LayoutInline, BreaksBetweenCharactersNotInsideThem) {
   // Three two-byte characters, at most two to a line.
   const std::vector<MdSpan> spans{{.text = "\xC3\xA9\xC3\xA9\xC3\xA9"}};
