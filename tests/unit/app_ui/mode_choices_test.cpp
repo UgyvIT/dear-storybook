@@ -38,9 +38,15 @@ TEST(ModeChoices, OffersTheAxesWithMoreThanOneValueInTheToolbarsOrder) {
   EXPECT_EQ(viewport.selected, 0);
 }
 
+// The default space lists one accent and one locale, which the toolbar does not offer: a host
+// with several of each does.
 TEST(PickModeValue, SetsEveryListedValueOfEveryAxis) {
-  const ModeSpace space;
-  for (const ModeChoice& offered : ModeChoices(space, Mode{})) {
+  ModeSpace space;
+  space.accents = {"default", "violet"};
+  space.locales = {"en", "de"};
+  const std::vector<ModeChoice> choices = ModeChoices(space, Mode{});
+  ASSERT_EQ(choices.size(), 6U);  // theme, accent, density, locale, scale, viewport
+  for (const ModeChoice& offered : choices) {
     for (std::size_t index = 0; index < offered.names.size(); ++index) {
       Mode mode;
       PickModeValue(space, offered.axis, static_cast<int>(index), mode);
