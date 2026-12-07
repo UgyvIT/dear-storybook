@@ -53,8 +53,17 @@ TEST(SoftwareRenderer, ShutdownRemovesTheBackend) {
   EXPECT_EQ(io.BackendRendererName, nullptr);
   EXPECT_EQ(io.BackendRendererUserData, nullptr);
   EXPECT_FALSE(HasFlag(io.BackendFlags, ImGuiBackendFlags_RendererHasTextures));
-  EXPECT_EQ(ImGui::GetPlatformIO().DrawCallback_ResetRenderState, nullptr);
   imgui.Renderer().SetupBackend(io, ImGui::GetPlatformIO());  // the fixture shuts down again
+}
+
+// What SetupBackend set in the platform IO: the next backend sets its own.
+TEST(SoftwareRenderer, ShutdownClearsTheRendererHandlers) {
+  ImGuiFixture imgui;
+  ImGuiPlatformIO& platform = ImGui::GetPlatformIO();
+  imgui.Renderer().Shutdown(imgui.IO(), platform);
+  EXPECT_EQ(platform.DrawCallback_ResetRenderState, nullptr);
+  EXPECT_EQ(platform.DrawCallback_SetSamplerFromTex, nullptr);
+  imgui.Renderer().SetupBackend(imgui.IO(), platform);  // the fixture shuts down again
 }
 
 TEST(SoftwareRenderer, DrawsSolidRectanglesExactly) {
@@ -117,13 +126,18 @@ TEST(SoftwareRenderer, RendersTheSameFrameIdentically) {
   EXPECT_THAT(second.Render(kBlack), testing::ImageEq(image));
 }
 
+// Every standard callback the OpenGL backend sets: a story may add any of them, and AddCallback
+// asserts on one left unset.
 TEST(SoftwareRenderer, SkipsUserCallbacksButNotStandardOnes) {
   ImGuiFixture imgui(64, 32);
   imgui.Frames([] {
     ImDrawList& draw = *ImGui::GetBackgroundDrawList();
+    const ImGuiPlatformIO& platform = ImGui::GetPlatformIO();
     draw.AddCallback(&CustomCallback, nullptr);
-    draw.AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState, nullptr);
-    draw.AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest, nullptr);
+    draw.AddCallback(platform.DrawCallback_ResetRenderState, nullptr);
+    draw.AddCallback(platform.DrawCallback_SetSamplerLinear, nullptr);
+    draw.AddCallback(platform.DrawCallback_SetSamplerNearest, nullptr);
+    draw.AddCallback(platform.DrawCallback_SetSamplerFromTex, nullptr);
     DrawRectangle();
   });
   RenderStats stats;

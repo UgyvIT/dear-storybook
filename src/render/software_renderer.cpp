@@ -27,10 +27,11 @@ constexpr auto kBackendFlags = static_cast<unsigned>(ImGuiBackendFlags_RendererH
 void ResetRenderState(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 void SetSamplerLinear(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 void SetSamplerNearest(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
+void SetSamplerFromTex(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 
 bool IsStandardCallback(ImDrawCallback callback) {
   return callback == &ResetRenderState || callback == &SetSamplerLinear
-         || callback == &SetSamplerNearest;
+         || callback == &SetSamplerNearest || callback == &SetSamplerFromTex;
 }
 
 // Whether the six indices at `i` are triangles (a, b, c) and (a, c, d), as ImGui emits
@@ -156,6 +157,7 @@ void SoftwareRenderer::SetupBackend(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
   platform_io.DrawCallback_ResetRenderState = &ResetRenderState;
   platform_io.DrawCallback_SetSamplerLinear = &SetSamplerLinear;
   platform_io.DrawCallback_SetSamplerNearest = &SetSamplerNearest;
+  platform_io.DrawCallback_SetSamplerFromTex = &SetSamplerFromTex;
 }
 
 void SoftwareRenderer::Render(const ImDrawData& draw_data, Image& target, RenderStats* stats) {
@@ -188,6 +190,7 @@ void SoftwareRenderer::Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
   platform_io.DrawCallback_ResetRenderState = nullptr;
   platform_io.DrawCallback_SetSamplerLinear = nullptr;
   platform_io.DrawCallback_SetSamplerNearest = nullptr;
+  platform_io.DrawCallback_SetSamplerFromTex = nullptr;
 }
 
 }  // namespace dsb::render
