@@ -1,5 +1,6 @@
 #include "dsb/services/project_config.h"
 
+#include <algorithm>
 #include <array>
 #include <system_error>
 #include <utility>
@@ -10,6 +11,7 @@
 
 #include "config_locator.h"
 #include "config_sections.h"
+#include "mode_request.h"
 
 namespace dsb::services {
 namespace {
@@ -45,7 +47,8 @@ Expected<void> ReadModes(const JsonObjectReader& reader, std::vector<std::string
   if (!read) {
     return Unexpected(std::move(read).error());
   }
-  if (read->empty()) {
+  // Blank entries name no mode: a list of them expands to the default mode alone.
+  if (std::ranges::all_of(*read, IsBlankModeEntry)) {
     return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
                             .message = "'/defaultModes' must name at least one mode",
                             .context = "/defaultModes"});

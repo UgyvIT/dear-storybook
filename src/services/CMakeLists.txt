@@ -46,6 +46,8 @@ dsb_add_library(dsb_services
         markdown.h
         matrix_service.cpp
         matrix_service.h
+        mode_request.cpp
+        mode_request.h
         project_config.cpp
         project_context.h
         render_service.cpp

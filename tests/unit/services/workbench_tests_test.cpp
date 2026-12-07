@@ -143,5 +143,17 @@ TEST_F(WorkbenchTestsTest, RefusesAnInvalidModeExpression) {
   EXPECT_NE(result.error().message.find("sepia"), std::string::npos) << result.error().message;
 }
 
+// Blank expressions, such as --modes "$MODES" with MODES unset, used to set each story's own
+// modes aside for the default mode alone.
+TEST_F(WorkbenchTestsTest, RefusesModeExpressionsThatAreAllBlank) {
+  for (const std::vector<std::string>& modes :
+       {std::vector<std::string>{""}, std::vector<std::string>{" ", ";"}}) {
+    const Expected<TestRunResult> result = service_.RunTests({.modes = modes});
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);
+    EXPECT_EQ(result.error().context, "modes");
+  }
+}
+
 }  // namespace
 }  // namespace dsb::services

@@ -6,23 +6,17 @@
 #include "dsb/snapshot/snapshot_store.h"
 #include "dsb/snapshot/test_runner.h"
 
+#include "mode_request.h"
+
 namespace dsb::services {
-namespace {
-
-bool HasAxes(const ModeAxisLists& axes) {
-  return !axes.themes.empty() || !axes.accents.empty() || !axes.densities.empty()
-         || !axes.locales.empty() || !axes.scales.empty() || !axes.viewports.empty();
-}
-
-bool AsksForModes(const TestParams& params) {
-  return !params.modes.empty() || HasAxes(params.axes);
-}
-
-}  // namespace
 
 Expected<std::vector<Mode>> TestRunModes(const ProjectContext& project, const TestParams& params) {
+  const Expected<bool> asks = AsksForModes(params.modes, params.axes);
+  if (!asks) {
+    return Unexpected(asks.error());
+  }
   const ModeSpace space = project.adapter->Modes();
-  if (AsksForModes(params)) {
+  if (*asks) {
     return ExpandModeMatrix(params.modes, space, params.axes);
   }
   return ExpandModeMatrix(project.config->default_modes, space);
@@ -46,7 +40,8 @@ Expected<snapshot::TestRunResult> RunStoryTests(const ProjectContext& project,
   return runner.Run(
       {.filter = params.filter,
        .modes = std::move(modes).value(),
-       .ignore_story_modes = AsksForModes(params),
+       // TestRunModes has refused blank expressions, so this asks no question it has not.
+       .ignore_story_modes = AsksForModes(params.modes, params.axes).value_or(false),
        .kinds = params.kinds,
        .update_baselines = params.update_baselines,
        .fail_fast = params.fail_fast,

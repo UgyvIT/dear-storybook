@@ -1,0 +1,22 @@
+#pragma once
+
+#include <span>
+#include <string>
+#include <string_view>
+
+#include "dsb/base/expected.h"
+#include "dsb/core/mode_matrix.h"
+
+namespace dsb::services {
+
+/// Whether an entry of a mode expression list names no mode: it holds nothing but spaces and
+/// the ';' between expressions.
+[[nodiscard]] bool IsBlankModeEntry(std::string_view entry);
+
+/// Whether a request names modes of its own, to use instead of a story's or the project's: a
+/// mode expression or an axis list. Expressions that are all blank, such as --modes "$MODES"
+/// with MODES unset, name none, and are refused rather than read as the default mode alone.
+[[nodiscard]] Expected<bool> AsksForModes(std::span<const std::string> modes,
+                                          const ModeAxisLists& axes);
+
+}  // namespace dsb::services

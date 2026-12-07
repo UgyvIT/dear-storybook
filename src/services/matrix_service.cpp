@@ -11,22 +11,22 @@
 #include "dsb/image/ops.h"
 
 #include "lookup.h"
+#include "mode_request.h"
 #include "render_setup.h"
 #include "story_args.h"
 
 namespace dsb::services {
 namespace {
 
-bool NoAxes(const ModeAxisLists& axes) {
-  return axes.themes.empty() && axes.accents.empty() && axes.densities.empty()
-         && axes.locales.empty() && axes.scales.empty() && axes.viewports.empty();
-}
-
 // The modes of the matrix: the params', else the story's test modes, else the project's.
 Expected<std::vector<Mode>> MatrixModes(const StoryEntry& story,
                                         std::span<const std::string> default_modes,
                                         const MatrixParams& params, const ModeSpace& space) {
-  if (!params.modes.empty() || !NoAxes(params.axes)) {
+  const Expected<bool> asks = AsksForModes(params.modes, params.axes);
+  if (!asks) {
+    return Unexpected(asks.error());
+  }
+  if (*asks) {
     return ExpandModeMatrix(params.modes, space, params.axes);
   }
   return ExpandModeMatrix(

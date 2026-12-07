@@ -207,7 +207,7 @@ the checks, baselines and reports is in [Visual testing](visual-testing.md).
 | Option | Meaning |
 | --- | --- |
 | `--filter GLOB` | Only stories matching these globs. A filter that matches no story is an error. |
-| `--modes EXPR` | Test in the modes of this mode matrix expression instead of each story's own. One expression per option; repeat the option for more. |
+| `--modes EXPR` | Test in the modes of this mode matrix expression instead of each story's own. One expression per option; repeat the option for more. Expressions that are all blank are refused. |
 | `--theme LIST` | Test every theme in this comma-separated list. |
 | `--accent LIST` | Test every accent in the list. |
 | `--density LIST` | Test every density in the list. |
@@ -377,7 +377,7 @@ The repository's own config, used by the demo:
 | `outputDir` | path | `<root>/.dearstorybook/out` | Where `test` leaves actual and diff images. `test --out` overrides it. |
 | `conventionsFile` | path | none | Markdown with your project's component rules. The MCP resource `dsb://conventions` appends it under "Project conventions". If it cannot be read, a note says so in its place. |
 | `storiesDir` | path | none | The directory under which `save_story` (MCP) and "Save as story" (GUI) may append saved stories. Without it, appending is refused. |
-| `defaultModes` | array of strings | `["dark", "light", "dark,compact", "dark,spacious", "dark,150", "dark,200"]` | The mode matrix expressions every story without its own `.modes` is tested in. Must not be empty. |
+| `defaultModes` | array of strings | `["dark", "light", "dark,compact", "dark,spacious", "dark,150", "dark,200"]` | The mode matrix expressions every story without its own `.modes` is tested in. Must name at least one mode. |
 | `diff` | object | | Snapshot comparison settings; below. |
 | `build` | object | | How the MCP tool `reload` rebuilds the storybook; below. |
 | `mcp` | object | | MCP server settings; below. |

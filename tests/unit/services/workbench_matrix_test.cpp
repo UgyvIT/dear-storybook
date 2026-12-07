@@ -69,6 +69,13 @@ TEST_F(WorkbenchMatrixTest, CombinesExpressionsWithAxes) {
   }
 }
 
+TEST_F(WorkbenchMatrixTest, RefusesModeExpressionsThatAreAllBlank) {
+  const Expected<MatrixResult> result =
+      service_.RenderMatrix({.story = "display-status-badge--long-text", .modes = {""}});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().context, "modes");
+}
+
 TEST_F(WorkbenchMatrixTest, LaysTheSheetOutInTheGivenColumns) {
   const MatrixParams params{.story = "display-status-badge--default", .modes = {"dark,light"}};
   MatrixParams stacked = params;
