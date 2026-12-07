@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -137,8 +138,8 @@ TEST_F(SupervisedTest, ListsReloadButLeavesItToTheSupervisor) {
 TEST_F(SupervisedTest, TellsTheModelToReloadAfterChangingSource) {
   EXPECT_NE(WorkbenchInstructions({.supervised = true}).find("reload rebuilds"), std::string::npos);
   const auto text = [this](std::string_view file) {
-    const Json read = mcp::testing::Call(
-        Server(), "resources/read", {{"uri", std::string("skill://dearstorybook/") + file.data()}});
+    const Json read = mcp::testing::Call(Server(), "resources/read",
+                                         {{"uri", "skill://dearstorybook/" + std::string(file)}});
     return read.at("contents").at(0).at("text").get<std::string>();
   };
   EXPECT_NE(text("SKILL.md").find("**reload**"), std::string::npos);

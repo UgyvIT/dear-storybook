@@ -1,6 +1,7 @@
 #include "confinement.h"
 
 #include <filesystem>
+#include <string>
 #include <system_error>
 
 #include <gtest/gtest.h>
