@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -72,6 +73,16 @@ struct Bounds {
   bool clamped = false;  // narrower than the edited type
 };
 
+// A bound of the field as the edited type holds it: an integer one rounds inwards, as an int
+// holds no 9.5 of a range up to 9.5, and 10 is past it.
+template <class T>
+T BoundOf(double bound, bool lower) {
+  if constexpr (std::numeric_limits<T>::is_integer) {
+    bound = lower ? std::ceil(bound) : std::floor(bound);
+  }
+  return NumberTraits<T>::FromDouble(bound);
+}
+
 template <class T>
 Bounds<T> BoundsOf(const Field& field) {
   using Traits = NumberTraits<T>;
@@ -81,10 +92,10 @@ Bounds<T> BoundsOf(const Field& field) {
     bounds.max = Traits::From(field.ops->highest());
   }
   if (field.meta.min) {
-    bounds.min = std::max(bounds.min, Traits::FromDouble(*field.meta.min));
+    bounds.min = std::max(bounds.min, BoundOf<T>(*field.meta.min, true));
   }
   if (field.meta.max) {
-    bounds.max = std::min(bounds.max, Traits::FromDouble(*field.meta.max));
+    bounds.max = std::min(bounds.max, BoundOf<T>(*field.meta.max, false));
   }
   bounds.min = std::min(bounds.min, bounds.max);
   bounds.clamped =

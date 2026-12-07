@@ -53,5 +53,29 @@ TEST(NumberControls, DragsByAStepFinerThanWhatTheBoxShows) {
   EXPECT_NEAR(panel.Value().ratio, 1.000004, 1e-12);
 }
 
+struct HalfwayProps {
+  int level = 4;
+};
+
+template <class V>
+void Describe(HalfwayProps& p, V& v) {
+  v.field("level", p.level).range(-0.5, 9.5);
+}
+
+// An int holds no 9.5: the ends of the range round inwards, to the integers inside it. Rounded
+// to the nearest, they were -1 and 10, past the range.
+TEST(NumberControls, KeepsAnIntegerInsideARangeWithFractionalEnds) {
+  ControlsHarness<HalfwayProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();
+  panel.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
+  const dsb::testing::ItemRect slider = panel.Input().FocusedRect();
+  const ImVec2 centre = slider.Centre();
+  panel.Input().Drag(centre, ImVec2(slider.max.x + 200.0F, centre.y));
+  EXPECT_EQ(panel.Value().level, 9);
+  panel.Input().Drag(centre, ImVec2(slider.min.x - 200.0F, centre.y));
+  EXPECT_EQ(panel.Value().level, 0);
+}
+
 }  // namespace
 }  // namespace dsb::controls
