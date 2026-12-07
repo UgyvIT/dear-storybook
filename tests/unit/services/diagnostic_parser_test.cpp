@@ -73,6 +73,13 @@ TEST(ParseDiagnostics, ReadsGccThroughTheLinksAroundItsOptions) {
             (Diagnostics{warning, Error("/src/Card.cpp", 4, 5, "unused variable 'y' [-Werror]")}));
 }
 
+// A build script that colours its own lines with tput: its reset, "tput sgr0", is ESC ( B and
+// then a colour, and it used to keep the ESC ( B in front of the file name.
+TEST(ParseDiagnostics, ReadsThroughTheEscapesOfABuildScript) {
+  EXPECT_EQ(ParseDiagnostics("\x1b(B\x1b[m/src/Card.cpp:7:10: error: expected ';'\n"),
+            (Diagnostics{Error("/src/Card.cpp", 7, 10, "expected ';'")}));
+}
+
 TEST(ParseDiagnostics, ReadsWindowsPathsInGccFormat) {
   EXPECT_EQ(ParseDiagnostics("C:\\src\\Card.cpp:7:10: error: expected ';'\r\n"),
             (Diagnostics{Error("C:\\src\\Card.cpp", 7, 10, "expected ';'")}));

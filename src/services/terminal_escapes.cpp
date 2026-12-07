@@ -8,8 +8,9 @@ namespace dsb::services {
 namespace {
 
 // Where the escape sequence at `start` (an ESC) ends, at its last byte: a colour at its final
-// byte, a link at BEL or ESC backslash. Past the end of `line` when it is cut short; npos for
-// any other ESC.
+// byte, a link at BEL or ESC backslash, any other escape at the byte after its intermediates,
+// such as the B of ESC ( B. Past the end of `line` when it is cut short; npos for an ESC that
+// starts no escape.
 std::size_t EscapeEnd(std::string_view line, std::size_t start) {
   if (start + 1 >= line.size()) {
     return std::string_view::npos;
@@ -27,7 +28,12 @@ std::size_t EscapeEnd(std::string_view line, std::size_t start) {
     }
     return i < line.size() && line[i] == '\x1b' ? i + 1 : i;
   }
-  return std::string_view::npos;
+  i = start + 1;
+  while (i < line.size() && line[i] >= ' ' && line[i] <= '/') {  // intermediate bytes
+    ++i;
+  }
+  const bool ends = i < line.size() && line[i] >= '0' && line[i] <= '~';
+  return ends || (i == line.size() && i > start + 1) ? i : std::string_view::npos;
 }
 
 }  // namespace
