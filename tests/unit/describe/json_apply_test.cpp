@@ -267,6 +267,12 @@ TEST(ApplyJson, RefusesIntegersBelowTheInt64Range) {
   EXPECT_TRUE(below.starts_with("-9.223372036854776e+18 is out of range for 'offset' (")) << below;
 }
 
+TEST(ApplyJson, RejectsStructsAndListsGivenAnotherKindOfValue) {
+  EXPECT_EQ(Refusal<CardProps>(R"({"footer":5})"), "'footer' expects an object, got integer 5");
+  EXPECT_EQ(Refusal<TableProps>(R"({"columns":{"title":"A"}})"),
+            "'columns' expects an array, got object");
+}
+
 TEST(ApplyJson, RejectsColoursAndVectorsOfTheWrongShape) {
   constexpr std::string_view kColour =
       R"('accent' expects a colour ([r, g, b], [r, g, b, a] or "#RRGGBB[AA]"), got )";
