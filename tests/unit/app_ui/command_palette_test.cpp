@@ -5,6 +5,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "support/found.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -16,6 +17,8 @@ using dsb::testing::WithCtrl;
 
 class CommandPaletteTest : public WorkbenchUiTest {
  protected:
+  using WorkbenchUiTest::WorkbenchUiTest;
+
   // Opens the palette with Ctrl+K and gives its field the keyboard.
   void OpenPalette() {
     input_.Frames(3);
@@ -149,6 +152,23 @@ TEST_F(CommandPaletteTest, ClickingBesideItClosesIt) {
   input_.Click(ImVec2(40.0F, 760.0F));
   input_.Frames(2);
   EXPECT_FALSE(ImGui::GetIO().WantTextInput);
+}
+
+// A phone at twice the size: the palette is narrower than its footer's three hints.
+class CommandPaletteOnAPhone : public CommandPaletteTest {
+ protected:
+  CommandPaletteOnAPhone() : CommandPaletteTest({.deterministic = true}, 390, 844) {}
+};
+
+TEST_F(CommandPaletteOnAPhone, KeepsEverythingInsideItAtTwiceTheSize) {
+  workbench_.State().ui_scale_percent = 200;
+  input_.Frames(3);
+  ASSERT_TRUE(workbench_.App().commands->Run("workbench.command-palette"));
+  input_.Frames(2);
+  const ImGuiWindow& palette =
+      dsb::testing::Found(ImGui::FindWindowByName("##command-palette"), "##command-palette window");
+  // Where the last frame's items reached, clipped or not.
+  EXPECT_LE(palette.DC.CursorMaxPos.x, palette.WorkRect.Max.x);
 }
 
 class CommandPaletteGolden : public CommandPaletteTest {};

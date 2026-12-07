@@ -1,6 +1,7 @@
 #include "overlays/command_palette.h"
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cmath>
 #include <cstddef>
@@ -62,17 +63,41 @@ void Hint(const Tokens& tokens, std::string_view keys, std::string_view action) 
   Text(tokens, action, TextTone::kMuted);
 }
 
-// The keys the palette answers to, along its bottom edge.
+// How wide Hint draws `keys` and `action`, measured in the order it draws them.
+float HintWidth(const Tokens& tokens, std::string_view keys, std::string_view action) {
+  const float caps = KeyHintSize(tokens, keys).x;
+  const FontScope font(tokens.fonts.regular, type_size::kCaption);
+  return caps + tokens.Px(kHintGap)
+         + ImGui::CalcTextSize(action.data(), action.data() + action.size()).x;
+}
+
+// The keys the palette answers to, along its bottom edge: the first, then each other that fits,
+// as a hint cut at the edge says nothing ("Esc C" on a phone at one and a half times the size).
 void DrawFooter(const Tokens& tokens) {
   OverlayDivider(tokens);
   const float padding = tokens.Px(kFooterPadding);
   ImGui::SetCursorScreenPos(ImVec2(ImGui::GetCursorScreenPos().x + padding,
                                    ImGui::GetCursorScreenPos().y + (padding * 0.5F)));
-  Hint(tokens, assets::IconUtf8(icons::kArrowUp) + assets::IconUtf8(icons::kArrowDown), "Move");
-  ImGui::SameLine(0.0F, tokens.Px(kHintGroupGap));
-  Hint(tokens, "Enter", "Run");
-  ImGui::SameLine(0.0F, tokens.Px(kHintGroupGap));
-  Hint(tokens, "Esc", "Close");
+  const std::string arrows =
+      assets::IconUtf8(icons::kArrowUp) + assets::IconUtf8(icons::kArrowDown);
+  const std::array<std::pair<std::string_view, std::string_view>, 3> hints{
+      {{arrows, "Move"}, {"Enter", "Run"}, {"Esc", "Close"}}};
+  const float right = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - padding;
+  float x = ImGui::GetCursorScreenPos().x;
+  for (std::size_t index = 0; index < hints.size(); ++index) {
+    const auto& [keys, action] = hints.at(index);
+    const float width = HintWidth(tokens, keys, action);
+    if (index > 0) {
+      const float gap = tokens.Px(kHintGroupGap);
+      if (x + gap + width > right) {
+        break;
+      }
+      ImGui::SameLine(0.0F, gap);
+      x += gap;
+    }
+    Hint(tokens, keys, action);
+    x += width;
+  }
   ImGui::Dummy(ImVec2(0.0F, padding * 0.5F));
 }
 
