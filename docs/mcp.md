@@ -244,7 +244,7 @@ Draws a story in every mode of a matrix and returns one contact sheet with a cap
 | Argument | Type | |
 | --- | --- | --- |
 | `story` | string | Required. |
-| `modes` | array of strings | Mode matrix expressions. Default: the story's test modes. |
+| `modes` | array of strings | Mode matrix expressions. Default: the story's test modes, or the default mode when an axis list is given. |
 | `themes`, `accents`, `densities`, `locales`, `scales`, `viewports` | arrays of strings | Alternatives added to every expression. |
 | `args`, `state`, `background` | | As for `render`. |
 | `columns` | integer, 0 to 16 | Columns of the sheet; 0 makes it as square as possible. |

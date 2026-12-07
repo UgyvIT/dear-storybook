@@ -16,4 +16,4 @@ A bare name is looked up among the themes, densities, accents and locales; when 
 
 ## Matrices
 
-render_matrix and run_tests take mode matrix expressions. Within one expression, tokens of the same axis are alternatives and different axes combine, so `dark,light,100,150` is four modes and `light,compact,125` is one. Expressions given as separate entries, or separated by `;`, are united. render_matrix's `themes`, `scales` and other list arguments add their values to every expression. One matrix holds at most 256 modes.
+render_matrix and run_tests take mode matrix expressions. Within one expression, tokens of the same axis are alternatives and different axes combine, so `dark,light,100,150` is four modes and `light,compact,125` is one. Expressions given as separate entries, or separated by `;`, are united. render_matrix's `themes`, `scales` and other list arguments add their values to every expression, or to the default mode when `modes` is left out. One matrix holds at most 256 modes.

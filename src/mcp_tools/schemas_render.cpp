@@ -61,7 +61,8 @@ Json MatrixInput() {
         schema::ArrayOf(schema::String(),
                         "Mode matrix expressions: tokens of one axis are alternatives, axes "
                         "combine (\"dark,light\" with scales [\"100\",\"150\"] is 4 modes); "
-                        "default: the story's test modes"),
+                        "default: the story's test modes, or the default mode when an axis "
+                        "list is given"),
         kOptional},
        {"themes", AxisList("Themes to add to every expression"), kOptional},
        {"accents", AxisList("Accents to add to every expression"), kOptional},

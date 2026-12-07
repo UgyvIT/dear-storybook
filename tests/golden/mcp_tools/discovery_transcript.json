@@ -663,7 +663,7 @@
                 },
                 "modes": {
                   "type": "array",
-                  "description": "Mode matrix expressions: tokens of one axis are alternatives, axes combine (\"dark,light\" with scales [\"100\",\"150\"] is 4 modes); default: the story's test modes",
+                  "description": "Mode matrix expressions: tokens of one axis are alternatives, axes combine (\"dark,light\" with scales [\"100\",\"150\"] is 4 modes); default: the story's test modes, or the default mode when an axis list is given",
                   "items": {
                     "type": "string"
                   }
