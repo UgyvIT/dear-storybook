@@ -32,6 +32,8 @@ class StoryContext {
   /// before the frame's host code.
   void ReclaimMode(HostAdapter& adapter, const Mode& mode) const;
   [[nodiscard]] render::SoftwareRenderer& Renderer() noexcept { return renderer_; }
+  /// Whether a text field of the story had the keyboard in the frame just drawn.
+  [[nodiscard]] bool WantsTextInput() const noexcept;
 
  private:
   ImGuiContextScope scope_;  // destroyed last

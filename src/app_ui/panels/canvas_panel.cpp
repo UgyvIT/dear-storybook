@@ -7,6 +7,7 @@
 #include <utility>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "dsb/controls/touch_claim.h"
 
@@ -179,6 +180,11 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   }
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
+  if (focused && app.story->Session()->WantsTextInput()) {
+    // The story's text field has the keys: the platform delivers typing (SDL sends none
+    // otherwise), and a phone shows its keyboard, as for a field of the workbench.
+    ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
+  }
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
                                              app.story->PictureSize());

@@ -1,6 +1,7 @@
 #include "story_context.h"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "canvas_layout.h"
 
@@ -45,6 +46,11 @@ void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
   const CurrentContextGuard active = scope_.Activate();
   adapter.ApplyMode(mode);
   ModeOwner() = scope_.Get();
+}
+
+bool StoryContext::WantsTextInput() const noexcept {
+  // As of the frame just drawn: io.WantTextInput follows a frame later.
+  return scope_.Get()->WantTextInputNextFrame == 1;
 }
 
 }  // namespace dsb::harness

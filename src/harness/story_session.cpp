@@ -99,6 +99,9 @@ class StorySession::Impl {
   [[nodiscard]] const ActionLog& Actions() const noexcept { return actions_; }
   [[nodiscard]] const LogCapture& Logs() const noexcept { return logs_; }
   [[nodiscard]] const Mode& CurrentMode() const noexcept { return config_.mode; }
+  [[nodiscard]] bool WantsTextInput() const noexcept {
+    return context_ && context_->WantsTextInput();  // none after a failed frame or a restart
+  }
 
  private:
   // The frame is gone; its capture is kept, in case the next frame would rasterize the same.
@@ -286,6 +289,9 @@ const LogCapture& StorySession::Logs() const {
 }
 const Mode& StorySession::CurrentMode() const {
   return impl_->CurrentMode();
+}
+bool StorySession::WantsTextInput() const {
+  return impl_->WantsTextInput();
 }
 
 }  // namespace dsb::harness

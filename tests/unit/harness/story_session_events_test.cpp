@@ -1,3 +1,4 @@
+#include <array>
 #include <memory>
 #include <string>
 #include <utility>
@@ -8,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 #include "dsb/describe/json_codec.h"
 #include "dsb/harness/story_session.h"
 
@@ -129,6 +132,42 @@ TEST_F(StorySessionEventsTest, FeedsMouseInputToTheStory) {
   ASSERT_TRUE(session->Frame(release));
   ASSERT_EQ(session->Actions().Entries().size(), 1U);
   EXPECT_EQ(session->Actions().Entries()[0].name, "clicked");
+}
+
+struct FieldProps {};
+
+template <class V>
+void Describe(FieldProps& /*props*/, V& /*v*/) {}
+
+// A text field that takes the keyboard as soon as it shows.
+void DrawField(FieldProps& /*props*/, Ctx& /*ctx*/) {
+  static std::array<char, 16> text{};
+  if (ImGui::IsWindowAppearing()) {
+    ImGui::SetKeyboardFocusHere();
+  }
+  ImGui::InputText("##field", text.data(), text.size());
+}
+
+TEST_F(StorySessionEventsTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
+  const std::unique_ptr<StorySession> label = stories_.Session("test-label--default");
+  ASSERT_TRUE(label->Frame());
+  EXPECT_FALSE(label->WantsTextInput());
+
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<FieldProps> field{.title = "Test/Field", .render = DrawField};
+  }
+  Expected<std::unique_ptr<StorySession>> session =
+      StorySession::Create(*registry.FindStory("test-field--default"), {});
+  ASSERT_TRUE(session);
+  StorySession& typing = **session;
+  EXPECT_FALSE(typing.WantsTextInput()) << "before the first frame";
+  ASSERT_TRUE(typing.Frame());
+  ASSERT_TRUE(typing.Frame());
+  EXPECT_TRUE(typing.WantsTextInput());
+  typing.Restart();
+  EXPECT_FALSE(typing.WantsTextInput()) << "a new context, nothing drawn yet";
 }
 
 }  // namespace

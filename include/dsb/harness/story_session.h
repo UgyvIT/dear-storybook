@@ -85,6 +85,10 @@ class StorySession {
   [[nodiscard]] const ActionLog& Actions() const;
   [[nodiscard]] const LogCapture& Logs() const;
   [[nodiscard]] const Mode& CurrentMode() const;
+  /// Whether a text field of the story has the keyboard after the last frame. A front end that
+  /// passes typing on (FrameInput::text) has the platform deliver it then, as for a field of its
+  /// own: SDL sends typed text only while asked to, and a phone shows its keyboard only then.
+  [[nodiscard]] bool WantsTextInput() const;
 
  private:
   class Impl;
