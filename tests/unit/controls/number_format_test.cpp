@@ -44,6 +44,12 @@ TEST(NumberFormat, ShowsTheDecimalsOfTheMinimumToo) {
   EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.min = 1.0, .step = 0.25})), "%.2f");
 }
 
+// Six decimals would show every value of so fine a step as the same.
+TEST(NumberFormat, PrintsAStepFinerThanItsDecimalsAsShortAsPossible) {
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.step = 2.5e-7})), "%g");
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.step = 1e-6})), "%.6f");
+}
+
 TEST(NumberFormat, AppendsTheUnit) {
   EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.unit = "px"})), "%g px");
   EXPECT_EQ(NumberFormat(Number(FieldKind::kInt, {.unit = "%"})), "%lld %%");
@@ -89,6 +95,12 @@ TEST(SnapToStep, KeepsTheDecimalsOfTheMinimum) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.05, odd), 0.05);
   EXPECT_DOUBLE_EQ(SnapToStep(0.16, odd), 0.15);
   EXPECT_DOUBLE_EQ(SnapToStep(0.0, odd), 0.05);
+}
+
+// Rounded to six decimals, the steps of so fine a step would fall onto one another.
+TEST(SnapToStep, MovesByAStepFinerThanItsDecimals) {
+  EXPECT_DOUBLE_EQ(SnapToStep(2.4e-7, {.step = 2.5e-7}), 2.5e-7);
+  EXPECT_DOUBLE_EQ(SnapToStep(5.1e-7, {.step = 2.5e-7}), 5e-7);
 }
 
 TEST(SnapToStep, StaysInTheRange) {

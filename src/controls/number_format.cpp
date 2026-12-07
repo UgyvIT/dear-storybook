@@ -4,6 +4,7 @@
 #include <cmath>
 #include <format>
 #include <limits>
+#include <optional>
 
 #include "dsb/describe/control_hint.h"
 
@@ -26,10 +27,19 @@ std::string EscapedUnit(const std::string& unit) {
   return escaped;
 }
 
-// The decimals of the values on the grid of `step` counted from the minimum: the step's or the
-// minimum's, whichever are more (0.05 + 0.1 is 0.15).
-int GridDecimals(double step, const describe::FieldMeta& meta) {
-  return std::max(StepDecimals(step), meta.min ? StepDecimals(*meta.min) : 0);
+// The decimals of the values on the grid of a step counted from the minimum: the step's or the
+// minimum's, whichever are more (0.05 + 0.1 is 0.15). Nullopt for a step finer than the most
+// decimals kept, whose neighbouring values those decimals would make one.
+std::optional<int> GridDecimals(const describe::FieldMeta& meta) {
+  if (!meta.step) {
+    return std::nullopt;
+  }
+  const int decimals = std::max(StepDecimals(*meta.step), meta.min ? StepDecimals(*meta.min) : 0);
+  constexpr double kSlack = 1e-9;  // 1e-6 * 1e6 need not come to exactly 1
+  if (std::abs(*meta.step) * std::pow(10.0, decimals) < 1.0 - kSlack) {
+    return std::nullopt;
+  }
+  return decimals;
 }
 
 std::string ValueFormat(const describe::Field& field) {
@@ -39,8 +49,8 @@ std::string ValueFormat(const describe::Field& field) {
     case describe::FieldKind::kUInt:
       return "%llu";
     default:
-      if (field.meta.step) {
-        return std::format("%.{}f", GridDecimals(*field.meta.step, field.meta));
+      if (const std::optional<int> decimals = GridDecimals(field.meta)) {
+        return std::format("%.{}f", *decimals);
       }
       return "%g";
   }
@@ -92,9 +102,13 @@ double SnapToStep(double value, const describe::FieldMeta& meta, double lowest,
   }
   const double step = *meta.step;
   const double base = meta.min.value_or(0.0);
-  const double scale = std::pow(10.0, GridDecimals(step, meta));
+  const std::optional<int> decimals = GridDecimals(meta);
+  const double scale = decimals ? std::pow(10.0, *decimals) : 1.0;
   // The value `steps` steps from the base, rounded: 0.35, not 0.35000000000000003.
-  const auto at = [&](double steps) { return std::round((base + (steps * step)) * scale) / scale; };
+  const auto at = [&](double steps) {
+    const double exact = base + (steps * step);
+    return decimals ? std::round(exact * scale) / scale : exact;
+  };
   const double top = meta.max ? std::min(*meta.max, highest) : highest;
   const double bottom = meta.min ? std::max(*meta.min, lowest) : lowest;
   double steps = std::round((value - base) / step);

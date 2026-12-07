@@ -13,8 +13,8 @@ namespace dsb::controls {
 
 /// The printf format a number control shows `field` with: "%lld" for signed and "%llu" for
 /// unsigned integers; floats and vectors with as many decimals as the values their step takes
-/// from the minimum have, else "%g" (the shortest form; the controls keep ImGui from rounding to
-/// it). The unit follows after a
+/// from the minimum have, else (and for a step finer than 6 decimals) "%g" (the shortest form;
+/// the controls keep ImGui from rounding to it). The unit follows after a
 /// space ("%g px"), with '%' escaped.
 [[nodiscard]] std::string NumberFormat(const describe::Field& field);
 
@@ -24,9 +24,10 @@ namespace dsb::controls {
 [[nodiscard]] float DragSpeed(const describe::FieldMeta& meta, describe::FieldKind kind) noexcept;
 
 /// `value` on the nearest multiple of the step counted from the minimum (or 0), rounded to the
-/// decimals of the step or the minimum, whichever are more. A value past the range, or past
-/// `lowest` and `highest` (what the field's type holds), ends on the last step inside them, so the
-/// result is always on the grid. Unchanged without a step.
+/// decimals of the step or the minimum, whichever are more (but not for a step finer than 6
+/// decimals). A value past the range, or past `lowest` and `highest` (what the field's
+/// type holds), ends on the last step inside them, so the result is always on the grid.
+/// Unchanged without a step.
 [[nodiscard]] double SnapToStep(double value, const describe::FieldMeta& meta,
                                 double lowest = -std::numeric_limits<double>::infinity(),
                                 double highest = std::numeric_limits<double>::infinity()) noexcept;
