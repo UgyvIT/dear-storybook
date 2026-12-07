@@ -6,8 +6,10 @@
 #include <string_view>
 
 #include <gtest/gtest.h>
+#include <imgui.h>
 
 #include "support/wcag.h"
+#include "theme/apply_theme.h"
 #include "theme/color.h"
 #include "theme/tokens.h"
 
@@ -97,6 +99,22 @@ TEST_P(TokensContrast, KeepsAccentAndStatusColoursVisible) {
     ExpectContrast(theme, p.info, background, kGraphicContrast, "info");
   }
   ExpectContrast(theme, p.ruler_text, p.ruler_bg, kGraphicContrast, "ruler labels");
+}
+
+// Dear ImGui draws the check mark on a checked box, on one hovered or held (whether checked or
+// not), and on a radio button's frame; the Controls panel draws its "modified" dot with it, on
+// the panel.
+TEST_P(TokensContrast, KeepsTheCheckMarkVisibleWhereverItIsDrawn) {
+  const ChromeTheme theme = GetParam();
+  ImGuiStyle style;
+  ApplyColors(PaletteOf(theme), style);
+  const ImVec4& mark = style.Colors[ImGuiCol_CheckMark];
+  for (const ImGuiCol background :
+       {ImGuiCol_CheckboxSelectedBg, ImGuiCol_FrameBg, ImGuiCol_FrameBgHovered,
+        ImGuiCol_FrameBgActive, ImGuiCol_WindowBg}) {
+    ExpectContrast(theme, mark, style.Colors[background], kGraphicContrast,
+                   std::string("the check mark on ") + ImGui::GetStyleColorName(background));
+  }
 }
 
 INSTANTIATE_TEST_SUITE_P(Themes, TokensContrast,

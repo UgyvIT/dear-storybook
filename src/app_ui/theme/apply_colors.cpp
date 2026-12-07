@@ -40,8 +40,11 @@ void ApplyControls(const Palette& p, Slots c) {
   c[ImGuiCol_FrameBg] = p.bg_sunken;
   c[ImGuiCol_FrameBgHovered] = p.bg_hover;
   c[ImGuiCol_FrameBgActive] = p.bg_hover;
-  c[ImGuiCol_CheckMark] = p.text_on_accent;
-  c[ImGuiCol_CheckboxSelectedBg] = p.accent;
+  // The mark is drawn on a checked box, on any box hovered or held, on a radio button's frame
+  // and, by the Controls panel, as its "modified" dot on the panel: the text colour stands out
+  // on all of them, and a checked box takes the selection's shade.
+  c[ImGuiCol_CheckMark] = p.text_primary;
+  c[ImGuiCol_CheckboxSelectedBg] = p.bg_selected;
   // The value is printed across the grab, so the grab is a mid grey that the text stays
   // readable on, not the light accent.
   c[ImGuiCol_SliderGrab] = p.text_muted;
