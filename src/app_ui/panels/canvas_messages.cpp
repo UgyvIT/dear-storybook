@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 
 #include <imgui.h>
 
@@ -18,6 +19,8 @@ namespace dsb::app_ui {
 namespace {
 
 constexpr float kCardWidth = 420.0F;
+constexpr std::string_view kRestart = "Restart story";
+constexpr std::string_view kCopy = "Copy error";
 constexpr float kCardTop = 48.0F;
 
 void DrawFailureTitle(const Tokens& tokens) {
@@ -53,14 +56,18 @@ void DrawFailure(const AppContext& app, const CanvasArea& area) {
       MonoText(tokens, error.context, TextTone::kMuted);
     }
     ImGui::Spacing();
+    // The buttons wrap: on a phone at twice the size the card is narrower than both in a row.
+    const float room = ImGui::GetContentRegionAvail().x;
+    float line = 0.0F;
     // A story that did not open has nothing to restart: its story, mode or props failed.
     if (app.story->Session() != nullptr) {
-      if (Button(tokens, "Restart story", ButtonKind::kPrimary, icons::kRotateCw)) {
+      FlowButton(ButtonWidth(tokens, kRestart, ButtonKind::kPrimary, icons::kRotateCw), room, line);
+      if (Button(tokens, kRestart, ButtonKind::kPrimary, icons::kRotateCw)) {
         app.story->Restart();
       }
-      ImGui::SameLine();
     }
-    if (Button(tokens, "Copy error", ButtonKind::kSecondary, icons::kCopy)) {
+    FlowButton(ButtonWidth(tokens, kCopy, ButtonKind::kSecondary, icons::kCopy), room, line);
+    if (Button(tokens, kCopy, ButtonKind::kSecondary, icons::kCopy)) {
       ImGui::SetClipboardText(error.ToString().c_str());
     }
   }
