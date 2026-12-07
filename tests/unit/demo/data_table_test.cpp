@@ -77,6 +77,12 @@ class DataTableTest : public ::testing::Test {
     return {origin_.x + x, origin_.y + (height * (static_cast<float>(row) + 0.5F))};
   }
 
+  // Clicks the box in the header that selects every row.
+  void ClickSelectAll() {
+    const Metrics& m = CurrentTheme().metrics;
+    harness_.Input().Click(RowPoint(0, m.spacing + (m.toggle.box * 0.5F)));
+  }
+
   DataTableProps props_;
   ImVec2 origin_{};
   int clicked_ = -1;
@@ -103,9 +109,25 @@ TEST_F(DataTableTest, SortsByAClickedHeaderAscendingFirstThenFlips) {
 TEST_F(DataTableTest, SelectsEveryRowFromTheHeader) {
   props_.selectable = true;
   harness_.Input().Frames(2);
-  const Metrics& m = CurrentTheme().metrics;
-  harness_.Input().Click(RowPoint(0, m.spacing + (m.toggle.box * 0.5F)));
+  ClickSelectAll();
   EXPECT_EQ(selected_, 2);
+}
+
+// Skeleton rows or an error stand in for the rows: the header's box would select rows unseen.
+TEST_F(DataTableTest, SelectsNoRowsWhileLoading) {
+  props_.selectable = true;
+  props_.loading = true;
+  harness_.Input().Frames(2);
+  ClickSelectAll();
+  EXPECT_EQ(selected_, 0);
+}
+
+TEST_F(DataTableTest, SelectsNoRowsBehindAnError) {
+  props_.selectable = true;
+  props_.error = "The service is down.";
+  harness_.Input().Frames(2);
+  ClickSelectAll();
+  EXPECT_EQ(selected_, 0);
 }
 
 TEST_F(DataTableTest, ShowsTheEmptyTextUnderTheHeader) {

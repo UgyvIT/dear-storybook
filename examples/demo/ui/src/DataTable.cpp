@@ -26,7 +26,8 @@ struct TableContext {
   const DataTableProps* props = nullptr;
   float rowHeight = 0.0F;
   ImGuiStorage* storage = nullptr;
-  ImGuiID selection = 0;  ///< The base of the selection's storage keys, one per row index.
+  ImGuiID selection = 0;   ///< The base of the selection's storage keys, one per row index.
+  bool showsRows = false;  ///< False while skeleton rows, an error or the empty text stand in.
 };
 
 ImGuiID SelectionKey(const TableContext& table, int row) {
@@ -68,11 +69,12 @@ void SetupColumns(const DataTableProps& props) {
 }
 
 // A checkbox without a label, centred in a row of the table.
-bool RowCheckbox(const char* id, float row_height, bool checked, bool indeterminate) {
+bool RowCheckbox(const char* id, float row_height, CheckboxProps box) {
   const float item = CurrentTheme().metrics.ForSize(Size::Small).height;
   const ImVec2 cell = ImGui::GetCursorScreenPos();
   ImGui::SetCursorScreenPos(ImVec2(cell.x, cell.y + std::floor((row_height - item) * 0.5F)));
-  return Checkbox(id, {.label = {}, .checked = checked, .indeterminate = indeterminate}).changed;
+  box.label = {};
+  return Checkbox(id, box).changed;
 }
 
 void HeaderRow(const TableContext& table, DataTableResult& result) {
@@ -82,7 +84,10 @@ void HeaderRow(const TableContext& table, DataTableResult& result) {
     ImGui::TableNextColumn();
     const int count = result.selectedCount;
     const bool all = count > 0 && std::cmp_equal(count, props.rows.size());
-    if (RowCheckbox("##all", table.rowHeight, all, count > 0 && !all)) {
+    // Rows not shown are not for the box to select.
+    if (RowCheckbox(
+            "##all", table.rowHeight,
+            {.checked = all, .indeterminate = count > 0 && !all, .disabled = !table.showsRows})) {
       for (std::size_t row = 0; row < props.rows.size(); ++row) {
         table.storage->SetBool(SelectionKey(table, static_cast<int>(row)), !all);
       }
@@ -129,7 +134,7 @@ void BodyRow(const TableContext& table, int row, DataTableResult& result) {
   ImGui::SetCursorScreenPos(cell);
   bool toggled = clicked && props.selectable;
   if (props.selectable) {
-    toggled = RowCheckbox("##select", table.rowHeight, selected, false) || toggled;
+    toggled = RowCheckbox("##select", table.rowHeight, {.checked = selected}) || toggled;
     ImGui::TableNextColumn();
   }
   if (clicked) {
@@ -180,13 +185,14 @@ void BodyMessage(const DataTableProps& props) {
 DataTableResult DataTable(const char* id, const DataTableProps& props) {
   const Theme& theme = CurrentTheme();
   ImGui::PushID(id);
-  const TableContext table{.props = &props,
-                           .rowHeight = detail::RowHeight(props.density),
-                           .storage = ImGui::GetStateStorage(),
-                           .selection = ImGui::GetID("##selection")};
+  const TableContext table{
+      .props = &props,
+      .rowHeight = detail::RowHeight(props.density),
+      .storage = ImGui::GetStateStorage(),
+      .selection = ImGui::GetID("##selection"),
+      .showsRows = !props.loading && props.error.empty() && !props.rows.empty()};
   DataTableResult result{.sortColumn = props.sortColumn, .sortAscending = props.sortAscending};
   result.selectedCount = props.selectable ? CountSelected(table) : 0;
-  const bool show_rows = !props.loading && props.error.empty() && !props.rows.empty();
   const auto columns = static_cast<int>(props.columns.size()) + (props.selectable ? 1 : 0);
   ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(theme.metrics.spacing, 0.0F));
   // Rows tint like ghost buttons: quietly on hover, a step more when selected. Stripes are
@@ -202,7 +208,7 @@ DataTableResult DataTable(const char* id, const DataTableProps& props) {
     HeaderRow(table, result);
     if (props.loading) {
       SkeletonRows(table);
-    } else if (show_rows) {
+    } else if (table.showsRows) {
       for (const int row : detail::SortedRows(props)) {
         BodyRow(table, row, result);
       }
@@ -211,7 +217,7 @@ DataTableResult DataTable(const char* id, const DataTableProps& props) {
   }
   ImGui::PopStyleColor(4);
   ImGui::PopStyleVar();
-  if (!props.loading && !show_rows) {
+  if (!props.loading && !table.showsRows) {
     BodyMessage(props);
   }
   ImGui::PopID();
