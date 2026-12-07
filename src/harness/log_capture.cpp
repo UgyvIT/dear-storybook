@@ -1,15 +1,13 @@
 #include "dsb/harness/log_capture.h"
 
-#include <algorithm>
 #include <iterator>
 #include <numeric>
 #include <utility>
 
+#include "bounded_append.h"
+
 namespace dsb::harness {
 namespace {
-
-// When full, this many of the oldest entries go at once, so dropping costs amortized O(1).
-constexpr std::size_t kDropChunk = LogCapture::kMaxEntries / 4;
 
 std::size_t LevelIndex(LogLevel level) noexcept {
   return static_cast<std::size_t>(level);
@@ -32,12 +30,9 @@ std::string_view LogSourceName(LogSource source) noexcept {
 }
 
 void LogCapture::Add(LogLevel level, LogSource source, std::string message) {
-  if (entries_.size() == kMaxEntries) {
-    entries_.erase(entries_.begin(), entries_.begin() + kDropChunk);
-    dropped_ += kDropChunk;
-  }
-  entries_.push_back(
-      {.level = level, .source = source, .message = std::move(message), .frame = frame_});
+  AppendBounded(entries_,
+                {.level = level, .source = source, .message = std::move(message), .frame = frame_},
+                kMaxEntries, dropped_);
   ++counts_.at(LevelIndex(level));
 }
 

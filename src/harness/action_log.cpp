@@ -3,11 +3,10 @@
 #include <atomic>
 #include <utility>
 
+#include "bounded_append.h"
+
 namespace dsb::harness {
 namespace {
-
-// When full, this many of the oldest records go at once, so dropping costs amortized O(1).
-constexpr std::size_t kDropChunk = ActionLog::kMaxEntries / 4;
 
 std::uint64_t NextRun() noexcept {
   static std::atomic<std::uint64_t> last{0};
@@ -19,11 +18,7 @@ std::uint64_t NextRun() noexcept {
 ActionLog::ActionLog() noexcept : run_(NextRun()) {}
 
 void ActionLog::Add(ActionRecord record) {
-  if (records_.size() == kMaxEntries) {
-    records_.erase(records_.begin(), records_.begin() + kDropChunk);
-    dropped_ += kDropChunk;
-  }
-  records_.push_back(std::move(record));
+  AppendBounded(records_, std::move(record), kMaxEntries, dropped_);
 }
 
 void ActionLog::Clear() noexcept {

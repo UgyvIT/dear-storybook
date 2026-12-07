@@ -14,6 +14,7 @@ dsb_add_library(dsb_harness DETERMINISTIC
         "${PROJECT_SOURCE_DIR}/include/dsb/harness/story_session.h"
     SOURCES
         action_log.cpp
+        bounded_append.h
         background.cpp
         background.h
         canvas_layout.cpp
