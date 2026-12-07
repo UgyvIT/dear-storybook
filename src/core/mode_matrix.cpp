@@ -126,9 +126,11 @@ Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expres
       return Unexpected(std::move(added).error());
     }
     if (const std::size_t count = CombinationCount(alternatives); count > kMaxModeMatrixSize) {
+      const std::string what = expression.empty()
+                                   ? std::string("The axis lists expand")
+                                   : std::format("The mode matrix '{}' expands", expression);
       return MakeError(ErrorCode::kInvalidArgument,
-                       std::format("The mode matrix '{}' expands to more than {} modes", expression,
-                                   kMaxModeMatrixSize),
+                       std::format("{} to more than {} modes", what, kMaxModeMatrixSize),
                        std::string(expression));
     }
     AppendProduct(alternatives, base, modes);

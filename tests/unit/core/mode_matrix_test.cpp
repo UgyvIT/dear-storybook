@@ -111,6 +111,9 @@ TEST(ExpandModeMatrix, RefusesMatricesThatAreTooLarge) {
   const Expected<std::vector<Mode>> modes = ExpandModeMatrix(expressions, space, lists);
   ASSERT_FALSE(modes);
   EXPECT_NE(modes.error().message.find("more than 256 modes"), std::string::npos);
+  const Expected<std::vector<Mode>> lists_alone = ExpandModeMatrix({}, space, lists);
+  ASSERT_FALSE(lists_alone);
+  EXPECT_EQ(lists_alone.error().message, "The axis lists expand to more than 256 modes");
 }
 
 TEST(ExpandModeMatrix, StartsFromTheHostsDefaultMode) {
