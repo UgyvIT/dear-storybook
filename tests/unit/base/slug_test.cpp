@@ -1,5 +1,7 @@
 #include "dsb/base/slug.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
 
 namespace dsb {

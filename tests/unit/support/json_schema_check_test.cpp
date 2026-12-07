@@ -1,5 +1,7 @@
 #include "support/json_schema_check.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>

@@ -3,6 +3,7 @@
 // A server with the storybook's tools over the fixture storybook, and helpers that call its
 // tools the way a client does.
 
+#include <filesystem>
 #include <memory>
 #include <string_view>
 #include <vector>

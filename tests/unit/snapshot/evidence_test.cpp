@@ -1,6 +1,7 @@
 #include "dsb/snapshot/evidence.h"
 
 #include <filesystem>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
