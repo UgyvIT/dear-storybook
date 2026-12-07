@@ -38,9 +38,6 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   app.fallthrough();  // global options are accepted after the command too
   // A build with the window opens it when no command is given; a headless build asks for one.
   app.require_subcommand(HasWindow() ? 0 : 1, 1);
-  if (HasWindow()) {
-    app.footer("Without a command, the workbench window opens (the gui command).");
-  }
   AddGlobalOptions(app, line.global);
   AddListCommand(app, line);
   AddSchemaCommand(app, line);
@@ -50,6 +47,10 @@ void BuildApp(CLI::App& app, CommandLine& line, std::string_view program_name) {
   AddMcpCommand(app, line);
   AddGuiCommand(app, line);
   AddScreenshotUiCommand(app, line);
+  // Last: CLI11 copies the footer into every command added after it.
+  if (HasWindow()) {
+    app.footer("Without a command, the workbench window opens (the gui command).");
+  }
 }
 
 }  // namespace

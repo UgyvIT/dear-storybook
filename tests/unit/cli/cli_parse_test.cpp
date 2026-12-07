@@ -98,6 +98,13 @@ TEST(CliParse, PrintsTheHelpOfACommand) {
   EXPECT_NE(outcome.out.find("--components"), std::string::npos) << outcome.out;
 }
 
+// The root's footer is about running without a command; CLI11 used to copy it into every
+// command's help.
+TEST(CliParse, KeepsTheRootsFooterOutOfTheHelpOfACommand) {
+  EXPECT_EQ(Parse({"--help"}).out.find("Without a command") != std::string::npos, HasWindow());
+  EXPECT_EQ(Parse({"shot", "--help"}).out.find("Without a command"), std::string::npos);
+}
+
 TEST(CliParse, ReadsMcpSupervisedByDefault) {
   EXPECT_EQ(Parsed({"mcp"}).command, Command(McpCommand{}));
   EXPECT_EQ(Parsed({"mcp", "--no-supervisor", "--allow-write"}).command,
