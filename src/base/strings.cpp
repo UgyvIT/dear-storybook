@@ -1,6 +1,7 @@
 #include "dsb/base/strings.h"
 
 #include <charconv>
+#include <cmath>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -106,7 +107,9 @@ std::optional<long long> ParseInt(std::string_view text) noexcept {
 }
 
 std::optional<double> ParseDouble(std::string_view text) noexcept {
-  return ParseNumber<double>(text);
+  // std::from_chars reads "nan" and "inf" too; a number too large for a double it refuses.
+  const std::optional<double> value = ParseNumber<double>(text);
+  return value && std::isfinite(*value) ? value : std::nullopt;
 }
 
 }  // namespace dsb

@@ -64,7 +64,8 @@ template <class Range>
 /// Parses the whole of `text` as a base-10 integer; nullopt on any extra character or overflow.
 [[nodiscard]] std::optional<long long> ParseInt(std::string_view text) noexcept;
 
-/// Parses the whole of `text` as a decimal floating-point number; nullopt otherwise.
+/// Parses the whole of `text` as a decimal floating-point number; nullopt otherwise, also for
+/// "nan" and "inf" and for a number too large for a double.
 [[nodiscard]] std::optional<double> ParseDouble(std::string_view text) noexcept;
 
 }  // namespace dsb

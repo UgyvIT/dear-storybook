@@ -78,6 +78,14 @@ TEST(ParseDouble, AcceptsOnlyCompleteNumbers) {
   EXPECT_EQ(ParseDouble("-1e3"), std::optional<double>(-1000.0));
   EXPECT_FALSE(ParseDouble("1.5px").has_value());
   EXPECT_FALSE(ParseDouble("").has_value());
+  EXPECT_FALSE(ParseDouble("1e999").has_value());
+}
+
+// The words std::from_chars reads as a double are no decimal numbers.
+TEST(ParseDouble, RefusesTheWordsForInfinityAndNotANumber) {
+  for (const char* const word : {"nan", "NaN", "-nan", "nan(1)", "inf", "-inf", "infinity"}) {
+    EXPECT_FALSE(ParseDouble(word).has_value()) << word;
+  }
 }
 
 static_assert(LowerAscii('A') == 'a' && LowerAscii('z') == 'z' && LowerAscii('@') == '@'
