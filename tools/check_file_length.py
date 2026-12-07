@@ -22,15 +22,19 @@ ALLOW_LIST: set[str] = {
 
 
 def tracked_files(root: Path) -> list[Path]:
-    """The files git tracks: a build tree outside /build/, with its fetched sources, is not."""
+    """The files git tracks: a build tree outside /build/, with its fetched sources, is not.
+
+    Read NUL-separated: one per line, git quotes a name with bytes outside ASCII, and the
+    closing quote would hide its extension.
+    """
     output = subprocess.run(
-        ["git", "ls-files", "--cached"],
+        ["git", "ls-files", "--cached", "-z"],
         cwd=root,
         check=True,
         capture_output=True,
         text=True,
     ).stdout
-    return [root / line for line in output.splitlines() if Path(line).suffix in EXTENSIONS]
+    return [root / name for name in output.split("\0") if Path(name).suffix in EXTENSIONS]
 
 
 def main() -> int:
