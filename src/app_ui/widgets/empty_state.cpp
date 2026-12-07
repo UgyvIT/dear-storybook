@@ -79,7 +79,7 @@ float CentredLines(std::string_view text, float centre_x, float top, float width
   float y = top;
   while (line < end) {
     const char* wrap = font->CalcWordWrapPosition(size, line, end, width);
-    if (wrap == line) {
+    if (wrap == line && *line != '\n') {
       ++wrap;  // a word wider than the column still moves on
     }
     const float line_width =
@@ -88,7 +88,11 @@ float CentredLines(std::string_view text, float centre_x, float top, float width
                                         ToU32(color), line, wrap);
     y += size;
     line = wrap;
-    while (line < end && (*line == ' ' || *line == '\n')) {
+    // The blanks the line broke at and the one line break that ended it: a further break is a
+    // blank line of its own, as CalcTextSize measures it.
+    bool broken = false;
+    while (line < end && (*line == ' ' || (*line == '\n' && !broken))) {
+      broken = broken || *line == '\n';
       ++line;
     }
   }
