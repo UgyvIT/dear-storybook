@@ -145,6 +145,21 @@ TEST_F(RegistryTest, RecordsInvalidTitlesAndStories) {
   EXPECT_EQ(registry_.RegistrationErrors()[2].message, "Story 1 of 'Badge' has no name");
 }
 
+// What the aggregate always fills in, an entry built by hand may leave out.
+TEST(RegistryAdd, RefusesHandBuiltEntriesWithoutStoriesOrArgs) {
+  Registry registry;
+  const Expected<void> bare = registry.Add({.title = "Gauge", .has_render = true});
+  ASSERT_FALSE(bare);
+  EXPECT_EQ(bare.error().message, "Component 'Gauge' has no stories");
+  ComponentEntry argless{.title = "Meter", .has_render = true};
+  argless.stories.push_back({.name = "Plain"});
+  const Expected<void> added = registry.Add(std::move(argless));
+  ASSERT_FALSE(added);
+  EXPECT_EQ(added.error().message, "Story 'Plain' of 'Meter' cannot create its args");
+  EXPECT_EQ(added.error().context, "Meter");
+  EXPECT_TRUE(registry.Components().empty());
+}
+
 TEST_F(RegistryTest, RequiresSomethingToDraw) {
   Register("Badge", {{.name = "Plain"}}, /*with_render=*/false);
   EXPECT_EQ(FirstError(),
