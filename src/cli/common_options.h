@@ -18,7 +18,7 @@ namespace dsb::cli {
 /// option not given, such as --config "$CFG" with CFG unset.
 [[nodiscard]] CLI::Validator NonEmptyPath();
 
-/// Options shared by the commands that draw a story (shot, later gui and test).
+/// The options with which shot sets up the story it draws.
 struct StorySetupOptions {
   std::string* mode = nullptr;
   std::string* args = nullptr;

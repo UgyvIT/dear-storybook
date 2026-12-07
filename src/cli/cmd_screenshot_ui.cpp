@@ -69,7 +69,8 @@ void AddScreenshotUiCommand(CLI::App& root, CommandLine& line) {
   auto command = std::make_shared<ScreenshotUiCommand>();
   CLI::App* shot = root.add_subcommand("screenshot-ui", "Draw the workbench into a PNG file");
   shot->group("");  // hidden from --help
-  shot->add_option("--story", command->story, "Story to show (default: the first one)")
+  shot->add_option("--story", command->story,
+                   "Story to show (default: the one open when the workbench last closed)")
       ->type_name("STORY");
   shot->add_option("--mode", command->mode, "The story's mode, such as 'light,compact'")
       ->type_name("MODE");

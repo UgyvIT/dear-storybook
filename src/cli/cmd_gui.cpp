@@ -15,7 +15,8 @@ namespace dsb::cli {
 void AddGuiCommand(CLI::App& root, CommandLine& line) {
   auto command = std::make_shared<GuiCommand>();
   CLI::App* gui = root.add_subcommand("gui", "Open the workbench window");
-  gui->add_option("--story", command->story, "Story to open first (default: the first one)")
+  gui->add_option("--story", command->story,
+                  "Story to open first (default: the one open when the workbench last closed)")
       ->type_name("STORY");
   gui->add_option("--mode", command->mode, "Mode, such as 'light,compact,phone'")
       ->type_name("MODE");

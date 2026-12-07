@@ -12,9 +12,10 @@
 namespace dsb::cli {
 
 struct WorkbenchRequest {
-  std::string_view story{};  ///< Empty: the first story.
-  std::string_view mode{};   ///< Empty: the story's default mode.
-  std::string_view args{};   ///< JSON text, or @file; empty: the story's own props.
+  /// Empty: the story open when the workbench last closed, else the first.
+  std::string_view story{};
+  std::string_view mode{};  ///< Empty: the story's default mode.
+  std::string_view args{};  ///< JSON text, or @file; empty: the story's own props.
 };
 
 /// The workbench options for `request`: the story must exist, the mode must parse against the

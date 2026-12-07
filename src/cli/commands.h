@@ -89,7 +89,7 @@ struct McpCommand {
 /// `gui [--story STORY] [--mode M] [--args JSON|@file]`, plus the hidden
 /// `--quit-after-frames N` for smoke tests.
 struct GuiCommand {
-  std::string story{};  ///< Empty: the first story.
+  std::string story{};  ///< Empty: the one open when the workbench last closed, else the first.
   std::string mode{};
   std::string args{};  ///< JSON text, or @file; read when the command runs.
   int quit_after_frames = 0;

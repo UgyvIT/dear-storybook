@@ -274,7 +274,7 @@ prints `error: This storybook was built without the GUI; configure it with -DDSB
 
 | Option | Meaning |
 | --- | --- |
-| `--story STORY` | The story to open first. Default: the first story. |
+| `--story STORY` | The story to open first. Default: the one open when the workbench last closed, else the first story. |
 | `--mode MODE` | The mode to open it in, such as `light,compact,phone`. |
 | `--args JSON` | Props for the story of `--story`, which they need: JSON, or `@file`. Props the story does not take exit with code 3. |
 
