@@ -2,6 +2,7 @@
 // story controls and, at the right end, restart.
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 #include <string>
 
