@@ -13,7 +13,12 @@ namespace {
 
 constexpr float kChannelMax = 255.0F;
 
+// A NaN channel is none: std::clamp would pass it on, and std::lround's result for it is
+// unspecified.
 int ToByte(float channel) {
+  if (std::isnan(channel)) {
+    return 0;
+  }
   return static_cast<int>(std::lround(std::clamp(channel, 0.0F, 1.0F) * kChannelMax));
 }
 

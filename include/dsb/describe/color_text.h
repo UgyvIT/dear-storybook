@@ -8,8 +8,8 @@
 
 namespace dsb::describe {
 
-/// "#RRGGBB", or "#RRGGBBAA" when alpha is below 1. Channels are clamped to 0..1 and rounded to
-/// the nearest 8-bit value; use the JSON array form where precision matters.
+/// "#RRGGBB", or "#RRGGBBAA" when alpha is below 1. Channels are clamped to 0..1 (NaN counts as
+/// 0) and rounded to the nearest 8-bit value; use the JSON array form where precision matters.
 [[nodiscard]] std::string FormatHexColor(const Color4& color);
 
 /// Parses "#RRGGBB" or "#RRGGBBAA" (hex digits in either case). Anything else is nullopt.

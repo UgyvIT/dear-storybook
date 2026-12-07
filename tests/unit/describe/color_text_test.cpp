@@ -1,5 +1,6 @@
 #include "dsb/describe/color_text.h"
 
+#include <limits>
 #include <optional>
 
 #include <gtest/gtest.h>
@@ -17,6 +18,13 @@ TEST(FormatHexColor, AppendsAlphaWhenTranslucent) {
 
 TEST(FormatHexColor, ClampsChannelsOutsideTheUnitRange) {
   EXPECT_EQ(FormatHexColor({2.0F, -1.0F, 0.0F, 1.0F}), "#FF0000");
+}
+
+// std::clamp lets NaN through, and std::lround of it is unspecified: where long has 32 bits, as
+// on Windows, it came out as INT_MIN and printed "#-80000000".
+TEST(FormatHexColor, TakesANanChannelForNone) {
+  constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
+  EXPECT_EQ(FormatHexColor({kNan, 1.0F, 0.0F, 1.0F}), "#00FF00");
 }
 
 TEST(ParseHexColor, ParsesBothLengthsAndCases) {
