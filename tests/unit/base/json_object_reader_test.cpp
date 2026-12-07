@@ -1,4 +1,5 @@
 #include <array>
+#include <limits>
 #include <string>
 #include <string_view>
 
@@ -31,6 +32,15 @@ TEST(JsonObjectReader, ReadsPresentMembers) {
   EXPECT_DOUBLE_EQ(reader.Number("scale", 0).value(), 150.0);
   EXPECT_TRUE(reader.Bool("update", false).value());
   EXPECT_EQ(reader.StringArray("modes").value(), (std::vector<std::string>{"dark", "light"}));
+}
+
+// JSON reads integers past what long long holds as unsigned: they stay too large for a range
+// check to accept, instead of wrapping to a negative value.
+TEST(JsonObjectReader, ReadsAnIntegerPastLongLongAsItsLargest) {
+  const Json arguments = Json::parse(R"({"huge": 18446744073709551615, "low": -5})");
+  const JsonObjectReader reader(arguments);
+  EXPECT_EQ(reader.Int("huge", 0).value(), std::numeric_limits<long long>::max());
+  EXPECT_EQ(reader.Int("low", 0).value(), -5);
 }
 
 TEST(JsonObjectReader, FallsBackForMissingMembers) {

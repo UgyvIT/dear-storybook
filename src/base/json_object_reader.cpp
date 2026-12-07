@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <format>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -95,6 +96,13 @@ Expected<long long> JsonObjectReader::Int(std::string_view key, long long fallba
   }
   if (!value->is_number_integer()) {
     return TypeError(key, "an integer", *value);
+  }
+  // JSON reads integers past long long as unsigned, which get<long long> would wrap to a
+  // negative value: they read as the largest, which a range check refuses as too large.
+  constexpr auto kLargest = std::numeric_limits<long long>::max();
+  if (value->is_number_unsigned()
+      && value->get<unsigned long long>() > static_cast<unsigned long long>(kLargest)) {
+    return kLargest;
   }
   return value->get<long long>();
 }

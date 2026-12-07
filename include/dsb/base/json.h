@@ -66,6 +66,7 @@ class JsonObjectReader {
   [[nodiscard]] Expected<std::string> RequiredString(std::string_view key) const;
   [[nodiscard]] Expected<std::string> String(std::string_view key, std::string fallback) const;
   [[nodiscard]] Expected<bool> Bool(std::string_view key, bool fallback) const;
+  /// An integer past what long long holds reads as its largest value, for a range check.
   [[nodiscard]] Expected<long long> Int(std::string_view key, long long fallback) const;
   [[nodiscard]] Expected<double> Number(std::string_view key, double fallback) const;
   /// A missing member yields an empty list.
