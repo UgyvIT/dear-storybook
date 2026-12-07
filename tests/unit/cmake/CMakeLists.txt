@@ -42,7 +42,9 @@ set_tests_properties(DsbStorybook.LinksTheStories PROPERTIES
 
 # The baked config makes "light" the only test mode: the built-in modes, like the repository's
 # config, have dark ones too. The baked snapshot directory, emptied first so that no baseline of
-# an earlier run counts, receives the baseline.
+# an earlier run counts, receives the baseline. A pass regular expression sets the exit code
+# aside, so the run's own verdict must follow: a run that updated the baseline and then failed
+# ends with "FAILED:".
 add_test(NAME DsbStorybook.EmptiesTheSnapshotDir
     COMMAND "${CMAKE_COMMAND}" -E rm -rf "${storybook_snapshots}")
 set_tests_properties(DsbStorybook.EmptiesTheSnapshotDir PROPERTIES
@@ -51,7 +53,7 @@ add_test(NAME DsbStorybook.BakesTheConfig
     COMMAND dsb_cmake_storybook test --update-baselines
             --out "${CMAKE_CURRENT_BINARY_DIR}/storybook_out")
 set_tests_properties(DsbStorybook.BakesTheConfig PROPERTIES
-    PASS_REGULAR_EXPRESSION "UPDATED +snapshot +fixture-hello--default +light"
+    PASS_REGULAR_EXPRESSION "UPDATED +snapshot +fixture-hello--default +light.*\nPASSED: "
     FAIL_REGULAR_EXPRESSION "fixture-hello--default +dark"
     FIXTURES_REQUIRED dsb_cmake_storybook_empty
     FIXTURES_SETUP dsb_cmake_storybook_baseline)
