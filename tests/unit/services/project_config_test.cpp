@@ -25,7 +25,24 @@ class LoadProjectConfigTest : public ::testing::Test {
   dsb::testing::TempDir temp_;
 };
 
-TEST_F(LoadProjectConfigTest, FillsInDefaultsWithoutAFile) {
+// For the tests that expect a search from Root() to find no file: they are skipped where one
+// lies above the temporary directory, as with a TMPDIR inside a checkout.
+class LoadProjectConfigWithNoneAboveTest : public LoadProjectConfigTest {
+ protected:
+  void SetUp() override {
+    for (fs::path directory = Root().parent_path();; directory = directory.parent_path()) {
+      if (fs::exists(directory / "dearstorybook.json")) {
+        GTEST_SKIP() << "a search from the temporary directory finds "
+                     << directory / "dearstorybook.json";
+      }
+      if (directory == directory.parent_path()) {
+        return;
+      }
+    }
+  }
+};
+
+TEST_F(LoadProjectConfigWithNoneAboveTest, FillsInDefaultsWithoutAFile) {
   const Expected<ProjectConfig> config = LoadFrom(Root());
   ASSERT_TRUE(config) << config.error().ToString();
   EXPECT_TRUE(config->config_file.empty());
@@ -98,7 +115,7 @@ TEST_F(LoadProjectConfigTest, NamesTheFileInValidationErrors) {
   EXPECT_NE(config.error().message.find("dearstorybook.json"), std::string::npos);
 }
 
-TEST_F(LoadProjectConfigTest, UsesTheStorybooksSnapshotDirUnlessTheFileNamesOne) {
+TEST_F(LoadProjectConfigWithNoneAboveTest, UsesTheStorybooksSnapshotDirUnlessTheFileNamesOne) {
   const Expected<ProjectConfig> plain = LoadProjectConfig(
       {.start_dir = Root(), .default_snapshot_dir = Root() / "stories" / "snaps"});
   ASSERT_TRUE(plain) << plain.error().ToString();
