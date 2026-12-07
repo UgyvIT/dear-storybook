@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -119,6 +120,49 @@ TEST_F(CanvasPanelTest, TheToolbarButtonsChangeTheView) {
   const std::uint64_t generation = host_.Generation();
   input_.Click(ImVec2(460.0F, 16.0F));  // restart
   EXPECT_GT(host_.Generation(), generation);
+}
+
+// The story pixel under the pointer, as the status bar shows it; (-1, -1) off the story.
+std::pair<int, int> Pointed(const AppState& state) {
+  return state.probe ? std::pair(state.probe->x, state.probe->y) : std::pair(-1, -1);
+}
+
+// One notch of the wheel, up for a positive `wheel`, with Ctrl held.
+void CtrlWheel(ScriptedInput& input, float wheel) {
+  ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, true);
+  ImGui::GetIO().AddMouseWheelEvent(0.0F, wheel);
+  input.Frames(2);
+  ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, false);
+  input.Frames(2);
+}
+
+constexpr ImVec2 kOnTheBadge(200.0F, 180.0F);  // 40 pixels left of its centre
+
+// Ctrl+wheel zooms at the pointer: the story pixel under it stays there.
+TEST_F(CanvasPanelTest, CtrlWheelZoomsAtThePointer) {
+  Open({.story = "display-status-badge--warning"});
+  input_.MoveMouse(kOnTheBadge);
+  const std::pair<int, int> before = Pointed(state_);
+  ASSERT_NE(before.first, -1);
+  CtrlWheel(input_, 1.0F);
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.25F);
+  // Within a pixel: the layout rounds the story's place to whole screen pixels. Zoomed at the
+  // centre instead, the pixel under the pointer would move by 8.
+  const std::pair<int, int> after = Pointed(state_);
+  EXPECT_NEAR(after.first, before.first, 1);
+  EXPECT_NEAR(after.second, before.second, 1);
+  CtrlWheel(input_, -1.0F);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.0F);
+}
+
+// While the story has the keys, the wheel is the story's.
+TEST_F(CanvasPanelTest, CtrlWheelLeavesTheZoomWhileTheStoryHasTheKeys) {
+  Open({.story = "display-status-badge--warning"});
+  input_.Click(kOnTheBadge);
+  ASSERT_TRUE(state_.canvas_has_input);
+  CtrlWheel(input_, 1.0F);
+  EXPECT_TRUE(state_.canvas.fit);
 }
 
 TEST_F(CanvasPanelTest, TwoFingersZoomAroundTheirCentreAndCarryTheStory) {
