@@ -21,8 +21,12 @@ using dsb::testing::WithCtrl;
 using testing::UiHarness;
 using Ids = std::vector<std::string>;
 
+// Chords no command of the workbench takes, for tests of formatting and dispatch alone.
+constexpr ImGuiKeyChord kCtrlShiftC = shortcut::CtrlShift(ImGuiKey_C);
+constexpr ImGuiKeyChord kCtrlL = shortcut::Ctrl(ImGuiKey_L);
+
 TEST(FormatChord, SpellsChordsTheWayTheWorkbenchShowsThem) {
-  EXPECT_EQ(FormatChord(shortcut::kCopyCode), "Ctrl+Shift+C");
+  EXPECT_EQ(FormatChord(kCtrlShiftC), "Ctrl+Shift+C");
   EXPECT_EQ(FormatChord(shortcut::kShortcutOverlay), "F1");
   EXPECT_EQ(FormatChord(shortcut::kFocusSearch), "/");
   EXPECT_EQ(FormatChord(shortcut::kNextStory), "Alt+Down");
@@ -38,13 +42,13 @@ TEST(FormatChord, SpellsChordsTheWayTheWorkbenchShowsThem) {
 TEST(FormatChord, NamesTheKeysAMacPresses) {
   UiHarness ui;
   ImGui::GetIO().ConfigMacOSXBehaviors = true;
-  EXPECT_EQ(FormatChord(shortcut::kCopyCode), "Cmd+Shift+C");
+  EXPECT_EQ(FormatChord(kCtrlShiftC), "Cmd+Shift+C");
   const auto super_k = static_cast<ImGuiKeyChord>(static_cast<unsigned>(ImGuiMod_Super)
                                                   | static_cast<unsigned>(ImGuiKey_K));
   EXPECT_EQ(FormatChord(super_k), "Ctrl+K");
   EXPECT_EQ(FormatChord(shortcut::kNextStory), "Alt+Down");
   ImGui::GetIO().ConfigMacOSXBehaviors = false;
-  EXPECT_EQ(FormatChord(shortcut::kCopyCode), "Ctrl+Shift+C");
+  EXPECT_EQ(FormatChord(kCtrlShiftC), "Ctrl+Shift+C");
 }
 
 TEST(FormatChord, CoversTheOtherKeys) {
@@ -180,12 +184,11 @@ TEST_F(DispatchTest, RunsTheAlternateShortcut) {
 }
 
 TEST_F(DispatchTest, RunsTheFirstEnabledCommandOfASharedChordOnly) {
-  Register(
-      {.id = "link.disabled", .shortcut = shortcut::kCopyLink, .enabled = [] { return false; }});
-  Register({.id = "link.first", .shortcut = shortcut::kCopyLink});
-  Register({.id = "link.second", .shortcut = shortcut::kCopyLink});
+  Register({.id = "link.disabled", .shortcut = kCtrlL, .enabled = [] { return false; }});
+  Register({.id = "link.first", .shortcut = kCtrlL});
+  Register({.id = "link.second", .shortcut = kCtrlL});
   input_.Frames(2);
-  input_.Press(shortcut::kCopyLink);
+  input_.Press(kCtrlL);
   EXPECT_EQ(dispatched_, (Ids{"link.first"}));
 }
 

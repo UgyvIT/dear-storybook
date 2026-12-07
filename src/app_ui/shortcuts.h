@@ -57,14 +57,9 @@ inline constexpr ImGuiKeyChord kZoomFit = Ctrl(ImGuiKey_9);
 
 inline constexpr ImGuiKeyChord kToggleGrid = ImGuiKey_G;
 inline constexpr ImGuiKeyChord kToggleRulers = ImGuiKey_R;
-inline constexpr ImGuiKeyChord kCycleTheme = ImGuiKey_T;
-inline constexpr ImGuiKeyChord kCycleDensity = ImGuiKey_D;
 
 inline constexpr ImGuiKeyChord kResetArgs = Ctrl(ImGuiKey_R);
 inline constexpr ImGuiKeyChord kRestartStory = ImGuiKey_F5;
-
-inline constexpr ImGuiKeyChord kCopyCode = CtrlShift(ImGuiKey_C);
-inline constexpr ImGuiKeyChord kCopyLink = Ctrl(ImGuiKey_L);
 
 /// The centre tabs (Canvas, Docs, Code) and the right tabs (Controls, Actions, Logs), in order.
 inline constexpr std::array<ImGuiKeyChord, 3> kCentreTabs{ImGuiKey_1, ImGuiKey_2, ImGuiKey_3};
