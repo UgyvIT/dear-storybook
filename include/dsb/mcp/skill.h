@@ -31,7 +31,7 @@ struct SkillFile {
 struct Skill {
   /// Lowercase letters, digits and hyphens, e.g. "dearstorybook"; also the URI's authority.
   std::string name;
-  /// What the skill is for and when to load it, for the client's index. One line.
+  /// What the skill is for and when to load it, for the client's index. One line of UTF-8.
   std::string description;
   /// SKILL.md after its front matter, which the server writes from the name and description.
   std::string body;

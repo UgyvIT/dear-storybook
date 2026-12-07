@@ -7,6 +7,7 @@
 
 #include "dsb/base/sha256.h"
 #include "dsb/base/strings.h"
+#include "dsb/base/utf8.h"
 
 namespace dsb::mcp {
 namespace {
@@ -71,6 +72,10 @@ Expected<void> SkillRegistry::Add(const Skill& skill) {
   }
   if (skill.description.empty()) {
     return Unexpected(Invalid(std::format("Skill '{}' needs a description", skill.name)));
+  }
+  if (!utf8::IsValid(skill.description)) {
+    return Unexpected(
+        Invalid(std::format("Skill '{}' has a description that is not UTF-8", skill.name)));
   }
   if (std::ranges::any_of(skills_, [&](const Entry& entry) { return entry.name == skill.name; })) {
     return Unexpected(Invalid(std::format("A skill named '{}' already exists", skill.name)));

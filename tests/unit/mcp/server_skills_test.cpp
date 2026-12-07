@@ -165,6 +165,7 @@ TEST_F(ServerSkillsTest, RefusesMalformedSkillsAndKeepsTheListUnchanged) {
       {"upper case", with([](Skill& skill) { skill.name = "Guide"; })},
       {"empty name", with([](Skill& skill) { skill.name.clear(); })},
       {"no description", with([](Skill& skill) { skill.description.clear(); })},
+      {"description not UTF-8", with([](Skill& skill) { skill.description = "caf\xe9"; })},
       {"parent segment", with([](Skill& skill) { skill.files.at(0).path = "../tools.md"; })},
       {"absolute path", with([](Skill& skill) { skill.files.at(0).path = "/tools.md"; })},
       {"dot segment", with([](Skill& skill) { skill.files.at(0).path = "a/./b.md"; })},
