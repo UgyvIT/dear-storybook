@@ -65,8 +65,12 @@ int TestRunResult::Total() const noexcept {
   return static_cast<int>(cases.size());
 }
 
+int TestRunResult::Problems() const noexcept {
+  return failed + missing + errors;
+}
+
 bool TestRunResult::Succeeded() const noexcept {
-  return failed == 0 && missing == 0 && errors == 0;
+  return Problems() == 0;
 }
 
 }  // namespace dsb::snapshot

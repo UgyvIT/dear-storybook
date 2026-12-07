@@ -78,7 +78,9 @@ struct TestRunResult {
   void Add(TestCaseResult result);
   /// The number of cases.
   [[nodiscard]] int Total() const noexcept;
-  /// True when no case failed, missed its baseline or had an error.
+  /// The cases that failed, missed their baseline or had an error: those IsProblem names.
+  [[nodiscard]] int Problems() const noexcept;
+  /// True when no case is a problem.
   [[nodiscard]] bool Succeeded() const noexcept;
 };
 

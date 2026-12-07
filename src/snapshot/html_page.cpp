@@ -56,12 +56,8 @@ std::string Total(TestStatus status, int count) {
   return std::format("{} {}", count, TestStatusName(status));
 }
 
-int Problems(const TestRunResult& result) {
-  return result.failed + result.missing + result.errors;
-}
-
 std::string Verdict(const TestRunResult& result) {
-  const int problems = Problems(result);
+  const int problems = result.Problems();
   const int total = result.Total();
   const std::string_view cases = total == 1 ? "case" : "cases";
   if (total == 0) {
@@ -83,13 +79,13 @@ void AppendDocumentStart(std::string& html, const TestRunResult& result) {
   html += std::format("\n<title>DearStorybook test report: {}</title>\n<style>", Verdict(result));
   html += kReportStyle;
   html += "</style>\n</head>\n";
-  html += std::format(R"(<body class="no-js" data-problems="{}">)", Problems(result));
+  html += std::format(R"(<body class="no-js" data-problems="{}">)", result.Problems());
   html += "\n<div class=\"page\">\n";
 }
 
 void AppendHeader(std::string& html, const TestRunResult& result) {
   html += "<header class=\"top\">\n<h1>DearStorybook test report</h1>\n";
-  html += std::format(R"(<p class="verdict {}">{}</p>)", Problems(result) > 0 ? "problems" : "ok",
+  html += std::format(R"(<p class="verdict {}">{}</p>)", result.Problems() > 0 ? "problems" : "ok",
                       Verdict(result));
   html += std::format(
       "\n<p class=\"meta\">Ran in {}{}</p>\n</header>\n", FormatDuration(result.duration_ms),
@@ -115,7 +111,7 @@ void AppendToolbar(std::string& html, const TestRunResult& result) {
   html += R"(<div class="segmented" id="filters" role="group" aria-label="Show">)";
   html += std::format(
       R"(<button type="button" data-filter="problems" aria-pressed="false">Problems ({})</button>)",
-      Problems(result));
+      result.Problems());
   html += std::format(
       R"(<button type="button" data-filter="all" aria-pressed="true">All ({})</button></div>)",
       result.Total());
