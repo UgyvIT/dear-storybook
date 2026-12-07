@@ -170,9 +170,12 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     if (!stream) {
       return IoError("write", path, StreamFailure(errno));
     }
+    errno = 0;
     stream.write(reinterpret_cast<const char*>(bytes.data()),
                  static_cast<std::streamsize>(bytes.size()));
-    stream.flush();
+    // A close that fails (a full disk behind a network file system) leaves the file short too:
+    // it must not replace the one there.
+    stream.close();
     if (!stream) {
       const std::error_code reason = StreamFailure(errno);
       std::error_code ignored;
