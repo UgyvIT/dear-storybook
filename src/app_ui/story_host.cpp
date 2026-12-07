@@ -76,6 +76,7 @@ void StoryHost::Restart() {
   }
   session_->Restart();
   failure_.reset();
+  metrics_ = {};  // the new run has no frame yet, and its logs no warnings
   ++generation_;
 }
 

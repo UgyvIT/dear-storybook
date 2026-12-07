@@ -84,6 +84,17 @@ TEST_F(StoryHostTest, StopsAtAFailedFrameUntilRestarted) {
   EXPECT_FALSE(host_.Failure().has_value());
 }
 
+// The new run starts with its logs empty: the old run's counts, its warnings among them, must
+// not stay in the status bar until (or, should it fail at once, after) its first frame.
+TEST_F(StoryHostTest, ForgetsTheOldRunsFrameCostsOnRestart) {
+  host_.Open({.story = "display-status-badge--warning"});
+  Tick();
+  ASSERT_GT(host_.Metrics().vertices, 0);
+  host_.Restart();
+  EXPECT_EQ(host_.Metrics().vertices, 0);
+  EXPECT_EQ(host_.Metrics().draw_commands, 0);
+}
+
 TEST_F(StoryHostTest, KeepsTheArgsAcrossAModeChange) {
   host_.Open({.story = "display-status-badge--warning"});
   ASSERT_TRUE(host_.Session()->ApplyArgsJson(Json{{"text", "Shipped"}}));
