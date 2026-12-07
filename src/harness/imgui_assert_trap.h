@@ -15,9 +15,6 @@ class ImGuiAssertError : public std::runtime_error {
  public:
   ImGuiAssertError(std::string expression, std::string file, int line);
 
-  [[nodiscard]] const std::string& Expression() const noexcept { return expression_; }
-  [[nodiscard]] const std::string& File() const noexcept { return file_; }
-  [[nodiscard]] int Line() const noexcept { return line_; }
   /// kInternal, naming the expression, with "<file>:<line>" as context.
   [[nodiscard]] Error ToError() const;
 
