@@ -209,6 +209,24 @@ TEST(Sidebar, ScrollsARevealedSelectionIntoView) {
   EXPECT_EQ(scene.state.recents, (std::vector<std::string>{kCard}));
 }
 
+// Picked elsewhere while a search hides its row, the selection is shown once the search ends:
+// the request to show it used to be dropped with the search's rows.
+TEST(Sidebar, ScrollsASelectionTheSearchHidIntoViewWhenTheSearchEnds) {
+  const dsb::testing::FixtureStorybook stories;
+  constexpr int kHeight = 140;  // as above: Card's Default is out of sight
+  SidebarScene scene(stories.Get(), ChromeTheme::kDark, kHeight);
+  scene.state.search = "badge";
+  scene.input.Frames(2);
+  scene.state.selected_story_id = kCard;  // from the command palette, say
+  scene.input.Frames(2);
+  scene.state.search.clear();
+  scene.input.Frames(2);
+  const float bottom = static_cast<float>(kHeight) - metrics::kWindowPadding;
+  scene.input.Click(
+      ImVec2(SidebarScene::RowCentre(0).x, bottom - (metrics::kTreeRowHeight * 0.5F)));
+  EXPECT_EQ(scene.state.recents, (std::vector<std::string>{kCard}));
+}
+
 TEST(Sidebar, ShowsNoSearchBoxWithoutStories) {
   const Registry empty{};
   SidebarScene scene(empty);

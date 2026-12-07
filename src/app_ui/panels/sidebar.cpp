@@ -143,7 +143,10 @@ void SidebarPanel::DrawTree(AppContext& app) {
     }
   }
   ImGui::EndChild();
-  scroll_to_selection_ = false;
+  // A search that hides the selection keeps the request for when it ends.
+  if (state.search.empty()) {
+    scroll_to_selection_ = false;
+  }
   if (!actions.favourite.empty()) {
     ToggleFavourite(state, actions.favourite);
   }
@@ -163,6 +166,9 @@ void SidebarPanel::DrawRow(const Tokens& tokens, const SidebarRow& row, const Ap
       .favourite = row.story != nullptr && IsFavourite(state, row.story->id),
       .reveal = selected && scroll_to_selection_ && row.section == RowSection::kTree};
   const RowInput input = DrawSidebarRow(tokens, row, look);
+  if (look.reveal) {
+    scroll_to_selection_ = false;  // asked to show itself, which it does
+  }
   if (row.kind == RowKind::kStory) {
     if (input.favourite) {
       actions.favourite = row.story->id;
