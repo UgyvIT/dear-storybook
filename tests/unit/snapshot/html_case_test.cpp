@@ -55,7 +55,15 @@ TEST(ReportImagesTest, ShowsWhatThereIsToReview) {
   EXPECT_EQ(Shown(SnapshotCase(TestStatus::kUpdated)), "baseline actual diff");
   EXPECT_EQ(Shown(SnapshotCase(TestStatus::kPassed)), "");
   EXPECT_EQ(Shown(SnapshotCase(TestStatus::kSkipped)), "");
-  EXPECT_EQ(Shown(SnapshotCase(TestStatus::kError)), "");
+}
+
+// A baseline that cannot be read leaves its case in error, with the actual image written to
+// review instead; the report used to leave it out. A story that failed has none to show.
+TEST(ReportImagesTest, ShowsTheActualImageOfACaseInError) {
+  EXPECT_EQ(Shown(SnapshotCase(TestStatus::kError)), "actual");
+  TestCaseResult failed = SnapshotCase(TestStatus::kError);
+  failed.actual_path.clear();
+  EXPECT_EQ(Shown(failed), "");
 }
 
 TEST(ReportImagesTest, ShowsOnlyImagesTheCaseNames) {

@@ -15,11 +15,6 @@ namespace fs = std::filesystem;
 
 constexpr std::string_view kImageFolder = "images";
 
-bool ReviewsImages(TestStatus status) noexcept {
-  return status == TestStatus::kFailed || status == TestStatus::kMissingBaseline
-         || status == TestStatus::kUpdated;
-}
-
 // Copies one image; returns its URL, or an empty URL when the source no longer exists.
 Expected<std::string> CopyImage(const fs::path& source, const fs::path& directory,
                                 const TestCaseResult& c, ImageRole role) {
@@ -75,11 +70,23 @@ const fs::path& EvidenceFile(const TestCaseResult& c, ImageRole role) noexcept {
 }
 
 bool ShowsImage(const TestCaseResult& c, ImageRole role) noexcept {
-  if (c.kind != TestKind::kSnapshot || !ReviewsImages(c.status) || EvidenceFile(c, role).empty()) {
+  if (c.kind != TestKind::kSnapshot || EvidenceFile(c, role).empty()) {
     return false;
   }
-  // A missing baseline has nothing to show in that role, even though its path is known.
-  return c.status != TestStatus::kMissingBaseline || role == ImageRole::kActual;
+  switch (c.status) {
+    case TestStatus::kFailed:
+    case TestStatus::kUpdated:
+      return true;
+    // A missing or unreadable baseline has nothing to show in that role, even though its path
+    // is known: only the actual image is there to review.
+    case TestStatus::kMissingBaseline:
+    case TestStatus::kError:
+      return role == ImageRole::kActual;
+    case TestStatus::kPassed:
+    case TestStatus::kSkipped:
+      break;
+  }
+  return false;
 }
 
 Expected<std::vector<CaseImages>> CopyReportImages(const TestRunResult& result,
