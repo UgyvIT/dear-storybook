@@ -69,6 +69,9 @@ void Throwing(const LabelProps& props, Ctx& /*ctx*/) {
   if (props.text == "throw") {
     throw std::runtime_error("bad text");
   }
+  if (props.text == "throw an int") {
+    throw 42;  // NOLINT(bugprone-std-exception-baseclass): what a C library callback might throw
+  }
   DrawLines(props);
 }
 

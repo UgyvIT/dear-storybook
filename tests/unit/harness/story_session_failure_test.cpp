@@ -102,6 +102,17 @@ TEST_F(StorySessionFailureTest, FinishesTheFrameWhenTheStoryThrows) {
   EXPECT_FALSE(session->Capture().Empty());
 }
 
+TEST_F(StorySessionFailureTest, SaysWhenTheStoryThrowsSomethingElse) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--throwing");
+  ASSERT_TRUE(session->Settle());
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", "throw an int"}}));
+  const Expected<FrameMetrics> failed = session->Frame();
+  ASSERT_FALSE(failed);
+  EXPECT_EQ(failed.error().message, "The story threw an exception not derived from std::exception");
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", "fine"}}));
+  EXPECT_TRUE(session->Frame());  // the next frame draws again
+}
+
 TEST_F(StorySessionFailureTest, RepairsStacksTheStoryLeavesUnbalanced) {
   const std::unique_ptr<StorySession> session = stories_.Session("test-label--unbalanced");
   const Expected<FrameMetrics> metrics = session->Frame();
