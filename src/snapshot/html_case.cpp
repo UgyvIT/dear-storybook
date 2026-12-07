@@ -1,5 +1,6 @@
 #include "html_case.h"
 
+#include <cmath>
 #include <cstdint>
 #include <format>
 #include <string>
@@ -129,7 +130,8 @@ void AppendEvidence(std::string& html, const TestCaseResult& c, const CaseImages
 }  // namespace
 
 std::string FormatDuration(double milliseconds) {
-  if (milliseconds < 1000.0) {
+  // Compared as printed, to the tenth: 999.96 ms reads "1.00 s", not "1000.0 ms".
+  if (std::round(milliseconds * 10.0) < 10000.0) {
     return std::format("{:.1f} ms", milliseconds);
   }
   return std::format("{:.2f} s", milliseconds / 1000.0);

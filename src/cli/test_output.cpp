@@ -1,5 +1,6 @@
 #include "test_output.h"
 
+#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <format>
@@ -59,7 +60,8 @@ void AppendPath(std::string& out, std::string_view role, const std::filesystem::
 
 std::string Duration(double milliseconds) {
   constexpr double kMillisecondsPerSecond = 1000.0;
-  if (milliseconds < kMillisecondsPerSecond) {
+  // Compared as printed: 999.7 ms rounds to a second, which reads "1.00 s", not "1000 ms".
+  if (std::round(milliseconds) < kMillisecondsPerSecond) {
     return std::format("{:.0f} ms", milliseconds);
   }
   return std::format("{:.2f} s", milliseconds / kMillisecondsPerSecond);

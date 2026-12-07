@@ -98,6 +98,7 @@ TEST(HtmlCaseTest, FormatsDurations) {
   EXPECT_EQ(FormatDuration(0.0), "0.0 ms");
   EXPECT_EQ(FormatDuration(3.46), "3.5 ms");
   EXPECT_EQ(FormatDuration(999.9), "999.9 ms");
+  EXPECT_EQ(FormatDuration(999.96), "1.00 s");
   EXPECT_EQ(FormatDuration(1234.5), "1.23 s");
 }
 

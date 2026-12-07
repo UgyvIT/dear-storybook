@@ -95,6 +95,13 @@ TEST(FormatTestSummary, ListsEveryProblem) {
             "2 errors in 2.35 s\n");
 }
 
+TEST(FormatTestSummary, GivesATimeThatRoundsToASecondInSeconds) {
+  EXPECT_EQ(FormatTestSummary(RunOf({{TestStatus::kPassed, 1}}, 999.4), false),
+            "PASSED: 1 case, 1 passed in 999 ms\n");
+  EXPECT_EQ(FormatTestSummary(RunOf({{TestStatus::kPassed, 1}}, 999.7), false),
+            "PASSED: 1 case, 1 passed in 1.00 s\n");
+}
+
 TEST(FormatTestSummary, UsesPluralsWhereTheyDiffer) {
   EXPECT_EQ(
       FormatTestSummary(RunOf({{TestStatus::kMissingBaseline, 2}, {TestStatus::kError, 1}}), false),
