@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <io.h>
 #else
+#include <fcntl.h>
 #include <unistd.h>
 #endif
 
@@ -30,8 +31,12 @@ std::FILE* OpenForWriting(int fd) {
   return _fdopen(fd, "wb");
 }
 #else
+// Close-on-exec: the copy is the protocol's alone. A program the server starts (the workbench
+// window of open_in_gui, a build) would otherwise hold it open, and the client would see the
+// stream end only when that program does. Windows children inherit only the handles they are
+// given.
 int Duplicate(int fd) {
-  return ::dup(fd);
+  return ::fcntl(fd, F_DUPFD_CLOEXEC, 0);
 }
 int Redirect(int from, int to) {
   return ::dup2(from, to);

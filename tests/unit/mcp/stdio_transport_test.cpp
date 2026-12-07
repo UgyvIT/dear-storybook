@@ -10,6 +10,8 @@
 #ifdef _WIN32
 #include <io.h>
 #else
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
@@ -121,6 +123,10 @@ class CapturedStdio {
       static_cast<void>(Redirect(Descriptor(err_), Descriptor(stderr)));
     }
   }
+  // The descriptor this keeps open on the file that standard output went to.
+  [[nodiscard]] int OutDescriptor() const { return out_ != nullptr ? Descriptor(out_) : -1; }
+  [[nodiscard]] const std::filesystem::path& OutPath() const { return out_path_; }
+
   CapturedStdio(const CapturedStdio&) = delete;
   CapturedStdio& operator=(const CapturedStdio&) = delete;
   CapturedStdio(CapturedStdio&&) = delete;
@@ -186,6 +192,41 @@ TEST(StdioTransport, KeepsStandardOutputForProtocolLines) {
   EXPECT_NE(err.find("printf from a story\n"), std::string::npos) << err;
   EXPECT_NE(err.find("std::cout from a story\n"), std::string::npos) << err;
 }
+
+#ifndef _WIN32
+// The open descriptors, other than `except`, that lead to the file at `path` and that a child
+// process would inherit.
+std::vector<int> InheritedDescriptorsOf(const std::filesystem::path& path, int except) {
+  constexpr int kHighestChecked = 1024;
+  struct stat file{};
+  if (::stat(path.c_str(), &file) != 0) {
+    ADD_FAILURE() << "cannot stat " << path;
+    return {};
+  }
+  std::vector<int> found;
+  for (int fd = 0; fd <= kHighestChecked; ++fd) {
+    struct stat descriptor{};
+    if (fd == except || ::fstat(fd, &descriptor) != 0) {
+      continue;
+    }
+    const bool same_file = descriptor.st_dev == file.st_dev && descriptor.st_ino == file.st_ino;
+    if (same_file && (static_cast<unsigned>(::fcntl(fd, F_GETFD)) & FD_CLOEXEC) == 0U) {
+      found.push_back(fd);
+    }
+  }
+  return found;
+}
+
+// A program the server starts, such as the workbench window of open_in_gui, must not inherit
+// the protocol stream: the client would see no end of it after the server's, until that program
+// exits.
+TEST(StdioTransport, KeepsTheProtocolStreamFromChildProcesses) {
+  const dsb::testing::TempDir dir;
+  CapturedStdio stdio(dir.Path());
+  const StdioTransport transport;
+  EXPECT_EQ(InheritedDescriptorsOf(stdio.OutPath(), stdio.OutDescriptor()), std::vector<int>{});
+}
+#endif
 
 }  // namespace
 }  // namespace dsb::mcp
