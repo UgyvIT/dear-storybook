@@ -159,22 +159,27 @@ TEST(Supervisor, InitializesAWorkerStartedForTheHandshakeOnce) {
 }
 
 // Two replies to one id cannot be told apart, and the reply to the second request used to be
-// dropped, leaving the client waiting for it.
+// dropped, leaving the client waiting for it. The first request hangs until the restart, so
+// that its id is in use however slowly this runs, and the refusal is the only reply to it.
 TEST(Supervisor, RefusesARequestWhoseIdIsStillInUse) {
-  Supervisor supervisor(Info(), Options());
+  Supervisor supervisor(Info(), Options(200ms));
+  ASSERT_TRUE(supervisor.AddTool(RestartTool(supervisor)));
   RunningSupervisor running(supervisor);
   running.Client().Send(
-      R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"slow"}})");
-  const Json refused = running.Call(2, "render");  // the first reply to 2
+      R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"hang"}})");
+  const Json refused = running.Call(2, "render");
+  ASSERT_TRUE(refused.is_object()) << "no reply to the second request with id 2";
   EXPECT_EQ(refused.value("error", Json::object()).value("code", 0), kInvalidRequest)
       << refused.dump();
-  EXPECT_TRUE(Contains(ErrorMessage(refused), "tools/call slow"));
-  EXPECT_EQ(running.Call(3, "render")["result"]["tool"], "render");  // after the slow one
+  EXPECT_TRUE(Contains(ErrorMessage(refused), "tools/call hang"));
+  EXPECT_EQ(running.Call(3, "restart")["result"]["structuredContent"]["restarted"], true);
+  EXPECT_EQ(running.Call(4, "render")["result"]["tool"], "render");
   running.Stop();
+  // The hung request kept its id: the restart's answer to it names it, once.
   EXPECT_EQ(std::ranges::count_if(running.Client().Written(),
                                   [](const std::string& line) {
                                     return Contains(line, R"("id":2)")
-                                           && Contains(line, R"("tool":"slow")");
+                                           && Contains(line, "before it answered tools/call hang");
                                   }),
             1);
 }
