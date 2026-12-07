@@ -172,7 +172,8 @@ void ShowMonth(YearMonth month, CalendarResult& result) {
 }
 
 // PageUp or PageDown while `focused` has keyboard focus: another month, and the same day of it
-// (or its last) takes the focus there.
+// (or its last) takes the focus there, or the nearest that can be picked: a disabled day takes
+// no focus.
 void Page(const CalendarProps& props, YearMonth shown, const Date& focused,
           CalendarResult& result) {
   const YearMonth target = detail::Reachable(shown, detail::PagedMonths(), props);
@@ -180,9 +181,10 @@ void Page(const CalendarProps& props, YearMonth shown, const Date& focused,
     return;
   }
   ShowMonth(target, result);
-  detail::RequestFocus({.year = target.year,
-                        .month = target.month,
-                        .day = std::min(focused.day, detail::DaysIn(target))});
+  const Date same_day{.year = target.year,
+                      .month = target.month,
+                      .day = std::min(focused.day, detail::DaysIn(target))};
+  detail::RequestFocus(detail::NearestAvailable(same_day, props));
 }
 
 }  // namespace

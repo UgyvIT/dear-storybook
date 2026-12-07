@@ -16,6 +16,10 @@ namespace demo::ui::detail {
 /// Why `day` cannot be picked under the limits of `props`; empty when it can.
 [[nodiscard]] std::string Unavailable(const Date& day, const CalendarProps& props);
 
+/// The day of `day`'s month nearest to it that can be picked, the earlier of two as near;
+/// `day` itself when it can be, or when no day of its month can.
+[[nodiscard]] Date NearestAvailable(const Date& day, const CalendarProps& props);
+
 /// The month `months` away from `shown` (before it, if negative), kept within the months that
 /// hold days between `props.earliest` and `props.latest`; `shown` itself when the limits allow
 /// no move that way.

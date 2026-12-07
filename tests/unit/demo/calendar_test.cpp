@@ -208,6 +208,28 @@ TEST_F(CalendarTest, PagingKeepsTheDayWithinTheMonth) {
   EXPECT_EQ(props_.selected, Day(2027, 2, 28));
 }
 
+// 2 January 2027 is a Saturday: a disabled day takes no focus, so paging onto it left the
+// keyboard with nowhere to be. The nearest day that can be picked takes it instead.
+TEST_F(CalendarTest, PagingOntoADisabledDayFocusesTheNearestOther) {
+  props_.disableWeekends = true;
+  harness_.Input().Frames(2);
+  FocusDecember(2);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(props_.selected, Day(2027, 1, 1));
+}
+
+TEST_F(CalendarTest, PagingPastTheLastDayFocusesTheLastDay) {
+  props_.latest = Day(2027, 1, 15);
+  harness_.Input().Frames(2);
+  FocusDecember(30);
+  harness_.Input().Press(ImGuiKey_PageDown);
+  harness_.Input().Frames(2);
+  harness_.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(props_.selected, Day(2027, 1, 15));
+}
+
 TEST_F(CalendarTest, PagingStopsAtTheLimits) {
   props_.latest = Day(2027, 1, 15);
   harness_.Input().Frames(2);

@@ -48,6 +48,19 @@ std::string Unavailable(const Date& day, const CalendarProps& props) {
   return {};
 }
 
+Date NearestAvailable(const Date& day, const CalendarProps& props) {
+  const int last = DaysIn(MonthOf(day));
+  for (int distance = 0; distance < last; ++distance) {
+    for (const int candidate : {day.day - distance, day.day + distance}) {
+      const Date date{.year = day.year, .month = day.month, .day = candidate};
+      if (candidate >= 1 && candidate <= last && Unavailable(date, props).empty()) {
+        return date;
+      }
+    }
+  }
+  return day;
+}
+
 YearMonth Reachable(YearMonth shown, int months, const CalendarProps& props) {
   YearMonth target = Step(shown, months);
   if (IsValid(props.earliest)) {
