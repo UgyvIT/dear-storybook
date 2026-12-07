@@ -14,6 +14,10 @@ function(dsb_target_defaults target)
 
     target_compile_features(${target} PRIVATE cxx_std_20)
     set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)
+    # The sources are UTF-8 and so is every text the program writes (reports, JSON, the
+    # interface): MSVC would read them, and encode a literal such as "\u00B5s", in the
+    # system code page instead.
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8>")
     if(arg_FOLDER)
         set_target_properties(${target} PROPERTIES FOLDER "${arg_FOLDER}")
     endif()
