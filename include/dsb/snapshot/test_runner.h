@@ -6,9 +6,11 @@
 #include <vector>
 
 #include "dsb/base/expected.h"
+#include "dsb/core/host_adapter.h"
 #include "dsb/core/mode.h"
 #include "dsb/core/registry.h"
 #include "dsb/core/snapshot_options.h"
+#include "dsb/harness/render_story.h"
 #include "dsb/image/diff.h"
 #include "dsb/snapshot/snapshot_store.h"
 #include "dsb/snapshot/test_types.h"
@@ -89,5 +91,12 @@ class TestRunner {
 [[nodiscard]] Expected<std::vector<Mode>> TestModesFor(const StoryEntry& story,
                                                        const TestRunOptions& options,
                                                        const ModeSpace& space);
+
+/// Renders `story` in `mode` as its snapshot test does: its own args and background, with
+/// `adapter` (null: the harness's default one). The runner renders through it, and so do diff
+/// and baseline acceptance, so they judge and accept the image the test compares.
+[[nodiscard]] Expected<harness::RenderOutput> RenderForSnapshot(const StoryEntry& story,
+                                                                const Mode& mode,
+                                                                HostAdapter* adapter);
 
 }  // namespace dsb::snapshot

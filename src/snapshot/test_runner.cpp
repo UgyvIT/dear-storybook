@@ -128,12 +128,8 @@ void RunMode(const RunContext& run, const StoryEntry& story, const Mode& mode) {
   if (!run.recorder->MayContinue()) {
     return;
   }
-  harness::SessionConfig config;
-  config.mode = mode;
-  config.adapter = run.adapter;
   const Clock::time_point start = Clock::now();
-  const Expected<harness::RenderOutput> render =
-      harness::RenderStory({.story = &story, .config = std::move(config)});
+  const Expected<harness::RenderOutput> render = RenderForSnapshot(story, mode, run.adapter);
   CheckKinds(run, story, base, render, MillisecondsSince(start));
 }
 

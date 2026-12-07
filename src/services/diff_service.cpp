@@ -10,7 +10,7 @@
 #include "dsb/snapshot/test_runner.h"
 
 #include "lookup.h"
-#include "snapshot_render.h"
+#include "snapshot_tested.h"
 
 namespace dsb::services {
 namespace {
@@ -75,7 +75,8 @@ Expected<DiffReport> DiffWithBaseline(const ProjectContext& project, const DiffP
   if (!mode) {
     return Unexpected(mode.error());
   }
-  const Expected<harness::RenderOutput> render = RenderAsSnapshot(project, story, *mode);
+  const Expected<harness::RenderOutput> render =
+      snapshot::RenderForSnapshot(story, *mode, project.adapter);
   if (!render) {
     return Unexpected(render.error());
   }

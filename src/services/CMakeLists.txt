@@ -56,8 +56,8 @@ dsb_add_library(dsb_services
         save_story_service.h
         session_service.cpp
         session_service.h
-        snapshot_render.cpp
-        snapshot_render.h
+        snapshot_tested.cpp
+        snapshot_tested.h
         story_args.cpp
         story_args.h
         story_facts.cpp

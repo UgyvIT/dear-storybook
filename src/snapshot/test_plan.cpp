@@ -52,4 +52,9 @@ Expected<std::vector<Mode>> TestModesFor(const StoryEntry& story, const TestRunO
   return UniqueByModeId(options.modes);
 }
 
+Expected<harness::RenderOutput> RenderForSnapshot(const StoryEntry& story, const Mode& mode,
+                                                  HostAdapter* adapter) {
+  return harness::RenderStory({.story = &story, .config = {.mode = mode, .adapter = adapter}});
+}
+
 }  // namespace dsb::snapshot

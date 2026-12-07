@@ -1,4 +1,4 @@
-#include "snapshot_render.h"
+#include "snapshot_tested.h"
 
 #include <format>
 #include <string>
@@ -16,12 +16,6 @@ Expected<void> CheckSnapshotTested(const StoryEntry& story) {
       .message =
           std::format("'{}' is not snapshot-tested{}, so it has no baseline", story.id, reason),
       .context = story.id});
-}
-
-Expected<harness::RenderOutput> RenderAsSnapshot(const ProjectContext& project,
-                                                 const StoryEntry& story, const Mode& mode) {
-  return harness::RenderStory(
-      {.story = &story, .config = {.mode = mode, .adapter = project.adapter}});
 }
 
 }  // namespace dsb::services
