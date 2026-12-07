@@ -47,6 +47,18 @@ TEST_F(RemoveEvidenceTest, LeavesOtherModesAndStoriesAlone) {
   EXPECT_TRUE(std::filesystem::exists(other));
 }
 
+// Ids that name no baseline name no evidence either: nothing is removed for them, not even a
+// file their path would reach outside the case's own directory.
+TEST_F(RemoveEvidenceTest, RemovesNothingForAnIdThatNamesNoSnapshot) {
+  const auto top = Write("", "dark-normal-100", EvidenceKind::kActual);
+  const auto sibling = Write("layout-card--other", "dark-normal-100", EvidenceKind::kActual);
+  std::filesystem::create_directories(temp_.Path() / "layout-card--default");  // for the ".."
+  RemoveEvidence(temp_.Path(), "", "dark-normal-100");
+  RemoveEvidence(temp_.Path(), "layout-card--default/../layout-card--other", "dark-normal-100");
+  EXPECT_TRUE(std::filesystem::exists(top));
+  EXPECT_TRUE(std::filesystem::exists(sibling));
+}
+
 TEST_F(RemoveEvidenceTest, AcceptsMissingFilesAndNoOutputDirectory) {
   RemoveEvidence(temp_.Path(), "layout-card--default", "dark-normal-100");
   RemoveEvidence({}, "layout-card--default", "dark-normal-100");

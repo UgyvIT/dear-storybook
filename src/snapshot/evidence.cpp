@@ -5,6 +5,8 @@
 #include <string_view>
 #include <system_error>
 
+#include "dsb/snapshot/snapshot_store.h"
+
 namespace dsb::snapshot {
 namespace {
 
@@ -30,7 +32,8 @@ std::filesystem::path EvidencePath(const std::filesystem::path& output_dir,
 
 void RemoveEvidence(const std::filesystem::path& output_dir, std::string_view story_id,
                     std::string_view mode_id) {
-  if (output_dir.empty()) {
+  // An id that names no baseline names no evidence: its path could reach another case's.
+  if (output_dir.empty() || !ValidateSnapshotKey(story_id, mode_id)) {
     return;
   }
   for (const EvidenceKind kind : {EvidenceKind::kActual, EvidenceKind::kDiff}) {
