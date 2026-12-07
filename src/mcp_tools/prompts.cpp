@@ -92,7 +92,7 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
 
 Expected<ReviewFacts> ReviewFactsOf(const mcp::PromptArguments& arguments,
                                     const services::WorkbenchService& service) {
-  const std::string& wanted = arguments.at("component");
+  const std::string wanted(Trim(arguments.at("component")));
   Expected<std::string> docs = service.ComponentDocs(wanted);
   if (!docs) {
     return Unexpected(std::move(docs).error());

@@ -151,6 +151,12 @@ TEST(PromptTexts, NameTheThemesAndScalesTheStorybookHas) {
   }
 }
 
+// As new_component and describe_visual_change take theirs: a client may pad what it was given.
+TEST_F(PromptsTest, ReviewsAComponentNamedWithSpacesAround) {
+  EXPECT_TRUE(Text("review_component", {{"component", " layout-card\n"}})
+                  .starts_with("Review the component Layout/Card (layout-card)"));
+}
+
 TEST_F(PromptsTest, SuggestsTheComponentMeantByAReview) {
   EXPECT_TRUE(Contains(Refusal("review_component", {{"component", "layout-crad"}}), "layout-card"));
 }
