@@ -15,6 +15,22 @@ if(DSB_CONFIG)
     set(config_args --config "${DSB_CONFIG}")
 endif()
 
+# The consumer builds with the tools DearStorybook was built with: a build tool off the PATH, a
+# toolchain file, a Visual Studio platform or toolset.
+set(generator_args -G "${DSB_GENERATOR}")
+if(DSB_GENERATOR_PLATFORM)
+    list(APPEND generator_args -A "${DSB_GENERATOR_PLATFORM}")
+endif()
+if(DSB_GENERATOR_TOOLSET)
+    list(APPEND generator_args -T "${DSB_GENERATOR_TOOLSET}")
+endif()
+if(DSB_MAKE_PROGRAM)
+    list(APPEND generator_args "-DCMAKE_MAKE_PROGRAM=${DSB_MAKE_PROGRAM}")
+endif()
+if(DSB_TOOLCHAIN_FILE)
+    list(APPEND generator_args "-DCMAKE_TOOLCHAIN_FILE=${DSB_TOOLCHAIN_FILE}")
+endif()
+
 set(prefix "${DSB_WORK_DIR}/prefix")
 set(consumer_build "${DSB_WORK_DIR}/consumer")
 file(REMOVE_RECURSE "${DSB_WORK_DIR}")
@@ -33,7 +49,7 @@ endfunction()
 run("Installing DearStorybook"
     "${CMAKE_COMMAND}" --install "${DSB_BUILD_DIR}" --prefix "${prefix}" ${config_args})
 run("Configuring the consumer"
-    "${CMAKE_COMMAND}" -S "${DSB_CONSUMER_DIR}" -B "${consumer_build}" -G "${DSB_GENERATOR}"
+    "${CMAKE_COMMAND}" -S "${DSB_CONSUMER_DIR}" -B "${consumer_build}" ${generator_args}
         "-DCMAKE_BUILD_TYPE=${DSB_CONFIG}"
         "-DCMAKE_CXX_COMPILER=${DSB_CXX_COMPILER}"
         "-DCMAKE_PREFIX_PATH=${prefix}"
