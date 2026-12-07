@@ -4,8 +4,12 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
+
 #include "support/fixture_storybook.h"
 #include "support/golden.h"
+#include "support/sample_components.h"
 
 namespace dsb::services {
 namespace {
@@ -38,6 +42,21 @@ TEST_F(DocsMarkdownTest, DocumentsAComponentWithSeveralStories) {
 
 TEST_F(DocsMarkdownTest, DocumentsNestedMembers) {
   EXPECT_TRUE(MatchesGolden("services/card.md", Docs("layout-card")));
+}
+
+// Lists of structs document their element's members as C++ spells them: columns[].title.
+TEST_F(DocsMarkdownTest, DocumentsTheMembersOfListElements) {
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<sample::TableProps> table{
+        .title = "Data/Table", .render = [](sample::TableProps& /*props*/, Ctx& /*ctx*/) {}};
+  }
+  const ComponentEntry* component = registry.FindComponent("data-table");
+  ASSERT_NE(component, nullptr);
+  const Expected<std::string> docs = ComponentDocsMarkdown(*component);
+  ASSERT_TRUE(docs) << docs.error().ToString();
+  EXPECT_TRUE(MatchesGolden("services/table.md", *docs));
 }
 
 TEST_F(DocsMarkdownTest, RefusesAComponentWithoutStories) {
