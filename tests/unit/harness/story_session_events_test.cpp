@@ -217,8 +217,8 @@ TEST_F(StorySessionInputTest, FeedsTheWheelToTheStory) {
   FrameInput over{.mouse_inside = true, .mouse_x = 60.0F, .mouse_y = 60.0F};  // over the list
   ASSERT_TRUE(session->Frame(over));
   ASSERT_TRUE(session->Frame(over));
-  EXPECT_EQ(LastPayload(*session), "0");
-  over.wheel_y = -1.0F;  // down
+  ASSERT_EQ(LastPayload(*session), "0");  // logged, so the payload below is a number
+  over.wheel_y = -1.0F;                   // down
   ASSERT_TRUE(session->Frame(over));
   over.wheel_y = 0.0F;
   ASSERT_TRUE(session->Frame(over));
