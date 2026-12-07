@@ -148,9 +148,10 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
   const std::filesystem::path target = WriteTarget(path);
   // A directory cannot become a file. Said as reading one says it: the rename over it would
   // fail later and less clearly, and through a path that ends in a separator, with "Not a
-  // directory", after making the temporary file inside it.
+  // directory", after making the temporary file inside it. Such a path names a directory even
+  // where there is none yet, which the parents made below would then have created.
   std::error_code lookup;
-  if (std::filesystem::is_directory(target, lookup)) {
+  if (!target.has_filename() || std::filesystem::is_directory(target, lookup)) {
     return IoError("write", path, std::make_error_code(std::errc::is_a_directory));
   }
   if (target.has_parent_path()) {

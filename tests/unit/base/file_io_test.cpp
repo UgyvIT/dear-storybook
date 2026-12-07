@@ -203,6 +203,19 @@ TEST(FileIo, SaysThatADirectoryCannotBeWritten) {
   EXPECT_TRUE(std::filesystem::is_empty(dir.Path()));
 }
 
+// A path that ends in a separator names a directory even before there is one: the write used to
+// create it, and then fail to put a file in its place.
+TEST(FileIo, MakesNoDirectoryForAPathThatNamesOne) {
+  const TempDir dir;
+  const std::filesystem::path path = dir.Path() / "out" / "new" / "";
+  const Expected<void> written = WriteFileAtomic(path, std::string_view("x"));
+  ASSERT_FALSE(written);
+  EXPECT_NE(written.error().message.find(std::make_error_code(std::errc::is_a_directory).message()),
+            std::string::npos)
+      << written.error().message;
+  EXPECT_TRUE(std::filesystem::is_empty(dir.Path()));
+}
+
 // A directory this user may not write in: the message says why, about the file asked for rather
 // than the temporary one beside it that the write begins with.
 TEST(FileIo, SaysWhyAFileCannotBeWritten) {
