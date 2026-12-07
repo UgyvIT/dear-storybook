@@ -80,11 +80,15 @@ Expected<FieldValue> DecodeUInt(const Field& field, const Json& value) {
 }
 
 Expected<FieldValue> DecodeEnum(const Field& field, const Json& value) {
-  if (value.is_number_integer()) {
+  constexpr std::string_view kExpected = "an enumerator name or its value";
+  if (value.is_number()) {  // its value, integral as for an integer field: 3 or 3.0
+    if (value.is_number_float() && !IsIntegral(value.get<double>())) {
+      return JsonTypeMismatch(field, kExpected, value);
+    }
     return DecodeInt(field, value);
   }
   if (!value.is_string() || field.enum_info == nullptr) {
-    return JsonTypeMismatch(field, "an enumerator name", value);
+    return JsonTypeMismatch(field, kExpected, value);
   }
   const auto name = value.get<std::string>();
   if (const EnumEntry* entry = field.enum_info->FindByName(name)) {

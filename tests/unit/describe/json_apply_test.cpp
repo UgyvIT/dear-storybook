@@ -26,6 +26,16 @@ Json Parse(std::string_view text) {
   return ParseJson(text).value();
 }
 
+// The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
+template <class Props>
+std::string Refusal(std::string_view json) {
+  Props props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(json), buffers);
+  return result ? std::string() : result.error().message;
+}
+
 // A viewed list of bool, which ArgBuffers cannot keep in a std::vector<bool>.
 constexpr std::array kDefaultDays{true, false};
 
@@ -120,6 +130,11 @@ TEST(ApplyJson, AcceptsLenientInputForms) {
   EXPECT_EQ(badge.count, 7);
   EXPECT_EQ(badge.tone, Tone::Warning);
   EXPECT_EQ(badge.limit, 5U);
+  // An enum's value is an integer too: 2.0 used to be refused where 7.0 was taken for an int.
+  ASSERT_TRUE(ApplyJson(badge_tree, Parse(R"({"tone":2.0})"), buffers));
+  EXPECT_EQ(badge.tone, Tone::Success);
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":2.5})"),
+            "'tone' expects an enumerator name or its value, got number 2.5");
 }
 
 TEST(ApplyJson, SuggestsTheClosestNameForUnknownFields) {
@@ -188,16 +203,6 @@ TEST(ApplyJson, RejectsValuesThatDoNotFit) {
   EXPECT_FALSE(ApplyJson(tree, Parse(R"([1])"), buffers));
 }
 
-// The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
-template <class Props>
-std::string Refusal(std::string_view json) {
-  Props props;
-  ArgBuffers buffers;
-  FieldTree tree = Reflect(props, buffers);
-  const Expected<void> result = ApplyJson(tree, Parse(json), buffers);
-  return result ? std::string() : result.error().message;
-}
-
 TEST(ApplyJson, SaysWhichIntegersAreOutOfRangeOrNotIntegers) {
   EXPECT_EQ(Refusal<BadgeProps>(R"({"count":18446744073709551615})"),
             "18446744073709551615 is out of range for 'count' (int)");
@@ -209,7 +214,7 @@ TEST(ApplyJson, SaysWhichIntegersAreOutOfRangeOrNotIntegers) {
   EXPECT_EQ(Refusal<BadgeProps>(R"({"limit":"ten"})"),
             R"('limit' expects a non-negative integer, got string "ten")");
   EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":true})"),
-            "'tone' expects an enumerator name, got boolean true");
+            "'tone' expects an enumerator name or its value, got boolean true");
 }
 
 struct OffsetProps {
