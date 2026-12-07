@@ -27,6 +27,12 @@ constexpr const char* kDefault = "display-status-badge--default";
 constexpr const char* kWarning = "display-status-badge--warning";
 constexpr const char* kLongText = "display-status-badge--long-text";
 
+// Props without a single field, of a component whose snippet is Divider(...).
+struct DividerProps {};
+
+template <class V>
+void Describe(DividerProps& /*props*/, V& /*v*/) {}
+
 // Wide enough that the 980 px column has room on both sides, tall enough for the whole page.
 constexpr int kWidth = 1080;
 constexpr int kHeight = 1320;
@@ -154,6 +160,23 @@ TEST(DocsPanel, DrawsTheComponentsAndTheStorysDocsApart) {
   scene.Open({.story = "display-coded-badge--warning"}, 5);
   ASSERT_NE(scene.panel.Model().Page(), nullptr);
   EXPECT_EQ(CodeBoxes(), 2);
+}
+
+// A component with neither docs nor props: the page says so where they would be.
+TEST(DocsPanel, SaysWhenAStoryHasNoDocsAndNoProps) {
+  DocsScene scene(ChromeTheme::kDark, kWidth, 760);
+  {
+    const ScopedRegistrationTarget target(scene.stories.Edit());
+    const Component<DividerProps> divider{
+        .title = "Layout/Divider",
+        .render = [](DividerProps& /*props*/, Ctx& /*ctx*/) { ImGui::Separator(); },
+    };
+  }
+  scene.Open({.story = "layout-divider--default"}, 4);
+  ASSERT_NE(scene.panel.Model().Page(), nullptr);
+  EXPECT_TRUE(scene.panel.Model().Page()->props.empty());
+  EXPECT_TRUE(
+      dsb::testing::MatchesGoldenImage("app_ui/docs_panel_bare_dark.png", scene.ui.Render()));
 }
 
 TEST(DocsPanel, ShowsAnEmptyStateWithoutAStory) {
