@@ -148,6 +148,18 @@ extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_text_wanted() {
   return RunningApp() != nullptr && ImGui::GetIO().WantTextInput ? 1 : 0;
 }
 
+// Lets go of Ctrl and Cmd before a paste types its text: ImGui drops typed characters while
+// either is held, and the paste key holds one still (Ctrl+V, Cmd+V on a Mac). The keyboard's
+// next key event reports them as they are again.
+extern "C" EMSCRIPTEN_KEEPALIVE void dsb_web_release_ctrl_and_cmd() {
+  using dsb::app_platform::RunningApp;
+  if (RunningApp() != nullptr) {
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddKeyEvent(ImGuiMod_Ctrl, false);
+    io.AddKeyEvent(ImGuiMod_Super, false);  // a Mac's Cmd, as SDL names it
+  }
+}
+
 // Types the character `codepoint`.
 extern "C" EMSCRIPTEN_KEEPALIVE void dsb_web_type(unsigned int codepoint) {
   using dsb::app_platform::RunningApp;

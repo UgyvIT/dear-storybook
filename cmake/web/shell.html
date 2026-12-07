@@ -402,6 +402,9 @@
       return;
     }
     event.stopImmediatePropagation();
+    // A person holds Ctrl (Cmd) down before V, and the workbench has it by then: it would drop
+    // the pasted characters.
+    Module._dsb_web_release_ctrl_and_cmd?.();
     if (document.activeElement !== keyboard) {
       keyboard.value = kKept;
       forwarded = [];
