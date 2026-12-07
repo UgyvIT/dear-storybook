@@ -124,7 +124,8 @@ Expected<SaveStoryResult> SaveNewStory(const ProjectContext& project,
     return Unexpected(std::move(id).error());
   }
   // The story is saved with its own args, the overrides applied.
-  const Expected<std::unique_ptr<ArgsInstance>> args = StoryArgsWith(story, params.args);
+  const Expected<std::unique_ptr<ArgsInstance>> args =
+      StoryArgsWith(story, params.args, params.read_only);
   if (!args) {
     return Unexpected(args.error());
   }

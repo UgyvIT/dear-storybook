@@ -10,6 +10,7 @@
 #include <misc/cpp/imgui_stdlib.h>
 
 #include "dsb/assets/icons_lucide.h"
+#include "dsb/describe/json_codec.h"
 
 #include "theme/color.h"
 #include "widgets/button.h"
@@ -88,14 +89,23 @@ void SaveStoryDialog::Draw(const Tokens& tokens, const services::WorkbenchServic
   ImGui::EndPopup();
 }
 
+// The args are the props' own values, read-only ones included: a list the controls shortened
+// brings later elements' read-only members to earlier indices.
+services::SaveStoryParams SaveStoryDialog::Params(bool apply) const {
+  return {.story = story_,
+          .name = name_,
+          .args = args_,
+          .read_only = describe::ReadOnly::kSet,
+          .apply = apply};
+}
+
 void SaveStoryDialog::Refresh(const services::WorkbenchService& service) {
   preview_.reset();
   error_.reset();
   if (name_.empty()) {
     return;
   }
-  Expected<services::SaveStoryResult> result =
-      service.SaveStory({.story = story_, .name = name_, .args = args_, .apply = false});
+  Expected<services::SaveStoryResult> result = service.SaveStory(Params(false));
   if (result) {
     preview_ = std::move(result).value();
   } else {
@@ -153,8 +163,7 @@ void SaveStoryDialog::DrawButtons(const Tokens& tokens, const services::Workbenc
 }
 
 void SaveStoryDialog::Append(const services::WorkbenchService& service) {
-  const Expected<services::SaveStoryResult> result =
-      service.SaveStory({.story = story_, .name = name_, .args = args_, .apply = true});
+  const Expected<services::SaveStoryResult> result = service.SaveStory(Params(true));
   if (!result) {
     error_ = result.error();
     return;

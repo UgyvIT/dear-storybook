@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
+#include "dsb/describe/json_codec.h"
 
 namespace dsb::services {
 
@@ -23,6 +24,9 @@ struct SaveStoryParams {
   /// control characters. Its id must be new to the component.
   std::string name{};
   Json args{};  ///< Partial overrides of the story's args, as for render; null keeps them.
+  /// kSet when `args` are the props' own values, read-only fields included: the workbench
+  /// saving what its controls hold. Args from a client stay kRefuse.
+  describe::ReadOnly read_only = describe::ReadOnly::kRefuse;
   /// Append the code to the story file. The caller decides whether writing is allowed (MCP's
   /// --allow-write, the GUI on canApply); without it nothing is written.
   bool apply = false;

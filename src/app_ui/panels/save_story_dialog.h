@@ -37,6 +37,8 @@ class SaveStoryDialog {
   void DrawPreview(const Tokens& tokens, float width) const;
   void DrawButtons(const Tokens& tokens, const services::WorkbenchService& service, float width);
   void Append(const services::WorkbenchService& service);
+  // The request for the story, name and args the dialog holds.
+  [[nodiscard]] services::SaveStoryParams Params(bool apply) const;
 
   bool open_requested_ = false;
   std::string story_;

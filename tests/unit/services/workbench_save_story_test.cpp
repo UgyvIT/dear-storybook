@@ -2,6 +2,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -27,6 +28,27 @@ struct BoxedProps {
 template <class T, class V>
 void Describe(BoxedProps<T>& p, V& v) {
   v.field("value", p.value);
+}
+
+/// A list whose elements have a read-only member.
+struct Row {
+  int id = 0;
+  std::string title;
+};
+
+template <class V>
+void Describe(Row& r, V& v) {
+  v.field("id", r.id).readonly();
+  v.field("title", r.title);
+}
+
+struct RowsProps {
+  std::vector<Row> rows{{.id = 1, .title = "a"}, {.id = 2, .title = "b"}};
+};
+
+template <class V>
+void Describe(RowsProps& p, V& v) {
+  v.field("rows", p.rows);
 }
 
 }  // namespace
@@ -229,6 +251,29 @@ TEST(WorkbenchSaveStory, RefusesPropsTheCodeCannotName) {
   ASSERT_FALSE(result);
   EXPECT_EQ(result.error().code, ErrorCode::kUnsupported);
   EXPECT_TRUE(result.error().context.starts_with("save_fixture::"));
+}
+
+// The workbench saves the props' own values: with the first row removed in the controls, the
+// second row's id comes back at index 0, which args from a client may not do.
+TEST(WorkbenchSaveStory, SavesThePropsOwnReadOnlyValuesWhenAskedTo) {
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<save_fixture::RowsProps> rows{
+        .title = "Rows", .render = [](save_fixture::RowsProps& /*props*/, Ctx& /*ctx*/) {}};
+  }
+  const WorkbenchService service(registry, nullptr, ProjectConfig{});
+  const Json removed = Json::parse(R"({"rows":[{"id":2,"title":"b"}]})");
+  const Expected<SaveStoryResult> from_client =
+      service.SaveStory({.story = "rows--default", .name = "Second", .args = removed});
+  ASSERT_FALSE(from_client);
+  EXPECT_EQ(from_client.error().message, "'id' is read-only");
+  const Expected<SaveStoryResult> own = service.SaveStory({.story = "rows--default",
+                                                           .name = "Second",
+                                                           .args = removed,
+                                                           .read_only = describe::ReadOnly::kSet});
+  ASSERT_TRUE(own) << own.error().ToString();
+  EXPECT_TRUE(Contains(own->code, ".id = 2")) << own->code;
 }
 
 }  // namespace

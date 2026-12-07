@@ -20,13 +20,15 @@ Expected<std::unique_ptr<ArgsInstance>> MakeStoryArgs(const StoryEntry& story) {
 }
 
 Expected<std::unique_ptr<ArgsInstance>> StoryArgsWith(const StoryEntry& story,
-                                                      const Json& overrides) {
+                                                      const Json& overrides,
+                                                      describe::ReadOnly read_only) {
   Expected<std::unique_ptr<ArgsInstance>> args = MakeStoryArgs(story);
   if (!args || !describe::HasOverrides(overrides)) {
     return args;
   }
   describe::FieldTree tree = (*args)->Reflect();
-  if (Expected<void> applied = describe::ApplyJson(tree, overrides, (*args)->Buffers()); !applied) {
+  if (Expected<void> applied = describe::ApplyJson(tree, overrides, (*args)->Buffers(), read_only);
+      !applied) {
     return Unexpected(std::move(applied).error());
   }
   return args;
