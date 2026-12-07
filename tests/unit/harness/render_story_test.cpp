@@ -3,8 +3,12 @@
 #include <string>
 
 #include <gtest/gtest.h>
+#include <imgui.h>
 
 #include <nlohmann/json.hpp>
+
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 
 #include "test_stories.h"
 
@@ -103,6 +107,27 @@ TEST_F(RenderStoryTest, FailsWhenAFrameFails) {
 
 TEST_F(RenderStoryTest, NeedsAStory) {
   EXPECT_FALSE(RenderStory(RenderRequest{}));
+}
+
+struct LinkProps {};
+
+template <class V>
+void Describe(LinkProps& /*props*/, V& /*v*/) {}
+
+bool story_can_open_links = true;
+
+TEST(RenderStory, GivesStoriesNoProgramToOpenLinksWith) {
+  Registry registry;
+  {
+    const ScopedRegistrationTarget target(registry);
+    const Component<LinkProps> link{
+        .title = "Test/Link", .render = [](LinkProps& /*props*/, Ctx& /*ctx*/) {
+          story_can_open_links = ImGui::GetPlatformIO().Platform_OpenInShellFn != nullptr;
+          ImGui::TextLinkOpenURL("Docs", "https://example.com");
+        }};
+  }
+  ASSERT_TRUE(RenderStory({.story = registry.FindStory("test-link--default")}));
+  EXPECT_FALSE(story_can_open_links);
 }
 
 }  // namespace

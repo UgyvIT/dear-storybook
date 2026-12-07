@@ -24,6 +24,10 @@ StoryContext::StoryContext(LogCapture& logs, HostAdapter& adapter, const Mode& m
   adapter.ApplyMode(mode);
   ModeOwner() = ImGui::GetCurrentContext();
   renderer_.SetupBackend(ImGui::GetIO(), ImGui::GetPlatformIO());
+  // A story is drawn to be looked at and tested: a link in it (ImGui::TextLinkOpenURL) must not
+  // start a program, as ImGui's default handler does (xdg-open, open), from a test run, an MCP
+  // render or the canvas.
+  ImGui::GetPlatformIO().Platform_OpenInShellFn = nullptr;
 }
 
 StoryContext::~StoryContext() {

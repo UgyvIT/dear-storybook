@@ -16,6 +16,9 @@ ImGuiFixture::ImGuiFixture(int width, int height)
   io.DisplaySize = ImVec2(static_cast<float>(width), static_cast<float>(height));
   io.DeltaTime = 1.0F / 60.0F;
   io.ConfigInputTextCursorBlink = false;
+  // No test starts a program: a click on a link would run ImGui's default handler (xdg-open).
+  // Tests of links install their own.
+  ImGui::GetPlatformIO().Platform_OpenInShellFn = nullptr;
   renderer_.SetupBackend(io, ImGui::GetPlatformIO());
 }
 
