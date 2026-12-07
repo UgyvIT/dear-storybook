@@ -326,7 +326,7 @@ change:
 | 0 | Success. For `test`: every case passed, was skipped or was updated. |
 | 1 | `test` ran and a case failed, missed its baseline or had an error. |
 | 2 | The command line is wrong: an unknown option or command, a missing or invalid value, or no command in a headless build. |
-| 3 | A runtime error: an unknown story or component, invalid args JSON or mode, an invalid config, a file that cannot be read or written (standard output included), or no story matching `test --filter`. |
+| 3 | A runtime error: an unknown story or component, invalid args JSON or mode, an invalid config, a file that cannot be read or written (standard output included), or no story for `test` (a storybook without stories, or a `--filter` that matches none). |
 | 4 | The storybook's registrations conflict. Every command refuses to run and lists the conflicts. |
 | 5 | The feature is not part of this build: `gui` in a storybook built without the GUI. |
 

@@ -25,6 +25,13 @@ Expected<std::vector<Mode>> TestRunModes(const ProjectContext& project, const Te
 Expected<snapshot::TestRunResult> RunStoryTests(const ProjectContext& project,
                                                 const TestParams& params,
                                                 const TestProgress& progress) {
+  // Nothing to test passes no CI run: not a storybook without stories, nor a filter's typo.
+  if (project.registry->StoryCount() == 0) {
+    return Unexpected(Error{.code = ErrorCode::kNotFound,
+                            .message = "The storybook has no stories; check that its story "
+                                       "files are built into it",
+                            .context = {}});
+  }
   if (!params.filter.empty() && project.registry->MatchStories(params.filter).empty()) {
     return Unexpected(Error{.code = ErrorCode::kNotFound,
                             .message = std::format("No story matches '{}'", params.filter),

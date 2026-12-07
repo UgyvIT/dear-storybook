@@ -143,6 +143,16 @@ TEST_F(WorkbenchTestsTest, RefusesAnInvalidModeExpression) {
   EXPECT_NE(result.error().message.find("sepia"), std::string::npos) << result.error().message;
 }
 
+// A storybook whose story files were left out of its build has nothing to test, which used to
+// pass as a run of 0 cases.
+TEST(WorkbenchTests, RefusesAStorybookWithoutStories) {
+  const Registry registry;
+  const WorkbenchService service(registry, nullptr, ProjectConfig{});
+  const Expected<TestRunResult> result = service.RunTests({});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().code, ErrorCode::kNotFound);
+}
+
 // Blank expressions, such as --modes "$MODES" with MODES unset, used to set each story's own
 // modes aside for the default mode alone.
 TEST_F(WorkbenchTestsTest, RefusesModeExpressionsThatAreAllBlank) {

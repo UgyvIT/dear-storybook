@@ -16,7 +16,8 @@ namespace dsb::services {
 
 struct TestParams {
   /// Comma-separated globs on story ids and paths; empty: every story. A filter that matches
-  /// no story is an error, so a typo cannot pass a CI run.
+  /// no story is an error, so a typo cannot pass a CI run, and so is a storybook without
+  /// stories.
   std::string filter{};
   /// Mode matrix expressions. With no expressions and no axes, every story is tested in its
   /// own modes, else in the project's default modes. Modes asked for explicitly apply to every

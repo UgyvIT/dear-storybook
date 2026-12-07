@@ -94,7 +94,7 @@ Problems never abort a run; each becomes a case, so a report is always complete.
 | 0 | Every case passed, was skipped or was updated. |
 | 1 | A case failed, missed its baseline or had an error. |
 | 2 | The command line is wrong (unknown option, `--kinds` with an unknown kind). |
-| 3 | The run could not start (no story matches the filter, an invalid mode, a bad config) or a report could not be written. |
+| 3 | The run could not start (no story matches the filter, the storybook has no stories, an invalid mode, a bad config) or a report could not be written. |
 | 4 | The storybook's registrations conflict. |
 
 ## Baselines
