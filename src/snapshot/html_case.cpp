@@ -13,11 +13,6 @@
 namespace dsb::snapshot {
 namespace {
 
-// The mode id, or the mode expressions of a story whose modes could not be read.
-std::string_view ModeName(const TestCaseResult& c) {
-  return c.mode_id.empty() ? std::string_view(c.mode) : std::string_view(c.mode_id);
-}
-
 std::string_view RoleLabel(const TestCaseResult& c, ImageRole role) {
   switch (role) {
     case ImageRole::kBaseline:
@@ -33,8 +28,9 @@ std::string_view RoleLabel(const TestCaseResult& c, ImageRole role) {
 void AppendHead(std::string& html, const TestCaseResult& c) {
   html += std::format(R"(<div class="case-head"><span class="badge {}">{}</span>)",
                       TestStatusName(c.status), StatusLabel(c.status));
-  html += std::format(R"(<span class="kind">{}</span><code class="mode" title="{}">{}</code>)",
-                      TestKindName(c.kind), EscapeXmlAttribute(c.mode), EscapeXmlText(ModeName(c)));
+  html +=
+      std::format(R"(<span class="kind">{}</span><code class="mode" title="{}">{}</code>)",
+                  TestKindName(c.kind), EscapeXmlAttribute(c.mode), EscapeXmlText(c.ModeName()));
   html += std::format(R"(<span class="message">{}</span><span class="time">{}</span></div>)",
                       EscapeXmlText(c.message), FormatDuration(c.duration_ms));
   html += '\n';
@@ -100,7 +96,7 @@ void AppendFigure(std::string& html, const TestCaseResult& c, ImageRole role,
     html += std::format(R"(<div class="frame"><img src="{}" alt="{} of {} in {}" loading="lazy">)"
                         "</div>",
                         EscapeXmlAttribute(url), RoleLabel(c, role),
-                        EscapeXmlAttribute(c.story_path), EscapeXmlAttribute(ModeName(c)));
+                        EscapeXmlAttribute(c.story_path), EscapeXmlAttribute(c.ModeName()));
   }
   html += std::format("<figcaption>{}</figcaption></figure>\n", RoleLabel(c, role));
 }

@@ -58,11 +58,6 @@ std::vector<TestKind> KindsInRunOrder(const TestRunResult& result) {
   return kinds;
 }
 
-// The mode id, or the mode expressions of a story whose modes could not be read.
-std::string_view CaseName(const TestCaseResult& c) {
-  return c.mode_id.empty() ? std::string_view(c.mode) : std::string_view(c.mode_id);
-}
-
 // The message, then the evidence files, then (smoke cases) the story's log, one per line.
 std::string Details(const TestCaseResult& c) {
   std::string details = c.message;
@@ -119,7 +114,7 @@ std::string CaseBody(const TestCaseResult& c) {
 
 void AppendCase(std::string& xml, const TestCaseResult& c) {
   xml += std::format(R"(    <testcase name="{}" classname="{}" time="{}")",
-                     EscapeXmlAttribute(CaseName(c)), EscapeXmlAttribute(c.story_id),
+                     EscapeXmlAttribute(c.ModeName()), EscapeXmlAttribute(c.story_id),
                      Seconds(c.duration_ms));
   const std::string body = CaseBody(c);
   if (body.empty()) {

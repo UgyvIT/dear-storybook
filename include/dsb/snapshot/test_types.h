@@ -60,6 +60,12 @@ struct TestCaseResult {
   std::filesystem::path actual_path{};    ///< The image written for a failed or missing case.
   std::filesystem::path diff_path{};      ///< The diff image written for a changed image.
   double duration_ms = 0.0;               ///< Wall-clock time, rendering included.
+
+  /// What names the case among the story's: the mode id, or the mode expressions of a story
+  /// whose modes could not be read.
+  [[nodiscard]] std::string_view ModeName() const noexcept {
+    return mode_id.empty() ? std::string_view(mode) : std::string_view(mode_id);
+  }
 };
 
 /// Every case of a test run in the order they ran, with counts by status.
