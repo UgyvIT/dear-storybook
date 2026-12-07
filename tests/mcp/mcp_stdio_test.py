@@ -35,11 +35,14 @@ class Session:
             with open(path, "w") as file:
                 json.dump(config, file)
             args = ("--config", path, *args)
+        # A file, not a pipe: nothing reads stderr before close(), and a server whose logs
+        # filled a pipe would stop on the next line, with the test waiting for its reply.
+        self.stderr = tempfile.TemporaryFile()
         self.process = subprocess.Popen(
             [STORYBOOK, "mcp", *args],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=self.stderr,
             cwd=self.workdir.name,
         )
         self.next_id = 1
@@ -88,9 +91,12 @@ class Session:
 
     def close(self):
         """Ends the input; returns the exit code, any further stdout and stderr."""
-        out, err = self.process.communicate(timeout=60)
+        out, _ = self.process.communicate(timeout=60)
         self.workdir.cleanup()
-        return self.process.returncode, out.decode(), err.decode()
+        self.stderr.seek(0)
+        err = self.stderr.read().decode()
+        self.stderr.close()
+        return self.process.returncode, out.decode(), err
 
 
 def python_build(code):
