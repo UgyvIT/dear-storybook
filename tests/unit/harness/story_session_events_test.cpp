@@ -1,6 +1,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -139,35 +140,89 @@ struct FieldProps {};
 template <class V>
 void Describe(FieldProps& /*props*/, V& /*v*/) {}
 
-// A text field that takes the keyboard as soon as it shows.
-void DrawField(FieldProps& /*props*/, Ctx& /*ctx*/) {
+// A text field that takes the keyboard as soon as it shows, and reports what it holds as "typed"
+// when that changes.
+void DrawField(FieldProps& /*props*/, Ctx& ctx) {
   static std::array<char, 16> text{};
   if (ImGui::IsWindowAppearing()) {
+    text = {};
     ImGui::SetKeyboardFocusHere();
   }
-  ImGui::InputText("##field", text.data(), text.size());
+  if (ImGui::InputText("##field", text.data(), text.size())) {
+    ctx.Action("typed", text.data());
+  }
 }
 
-TEST_F(StorySessionEventsTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
+// A list 400 px tall in a child window 100 px tall, at the 16 px padding; reports how far it is
+// scrolled as "scrolled", every frame.
+void DrawScroller(FieldProps& /*props*/, Ctx& ctx) {
+  ImGui::BeginChild("list", ImVec2(160.0F, 100.0F));
+  ImGui::Dummy(ImVec2(140.0F, 400.0F));
+  ctx.Action("scrolled", std::to_string(static_cast<int>(ImGui::GetScrollY())));
+  ImGui::EndChild();
+}
+
+// The stories above, in a registry of their own.
+class StorySessionInputTest : public StorySessionEventsTest {
+ protected:
+  StorySessionInputTest() {
+    const ScopedRegistrationTarget target(registry_);
+    const Component<FieldProps> field{.title = "Test/Field", .render = DrawField};
+    const Component<FieldProps> scroller{.title = "Test/Scroller", .render = DrawScroller};
+  }
+
+  [[nodiscard]] std::unique_ptr<StorySession> Session(std::string_view id) const {
+    Expected<std::unique_ptr<StorySession>> session =
+        StorySession::Create(*registry_.FindStory(id), {});
+    return session ? std::move(session).value() : nullptr;
+  }
+
+  // The payload of the last action, or empty without one.
+  static std::string LastPayload(const StorySession& session) {
+    const auto& entries = session.Actions().Entries();
+    return entries.empty() ? std::string() : entries.back().payload;
+  }
+
+  Registry registry_;
+};
+
+TEST_F(StorySessionInputTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
   const std::unique_ptr<StorySession> label = stories_.Session("test-label--default");
   ASSERT_TRUE(label->Frame());
   EXPECT_FALSE(label->WantsTextInput());
 
-  Registry registry;
-  {
-    const ScopedRegistrationTarget target(registry);
-    const Component<FieldProps> field{.title = "Test/Field", .render = DrawField};
-  }
-  Expected<std::unique_ptr<StorySession>> session =
-      StorySession::Create(*registry.FindStory("test-field--default"), {});
-  ASSERT_TRUE(session);
-  StorySession& typing = **session;
-  EXPECT_FALSE(typing.WantsTextInput()) << "before the first frame";
-  ASSERT_TRUE(typing.Frame());
-  ASSERT_TRUE(typing.Frame());
-  EXPECT_TRUE(typing.WantsTextInput());
-  typing.Restart();
-  EXPECT_FALSE(typing.WantsTextInput()) << "a new context, nothing drawn yet";
+  const std::unique_ptr<StorySession> typing = Session("test-field--default");
+  ASSERT_NE(typing, nullptr);
+  EXPECT_FALSE(typing->WantsTextInput()) << "before the first frame";
+  ASSERT_TRUE(typing->Frame());
+  ASSERT_TRUE(typing->Frame());
+  EXPECT_TRUE(typing->WantsTextInput());
+  typing->Restart();
+  EXPECT_FALSE(typing->WantsTextInput()) << "a new context, nothing drawn yet";
+}
+
+TEST_F(StorySessionInputTest, FeedsTypedTextToTheStory) {
+  const std::unique_ptr<StorySession> session = Session("test-field--default");
+  ASSERT_NE(session, nullptr);
+  ASSERT_TRUE(session->Frame());
+  ASSERT_TRUE(session->Frame());
+  ASSERT_TRUE(session->Frame({.text = "5 €"}));
+  ASSERT_TRUE(session->Frame());
+  EXPECT_EQ(LastPayload(*session), "5 €");
+}
+
+TEST_F(StorySessionInputTest, FeedsTheWheelToTheStory) {
+  const std::unique_ptr<StorySession> session = Session("test-scroller--default");
+  ASSERT_NE(session, nullptr);
+  FrameInput over{.mouse_inside = true, .mouse_x = 60.0F, .mouse_y = 60.0F};  // over the list
+  ASSERT_TRUE(session->Frame(over));
+  ASSERT_TRUE(session->Frame(over));
+  EXPECT_EQ(LastPayload(*session), "0");
+  over.wheel_y = -1.0F;  // down
+  ASSERT_TRUE(session->Frame(over));
+  over.wheel_y = 0.0F;
+  ASSERT_TRUE(session->Frame(over));
+  EXPECT_GT(std::stoi(LastPayload(*session)), 0);
 }
 
 }  // namespace
