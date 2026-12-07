@@ -23,6 +23,7 @@ struct AlertLayout {
   float iconTop = 0.0F;
   float textLeft = 0.0F;
   float titleHeight = 0.0F;
+  float firstLine = 0.0F;  ///< The height of the first line of text, the title's or the message's.
   float messageTop = 0.0F;
   float lineHeight = 0.0F;
   std::vector<std::string_view> lines;
@@ -55,9 +56,9 @@ AlertLayout Measure(const AlertProps& props) {
     layout.actionTop = bottom + m.spacing;
     bottom = layout.actionTop + m.ForSize(Size::Small).height;
   }
-  // The icon sits on the first line of text, whichever that is.
-  const float first_line = layout.titleHeight > 0.0F ? layout.titleHeight : layout.lineHeight;
-  layout.iconTop = std::floor(m.padding + ((first_line - m.feedback.icon) * 0.5F));
+  // The icon and the close button sit on the first line of text, whichever that is.
+  layout.firstLine = layout.titleHeight > 0.0F ? layout.titleHeight : layout.lineHeight;
+  layout.iconTop = std::floor(m.padding + ((layout.firstLine - m.feedback.icon) * 0.5F));
   layout.height = std::max(bottom, layout.iconTop + m.feedback.icon) + m.padding;
   return layout;
 }
@@ -128,7 +129,7 @@ AlertResult Alert(const char* id, const AlertProps& props) {
 
   AlertResult result;
   if (props.dismissible) {
-    const float top = std::round(m.padding + (layout.titleHeight * 0.5F) - (layout.close * 0.5F));
+    const float top = std::round(m.padding + ((layout.firstLine - layout.close) * 0.5F));
     const ImVec2 min(origin.x + layout.width - std::round(m.padding * 0.5F) - layout.close,
                      origin.y + std::max(0.0F, top));
     result.dismissed = CloseButton(min, layout.close);

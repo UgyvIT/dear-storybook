@@ -24,7 +24,7 @@ class AlertTest : public ::testing::Test {
     actions_ += result.actionClicked ? 1 : 0;
   }
 
-  // The close button's centre: at the top right, level with the title's line.
+  // The close button's centre: at the top right, level with the first line of text.
   [[nodiscard]] ImVec2 CloseCentre() const {
     const Metrics& m = CurrentTheme().metrics;
     const dsb::testing::ItemRect box = harness_.LastItem();
@@ -43,6 +43,18 @@ TEST_F(AlertTest, ReportsTheCloseButton) {
   props_.dismissible = true;
   harness_.Input().Frames(2);
   harness_.Input().Click(CloseCentre());
+  EXPECT_EQ(dismissed_, 1);
+}
+
+// Without a title the first line is the message's, as for the icon: the button was centred on
+// the top padding instead, half a line too high, out of reach of the line's lower half.
+TEST_F(AlertTest, PutsTheCloseButtonOnTheMessageWithoutATitle) {
+  props_.title = {};
+  props_.dismissible = true;
+  harness_.Input().Frames(2);
+  const float side = CurrentTheme().metrics.ForSize(Size::Small).height;
+  const ImVec2 centre = CloseCentre();
+  harness_.Input().Click(ImVec2(centre.x, centre.y + (side * 0.5F) - 2.0F));  // its lower edge
   EXPECT_EQ(dismissed_, 1);
 }
 
