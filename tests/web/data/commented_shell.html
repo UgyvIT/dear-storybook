@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Test data: a page whose comments name what CheckShell.cmake asks for, and whose lines do not:
+     user-scalable=no in this comment is no viewport setting. -->
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+<style>
+  html, body {
+    overscroll-behavior: none;
+    /* touch-action: none; was here */
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  #canvas { height: 100dvh; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+  const missing = !WebAssembly.validate(kTryCatchAll) ? "exceptions"
+      : !document.createElement("canvas").getContext("webgl2") ? "WebGL 2" : null;
+  var Module = { noInitialRun: missing !== null };
+  Module.dsbState = () => ({});
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

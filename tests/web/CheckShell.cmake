@@ -8,6 +8,31 @@ if(NOT DEFINED SHELL)
 endif()
 file(READ "${SHELL}" page)
 
+# `text` without what lies between each `open` and the `close` after it, an unclosed one to the
+# end: the page's comments explain its lines and may quote them, and a line removed must not pass
+# for its comment.
+function(strip_comments text open close out)
+    string(LENGTH "${close}" close_length)
+    set(kept "")
+    string(FIND "${text}" "${open}" start)
+    while(NOT start EQUAL -1)
+        string(SUBSTRING "${text}" 0 ${start} before)
+        string(APPEND kept "${before}")
+        string(SUBSTRING "${text}" ${start} -1 text)
+        string(FIND "${text}" "${close}" end)
+        if(end EQUAL -1)
+            set(text "")
+            break()
+        endif()
+        math(EXPR after "${end} + ${close_length}")
+        string(SUBSTRING "${text}" ${after} -1 text)
+        string(FIND "${text}" "${open}" start)
+    endwhile()
+    set(${out} "${kept}${text}" PARENT_SCOPE)
+endfunction()
+strip_comments("${page}" "<!--" "-->" page)
+strip_comments("${page}" "/*" "*/" page)
+
 # The workbench does not keep its controls out of a notch or from under the home indicator, so
 # the page must stay inside the safe area that the browser gives it.
 string(FIND "${page}" "viewport-fit=cover" covered)

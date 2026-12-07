@@ -20,6 +20,13 @@ set_tests_properties(WebShell.CheckTakesNoLookalikeForADeclaration PROPERTIES
     PASS_REGULAR_EXPRESSION "lacks:.*user-select: none\;.*height: 100dvh\;"
     FAIL_REGULAR_EXPRESSION "touch-action|user-scalable")
 
+add_test(NAME WebShell.CheckTakesNoCommentForALine
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/commented_shell.html" -P "${check}")
+set_tests_properties(WebShell.CheckTakesNoCommentForALine PROPERTIES
+    PASS_REGULAR_EXPRESSION "lacks:.*user-scalable=no.*touch-action: none\;"
+    FAIL_REGULAR_EXPRESSION "user-select|height: 100dvh")
+
 add_test(NAME WebShell.CheckReportsAPageUnderTheNotch
     COMMAND "${CMAKE_COMMAND}"
         "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/notch_shell.html" -P "${check}")
@@ -30,5 +37,6 @@ set_tests_properties(
     WebShell.PreparesTouchScreensAndNamesMissingFeatures
     WebShell.CheckReportsADesktopOnlyPage
     WebShell.CheckTakesNoLookalikeForADeclaration
+    WebShell.CheckTakesNoCommentForALine
     WebShell.CheckReportsAPageUnderTheNotch
     PROPERTIES LABELS unit)
