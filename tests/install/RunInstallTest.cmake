@@ -8,8 +8,11 @@ foreach(variable IN ITEMS DSB_BUILD_DIR DSB_CONSUMER_DIR DSB_WORK_DIR DSB_GENERA
         message(FATAL_ERROR "RunInstallTest.cmake: ${variable} is not set")
     endif()
 endforeach()
-if(NOT DSB_CONFIG)
-    set(DSB_CONFIG Debug)
+# An empty DSB_CONFIG, from a single-config build without a build type, stays empty: that build
+# exports its targets for the empty configuration, which an install for Debug would leave out.
+set(config_args)
+if(DSB_CONFIG)
+    set(config_args --config "${DSB_CONFIG}")
 endif()
 
 set(prefix "${DSB_WORK_DIR}/prefix")
@@ -28,7 +31,7 @@ function(run description)
 endfunction()
 
 run("Installing DearStorybook"
-    "${CMAKE_COMMAND}" --install "${DSB_BUILD_DIR}" --prefix "${prefix}" --config "${DSB_CONFIG}")
+    "${CMAKE_COMMAND}" --install "${DSB_BUILD_DIR}" --prefix "${prefix}" ${config_args})
 run("Configuring the consumer"
     "${CMAKE_COMMAND}" -S "${DSB_CONSUMER_DIR}" -B "${consumer_build}" -G "${DSB_GENERATOR}"
         "-DCMAKE_BUILD_TYPE=${DSB_CONFIG}"
@@ -36,7 +39,7 @@ run("Configuring the consumer"
         "-DCMAKE_PREFIX_PATH=${prefix}"
         -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON)
 run("Building the consumer"
-    "${CMAKE_COMMAND}" --build "${consumer_build}" --config "${DSB_CONFIG}")
+    "${CMAKE_COMMAND}" --build "${consumer_build}" ${config_args})
 
 find_program(storybook consumer_storybook
     PATHS "${consumer_build}" "${consumer_build}/${DSB_CONFIG}"
