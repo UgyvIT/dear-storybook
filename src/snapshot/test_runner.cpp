@@ -12,6 +12,7 @@
 #include "dsb/core/mode_parser.h"
 #include "dsb/harness/default_host_adapter.h"
 #include "dsb/harness/render_story.h"
+#include "dsb/snapshot/evidence.h"
 
 #include "smoke_check.h"
 #include "snapshot_check.h"
@@ -82,8 +83,13 @@ TestCaseResult CaseOf(const StoryEntry& story) {
   return result;
 }
 
-// One case per kind, all with the same error: for a story or mode that cannot be tested.
+// One case per kind, all with the same error: for a story or mode that cannot be tested. A mode
+// that has an id loses the images an earlier run left for it, as one that is checked does; the
+// modes of a story whose modes cannot be read are not known.
 void RecordErrors(const RunContext& run, const TestCaseResult& base, const std::string& message) {
+  if (!base.mode_id.empty() && run.recorder->MayContinue()) {
+    RemoveEvidence(run.options->output_dir, base.story_id, base.mode_id);
+  }
   for (const TestKind kind : run.kinds) {
     if (!run.recorder->MayContinue()) {
       return;

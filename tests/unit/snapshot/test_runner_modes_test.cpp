@@ -1,11 +1,14 @@
 // Which modes a run tests a story in, and what it does with modes it cannot test.
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include "dsb/base/file_io.h"
 #include "dsb/core/mode_parser.h"
+#include "dsb/snapshot/evidence.h"
 #include "dsb/snapshot/test_runner.h"
 
 #include "runner_fixture.h"
@@ -91,6 +94,17 @@ TEST_F(RunnerTest, ReportsAModeTheHostDoesNotSupportAsErrors) {
   EXPECT_EQ(Case(result, "snap-label--default", TestKind::kSnapshot, "sepia-normal-100").status,
             TestStatus::kError);
   EXPECT_EQ(Case(result, "snap-label--default", TestKind::kSmoke).status, TestStatus::kPassed);
+}
+
+// The images an earlier run left for that mode are out of date too: it was checked again.
+TEST_F(RunnerTest, RemovesTheEvidenceOfAModeTheHostNoLongerSupports) {
+  const std::filesystem::path stale =
+      EvidencePath(OutputDir(), "snap-label--default", "sepia-normal-100", EvidenceKind::kActual);
+  ASSERT_TRUE(WriteFileAtomic(stale, "png"));
+  TestRunOptions options = Options("snap-label--default");
+  options.modes = {Mode{.theme = "sepia"}};
+  ASSERT_EQ(Run(options).errors, 2);
+  EXPECT_FALSE(std::filesystem::exists(stale));
 }
 
 // TestModesFor and EffectiveDiffOptions need no rendering.
