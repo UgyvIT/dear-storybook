@@ -23,9 +23,10 @@ Expected<std::string> ResolveBackground(std::string_view zone, const ModeSpace& 
     }
   }
   const std::vector<std::string_view> known(space.backgrounds.begin(), space.backgrounds.end());
-  std::string message =
-      std::format("Unknown background '{}'; expected one of: {}", zone, Join(known, ", "));
-  message += DidYouMean(zone, known);
+  std::string message = std::format("Unknown background '{}'; ", zone);
+  message += known.empty()
+                 ? "the host offers none"
+                 : std::format("expected one of: {}", Join(known, ", ")) + DidYouMean(zone, known);
   return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
                           .message = std::move(message),
                           .context = std::string(zone)});

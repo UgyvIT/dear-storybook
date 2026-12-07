@@ -6,6 +6,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/core/host_adapter.h"
+#include "dsb/core/mode.h"
 #include "dsb/describe/json_codec.h"
 #include "dsb/services/workbench_service.h"
 
@@ -84,6 +86,28 @@ TEST_F(WorkbenchSessionTest, RefusesAnUnknownBackground) {
       Refusal({.story = "display-status-badge--default", .background = "checkerboard"});
   EXPECT_NE(error.message.find("Unknown background 'checkerboard'"), std::string::npos)
       << error.message;
+}
+
+// A host that draws every story on its own ground offers no backgrounds to pick from.
+class NoBackgroundsAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  [[nodiscard]] ModeSpace Modes() const override {
+    ModeSpace space;
+    space.backgrounds.clear();
+    return space;
+  }
+};
+
+TEST_F(WorkbenchSessionTest, SaysWhenTheHostOffersNoBackgrounds) {
+  const WorkbenchService service(stories_.Get(), std::make_unique<NoBackgroundsAdapter>(),
+                                 ProjectConfig{});
+  const auto session =
+      service.OpenSession({.story = "display-status-badge--default", .background = "surface"});
+  ASSERT_FALSE(session);
+  EXPECT_EQ(session.error().message, "Unknown background 'surface'; the host offers none");
+  EXPECT_TRUE(service.OpenSession({.story = "display-status-badge--default"}));
 }
 
 TEST_F(WorkbenchSessionTest, RefusesArgsThatDoNotFit) {
