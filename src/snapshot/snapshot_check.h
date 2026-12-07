@@ -61,6 +61,9 @@ class SnapshotChecker {
   // there is no output directory or the write failed (noted in the message).
   [[nodiscard]] std::filesystem::path WriteEvidence(const Image& image, EvidenceKind kind,
                                                     TestCaseResult& result) const;
+  // Writes the result's diff image as evidence, and keeps it in the result only where it could
+  // not be written.
+  void WriteDiff(TestCaseResult& result) const;
   void RemoveStaleEvidence(const TestCaseResult& result) const;
 
   const SnapshotStore* store_;

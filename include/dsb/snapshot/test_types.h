@@ -54,7 +54,8 @@ struct TestCaseResult {
   harness::StoryMetrics metrics{};        ///< Of the render; zero when it failed.
   std::vector<harness::LogEntry> logs{};  ///< Smoke cases: everything the story logged.
   /// Snapshot cases that compared images. The diff image is kept only when they differed
-  /// beyond the tolerance (failed, or updated in update mode).
+  /// beyond the tolerance (failed, or updated in update mode) and it could not be written to
+  /// the output directory (none was given, or the write failed); a written one is diff_path.
   DiffResult diff{};
   std::filesystem::path baseline_path{};  ///< Snapshot cases: the baseline, even if missing.
   std::filesystem::path actual_path{};    ///< The image written for a failed or missing case.

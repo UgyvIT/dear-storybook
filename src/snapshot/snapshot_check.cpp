@@ -90,13 +90,21 @@ void SnapshotChecker::Judge(const Image& baseline, const Image& actual, const Di
     if (result.status == TestStatus::kError) {
       AppendNote(result.message, description);  // what the baseline would have taken in
     }
-    result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
+    WriteDiff(result);
     return;
   }
   result.status = TestStatus::kFailed;
   result.message = description;
   result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
+  WriteDiff(result);
+}
+
+void SnapshotChecker::WriteDiff(TestCaseResult& result) const {
   result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
+  // Written, it is not held as well: a run that many stories fail would hold all their diffs.
+  if (!result.diff_path.empty()) {
+    result.diff.diff_image = Image{};
+  }
 }
 
 void SnapshotChecker::HandleMissing(const Image& actual, TestCaseResult& result) const {

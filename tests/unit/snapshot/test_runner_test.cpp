@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "dsb/base/file_io.h"
+#include "dsb/image/diff.h"
 #include "dsb/image/png.h"
 
 #include "runner_fixture.h"
@@ -82,7 +83,8 @@ TEST_F(RunnerTest, FailsAndWritesActualAndDiffWhenTheImageChanged) {
   EXPECT_EQ(snapshot.diff.diff_pixels, 12);
   EXPECT_TRUE(snapshot.message.starts_with("12 pixels differ (")) << snapshot.message;
   EXPECT_TRUE(snapshot.message.ends_with("); 0 allowed")) << snapshot.message;
-  EXPECT_FALSE(snapshot.diff.diff_image.Empty());
+  // Written, the diff is not kept as well: a run with many changed stories would hold them all.
+  EXPECT_TRUE(snapshot.diff.diff_image.Empty());
   EXPECT_EQ(snapshot.actual_path, OutputDir() / kLabel / "dark-normal-100.actual.png");
   EXPECT_EQ(snapshot.diff_path, OutputDir() / kLabel / "dark-normal-100.diff.png");
   const Expected<Image> actual = ReadPngFile(snapshot.actual_path);
@@ -90,7 +92,9 @@ TEST_F(RunnerTest, FailsAndWritesActualAndDiffWhenTheImageChanged) {
   EXPECT_THAT(*actual, testing::ImageEq(Rendered(kLabel)));
   const Expected<Image> diff = ReadPngFile(snapshot.diff_path);
   ASSERT_TRUE(diff);
-  EXPECT_THAT(*diff, testing::ImageEq(snapshot.diff.diff_image));
+  const Expected<Image> baseline = ReadPngFile(snapshot.baseline_path);
+  ASSERT_TRUE(baseline);
+  EXPECT_THAT(*diff, testing::ImageEq(Compare(*baseline, *actual).diff_image));
   EXPECT_EQ(result.failed, 1);
   EXPECT_FALSE(result.Succeeded());
 }
