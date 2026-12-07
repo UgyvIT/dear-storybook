@@ -1,7 +1,9 @@
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
@@ -19,6 +21,22 @@ class CommandPaletteTest : public WorkbenchUiTest {
     input_.Frames(3);
     input_.Press(WithCtrl(ImGuiKey_K));
     input_.Frames(2);
+  }
+
+  // The centre of row `index` of the `rows` rows the palette lists, as the last frame laid them
+  // out: they fill its list from the top, one height each. The list is measured a frame after
+  // the query changed it.
+  static ImVec2 RowCentre(int index, int rows) {
+    for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+      const std::string_view name = window->Name;
+      if (window->Active && name.starts_with("##command-palette/rows_")) {
+        const float height = window->ContentSize.y / static_cast<float>(rows);
+        return {(window->InnerRect.Min.x + window->InnerRect.Max.x) * 0.5F,
+                window->DC.CursorStartPos.y + (height * (static_cast<float>(index) + 0.5F))};
+      }
+    }
+    ADD_FAILURE() << "the palette lists no rows";
+    return {};
   }
 };
 
@@ -57,6 +75,30 @@ TEST_F(CommandPaletteTest, UpWrapsToTheLastRow) {
   OpenPalette();
   input_.Type("status badge");
   input_.Press(ImGuiKey_UpArrow);
+  input_.Press(ImGuiKey_Enter);
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--long-text");
+}
+
+TEST_F(CommandPaletteTest, ClickingARowRunsIt) {
+  OpenPalette();
+  input_.Type("status badge");  // Default, Warning, Long text
+  input_.Frames(1);
+  input_.Click(RowCentre(1, 3));
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--warning");
+  EXPECT_FALSE(ImGui::GetIO().WantTextInput);  // closed
+}
+
+// The mouse selects the row it moves onto, so that Enter runs what it points at.
+TEST_F(CommandPaletteTest, TheMouseSelectsTheRowItPointsAt) {
+  OpenPalette();
+  input_.Type("status badge");
+  input_.Frames(1);
+  const ImVec2 row = RowCentre(2, 3);
+  input_.MoveMouse(ImVec2(row.x, row.y - 1.0F));  // a mouse that was somewhere already
+  input_.MoveMouse(row);
+  input_.Frames(1);
   input_.Press(ImGuiKey_Enter);
   input_.Frames(2);
   EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--long-text");
