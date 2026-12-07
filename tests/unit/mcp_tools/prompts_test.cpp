@@ -76,7 +76,8 @@ TEST_F(PromptsTest, AsksForANewComponentTheConventionsWay) {
       << text;
   EXPECT_TRUE(Contains(text, "`ProgressMeterProps`")) << text;
   EXPECT_TRUE(Contains(text, "`ProgressMeter.stories.cpp`")) << text;
-  EXPECT_TRUE(Contains(text, "run_tests with the filter \"Display/Progress meter/*\"")) << text;
+  // By id: a title glob would take in "Display/Progress meter/Bar" too.
+  EXPECT_TRUE(Contains(text, "run_tests with the filter \"display-progress-meter--*\"")) << text;
   EXPECT_TRUE(Contains(text,
                        "Match the components already in Display: read "
                        "dsb://components/{id} for display-status-badge."))
@@ -125,6 +126,7 @@ TEST_F(PromptsTest, AsksForAReviewWithTheComponentsDocs) {
   const std::string text = Text("review_component", {{"component", "Layout/Card"}});
   EXPECT_TRUE(text.starts_with("Review the component Layout/Card (layout-card)")) << text;
   EXPECT_TRUE(Contains(text, "For each story (layout-card--default)")) << text;
+  EXPECT_TRUE(Contains(text, "run_tests with the filter \"layout-card--*\"")) << text;
   const auto docs = Service().ComponentDocs("layout-card");
   ASSERT_TRUE(docs);
   EXPECT_TRUE(text.ends_with(*docs)) << text;

@@ -120,7 +120,7 @@ std::string NewComponentWorkflow(const SkillFacts& facts) {
 2. Write `<Name>Props`, `<Name>Result`, the `<Name>` function and its `Describe`, then `<Name>.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: {1}, and every state.
 3. {3}; then check with list_stories that the new stories are there.
 4. Look at it: {0}. Fix what looks wrong and look again.
-5. run_tests with the filter `<Category>/<Name>/*`: every smoke test must pass.
+5. run_tests with the filter `<id>--*`, `<id>` being the new component's id: every smoke test must pass.
 6. {2}
 
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
@@ -136,9 +136,9 @@ std::string ReviewComponentWorkflow(const SkillFacts& facts) {
 Report what you find; do not change any files.
 
 1. Read `dsb://conventions`, the component's docs at `dsb://components/<id>` and the schema of its args at `dsb://schema/<id>`.
-2. For each of its stories (list_stories with the filter `<Category>/<Name>/*`), call get_story, then {0}.
+2. For each of its stories (list_stories with the filter `<id>--*`), call get_story, then {0}.
 3. Probe the edges with render: {1}, and the states hover, pressed, focus and disabled.
-4. run_tests with the filter `<Category>/<Name>/*`.
+4. run_tests with the filter `<id>--*`.
 
 {2}
 )",

@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
+#include "dsb/base/slug.h"
 #include "dsb/base/strings.h"
 #include "dsb/describe/cpp_initializer.h"
 
@@ -87,14 +88,14 @@ What it is for: {1}
 2. Write `{3}Props`, `{3}Result`, the `{3}` function and its `Describe`, then `{3}.stories.cpp` with a `Default` story first and stories for the real use cases and the edges: {5}, and every state.
 3. Rebuild the storybook (with the reload tool when the server offers it) and check with list_stories that the new stories are there.
 4. Look at it: {6}. Fix what looks wrong and look again.
-5. run_tests with the filter "{0}/*": every smoke test must pass.
+5. run_tests with the filter "{7}--*": every smoke test must pass.
 6. {4}
 
 Finish with a short summary: the files you wrote, the stories, and anything you were unsure about.
 )",
       facts.title, facts.description, NeighbourAdvice(facts), type,
       NewBaselineAdvice(facts.write_allowed, facts.program), kEdgeCases,
-      RenderMatrixCall(facts.modes));
+      RenderMatrixCall(facts.modes), MakeComponentId(facts.title));
 }
 
 std::string ReviewComponentText(const ReviewFacts& facts) {
@@ -104,7 +105,7 @@ std::string ReviewComponentText(const ReviewFacts& facts) {
 1. Read dsb://conventions. The component's docs follow below; the schema of its args is at dsb://schema/{1}.
 2. For each story ({2}), call get_story, then {4}.
 3. Probe the edges with render: {5}, and the states hover, pressed, focus and disabled.
-4. run_tests with the filter "{0}/*".
+4. run_tests with the filter "{1}--*".
 
 {6}
 
