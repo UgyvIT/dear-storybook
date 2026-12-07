@@ -30,11 +30,16 @@ namespace demo::ui::detail {
 /// claims the keys, so that Dear ImGui's own navigation leaves them alone.
 [[nodiscard]] int PagedMonths();
 
-/// Asks for `date` to take keyboard focus when the calendar next shows it. Call it, and
-/// TakeFocus, inside the calendar's own id.
+/// Asks for `date` to take keyboard focus in the calendar's next frame, which shows it if the
+/// caller follows the move. Call it, TakeFocus and ForgetFocusRequest inside the calendar's own
+/// id.
 void RequestFocus(const Date& date);
 
 /// Whether `date` was asked to take keyboard focus; the request is then forgotten.
 [[nodiscard]] bool TakeFocus(const Date& date);
+
+/// Forgets a request no day took: the caller did not show the month it was for, and the date
+/// must not take the focus whenever it is shown later, by other means.
+void ForgetFocusRequest();
 
 }  // namespace demo::ui::detail

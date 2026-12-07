@@ -36,7 +36,7 @@ class CalendarTest : public ::testing::Test {
       props_.rangeEnd = last_.rangeEnd;
       ++picks_;
     }
-    if (last_.moved) {
+    if (last_.moved && follows_moves_) {
       props_.year = last_.year;
       props_.month = last_.month;
     }
@@ -77,6 +77,7 @@ class CalendarTest : public ::testing::Test {
 
   CalendarProps props_;
   CalendarResult last_;
+  bool follows_moves_ = true;  // shows the month the calendar moved to, as a caller should
   int picks_ = 0;
   ComponentHarness harness_;
 };
@@ -195,6 +196,20 @@ TEST_F(CalendarTest, PagesMonthsAndYearsFromTheKeyboard) {
   harness_.Input().Frames(2);
   harness_.Input().Press(ImGuiKey_Enter);
   EXPECT_EQ(props_.selected, Day(2026, 1, 1));
+}
+
+// A caller that does not show the month paged to leaves the day there unfocused: shown later,
+// in another way, it does not take the focus.
+TEST_F(CalendarTest, ForgetsAPageTheCallerDidNotFollow) {
+  harness_.Input().Frames(2);
+  FocusDecember(1);
+  follows_moves_ = false;
+  harness_.Input().Press(Shifted(ImGuiKey_PageDown));  // to 1 December 2027, not in this grid
+  harness_.Input().Frames(2);
+  ASSERT_EQ(props_.year, 2026);
+  props_.year = 2027;
+  harness_.Input().Frames(2);
+  EXPECT_NE(harness_.Input().FocusedRect().Centre().x, CellCentre(2).x);  // a Wednesday
 }
 
 TEST_F(CalendarTest, PagingKeepsTheDayWithinTheMonth) {

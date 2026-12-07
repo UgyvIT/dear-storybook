@@ -97,6 +97,7 @@ Days SubmitDays(const Grid& grid, const CalendarProps& props, YearMonth shown) {
       SubmitDay(grid, props, cell, item);
     }
   }
+  detail::ForgetFocusRequest();
   return days;
 }
 

@@ -115,4 +115,8 @@ bool TakeFocus(const Date& date) {
   return true;
 }
 
+void ForgetFocusRequest() {
+  ImGui::GetStateStorage()->SetInt(FocusRequestId(), 0);
+}
+
 }  // namespace demo::ui::detail
