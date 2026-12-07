@@ -25,7 +25,7 @@ Expected<Mode> DiffMode(const ProjectContext& project, const StoryEntry& story,
   if (!IsBlankModeEntry(mode)) {
     return ParseMode(mode, space);
   }
-  Expected<std::vector<Mode>> defaults = ExpandModeMatrix(project.config->default_modes, space);
+  Expected<std::vector<Mode>> defaults = ExpandDefaultModes(project.config->default_modes, space);
   if (!defaults) {
     return Unexpected(std::move(defaults).error());
   }

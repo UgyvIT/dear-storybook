@@ -32,8 +32,8 @@ Expected<std::vector<Mode>> MatrixModes(const StoryEntry& story,
   if (*asks) {
     return ExpandModeMatrix(params.modes, space, params.axes);
   }
-  return ExpandModeMatrix(
-      story.modes.empty() ? default_modes : std::span<const std::string>(story.modes), space);
+  return story.modes.empty() ? ExpandDefaultModes(default_modes, space)
+                             : ExpandModeMatrix(story.modes, space);
 }
 
 // Renders the story in one mode of `config`. A failure is recorded in the cell, so one broken

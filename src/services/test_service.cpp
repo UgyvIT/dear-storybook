@@ -20,7 +20,7 @@ Expected<std::vector<Mode>> TestRunModes(const ProjectContext& project, const Te
   if (*asks) {
     return ExpandModeMatrix(params.modes, space, params.axes);
   }
-  return ExpandModeMatrix(project.config->default_modes, space);
+  return ExpandDefaultModes(project.config->default_modes, space);
 }
 
 Expected<snapshot::TestRunResult> RunStoryTests(const ProjectContext& project,

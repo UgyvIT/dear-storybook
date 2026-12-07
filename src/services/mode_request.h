@@ -3,8 +3,10 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "dsb/base/expected.h"
+#include "dsb/core/mode.h"
 #include "dsb/core/mode_matrix.h"
 
 namespace dsb::services {
@@ -20,5 +22,11 @@ namespace dsb::services {
 /// one does.
 [[nodiscard]] Expected<bool> AsksForModes(std::span<const std::string> modes,
                                           const ModeAxisLists& axes);
+
+/// The project's default modes, defaultModes in dearstorybook.json, expanded in `space`. A mode
+/// the host does not offer fails with an error that says where it came from: nobody typed it,
+/// and a host whose themes are not "dark" and "light" must list its own there.
+[[nodiscard]] Expected<std::vector<Mode>> ExpandDefaultModes(
+    std::span<const std::string> default_modes, const ModeSpace& space);
 
 }  // namespace dsb::services

@@ -2,11 +2,15 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "dsb/base/strings.h"
+#include "dsb/services/project_config.h"
 
 namespace dsb::services {
 
@@ -30,6 +34,21 @@ Expected<bool> AsksForModes(std::span<const std::string> modes, const ModeAxisLi
                      "modes");
   }
   return true;
+}
+
+Expected<std::vector<Mode>> ExpandDefaultModes(std::span<const std::string> default_modes,
+                                               const ModeSpace& space) {
+  Expected<std::vector<Mode>> modes = ExpandModeMatrix(default_modes, space);
+  if (!modes) {
+    Error error = std::move(modes).error();
+    error.message = std::format(
+        "The project's default modes do not fit the host: {}. Set defaultModes in {} to modes "
+        "the host offers",
+        error.message, kConfigFileName);
+    error.context = "/defaultModes";
+    return Unexpected(std::move(error));
+  }
+  return modes;
 }
 
 }  // namespace dsb::services

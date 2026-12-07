@@ -1,3 +1,4 @@
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -7,6 +8,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/core/host_adapter.h"
+#include "dsb/core/mode.h"
 #include "dsb/services/workbench_service.h"
 
 #include "support/fixture_storybook.h"
@@ -57,6 +60,33 @@ TEST_F(WorkbenchMatrixTest, UsesTheStorysTestModesByDefault) {
 TEST_F(WorkbenchMatrixTest, FallsBackToTheProjectsModes) {
   EXPECT_EQ(Modes(Matrix({.story = "display-status-badge--default"})),
             (std::vector<std::string>{"dark,normal,100", "light,normal,100"}));
+}
+
+// A host whose themes are not "dark" and "light".
+class DayNightAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  [[nodiscard]] ModeSpace Modes() const override {
+    ModeSpace space;
+    space.themes = {"day", "night"};
+    return space;
+  }
+};
+
+// Nobody typed the project's default modes: an error in them says where they come from.
+TEST_F(WorkbenchMatrixTest, SaysWhenTheProjectsModesDoNotFitTheHost) {
+  const WorkbenchService service(stories_.Get(), std::make_unique<DayNightAdapter>(), Config());
+  const Expected<MatrixResult> result =
+      service.RenderMatrix({.story = "display-status-badge--default"});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().context, "/defaultModes");
+  EXPECT_EQ(result.error().message.find("The project's default modes do not fit the host: "
+                                        "Unknown mode token 'dark'"),
+            0U)
+      << result.error().message;
+  EXPECT_NE(result.error().message.find("Set defaultModes in dearstorybook.json"),
+            std::string::npos);
 }
 
 TEST_F(WorkbenchMatrixTest, CombinesExpressionsWithAxes) {
