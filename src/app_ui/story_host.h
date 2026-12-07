@@ -51,6 +51,9 @@ class StoryHost {
   /// Grows each time the args are replaced from outside the controls: by Open (another story,
   /// or the same one afresh) and by ResetArgs. Reconfigure and Restart keep them.
   [[nodiscard]] std::uint64_t ArgsGeneration() const noexcept { return args_generation_; }
+  /// Grows each time the workbench changes what the story shows: Open, Reconfigure, Restart,
+  /// ResetArgs and Close. Between two, the picture changes only by the story's own frames.
+  [[nodiscard]] std::uint64_t Generation() const noexcept { return generation_; }
   /// What was last opened (or reconfigured), also when opening failed.
   [[nodiscard]] const services::SessionParams& Params() const noexcept { return params_; }
   [[nodiscard]] const CanvasTexture& Texture() const noexcept { return texture_; }
@@ -77,6 +80,7 @@ class StoryHost {
   std::optional<Error> failure_;
   harness::FrameMetrics metrics_;
   std::uint64_t args_generation_ = 0;
+  std::uint64_t generation_ = 0;
 };
 
 }  // namespace dsb::app_ui

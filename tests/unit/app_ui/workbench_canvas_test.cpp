@@ -87,32 +87,72 @@ void DrawMenu(MenuProps& /*props*/, Ctx& /*ctx*/) {
   }
 }
 
-// A popup grows the picture; centred again, the story would move from under the pointer.
-TEST_F(WorkbenchUiTest, KeepsTheStoryUnderThePointerWhenItsPopupGrowsThePicture) {
-  {
+// A button with a tooltip far wider than the story.
+void DrawHint(MenuProps& /*props*/, Ctx& /*ctx*/) {
+  ImGui::Button("Hi", ImVec2(48.0F, 48.0F));
+  ImGui::SetItemTooltip("A tooltip far wider than the button");
+}
+
+// The story pixel under the pointer, as the status bar shows it; (-1, -1) off the story.
+std::pair<int, int> Pointed(const AppState& state) {
+  return state.probe ? std::pair(state.probe->x, state.probe->y) : std::pair(-1, -1);
+}
+
+class WorkbenchCanvasTest : public WorkbenchUiTest {
+ protected:
+  WorkbenchCanvasTest() {
     const ScopedRegistrationTarget target(stories_.Edit());
     const Component<MenuProps> menu{.title = "Inputs/Menu", .render = DrawMenu};
+    const Component<MenuProps> hint{.title = "Inputs/Hint", .render = DrawHint};
   }
+};
+
+// A popup grows the picture; centred again, the story would move from under the pointer.
+TEST_F(WorkbenchCanvasTest, KeepsTheStoryUnderThePointerWhenItsPopupGrowsThePicture) {
   workbench_.State().selected_story_id = "inputs-menu--default";
-  // The story pixel under the pointer, as the status bar shows it; (-1, -1) off the story.
-  const auto pointed = [this] {
-    const std::optional<CanvasProbe>& probe = workbench_.State().probe;
-    return probe ? std::pair(probe->x, probe->y) : std::pair(-1, -1);
-  };
   input_.Frames(3);
   input_.MoveMouse(kStory);  // on the button
   input_.Frames(2);
-  const std::pair<int, int> before = pointed();
+  const std::pair<int, int> before = Pointed(workbench_.State());
   ASSERT_NE(before.first, -1);
   input_.Click(kStory);
   input_.Frames(3);
   ASSERT_GT(workbench_.Story().PictureSize().y, 300.0F) << "the list is open";
-  EXPECT_EQ(pointed(), before) << "the same story pixel under the pointer";
-  input_.Press(ImGuiKey_Escape);  // the canvas gives the keys back: the picture is centred whole
+  EXPECT_EQ(Pointed(workbench_.State()), before) << "the same story pixel under the pointer";
+  input_.Press(ImGuiKey_Escape);             // the canvas gives the keys back
+  input_.MoveMouse(ImVec2(100.0F, 400.0F));  // and the pointer leaves: the picture is placed whole
   input_.Frames(2);
-  const std::pair<int, int> released = pointed();
-  ASSERT_NE(released.first, -1);
-  EXPECT_NE(released.second, before.second);
+  input_.MoveMouse(kStory);
+  input_.Frames(2);
+  EXPECT_NE(Pointed(workbench_.State()).second, before.second);
+}
+
+// So does a tooltip, which the pointer then leaves, and which closes and opens again for ever.
+TEST_F(WorkbenchCanvasTest, KeepsAHoveredStoryStillWhileItsTooltipShows) {
+  workbench_.State().selected_story_id = "inputs-hint--default";
+  input_.Frames(3);
+  input_.MoveMouse(kStory);  // on the button
+  input_.Frames(1);
+  const std::pair<int, int> before = Pointed(workbench_.State());
+  ASSERT_NE(before.first, -1);
+  input_.Frames(60);  // past the tooltip's delay
+  EXPECT_GT(workbench_.Story().PictureSize().x, 150.0F) << "the tooltip shows";
+  EXPECT_EQ(Pointed(workbench_.State()), before);
+}
+
+// What the workbench opens under a pointer at rest is its own picture, placed whole.
+TEST_F(WorkbenchCanvasTest, PlacesAnotherStoryWholeUnderAPointerAtRest) {
+  workbench_.State().selected_story_id = "inputs-hint--default";
+  input_.Frames(3);
+  input_.MoveMouse(kStory);
+  input_.Frames(2);
+  ASSERT_NE(Pointed(workbench_.State()).first, -1);
+  workbench_.State().selected_story_id = "inputs-menu--default";  // as Alt+Down would
+  input_.Frames(3);
+  const ImVec2 picture = workbench_.Story().PictureSize();
+  const std::pair<int, int> pointed = Pointed(workbench_.State());
+  EXPECT_NEAR(static_cast<float>(pointed.first), picture.x * 0.5F, 16.0F) << "centred";
+  EXPECT_NEAR(static_cast<float>(pointed.second), picture.y * 0.5F, 16.0F);
 }
 
 }  // namespace

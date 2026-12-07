@@ -12,6 +12,7 @@ void StoryHost::Open(const services::SessionParams& params) {
 }
 
 void StoryHost::Replace(const services::SessionParams& params) {
+  ++generation_;
   if (params.story != params_.story) {
     texture_.Retire();  // under another story's failure, or its first frame, it does not belong
     picture_size_ = {};
@@ -42,6 +43,7 @@ void StoryHost::Reconfigure(const Mode& mode, const ForcedState& forced,
 }
 
 void StoryHost::Close() {
+  ++generation_;
   params_ = {};
   session_.reset();
   failure_.reset();
@@ -72,12 +74,14 @@ void StoryHost::Restart() {
   }
   session_->Restart();
   failure_.reset();
+  ++generation_;
 }
 
 void StoryHost::ResetArgs() {
   if (session_) {
     session_->ResetArgs();
     ++args_generation_;
+    ++generation_;
   }
 }
 

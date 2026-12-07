@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -63,11 +64,15 @@ class CanvasPanel final : public Panel {
   /// The background and forced-state pills, when they fit before the screen x `right`.
   void DrawStoryControls(const AppContext& app, float right);
   void DrawStory(AppContext& app, const CanvasArea& area);
-  // Where the options put the story. While the story has the keys, it is laid out at the size
-  // its picture had when it took them: a popup it opens grows the picture, and the story must
-  // not move or zoom from under the pointer to make room. Released, it is laid out whole again.
+  // Where the options put the story. While the story is in use (the pointer is on it, or it has
+  // the keys), it is placed at the size its picture had when that began: a popup or tooltip it
+  // opens grows the picture, and the story must not move or zoom from under the pointer to make
+  // room (a tooltip would close, and open again, for ever). Out of use, or changed by the
+  // workbench (StoryHost::Generation), the picture is placed whole again.
   [[nodiscard]] CanvasLayout LayOut(const AppContext& app, const CanvasArea& area,
                                     ImVec2 picture) const;
+  // Starts, keeps or ends holding the picture for LayOut, after the frame's input.
+  void HoldPicture(const AppContext& app, ImVec2 picture);
   void Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout);
   // Pans, zooms and fits the view as the mouse, the wheel and two fingers ask; a pinch takes the
   // keys back from the story.
@@ -77,7 +82,13 @@ class CanvasPanel final : public Panel {
   CanvasInput input_;
   harness::FrameInput pending_{};
   float shown_zoom_ = 1.0F;
-  std::optional<ImVec2> held_picture_{};    ///< See LayOut.
+  /// The picture size LayOut places while the story is in use, and the StoryHost generation
+  /// it was taken in.
+  struct HeldPicture {
+    ImVec2 size{};
+    std::uint64_t generation = 0;
+  };
+  std::optional<HeldPicture> held_{};
   std::vector<std::string> backgrounds_{};  ///< The mode space's, read once.
 };
 

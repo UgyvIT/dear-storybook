@@ -24,6 +24,8 @@ struct CanvasArea {
 struct CanvasLayout {
   CanvasTransform transform{};
   ImVec2 size{};  ///< The image on screen.
+  /// The image size, in canvas pixels, that was placed: centred, and fitted with the fit on.
+  ImVec2 placed{};
 
   [[nodiscard]] ImVec2 Max() const noexcept {
     return {transform.origin.x + size.x, transform.origin.y + size.y};
@@ -69,7 +71,8 @@ inline constexpr float kMaxStoryPixels = 8'000'000.0F;
 [[nodiscard]] float StoryPixelDensity(float zoom, float framebuffer_scale, ImVec2 picture) noexcept;
 
 /// Zooms to `zoom` keeping the story pixel under `cursor` where it is, as a pointer zoom
-/// should: updates `options` (zoom and pan; fit off) from the current `layout`.
+/// should: updates `options` (zoom and pan; fit off) from the current `layout`, for the next
+/// LayoutCanvas of the image it placed.
 void ZoomAt(CanvasOptions& options, const CanvasArea& area, const CanvasLayout& layout,
             ImVec2 cursor, float zoom);
 

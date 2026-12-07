@@ -24,7 +24,7 @@ CanvasLayout LayoutCanvas(const CanvasArea& area, ImVec2 image, const CanvasOpti
   const ImVec2 centre = area.Centre();
   const ImVec2 origin(std::round(centre.x + pan.x - (size.x * 0.5F)),
                       std::round(centre.y + pan.y - (size.y * 0.5F)));
-  return {.transform = {.origin = origin, .zoom = zoom}, .size = size};
+  return {.transform = {.origin = origin, .zoom = zoom}, .size = size, .placed = image};
 }
 
 std::optional<StoryPixel> StoryPixelAt(const CanvasLayout& layout, ImVec2 picture,
@@ -52,8 +52,7 @@ void ZoomAt(CanvasOptions& options, const CanvasArea& area, const CanvasLayout& 
             ImVec2 cursor, float zoom) {
   const float next = ClampZoom(zoom);
   const ImVec2 story = layout.transform.ToStory(cursor);
-  const float scale = next / layout.transform.zoom;
-  const ImVec2 size(layout.size.x * scale, layout.size.y * scale);
+  const ImVec2 size(layout.placed.x * next, layout.placed.y * next);
   const ImVec2 origin(cursor.x - (story.x * next), cursor.y - (story.y * next));
   const ImVec2 centre = area.Centre();
   options.fit = false;

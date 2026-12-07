@@ -341,7 +341,10 @@ demo_storybook shot actions-button--default --state hover,focus -o hover.png
 
 By default a story is drawn in an `auto` viewport: the image is cropped to the story's windows
 (open popups and tooltips included) plus the padding, on a canvas of at most 1280 x 800 logical
-pixels. A fixed viewport draws the story on a canvas of exactly that size:
+pixels. While the pointer is on the story, or the story has the keys, the workbench's canvas
+keeps it where it was: a popup or tooltip it opens grows the image beyond it, and the image is
+centred whole again once the story is left. A fixed viewport draws the story on a canvas of
+exactly that size:
 
 | Viewport | Size in logical pixels |
 | --- | --- |

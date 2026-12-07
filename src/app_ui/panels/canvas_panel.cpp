@@ -117,11 +117,7 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
   const CanvasLayout layout = LayOut(app, inside, picture);
   shown_zoom_ = layout.transform.zoom;
   Interact(app, inside, layout);
-  if (!app.state->canvas_has_input) {
-    held_picture_.reset();
-  } else if (!held_picture_) {
-    held_picture_ = picture;
-  }
+  HoldPicture(app, picture);
 
   ImDrawList& list = *ImGui::GetWindowDrawList();
   list.PushClipRect(area.min, area.max, true);
@@ -146,11 +142,20 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
 
 CanvasLayout CanvasPanel::LayOut(const AppContext& app, const CanvasArea& area,
                                  ImVec2 picture) const {
-  const bool held = app.state->canvas_has_input && held_picture_.has_value();
-  CanvasLayout layout = LayoutCanvas(area, held ? *held_picture_ : picture, app.state->canvas,
+  const bool held = held_.has_value() && held_->generation == app.story->Generation();
+  CanvasLayout layout = LayoutCanvas(area, held ? held_->size : picture, app.state->canvas,
                                      app.tokens->Px(kFitMargin));
   layout.size = ImVec2(picture.x * layout.transform.zoom, picture.y * layout.transform.zoom);
   return layout;
+}
+
+void CanvasPanel::HoldPicture(const AppContext& app, ImVec2 picture) {
+  // The probe is the pointer on the story.
+  if (!app.state->canvas_has_input && !app.state->probe.has_value()) {
+    held_.reset();
+  } else if (!held_ || held_->generation != app.story->Generation()) {
+    held_ = HeldPicture{.size = picture, .generation = app.story->Generation()};
+  }
 }
 
 void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout) {

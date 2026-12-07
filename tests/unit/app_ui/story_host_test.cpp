@@ -1,5 +1,6 @@
 #include "story_host.h"
 
+#include <cstdint>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -118,6 +119,34 @@ TEST_F(StoryHostTest, ResetsArgs) {
   host_.Open({.story = "display-status-badge--warning", .args = Json{{"text", "Shipped"}}});
   host_.ResetArgs();
   EXPECT_EQ(Text(), "Waiting for truck");
+}
+
+// The canvas holds a story's picture in place within one generation, and the Controls panel
+// reloads the args within one args generation: each must grow on what it stands for, only.
+TEST_F(StoryHostTest, CountsWhatTheWorkbenchChanges) {
+  host_.Open({.story = "display-status-badge--warning"});
+  Tick();
+  std::uint64_t generation = host_.Generation();
+  std::uint64_t args = host_.ArgsGeneration();
+  const auto grew = [&](bool both) {
+    const bool shown = host_.Generation() > generation;
+    const bool reloaded = host_.ArgsGeneration() > args;
+    generation = host_.Generation();
+    args = host_.ArgsGeneration();
+    return shown && reloaded == both;
+  };
+  Tick();
+  EXPECT_EQ(host_.Generation(), generation) << "the story's own frames change nothing";
+  host_.Reconfigure({.theme = "light"}, {}, "");
+  EXPECT_TRUE(grew(false)) << "Reconfigure";
+  host_.Restart();
+  EXPECT_TRUE(grew(false)) << "Restart";
+  host_.ResetArgs();
+  EXPECT_TRUE(grew(true)) << "ResetArgs";
+  host_.Open({.story = "display-status-badge--warning"});
+  EXPECT_TRUE(grew(true)) << "Open";
+  host_.Close();
+  EXPECT_TRUE(grew(false)) << "Close";
 }
 
 TEST_F(StoryHostTest, ClosesTheStory) {

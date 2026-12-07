@@ -50,6 +50,21 @@ TEST(ZoomAt, KeepsThePixelUnderTheCursorInPlace) {
   EXPECT_NEAR(moved.y, cursor.y, 1.0F);
 }
 
+// A picture held at an earlier size (CanvasPanel::LayOut) is placed by that size, whatever a
+// popup grew it to since: the next layout of the same placed size keeps the pixel in place.
+TEST(ZoomAt, FollowsThePlacedSizeOfAHeldPicture) {
+  CanvasOptions options{.zoom = 1.0F, .fit = false};
+  const ImVec2 held(200.0F, 100.0F);
+  CanvasLayout before = LayoutCanvas(kArea, held, options, kFitMargin);
+  before.size = ImVec2(400.0F, 300.0F);  // the picture now
+  const ImVec2 cursor(420.0F, 320.0F);
+  const ImVec2 story = before.transform.ToStory(cursor);
+  ZoomAt(options, kArea, before, cursor, 2.0F);
+  const ImVec2 moved = LayoutCanvas(kArea, held, options, kFitMargin).transform.ToScreen(story);
+  EXPECT_NEAR(moved.x, cursor.x, 1.0F);
+  EXPECT_NEAR(moved.y, cursor.y, 1.0F);
+}
+
 TEST(StoryPixelAt, MapsTheScreenToStoryPixels) {
   const CanvasLayout layout{.transform = {.origin = ImVec2(100.0F, 50.0F), .zoom = 2.0F},
                             .size = ImVec2(20.0F, 10.0F)};
