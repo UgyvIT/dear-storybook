@@ -178,6 +178,12 @@ TEST_F(PromptsTest, AsksToDescribeTheVisualChanges) {
   EXPECT_TRUE(Contains(some, R"({"filter":"layout-*","kinds":["snapshot"]})")) << some;
 }
 
+// The text quotes the filter as the call after it does, so a quote in it does not end it early.
+TEST_F(PromptsTest, QuotesTheFilterOfAVisualChangeAsJson) {
+  const std::string text = Text("describe_visual_change", {{"filter", R"(layout-*,"x")"}});
+  EXPECT_TRUE(Contains(text, R"(the stories matching "layout-*,\"x\"")")) << text;
+}
+
 TEST_F(PromptsTest, RefusesAFilterThatMatchesNothing) {
   EXPECT_EQ(Refusal("describe_visual_change", {{"filter", "Forms/*"}}),
             "No story matches 'Forms/*'");

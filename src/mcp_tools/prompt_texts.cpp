@@ -124,7 +124,7 @@ std::string VisualChangeText(const VisualChangeFacts& facts) {
   arguments["kinds"] = Json::array({"snapshot"});
   const std::string scope = facts.filter.empty()
                                 ? std::string("the stories")
-                                : std::format("the stories matching \"{}\"", facts.filter);
+                                : std::format("the stories matching {}", Json(facts.filter).dump());
   return std::format(
       R"(Describe how {0} now look different from their baselines.
 
