@@ -30,6 +30,8 @@ foreach(case IN LISTS cases)
         "XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/work/${case}/config")
     set_tests_properties(Cli.${case} PROPERTIES
         LABELS cli
-        ENVIRONMENT "${environment}"
-        SKIP_REGULAR_EXPRESSION "SKIP: ")
+        ENVIRONMENT "${environment}")
 endforeach()
+# Only the gui case skips, on a machine that cannot open its window. A failing case shows what
+# the storybook printed, which must not turn its failure into a skip.
+set_tests_properties(Cli.GuiOpensAndCloses PROPERTIES SKIP_REGULAR_EXPRESSION "SKIP: ")

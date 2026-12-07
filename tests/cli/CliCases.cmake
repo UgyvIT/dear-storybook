@@ -104,12 +104,22 @@ endfunction()
 
 # The window opens on SDL's offscreen driver (set for every Cli test, so no window ever reaches
 # the desktop), draws a few frames of the workbench and closes by itself. A build without the
-# GUI, or a machine without an offscreen OpenGL context, says why and the case is skipped.
+# GUI, or a machine without an offscreen OpenGL context, says why and the case is skipped. Any
+# other failure fails it, whatever warnings stderr holds besides.
 function(cli_case_GuiOpensAndCloses)
     run_cli(run gui --story ${badge} --quit-after-frames 3)
     if("${run_EXIT}" STREQUAL "0")
         return()
     endif()
-    expect_match("stderr" "${run_ERR}" "built without the GUI|Could not")
+    if("${run_EXIT}" STREQUAL "5")
+        expect_match("stderr" "${run_ERR}" "error: This storybook was built without the GUI")
+    else()
+        # What the platform layer reports when the machine gives it no window or OpenGL context.
+        set(no_window "start SDL video" "create an OpenGL window"
+                      "(request|create) a [^\n]* context" "make the OpenGL context current")
+        list(JOIN no_window "|" reasons)
+        expect_exit(run 3)
+        expect_match("stderr" "${run_ERR}" "error: Could not (${reasons})")
+    endif()
     message("SKIP: ${run_ERR}")
 endfunction()
