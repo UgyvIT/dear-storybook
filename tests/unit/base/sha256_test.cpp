@@ -44,5 +44,12 @@ TEST(Sha256, HashesBytesAndTextAlike) {
   EXPECT_EQ(Hash(bytes), Hash("abc"));
 }
 
+// No bytes often come without any storage: an empty vector's or a default view's data is null.
+TEST(Sha256, HashesNoBytesWithoutStorage) {
+  const std::string empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+  EXPECT_EQ(ToHex(Hash(std::vector<std::uint8_t>{})), empty);
+  EXPECT_EQ(ToHex(Hash(std::string_view{})), empty);
+}
+
 }  // namespace
 }  // namespace dsb::sha256

@@ -1,7 +1,7 @@
 #include "dsb/base/sha256.h"
 
+#include <algorithm>
 #include <bit>
-#include <cstring>
 
 namespace dsb::sha256 {
 namespace {
@@ -68,7 +68,7 @@ void Compress(State& state, const Block& block) noexcept {
 // final blocks.
 void CompressTail(State& state, std::span<const std::uint8_t> tail, std::uint64_t length) noexcept {
   Block block{};
-  std::memcpy(block.data(), tail.data(), tail.size());
+  std::ranges::copy(tail, block.begin());  // memcpy would take the null data of no bytes
   block[tail.size()] = 0x80U;
   if (tail.size() >= 56) {
     Compress(state, block);
@@ -88,7 +88,7 @@ Digest Hash(std::span<const std::uint8_t> bytes) noexcept {
   std::size_t offset = 0;
   Block block{};
   for (; offset + block.size() <= bytes.size(); offset += block.size()) {
-    std::memcpy(block.data(), bytes.data() + offset, block.size());
+    std::ranges::copy(bytes.subspan(offset, block.size()), block.begin());
     Compress(state, block);
   }
   CompressTail(state, bytes.subspan(offset), bytes.size());
