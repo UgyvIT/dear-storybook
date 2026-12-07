@@ -67,6 +67,9 @@ std::string Verdict(const TestRunResult& result) {
   if (total == 0) {
     return "No cases ran";
   }
+  if (problems == 0 && result.passed < total) {  // some skipped or updated
+    return std::format("No problems in {} {}", total, cases);
+  }
   if (problems == 0) {
     return total == 1 ? std::string("1 case passed") : std::format("All {} cases passed", total);
   }

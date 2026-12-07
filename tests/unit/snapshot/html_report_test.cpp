@@ -179,6 +179,18 @@ TEST_F(HtmlReportTest, ReportsAPassingRun) {
   EXPECT_TRUE(Contains(html, R"(data-problems="0")"));
 }
 
+// Skipped and updated cases are no problem, but they did not pass either.
+TEST_F(HtmlReportTest, CallsARunWithSkippedCasesFreeOfProblemsNotPassed) {
+  TestRunResult run;
+  run.Add(run_.cases[0]);
+  TestCaseResult skipped = run_.cases[0];
+  skipped.status = TestStatus::kSkipped;
+  run.Add(skipped);
+  const std::string html = Write(run);
+  EXPECT_TRUE(Contains(html, R"(<p class="verdict ok">No problems in 2 cases</p>)"));
+  EXPECT_FALSE(Contains(html, "passed</p>"));
+}
+
 TEST_F(HtmlReportTest, ReportsAnEmptyRun) {
   const std::string html = Write(TestRunResult{});
   EXPECT_TRUE(IsWellFormed(html, MarkupDialect::kHtml));
