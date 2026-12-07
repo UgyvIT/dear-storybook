@@ -41,6 +41,15 @@ TEST_F(WorkbenchUiTest, OpensAnotherStoryWhenTheSelectionChanges) {
   EXPECT_EQ(workbench_.Story().Params().story, "display-status-badge--warning");
 }
 
+TEST_F(WorkbenchUiTest, ClosesTheStoryWhenNoneIsSelected) {
+  input_.Frames(3);
+  ASSERT_NE(workbench_.Story().Session(), nullptr);
+  workbench_.State().selected_story_id.clear();
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.Story().Session(), nullptr);
+  EXPECT_FALSE(workbench_.WantsContinuousFrames());
+}
+
 TEST_F(WorkbenchUiTest, ZoomsWithTheKeyboard) {
   input_.Frames(3);
   input_.Press(dsb::testing::WithCtrl(ImGuiKey_Equal));
