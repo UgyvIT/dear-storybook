@@ -25,6 +25,11 @@ enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMo
 /// The names a named axis offers in `space` (themes, accents, densities or locales).
 [[nodiscard]] std::span<const std::string> AxisNames(const ModeSpace& space, ModeAxis axis);
 
+/// "Unknown theme 'ligth'; did you mean 'light'? (valid: dark, light)": `value` is not one of
+/// the `valid` names of `axis`.
+[[nodiscard]] std::string UnknownNameMessage(std::string_view axis, std::string_view value,
+                                             std::span<const std::string> valid);
+
 /// The entry of `names` equal to `word` ignoring ASCII case, in its own spelling.
 [[nodiscard]] std::optional<std::string> FindName(std::span<const std::string> names,
                                                   std::string_view word);

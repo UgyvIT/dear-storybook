@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "dsb/base/strings.h"
-#include "dsb/base/suggest.h"
 
 #include "mode_tokens.h"
 
@@ -21,11 +20,8 @@ Expected<void> CheckAxis(std::string_view axis, const std::string& value,
   if (std::ranges::find(valid, value) != valid.end()) {
     return {};
   }
-  const std::vector<std::string_view> names(valid.begin(), valid.end());
-  std::string message = std::format("Unknown {} '{}'", axis, value);
-  message += DidYouMean(value, names);
-  message += std::format(" (valid: {})", Join(names, ", "));
-  return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(axis));
+  return MakeError(ErrorCode::kInvalidArgument, detail::UnknownNameMessage(axis, value, valid),
+                   std::string(axis));
 }
 
 }  // namespace

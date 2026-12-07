@@ -5,8 +5,10 @@
 #include <format>
 #include <limits>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/strings.h"
+#include "dsb/base/suggest.h"
 
 namespace dsb::detail {
 namespace {
@@ -73,6 +75,13 @@ std::span<const std::string> AxisNames(const ModeSpace& space, ModeAxis axis) {
     default:
       return {};
   }
+}
+
+std::string UnknownNameMessage(std::string_view axis, std::string_view value,
+                               std::span<const std::string> valid) {
+  const std::vector<std::string_view> names(valid.begin(), valid.end());
+  return std::format("Unknown {} '{}'{} (valid: {})", axis, value, DidYouMean(value, names),
+                     Join(names, ", "));
 }
 
 std::optional<std::string> FindName(std::span<const std::string> names, std::string_view word) {

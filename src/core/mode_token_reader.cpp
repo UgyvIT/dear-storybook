@@ -113,10 +113,7 @@ class TokenReader {
     if (std::optional<std::string> name = FindName(names, value)) {
       return Name(axis, std::move(*name));
     }
-    const std::vector<std::string_view> candidates(names.begin(), names.end());
-    std::string message = std::format("Unknown {} '{}'", ModeAxisName(axis), value);
-    message += DidYouMean(value, candidates);
-    return TokenError(message + std::format(" (valid: {})", Join(candidates, ", ")), token_);
+    return TokenError(UnknownNameMessage(ModeAxisName(axis), value, names), token_);
   }
 
   // Every value the bare token can be read as: motion, scale, viewport, then the named axes.
