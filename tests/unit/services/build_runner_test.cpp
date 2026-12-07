@@ -9,6 +9,8 @@
 
 #include <gtest/gtest.h>
 
+#include "dsb/base/utf8.h"
+
 #include "support/temp_dir.h"
 
 namespace dsb::services {
@@ -93,6 +95,16 @@ TEST(RunBuild, KeepsALineThatBeginsWhereTheTailDoes) {
   const std::string kept = first + std::string(kBuildOutputTailBytes - first.size() - 1, 'y');
   const BuildResult result = Built(Cmake({"-E", "echo", std::string(100, 'x') + "\n" + kept}));
   EXPECT_EQ(result.output_tail, kept + "\n");
+}
+
+TEST(RunBuild, StartsALongLinesTailAtACharacter) {
+  std::string long_line;
+  for (std::size_t i = 0; i < kBuildOutputTailBytes; ++i) {
+    long_line += "\xC3\xA9";  // é, two bytes; with the line break, the cut falls inside one
+  }
+  const BuildResult result = Built(Cmake({"-E", "echo", long_line}));
+  EXPECT_TRUE(utf8::IsValid(result.output_tail));
+  EXPECT_EQ(result.output_tail.size(), kBuildOutputTailBytes - 1);
 }
 
 TEST(RunBuild, NeedsACommand) {

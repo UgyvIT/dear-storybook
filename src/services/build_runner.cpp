@@ -15,7 +15,8 @@
 namespace dsb::services {
 namespace {
 
-// The last `limit` bytes of `text`, starting at a line when one begins in them.
+// The last `limit` bytes of `text`, starting at a line when one begins in them, else at a
+// character (UTF-8, as compilers quote names in it).
 std::string Tail(std::string_view text, std::size_t limit) {
   if (text.size() <= limit) {
     return std::string(text);
@@ -28,6 +29,10 @@ std::string Tail(std::string_view text, std::size_t limit) {
   const std::size_t line_end = tail.find('\n');
   if (line_end != std::string_view::npos && line_end + 1 < tail.size()) {
     tail.remove_prefix(line_end + 1);
+  } else {
+    while (!tail.empty() && (static_cast<unsigned char>(tail.front()) & 0xC0U) == 0x80U) {
+      tail.remove_prefix(1);  // inside a character
+    }
   }
   return std::string(tail);
 }
