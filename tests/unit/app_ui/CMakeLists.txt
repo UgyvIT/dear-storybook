@@ -40,6 +40,7 @@ dsb_add_test(dsb_app_ui_tests
         panel_scene.h
         panel_test.cpp
         props_rows_test.cpp
+        props_table_test.cpp
         registration_banner_test.cpp
         save_story_dialog_test.cpp
         settings_directory_test.cpp

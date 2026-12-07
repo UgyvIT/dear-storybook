@@ -43,20 +43,22 @@ std::array<CellText, kColumns.size()> CellsOf(const Tokens& t, const PropRow& ro
           CellText{t.fonts.regular, prose_size::kSmall, row.doc}};
 }
 
-// What each column needs: its words whole, and its text on one line up to kMaxCellWidth.
+// What each column needs: its caption and its words whole, and its text on one line up to
+// kMaxCellWidth. Each with a pixel to spare: a cell exactly as wide as its text would wrap it
+// on rounding.
 std::vector<TableColumn> MeasureColumns(const Tokens& t, std::span<const PropRow> rows) {
   std::vector<TableColumn> columns;
   columns.reserve(kColumns.size());
   for (const Column& column : kColumns) {
     const TextExtent caption = MeasureWords(t.fonts.semibold, prose_size::kSmall, column.caption);
-    columns.push_back({.weight = column.weight, .least = caption.line, .wish = caption.line});
+    const float whole = std::ceil(caption.line) + 1.0F;
+    columns.push_back({.weight = column.weight, .least = whole, .wish = whole});
   }
   const float limit = t.Px(kMaxCellWidth);
   for (const PropRow& row : rows) {
     const std::array cells = CellsOf(t, row);
     for (std::size_t i = 0; i < cells.size(); ++i) {
       const TextExtent extent = MeasureWords(cells.at(i).font, cells.at(i).size, cells.at(i).text);
-      // A pixel to spare: a cell exactly as wide as its text would wrap it on rounding.
       columns[i].least = std::max(columns[i].least, std::ceil(extent.word) + 1.0F);
       columns[i].wish = std::max(columns[i].wish, std::ceil(std::min(extent.line, limit)) + 1.0F);
     }
