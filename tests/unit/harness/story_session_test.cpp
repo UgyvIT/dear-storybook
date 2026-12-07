@@ -133,6 +133,14 @@ TEST_F(StorySessionTest, AdvancesTheStorysClockByTheStepItUses) {
   EXPECT_NEAR(session->Actions().Entries().back().time, 3.0 / 60.0, 1e-6);
 }
 
+// An auto-sized window measures itself, hidden, in its first frame: settling takes two frames
+// at least, however few it is asked for, or the capture would be empty.
+TEST_F(StorySessionTest, SettlesInTwoFramesAtLeast) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--default");
+  ASSERT_TRUE(session->Settle({.warmup_frames = 1}));
+  EXPECT_FALSE(session->Capture().Empty());
+}
+
 TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
   const std::unique_ptr<StorySession> session = Settled("test-label--tooltip");
   const Rect content = session->ContentRect();

@@ -39,7 +39,8 @@ struct SessionConfig {
 
 /// How a story is stepped before it is captured (StorySession::Settle, RenderStory).
 struct RenderOptions {
-  /// Frames to run; at least 2, because an auto-sized window measures itself in its first.
+  /// Frames to run; fewer than 2 run 2, because an auto-sized window measures itself, hidden,
+  /// in its first.
   int warmup_frames = 3;
   /// Runs the third frame from the end with a 10 s time step, so time-based animations reach
   /// their end state and a tooltip whose delay it unlocks has the two frames ImGui needs to

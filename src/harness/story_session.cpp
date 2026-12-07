@@ -71,7 +71,7 @@ class StorySession::Impl {
   [[nodiscard]] Expected<FrameMetrics> Frame(const FrameInput& input);
 
   [[nodiscard]] Expected<std::vector<FrameMetrics>> Settle(const RenderOptions& options) {
-    const int frames = std::max(options.warmup_frames, 1) + forced_.ExtraSettleFrames();
+    const int frames = std::max(options.warmup_frames, 2) + forced_.ExtraSettleFrames();
     std::vector<FrameMetrics> metrics;
     metrics.reserve(static_cast<std::size_t>(frames));
     for (int i = 0; i < frames; ++i) {
