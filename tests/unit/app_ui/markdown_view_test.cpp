@@ -2,6 +2,7 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -92,6 +93,45 @@ TEST(MarkdownView, ShowsALinksTargetWhenTheMouseIsOverIt) {
   const ImGuiWindow* tooltip = ImGui::FindWindowByName("##Tooltip_00");
   ASSERT_NE(tooltip, nullptr);
   EXPECT_TRUE(tooltip->Active);
+}
+
+// What the system was asked to open, in place of the platform's shell.
+std::vector<std::string>& Opened() {
+  static std::vector<std::string> opened;
+  return opened;
+}
+
+bool RecordOpened(ImGuiContext* /*context*/, const char* url) {
+  Opened().emplace_back(url);
+  return true;
+}
+
+// A click on a link with `href`; what it opened, if anything.
+std::vector<std::string> ClickLink(std::string_view href) {
+  UiHarness ui(ChromeTheme::kDark, 320, 120);
+  ImGui::GetPlatformIO().Platform_OpenInShellFn = &RecordOpened;
+  Opened().clear();
+  MarkdownView view;
+  view.SetSource("[Design notes](" + std::string(href) + ")");
+  dsb::testing::ScriptedInput input(ui.Fixture(), UiHarness::InPanel([&] {
+                                      view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x);
+                                    }));
+  input.Frames(2);
+  input.Click(ImVec2(30.0F, 22.0F));  // the link, as in the test above
+  return Opened();
+}
+
+// A docs page is written by whoever wrote the component: only web and mail links leave it.
+TEST(MarkdownView, OpensWebAndMailLinksOnly) {
+  using Urls = std::vector<std::string>;
+  EXPECT_EQ(ClickLink("https://example.com/a"), Urls{"https://example.com/a"});
+  EXPECT_EQ(ClickLink("http://example.com/b"), Urls{"http://example.com/b"});
+  EXPECT_EQ(ClickLink("mailto:team@example.com"), Urls{"mailto:team@example.com"});
+  EXPECT_EQ(ClickLink("www.example.com"), Urls{"https://www.example.com"});
+  for (const std::string_view href :
+       {"file:///etc/passwd", "javascript:alert(1)", "../docs/badge.md", "ftp://example.com"}) {
+    EXPECT_EQ(ClickLink(href), Urls{}) << href;
+  }
 }
 
 // The scrolling box a table that does not fit sits in, if any.
