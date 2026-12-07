@@ -4,6 +4,7 @@
 #include <string>
 #include <utility>
 
+#include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>
 
 #include "dsb/core/mode_parser.h"
@@ -13,6 +14,18 @@
 #include "page_address.h"
 
 namespace dsb::cli {
+
+void AddWorkbenchRequestOptions(CLI::App& command, std::string& story, std::string& mode,
+                                std::string& args) {
+  command
+      .add_option("--story", story,
+                  "Story to open (default: the one open when the workbench last closed)")
+      ->type_name("STORY");
+  command.add_option("--mode", mode, "The story's mode, such as 'light,compact,phone'")
+      ->type_name("MODE");
+  command.add_option("--args", args, "Props for the story of --story: JSON, or @file")
+      ->type_name("JSON");
+}
 
 Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(const WorkbenchRequest& request,
                                                            const CommandContext& context) {

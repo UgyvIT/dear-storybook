@@ -2,6 +2,7 @@
 
 // The story, mode and props the `gui` and `screenshot-ui` commands open the workbench with.
 
+#include <string>
 #include <string_view>
 
 #include "dsb/app_ui/workbench.h"
@@ -9,7 +10,15 @@
 
 #include "command_context.h"
 
+namespace CLI {  // NOLINT(readability-identifier-naming): CLI11's namespace
+class App;
+}  // namespace CLI
+
 namespace dsb::cli {
+
+/// Adds --story, --mode and --args to `command`, writing into the strings given.
+void AddWorkbenchRequestOptions(CLI::App& command, std::string& story, std::string& mode,
+                                std::string& args);
 
 struct WorkbenchRequest {
   /// Empty: the story open when the workbench last closed, else the first.
