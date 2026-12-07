@@ -118,8 +118,12 @@ Expected<VisualChangeFacts> VisualChangeFactsOf(const mcp::PromptArguments& argu
       .write_allowed = options.allow_write,
       .program = options.program};
   if (service.ListStories({.pattern = facts.filter}).stories.empty()) {
+    // As run_tests says it: without a filter, nothing matches only when there is nothing.
     return Unexpected(Error{.code = ErrorCode::kNotFound,
-                            .message = std::format("No story matches '{}'", facts.filter)});
+                            .message = facts.filter.empty()
+                                           ? std::string("The storybook has no stories; check "
+                                                         "that its story files are built into it")
+                                           : std::format("No story matches '{}'", facts.filter)});
   }
   return facts;
 }

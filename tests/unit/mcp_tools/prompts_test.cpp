@@ -176,6 +176,19 @@ TEST_F(PromptsTest, RefusesAFilterThatMatchesNothing) {
             "No story matches 'Forms/*'");
 }
 
+// No filter matches nothing there: the story files were not built into the program.
+TEST(EmptyStorybookPrompts, SayTheStorybookHasNoStories) {
+  const Registry registry;
+  const dsb::testing::TempDir temp;
+  const services::WorkbenchService service(registry, nullptr, testing::TestProject(temp.Path()));
+  mcp::Server server(mcp::testing::TestServerInfo());
+  ASSERT_TRUE(RegisterWorkbench(server, service, {}));
+  const Json error = CallError(server, "prompts/get",
+                               {{"name", "describe_visual_change"}, {"arguments", Json::object()}});
+  EXPECT_EQ(error.at("message"),
+            "The storybook has no stories; check that its story files are built into it");
+}
+
 TEST_F(WritablePromptsTest, MentionsAcceptingBaselinesWhenTheToolIsOffered) {
   EXPECT_TRUE(Contains(Text("new_component", NewMeter()), "record them with accept_baseline"));
   EXPECT_TRUE(Contains(Text("describe_visual_change", Json::object()),
