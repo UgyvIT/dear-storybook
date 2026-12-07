@@ -126,12 +126,14 @@ TEST(BuildCppSnippet, WritesNumbersInTheirShortestTypedForm) {
             "Badge(\"##id\", {.maxWidth = 140.0f, .count = -4, .limit = 7, .ratio = 0.05});\n");
 }
 
+// The line ends of text pasted from Windows too, and DEL, which is not printable either.
 TEST(BuildCppSnippet, EscapesStringLiterals) {
   BadgeProps props;
   props.note =
-      "say \"hi\"\\\n\t\x01"
-      "1";
-  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.note = \"say \\\"hi\\\"\\\\\\n\\t\\0011\"});\n");
+      "say \"hi\"\\\r\n\t\x01"
+      "1\x7F";
+  EXPECT_EQ(Snippet(props),
+            "Badge(\"##id\", {.note = \"say \\\"hi\\\"\\\\\\r\\n\\t\\0011\\177\"});\n");
 }
 
 // Bytes that are not UTF-8 keep their value without making the source file something else.
