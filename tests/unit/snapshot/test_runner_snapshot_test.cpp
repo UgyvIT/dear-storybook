@@ -1,7 +1,9 @@
 // Snapshot cases in detail: tolerances, skipping, unreadable baselines and the evidence files.
 
 #include <filesystem>
+#include <format>
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
