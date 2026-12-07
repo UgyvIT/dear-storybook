@@ -136,7 +136,7 @@ void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& 
   RegisterSidebarCommands(registry, targets);
   AppState* state = targets.app->state;
   CommandPalette* palette = targets.palette;
-  registry.Add({.id = "workbench.command-palette",
+  registry.Add({.id = std::string(kCommandPaletteId),
                 .title = "Command palette",
                 .icon = icons::kCommand,
                 .shortcut = shortcut::kCommandPalette,

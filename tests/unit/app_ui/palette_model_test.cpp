@@ -63,6 +63,15 @@ TEST_F(PaletteModelTest, ListsCommandsThenStories) {
   EXPECT_EQ(items[5].title, "Card / Default");
 }
 
+// Chosen in the palette, it closed the palette and opened it again, empty.
+TEST_F(PaletteModelTest, LeavesOutThePalettesOwnCommand) {
+  commands_.Add({.id = std::string(kCommandPaletteId), .title = "Command palette", .run = [] {}});
+  for (const PaletteItem& item : Items()) {
+    EXPECT_NE(item.target, kCommandPaletteId);
+  }
+  EXPECT_EQ(Items().size(), 6U);
+}
+
 TEST_F(PaletteModelTest, LeavesOutCommandsThatCannotRun) {
   restart_enabled_ = false;
   const std::vector<PaletteItem> items = Items();

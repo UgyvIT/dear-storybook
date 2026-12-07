@@ -119,7 +119,7 @@ TopBarTap DrawCompactTopBar(const AppContext& app) {
   const std::string palette_keys = FormatChord(shortcut::kCommandPalette);
   if (IconButton(tokens, "##palette", icons::kSearch,
                  {.tooltip = "Command palette", .keys = palette_keys, .size = kButton})) {
-    app.commands->Run("workbench.command-palette");
+    app.commands->Run(kCommandPaletteId);
   }
   ImGui::PopClipRect();
   return tap;

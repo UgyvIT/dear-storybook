@@ -14,7 +14,8 @@ std::vector<PaletteItem> CollectPaletteItems(std::span<const Command> commands,
                                              const Registry& stories) {
   std::vector<PaletteItem> items;
   for (const Command& command : commands) {
-    if (!CommandRegistry::IsEnabled(command)) {
+    // The palette's own command, run from it, would close it and open it again at once.
+    if (!CommandRegistry::IsEnabled(command) || command.id == kCommandPaletteId) {
       continue;
     }
     items.push_back({.kind = PaletteKind::kCommand,

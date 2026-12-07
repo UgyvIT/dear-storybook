@@ -103,7 +103,7 @@ void DrawCompactPaletteButton(const AppContext& app, float right) {
   const std::string keys = FormatChord(shortcut::kCommandPalette);
   if (IconButton(*app.tokens, "##palette", icons::kSearch,
                  {.tooltip = "Command palette", .keys = keys})) {
-    app.commands->Run("workbench.command-palette");
+    app.commands->Run(kCommandPaletteId);
   }
 }
 
@@ -118,7 +118,7 @@ void DrawPaletteButton(const AppContext& app, float right) {
   const ImVec2 min = ImGui::GetCursorScreenPos();
   const ImVec2 max(min.x + width, min.y + height);
   if (ImGui::InvisibleButton("##palette", ImVec2(width, height), ImGuiButtonFlags_EnableNav)) {
-    app.commands->Run("workbench.command-palette");
+    app.commands->Run(kCommandPaletteId);
   }
   const bool hovered = ImGui::IsItemHovered();
   ImDrawList& list = *ImGui::GetWindowDrawList();

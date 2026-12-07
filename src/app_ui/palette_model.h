@@ -35,6 +35,7 @@ struct PaletteRow {
 };
 
 /// The commands that can run now, in registration order, then every story in registry order.
+/// The palette's own command is left out.
 [[nodiscard]] std::vector<PaletteItem> CollectPaletteItems(std::span<const Command> commands,
                                                            const Registry& stories);
 

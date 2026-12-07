@@ -14,6 +14,9 @@
 
 namespace dsb::app_ui {
 
+/// The id of the command that opens and closes the command palette.
+inline constexpr std::string_view kCommandPaletteId = "workbench.command-palette";
+
 /// One action of the workbench.
 struct Command {
   std::string id{};     ///< Stable and dotted, such as "canvas.zoom-in": what tests and code use.
