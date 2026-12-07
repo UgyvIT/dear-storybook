@@ -124,6 +124,23 @@ TEST_F(ControlsPanelTest, ResettingTheArgsWhileTypingKeepsThemReset) {
   EXPECT_EQ(Arg("text"), "\"Waiting for truck\"");
 }
 
+// So in a popup the panel opened: the colour picker's fields give the keyboard up too.
+TEST_F(ControlsPanelTest, ResettingTheArgsWhileTypingInAPickerKeepsThemReset) {
+  host_.Open({.story = "layout-card--default"});
+  input_.Frames(3);
+  const std::string initial = Arg("accent");
+  input_.Tab(3);                 // the title, the accent's hex field, then its colour square
+  input_.Press(ImGuiKey_Space);  // opens the picker
+  ASSERT_TRUE(popup_open_);
+  input_.Tab();  // the picker's first field
+  input_.Type("12");
+  host_.ResetArgs();
+  input_.Frames(2);
+  input_.Type("3");
+  input_.Press(ImGuiKey_Enter);
+  EXPECT_EQ(Arg("accent"), initial);
+}
+
 TEST_F(ControlsPanelTest, OpensTheSaveDialogWithACodePreview) {
   // Tab past the controls to "Save as story", the last item of the panel.
   input_.Press(dsb::testing::WithShift(ImGuiKey_Tab));

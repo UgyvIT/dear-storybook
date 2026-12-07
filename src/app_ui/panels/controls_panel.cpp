@@ -38,13 +38,13 @@ void DrawEditor(StoryHost& story) {
   }
 }
 
-// Takes the keyboard from the field of this window that has it, if one does, and drops its
-// text: a text field let go of writes what it was editing, a frame later, to the field that
-// then has its id.
+// Takes the keyboard from the field of this window, or of a popup it opened (a colour
+// picker's), that has it, if one does, and drops its text: a text field let go of writes what
+// it was editing, a frame later, to the field that then has its id.
 void ReleaseActiveField() {
   ImGuiContext& g = *ImGui::GetCurrentContext();
   if (g.ActiveIdWindow == nullptr
-      || !ImGui::IsWindowChildOf(g.ActiveIdWindow, ImGui::GetCurrentWindow(), false, false)) {
+      || !ImGui::IsWindowChildOf(g.ActiveIdWindow, ImGui::GetCurrentWindow(), true, false)) {
     return;
   }
   const ImGuiID field = g.ActiveId;
