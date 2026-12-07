@@ -124,6 +124,21 @@ TEST(ExpandModeMatrix, RefusesMatricesThatAreTooLarge) {
   EXPECT_EQ(lists_alone.error().message, "The axis lists expand to more than 256 modes");
 }
 
+// Each expression stays under the limit, and together they pass it: the modes of all count.
+TEST(ExpandModeMatrix, RefusesExpressionsThatTogetherAreTooLarge) {
+  std::string scales;
+  for (int scale = 100; scale < 200; ++scale) {
+    scales += "," + std::to_string(scale);
+  }
+  const std::vector<std::string> expressions{"compact" + scales, "normal" + scales,
+                                             "spacious" + scales};
+  ASSERT_EQ(Ids({expressions[0], expressions[1]}).size(), 200U);
+  const Expected<std::vector<Mode>> modes = ExpandModeMatrix(expressions, ModeSpace{});
+  ASSERT_FALSE(modes);
+  EXPECT_EQ(modes.error().message, "The mode matrix expands to more than 256 modes");
+  EXPECT_EQ(modes.error().context, expressions[2]);
+}
+
 TEST(ExpandModeMatrix, StartsFromTheHostsDefaultMode) {
   ModeSpace space;
   space.themes = {"day", "night"};
