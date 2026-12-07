@@ -8,6 +8,7 @@
 #include <string>
 #include <variant>
 
+#include "dsb/base/utf8.h"
 #include "dsb/describe/detail/float_format.h"
 #include "dsb/describe/enum_traits.h"
 
@@ -51,35 +52,51 @@ std::string FloatComponents(std::initializer_list<float> components) {
   return text + "}";
 }
 
+// Octal, as hexadecimal escapes do not stop: "\xE9a" is one character, "\351a" two.
+std::string OctalEscape(char c) {
+  return std::format("\\{:03o}", static_cast<unsigned char>(c));
+}
+
+void AppendAscii(std::string& literal, char c) {
+  switch (c) {
+    case '"':
+      literal += "\\\"";
+      return;
+    case '\\':
+      literal += "\\\\";
+      return;
+    case '\n':
+      literal += "\\n";
+      return;
+    case '\t':
+      literal += "\\t";
+      return;
+    case '\r':
+      literal += "\\r";
+      return;
+    default:
+      break;
+  }
+  const auto byte = static_cast<unsigned char>(c);
+  literal += byte < kFirstPrintable || byte == kDelete ? OctalEscape(c) : std::string(1, c);
+}
+
 }  // namespace
 
 std::string CppStringLiteral(std::string_view text) {
   std::string literal = "\"";
-  for (const char c : text) {
-    const auto byte = static_cast<unsigned char>(c);
-    switch (c) {
-      case '"':
-        literal += "\\\"";
-        break;
-      case '\\':
-        literal += "\\\\";
-        break;
-      case '\n':
-        literal += "\\n";
-        break;
-      case '\t':
-        literal += "\\t";
-        break;
-      case '\r':
-        literal += "\\r";
-        break;
-      default:
-        if (byte < kFirstPrintable || byte == kDelete) {
-          literal += std::format("\\{:03o}", byte);  // octal escapes stop after three digits
-        } else {
-          literal += c;
-        }
+  while (!text.empty()) {
+    const utf8::DecodedCodePoint decoded = utf8::DecodeOne(text);
+    if (!decoded.valid) {
+      // A byte of no UTF-8 sequence (Latin-1 text, binary data) keeps its value, and the
+      // source file stays UTF-8.
+      literal += OctalEscape(text.front());
+    } else if (decoded.length == 1) {
+      AppendAscii(literal, text.front());
+    } else {
+      literal += text.substr(0, decoded.length);
     }
+    text.remove_prefix(decoded.length);
   }
   return literal + "\"";
 }

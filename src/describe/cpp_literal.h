@@ -7,7 +7,8 @@
 
 namespace dsb::describe::detail {
 
-/// A C++ string literal: quotes, backslashes and control characters escaped; UTF-8 kept.
+/// A C++ string literal: quotes, backslashes and control characters escaped; UTF-8 kept, and
+/// bytes that are not UTF-8 written as octal escapes.
 [[nodiscard]] std::string CppStringLiteral(std::string_view text);
 
 /// A floating-point literal for a member of type `cpp_type` ("float" gets an f suffix,

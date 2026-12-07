@@ -134,10 +134,11 @@ TEST(BuildCppSnippet, EscapesStringLiterals) {
   EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.note = \"say \\\"hi\\\"\\\\\\n\\t\\0011\"});\n");
 }
 
-TEST(BuildCppSnippet, KeepsUtf8Text) {
+// Bytes that are not UTF-8 keep their value without making the source file something else.
+TEST(BuildCppSnippet, KeepsUtf8TextAndEscapesOtherBytes) {
   BadgeProps props;
-  props.text = "Kijelző";
-  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.text = \"Kijelző\"});\n");
+  props.text = "Kijelző \xE9\xFF";
+  EXPECT_EQ(Snippet(props), "Badge(\"##id\", {.text = \"Kijelző \\351\\377\"});\n");
 }
 
 TEST(BuildCppSnippet, CastsEnumValuesWithoutAName) {
