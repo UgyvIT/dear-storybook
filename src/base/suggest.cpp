@@ -43,6 +43,14 @@ std::optional<std::string_view> SuggestClosest(std::string_view word,
   std::optional<std::string_view> best;
   std::size_t best_distance = std::numeric_limits<std::size_t>::max();
   for (const std::string_view candidate : candidates) {
+    // The distance is at least the difference in length: one too long or too short to be close
+    // is not worth the comparison, which costs the product of the lengths.
+    const std::size_t length_difference = word.size() > candidate.size()
+                                              ? word.size() - candidate.size()
+                                              : candidate.size() - word.size();
+    if (length_difference > limit) {
+      continue;
+    }
     const std::size_t distance = EditDistance(word, candidate);
     if (distance <= limit && distance < best_distance) {
       best = candidate;

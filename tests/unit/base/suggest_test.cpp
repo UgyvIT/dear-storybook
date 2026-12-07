@@ -1,6 +1,8 @@
 #include "dsb/base/suggest.h"
 
 #include <array>
+#include <chrono>
+#include <string>
 #include <string_view>
 
 #include <gtest/gtest.h>
@@ -43,6 +45,18 @@ TEST(SuggestClosest, HonoursAnExplicitDistanceLimit) {
   constexpr std::array<std::string_view, 1> kNames{"maxWidth"};
   EXPECT_FALSE(SuggestClosest("width", kNames, 2).has_value());
   EXPECT_EQ(SuggestClosest("width", kNames, 3), "maxWidth");
+}
+
+// A client's name of megabytes is compared with names of a dozen letters: no suggestion can be
+// close enough, so none is computed, and the server answers at once.
+TEST(SuggestClosest, SkipsCandidatesTooLongOrShortToBeClose) {
+  const std::string huge(8U << 20U, 'x');
+  constexpr std::array<std::string_view, 3> kMethods{"tools/list", "tools/call", "initialize"};
+  const auto start = std::chrono::steady_clock::now();
+  EXPECT_FALSE(SuggestClosest(huge, kMethods));
+  EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(1));
+  constexpr std::array<std::string_view, 2> kNames{"lable", "a much longer name"};
+  EXPECT_EQ(SuggestClosest("label", kNames), "lable");
 }
 
 }  // namespace
