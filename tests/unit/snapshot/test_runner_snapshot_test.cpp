@@ -162,6 +162,17 @@ TEST_F(RunnerTest, ClearsStaleEvidenceOfPassingCases) {
   EXPECT_TRUE(fs::exists(stale.other_mode));
 }
 
+// Whatever a case finds now, the images of what an earlier run found are gone: a diff against a
+// baseline that no longer exists would sit beside the new actual image.
+TEST_F(RunnerTest, ClearsStaleEvidenceOfACaseWithoutABaseline) {
+  const StaleEvidence stale = LeaveStaleEvidence(OutputDir());
+  EXPECT_EQ(Case(Run(std::string(kLabel)), kLabel, TestKind::kSnapshot).status,
+            TestStatus::kMissingBaseline);
+  EXPECT_FALSE(fs::exists(stale.diff));
+  EXPECT_NE(ReadTextFile(stale.actual).value_or(std::string("old")), "old");  // this run's image
+  EXPECT_TRUE(fs::exists(stale.other_mode));
+}
+
 TEST_F(RunnerTest, KeepsTheMetricsOfTheRenderOnSnapshotCases) {
   Record(std::string(kLabel));
   const TestRunResult result = Run(std::string(kLabel));

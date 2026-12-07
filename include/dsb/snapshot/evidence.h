@@ -18,9 +18,9 @@ enum class EvidenceKind {
                                                  std::string_view story_id,
                                                  std::string_view mode_id, EvidenceKind kind);
 
-/// Deletes the evidence images an earlier run left for a story in a mode, once the case
-/// passes or its baseline is accepted, so the output directory shows only what is still
-/// wrong. Missing files are the usual case and not an error; nothing is done for an empty
+/// Deletes the evidence images an earlier run left for a story in a mode, before the case is
+/// checked again and when its baseline is accepted, so the output directory shows only what
+/// is still wrong. Missing files are the usual case and not an error; nothing is done for an empty
 /// output directory.
 void RemoveEvidence(const std::filesystem::path& output_dir, std::string_view story_id,
                     std::string_view mode_id);

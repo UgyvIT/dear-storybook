@@ -32,9 +32,9 @@ struct SnapshotCheckOptions {
 /// - beyond it: kFailed, the actual and diff images written; or in update mode the baseline
 ///   replaced, the diff image written, and kUpdated.
 ///
-/// Passing and updated cases delete the actual image a previous run may have left for them, so
-/// the output directory shows only what the latest run found wrong. A failure to write an
-/// evidence image is noted in the message and leaves the case's status alone.
+/// Every case first deletes the images a previous run may have left for it, so the output
+/// directory shows only what the latest run found wrong. A failure to write an evidence image
+/// is noted in the message and leaves the case's status alone.
 class SnapshotChecker {
  public:
   /// `store` must outlive the checker.

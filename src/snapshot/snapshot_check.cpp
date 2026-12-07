@@ -41,6 +41,7 @@ SnapshotChecker::SnapshotChecker(const SnapshotStore& store, SnapshotCheckOption
 
 void SnapshotChecker::Check(const StoryEntry& story, const Expected<harness::RenderOutput>& render,
                             TestCaseResult& result) const {
+  RemoveStaleEvidence(result);  // whatever it finds now, an earlier run's images are out of date
   if (story.snapshot.skip) {
     result.status = TestStatus::kSkipped;
     result.message = story.snapshot.skip_reason.empty() ? "Skipped by the story's snapshot options"
@@ -74,7 +75,6 @@ void SnapshotChecker::Judge(const Image& baseline, const Image& actual, const Di
       result.message = "Within tolerance: " + DescribeDiff(result.diff, options, baseline, actual);
     }
     result.diff.diff_image = Image{};
-    RemoveStaleEvidence(result);
     return;
   }
   const std::string description = DescribeDiff(result.diff, options, baseline, actual);
@@ -124,7 +124,6 @@ void SnapshotChecker::Accept(const Image& actual, std::string message,
   }
   result.status = TestStatus::kUpdated;
   result.message = std::move(message);
-  RemoveStaleEvidence(result);
 }
 
 std::filesystem::path SnapshotChecker::WriteEvidence(const Image& image, EvidenceKind kind,
