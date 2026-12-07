@@ -125,6 +125,9 @@ std::optional<std::size_t> CommandPalette::DrawContents(const Tokens& tokens) {
   if (submitted && !rows_.empty()) {
     return rows_.at(static_cast<std::size_t>(selected_)).item;
   }
+  if (submitted) {
+    focus_field_ = true;  // Enter let go of the field; with nothing run, the palette stays open
+  }
   return std::nullopt;
 }
 

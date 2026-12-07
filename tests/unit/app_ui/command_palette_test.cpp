@@ -62,6 +62,26 @@ TEST_F(CommandPaletteTest, UpWrapsToTheLastRow) {
   EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--long-text");
 }
 
+// With no row to move to or run, the arrows and Enter leave the palette open for another query.
+TEST_F(CommandPaletteTest, WaitsForAnotherQueryWhenNothingMatches) {
+  OpenPalette();
+  const std::string story = workbench_.State().selected_story_id;
+  input_.Type("zqxj");
+  input_.Press(ImGuiKey_DownArrow);
+  input_.Press(ImGuiKey_UpArrow);
+  input_.Press(ImGuiKey_Enter);
+  input_.Frames(2);
+  EXPECT_EQ(workbench_.State().selected_story_id, story);
+  EXPECT_TRUE(ImGui::GetIO().WantTextInput);
+  for (int i = 0; i < 4; ++i) {
+    input_.Press(ImGuiKey_Backspace);
+  }
+  input_.Type("grid");
+  input_.Press(ImGuiKey_Enter);
+  input_.Frames(1);
+  EXPECT_TRUE(workbench_.State().canvas.grid);
+}
+
 TEST_F(CommandPaletteTest, EscapeClosesWithoutRunning) {
   OpenPalette();
   input_.Type("grid");
