@@ -34,8 +34,26 @@ ImGuiID ListId(const ElementSlot& slot) {
   return ImHashStr(slot.list->path.c_str());
 }
 
+// Where the keyboard last moved an element of the list, for the handle there to take the focus:
+// the index plus one, in the window's storage; 0 for none.
+ImGuiID MovedToKey(const ElementSlot& slot) {
+  return ImHashStr("##moved-to", 0, ListId(slot));
+}
+
 void Move(const ElementSlot& slot, const DrawContext& ctx, std::size_t to) {
   ctx.Edit(WithElementMoved(*ctx.tree, *slot.list, slot.index, to));
+  // A handle's ID comes from its index, so the focus would stay with the element moved into
+  // this place; arrow navigation reaches the next handle only when no members lie between.
+  ImGui::GetStateStorage()->SetInt(MovedToKey(slot), static_cast<int>(to) + 1);
+}
+
+// Gives the focus to the handle just drawn when the keyboard moved its element here.
+void TakeFocusOfAMovedElement(const ElementSlot& slot) {
+  ImGuiStorage* storage = ImGui::GetStateStorage();
+  if (storage->GetInt(MovedToKey(slot)) == static_cast<int>(slot.index) + 1) {
+    storage->SetInt(MovedToKey(slot), 0);
+    ImGui::FocusItem();
+  }
 }
 
 void HandleKeys(const ElementSlot& slot, const DrawContext& ctx) {
@@ -55,6 +73,7 @@ void HandleKeys(const ElementSlot& slot, const DrawContext& ctx) {
 void DrawHandle(const ElementSlot& slot, const DrawContext& ctx) {
   const ImVec2 size(kHandleWidth, ImGui::GetFrameHeight());
   ImGui::InvisibleButton("##handle", size, ImGuiButtonFlags_EnableNav);
+  TakeFocusOfAMovedElement(slot);
   ClaimTouchDrag();  // a finger on the handle reorders, it does not scroll
   const ImRect rect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
   const bool lit = ImGui::IsItemHovered() || ImGui::IsItemActive();

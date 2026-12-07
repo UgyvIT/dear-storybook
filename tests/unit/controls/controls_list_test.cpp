@@ -121,6 +121,47 @@ TEST(ListControls, KeepsMovingTheSameElementWithTheKeyboard) {
   EXPECT_EQ(panel.Value().rows, (std::vector<std::string>{"B", "A", "C"}));
 }
 
+struct Item {
+  std::string name;
+  int size = 0;
+};
+
+template <class V>
+void Describe(Item& p, V& v) {
+  v.field("name", p.name);
+  v.field("size", p.size);
+}
+
+struct ThreeItems {
+  std::vector<Item> items{{.name = "A"}, {.name = "B"}, {.name = "C"}};
+};
+
+template <class V>
+void Describe(ThreeItems& p, V& v) {
+  v.field("items", p.items);
+}
+
+std::string Names(const ThreeItems& props) {
+  std::string names;
+  for (const Item& item : props.items) {
+    names += item.name;
+  }
+  return names;
+}
+
+// Below the handle of a struct are its members, not the next handle, which arrow navigation
+// would reach: the keyboard follows the element itself.
+TEST(ListControls, KeepsMovingTheSameStructWithTheKeyboard) {
+  ControlsHarness<ThreeItems> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(kFirstHandle);
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_DownArrow));
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_DownArrow));
+  EXPECT_EQ(Names(panel.Value()), "BCA");
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_UpArrow));
+  EXPECT_EQ(Names(panel.Value()), "BAC");
+}
+
 TEST_F(ListControlsTest, MovesAnElementByDraggingItsHandle) {
   panel_.Input().Tab(kFirstHandle);
   const ImVec2 first = panel_.Input().FocusedRect().Centre();
