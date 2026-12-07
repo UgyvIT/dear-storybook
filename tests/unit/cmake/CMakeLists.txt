@@ -40,13 +40,20 @@ add_test(NAME DsbStorybook.LinksTheStories COMMAND dsb_cmake_storybook list)
 set_tests_properties(DsbStorybook.LinksTheStories PROPERTIES
     PASS_REGULAR_EXPRESSION "fixture-hello--default")
 
-# The baked config makes "light" the only test mode; the baked snapshot directory receives the
-# baseline.
+# The baked config makes "light" the only test mode: the built-in modes, like the repository's
+# config, have dark ones too. The baked snapshot directory, emptied first so that no baseline of
+# an earlier run counts, receives the baseline.
+add_test(NAME DsbStorybook.EmptiesTheSnapshotDir
+    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${storybook_snapshots}")
+set_tests_properties(DsbStorybook.EmptiesTheSnapshotDir PROPERTIES
+    FIXTURES_SETUP dsb_cmake_storybook_empty)
 add_test(NAME DsbStorybook.BakesTheConfig
     COMMAND dsb_cmake_storybook test --update-baselines
             --out "${CMAKE_CURRENT_BINARY_DIR}/storybook_out")
 set_tests_properties(DsbStorybook.BakesTheConfig PROPERTIES
-    PASS_REGULAR_EXPRESSION "(UPDATED|PASS) +snapshot +fixture-hello--default +light"
+    PASS_REGULAR_EXPRESSION "UPDATED +snapshot +fixture-hello--default +light"
+    FAIL_REGULAR_EXPRESSION "fixture-hello--default +dark"
+    FIXTURES_REQUIRED dsb_cmake_storybook_empty
     FIXTURES_SETUP dsb_cmake_storybook_baseline)
 add_test(NAME DsbStorybook.BakesTheSnapshotDir
     COMMAND "${CMAKE_COMMAND}" -E sha256sum
@@ -69,6 +76,7 @@ set_tests_properties(DsbStorybook.RejectsUnknownArguments PROPERTIES
 set_tests_properties(
     DsbStorybook.BakesTheName
     DsbStorybook.LinksTheStories
+    DsbStorybook.EmptiesTheSnapshotDir
     DsbStorybook.BakesTheConfig
     DsbStorybook.BakesTheSnapshotDir
     DsbStorybook.RequiresStories
