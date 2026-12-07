@@ -237,9 +237,9 @@ label.
 - **Integration.** `demo_integration_tests` checks the demo registry (IDs, docs, story counts),
   round-trips every story's args through JSON, and runs MCP end to end in process.
 - **Snapshots.** `dsb_add_storybook` registers `demo_storybook.smoke` and
-  `demo_storybook.snapshots` (label `snapshot`): 74 stories against 513 committed baselines, in the
-  seven default modes of the repository's `dearstorybook.json` (the phone-viewport story has two
-  modes of its own).
+  `demo_storybook.snapshots` (label `snapshot`): every demo story against its committed baselines,
+  in the seven default modes of the repository's `dearstorybook.json` (the phone-viewport story has
+  two modes of its own).
 - **Command line.** `tests/cli/RunCli.cmake` runs the real `demo_storybook` (label `cli`): output
   against goldens, exit codes, PNGs equal to baselines, reports written on failure. The GUI cases
   run on SDL's offscreen video driver and skip where no GUI is built.

@@ -440,9 +440,9 @@ Result: `storyId`, `name`, `code` (a `dsb::ExtraStories` block, see
 | `dsb://schema/{id}` | `application/schema+json` | The JSON Schema of a component's args, or of a story's with its args as defaults. |
 | `dsb://stories/{id}/image.png` | `image/png` | A story drawn in the default mode, scaled to `mcp.imageMaxSide`. |
 
-`resources/list` lists the conventions and every component's docs, schema and story image (105
-resources in the demo). `resources/templates/list` offers the three templates `component-docs`,
-`args-schema` and `story-image`. An unknown id is a resource-not-found error.
+`resources/list` lists the conventions, each component's docs and schema, and each story's image.
+`resources/templates/list` offers the three templates `component-docs`, `args-schema` and
+`story-image`. An unknown id is a resource-not-found error.
 
 ## Prompts
 
