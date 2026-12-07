@@ -165,6 +165,7 @@ void WorkbenchUi::Frame() {
     // canvas takes no keys, and the workbench's shortcuts work again.
     state_.canvas_has_input = false;
   }
+  controls_.DrawDialog(app_);
   palette_.Draw(app_);
   shortcuts_.Draw(app_);
   // A dialog in front, such as Save as story, holds the workbench still: no shortcut may open

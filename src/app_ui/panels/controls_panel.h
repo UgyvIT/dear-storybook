@@ -18,6 +18,10 @@ class ControlsPanel final : public Panel {
   [[nodiscard]] std::string_view Title() const override { return "Controls"; }
   [[nodiscard]] char32_t Icon() const override { return icons::kSlidersHorizontal; }
   void Draw(AppContext& app) override;
+  /// The Save as story dialog. The workbench draws it every frame, outside any panel: a dialog
+  /// the panel drew would close as soon as the panel did not draw, or drew in another window
+  /// (a window narrowed to the compact layout shows the canvas alone).
+  void DrawDialog(const AppContext& app);
 
  private:
   SaveStoryDialog save_dialog_;

@@ -87,7 +87,10 @@ void ControlsPanel::Draw(AppContext& app) {
   if (const std::string_view saved = save_dialog_.LastSaved(story.Params().story); !saved.empty()) {
     WrappedText(tokens, saved, TextTone::kSuccess);
   }
-  save_dialog_.Draw(tokens, *app.service);
+}
+
+void ControlsPanel::DrawDialog(const AppContext& app) {
+  save_dialog_.Draw(*app.tokens, *app.service);
 }
 
 }  // namespace dsb::app_ui

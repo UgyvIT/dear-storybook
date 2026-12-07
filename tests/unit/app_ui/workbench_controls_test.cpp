@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <nlohmann/json.hpp>
 
@@ -63,6 +64,28 @@ TEST_F(WorkbenchControlsTest, KeepsTheStoryWhileTheSaveDialogIsOpen) {
   input_.Press(WithAlt(ImGuiKey_DownArrow));
   input_.Frames(2);
   EXPECT_EQ(workbench_.State().selected_story_id, "display-status-badge--warning");
+}
+
+// A window narrowed to the compact layout shows the canvas alone, not the Controls panel that
+// opened the dialog: the dialog stays, with what was typed into it.
+TEST_F(WorkbenchControlsTest, KeepsTheSaveDialogAcrossALayoutChange) {
+  workbench_.State().selected_story_id = "display-status-badge--default";
+  input_.Frames(3);
+  input_.Click(kTextField);
+  input_.Press(ImGuiKey_Escape);          // keeps the keyboard focus on the field
+  input_.Press(WithShift(ImGuiKey_Tab));  // wraps to Save as story
+  input_.Press(ImGuiKey_Space);
+  input_.Type("Again");
+  ImGui::GetIO().DisplaySize = ImVec2(900.0F, 800.0F);
+  input_.Frames(3);
+  ASSERT_EQ(workbench_.State().layout, LayoutClass::kCompact);
+  EXPECT_TRUE(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId));
+  ImGui::GetIO().DisplaySize = ImVec2(1280.0F, 800.0F);
+  input_.Frames(3);
+  EXPECT_TRUE(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId));
+  const ImGuiWindow* dialog = ImGui::FindWindowByName("Save as story");
+  ASSERT_NE(dialog, nullptr);
+  EXPECT_TRUE(dialog->Active);
 }
 
 }  // namespace

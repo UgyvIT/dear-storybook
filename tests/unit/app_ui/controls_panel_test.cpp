@@ -72,6 +72,7 @@ class ControlsPanelTest : public ::testing::TestWithParam<ChromeTheme> {
                                 .commands = &commands_,
                                 .tokens = &ui_.Get()};
                  panel_.Draw(app);
+                 panel_.DrawDialog(app);  // as the workbench does every frame
                  popup_open_ = AnyPopupOpen();
                })) {
     host_.Open({.story = "display-status-badge--warning"});
