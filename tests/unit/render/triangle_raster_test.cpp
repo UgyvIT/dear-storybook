@@ -5,10 +5,11 @@
 #include <cstdint>
 #include <format>
 #include <optional>
-#include <random>
 #include <vector>
 
 #include <gtest/gtest.h>
+
+#include "dsb/base/random.h"
 
 #include "support/image_matchers.h"
 #include "triangle_setup.h"
@@ -170,34 +171,30 @@ class RandomTriangles {
     for (RasterVertex& vertex : vertices) {
       vertex = {.position = {Position(), Position()}, .u = 0.5F, .v = 0.5F, .colour = kWhite};
     }
-    if (kind_(random_) == 0) {  // a sliver: the third vertex next to the second
+    if (Int(0, 3) == 0) {  // a sliver: the third vertex next to the second
       vertices[2].position = {vertices[1].position.x + 3, vertices[1].position.y - 200};
     }
     return vertices;
   }
 
   [[nodiscard]] Rect Clip() {
-    const int x = pixel_(random_);
-    const int y = pixel_(random_);
-    return {x, y, std::uniform_int_distribution<int>(0, kCoverageSize - x)(random_),
-            std::uniform_int_distribution<int>(0, kCoverageSize - y)(random_)};
+    const int x = Int(0, kCoverageSize - 1);
+    const int y = Int(0, kCoverageSize - 1);
+    return {x, y, Int(0, kCoverageSize - x), Int(0, kCoverageSize - y)};
   }
 
  private:
+  int Int(int min, int max) { return static_cast<int>(random_.NextInt(min, max)); }
+
   std::int32_t Position() {
-    std::int32_t value = coordinate_(random_);
-    if (kind_(random_) == 0) {
+    std::int32_t value = Int(-4 * kSubpixelScale, (kCoverageSize + 4) * kSubpixelScale);
+    if (Int(0, 3) == 0) {
       value -= value % kHalfPixel;  // on a pixel centre or edge
     }
     return value;
   }
 
-  // NOLINTNEXTLINE(bugprone-random-generator-seed): the same triangles on every run.
-  std::mt19937 random_{20261206U};
-  std::uniform_int_distribution<std::int32_t> coordinate_{-4 * kSubpixelScale,
-                                                          (kCoverageSize + 4) * kSubpixelScale};
-  std::uniform_int_distribution<int> kind_{0, 3};
-  std::uniform_int_distribution<int> pixel_{0, kCoverageSize - 1};
+  Random random_{20261206U};  // the same triangles on every run and standard library
 };
 
 // Draws the triangle in opaque white over black and checks every pixel against the definition.
