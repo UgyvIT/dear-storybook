@@ -65,7 +65,14 @@ void TouchScroll::Update(float dt) {
     pending_.x += velocity_.x * covered;
     pending_.y += velocity_.y * covered;
     velocity_ = ImVec2(velocity_.x * decay, velocity_.y * decay);
-    flinging_ = Length(velocity_) >= config_.stop_speed && !AtEnd();
+    // Along an axis the fling cannot move, the finger's speed moves nothing: it must neither keep
+    // the fling going nor make a touch only catch it.
+    for (const ImGuiAxis axis : kAxes) {
+      if (!Moves(axis)) {
+        velocity_[AxisIndex(axis)] = 0.0F;
+      }
+    }
+    flinging_ = Length(velocity_) >= config_.stop_speed;
   }
   for (const ImGuiAxis axis : kAxes) {
     ImGuiWindow* window = Target(axis);
@@ -112,17 +119,16 @@ ImVec2 TouchScroll::SpeedAt(double time) {
   return {(last.finger.x - first.finger.x) / span, (last.finger.y - first.finger.y) / span};
 }
 
-// Whether the fling pushes every window it moves against its end.
-bool TouchScroll::AtEnd() const {
-  return std::ranges::all_of(kAxes, [this](ImGuiAxis axis) {
-    const ImGuiWindow* window = Target(axis);
-    const float speed = velocity_[AxisIndex(axis)];
-    if (window == nullptr || speed == 0.0F) {
-      return true;  // nothing moves this way
-    }
-    const float position = positions_[AxisIndex(axis)];
-    return speed > 0.0F ? position <= 0.0F : position >= window->ScrollMax[AxisIndex(axis)];
-  });
+// Whether the fling moves a window along `axis`: one scrolls that way, and the fling does not
+// push it against its end.
+bool TouchScroll::Moves(ImGuiAxis axis) const {
+  const ImGuiWindow* window = Target(axis);
+  const float speed = velocity_[AxisIndex(axis)];
+  if (window == nullptr || speed == 0.0F) {
+    return false;
+  }
+  const float position = positions_[AxisIndex(axis)];
+  return speed > 0.0F ? position > 0.0F : position < window->ScrollMax[AxisIndex(axis)];
 }
 
 }  // namespace dsb::app_ui

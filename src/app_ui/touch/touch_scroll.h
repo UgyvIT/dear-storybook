@@ -51,7 +51,7 @@ class TouchScroll {
   };
 
   [[nodiscard]] ImVec2 SpeedAt(double time);
-  [[nodiscard]] bool AtEnd() const;
+  [[nodiscard]] bool Moves(ImGuiAxis axis) const;
 
   FlingConfig config_;
   std::array<ImGuiID, 2> targets_{};  ///< Per axis, the id of the window it scrolls; 0: none.
