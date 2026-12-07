@@ -132,6 +132,12 @@ TEST(HighlightCpp, LexesStringAndCharacterLiterals) {
 
 TEST(HighlightCpp, EndsAnUnterminatedStringAtTheLineEnd) {
   EXPECT_EQ(Coloured("\"open\nnext;"), (Lexemes{{"\"open", kString}, {";", kPunctuation}}));
+  // At the end of the text a string ends with it, as a raw string never closed does.
+  EXPECT_EQ(Coloured("x = \"open"), (Lexemes{{"=", kPunctuation}, {"\"open", kString}}));
+  EXPECT_EQ(Coloured("R\"x(open\nstill)"), (Lexemes{{"R\"x(open\nstill)", kString}}));
+  // A delimiter no raw string may have, with a space, leaves an ordinary string.
+  EXPECT_EQ(Coloured("R\"a b(x)a b\";"),
+            (Lexemes{{"R\"a b(x)a b\"", kString}, {";", kPunctuation}}));
 }
 
 TEST(HighlightCpp, LexesLineAndBlockComments) {
