@@ -16,10 +16,19 @@ execute_process(
     OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)
 
-if(files STREQUAL "")
+string(REPLACE "\n" ";" files "${files}")
+# A file deleted but not yet committed is still in the index; clang-format would fail on it as
+# if it were unformatted.
+list(FILTER files EXCLUDE REGEX "^$")
+set(present "")
+foreach(file IN LISTS files)
+    if(EXISTS "${ROOT}/${file}")
+        list(APPEND present "${file}")
+    endif()
+endforeach()
+if(present STREQUAL "")
     return()
 endif()
-string(REPLACE "\n" ";" files "${files}")
 
 if(MODE STREQUAL "check")
     set(arguments --dry-run --Werror)
@@ -28,7 +37,7 @@ else()
 endif()
 
 execute_process(
-    COMMAND "${CLANG_FORMAT}" --style=file ${arguments} ${files}
+    COMMAND "${CLANG_FORMAT}" --style=file ${arguments} ${present}
     WORKING_DIRECTORY "${ROOT}"
     RESULT_VARIABLE result)
 if(NOT result EQUAL 0)
