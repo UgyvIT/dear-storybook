@@ -44,7 +44,8 @@ struct ProcessResult {
 };
 
 /// Runs `spec` to completion with `input` on its stdin, which is then closed. A process still
-/// running after `timeout` is killed and reported with timed_out set. Fails with kNotFound when
+/// running after `timeout` is killed, on POSIX with what it started in its process group (see
+/// ChildProcess::Kill), and reported with timed_out set. Fails with kNotFound when
 /// the program cannot be found or executed or the working directory does not exist, kIo when
 /// the pipes cannot be made, kUnsupported on the web.
 [[nodiscard]] Expected<ProcessResult> RunProcess(
@@ -125,7 +126,9 @@ class ChildProcess {
   [[nodiscard]] std::optional<int> Wait(std::chrono::milliseconds timeout);
 
   /// Kills the child (SIGKILL, TerminateProcess) and waits for it and its stderr as Wait does;
-  /// its exit code. Returns the code at once if it had already exited.
+  /// its exit code. Returns the code at once if it had already exited. On POSIX the child runs
+  /// in a process group of its own, which the kill ends too: what the child started, unless it
+  /// left the group.
   int Kill() noexcept;
 
  private:

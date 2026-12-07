@@ -51,7 +51,7 @@ class Child {
   /// The exit code if the child has exited (reaping it), nullopt while it runs.
   [[nodiscard]] virtual std::optional<int> TryWait() noexcept = 0;
 
-  /// Kills the child without waiting for it.
+  /// Kills the child without waiting for it; on POSIX, what it started in its process group too.
   virtual void Kill() noexcept = 0;
 };
 

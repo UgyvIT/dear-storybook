@@ -113,6 +113,21 @@ TEST(RunProcess, LooksUpABareProgramNameOnPath) {
 TEST(RunProcess, ReportsADeathBySignalAsANegativeCode) {
   EXPECT_EQ(RunChild({"terminate"}).exit_code, -15);  // SIGTERM
 }
+
+// What a child starts runs under it, as a build's compilers run under the build tool: a timeout
+// that ended the child alone left them running, to race the next build.
+TEST(RunProcess, EndsWhatTheChildStartedWhenItTimesOut) {
+  const testing::TempDir temp;
+  const Expected<ProcessResult> result =
+      RunProcess({.program = "sh",
+                  .args = {"-c", "(sleep 0.5; touch survived) & wait"},
+                  .working_dir = temp.Path()},
+                 {}, 100ms);
+  ASSERT_TRUE(result) << result.error().ToString();
+  EXPECT_TRUE(result->timed_out);
+  std::this_thread::sleep_for(800ms);
+  EXPECT_FALSE(std::filesystem::exists(temp.Path() / "survived"));
+}
 #endif
 
 // Sends `text` to an echoing child and returns the line that came back, or "<status N>".

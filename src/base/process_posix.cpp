@@ -189,7 +189,13 @@ class PosixChild final : public Child {
     return std::nullopt;
   }
 
-  void Kill() noexcept override { ::kill(pid_, SIGKILL); }
+  // The child's process group too: what it started, such as a build tool's compilers, unless
+  // they left it. The group is the child's own, and its id cannot be taken while the child is
+  // not reaped, which Kill never follows.
+  void Kill() noexcept override {
+    ::kill(-pid_, SIGKILL);
+    ::kill(pid_, SIGKILL);  // in case it left the group itself
+  }
 
  private:
   pid_t pid_;
@@ -213,9 +219,13 @@ Expected<std::unique_ptr<Child>> SpawnPiped(const ProcessSpec& spec) {
   ::fcntl(input->write.Get(), F_SETNOSIGPIPE, 1);
 #endif
   SpawnSetup setup;
-  short flags = 0;
+  // A process group of its own, which Kill ends with it; the terminal's Ctrl+C reaches it only
+  // through this process, whose end closes its pipes.
+  short flags = POSIX_SPAWN_SETPGROUP;
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
-  flags = POSIX_SPAWN_CLOEXEC_DEFAULT;  // closes the pipes of children spawned meanwhile, too
+  // Closes the pipes of children spawned meanwhile, too.
+  // NOLINTNEXTLINE(hicpp-signed-bitwise): the POSIX flags are plain ints
+  flags = static_cast<short>(flags | POSIX_SPAWN_CLOEXEC_DEFAULT);
 #endif
   setup.SetFlags(flags);
   if (Expected<void> moved = setup.ChangeDirectory(spec.working_dir); !moved) {
