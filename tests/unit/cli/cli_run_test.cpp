@@ -124,5 +124,23 @@ TEST(CliRegistration, RefusesToRunOnConflictingRegistrations) {
   EXPECT_EQ(out.str(), "");
 }
 
+// Which of two adapters registers first depends on the link order, so the look of every story
+// would too.
+TEST(CliRegistration, RefusesToRunWithTwoHostAdapters) {
+  const Registry registry;
+  HostAdapterSlot adapters;
+  const auto none = [] { return std::unique_ptr<HostAdapter>(); };
+  adapters.Register("orbis::Adapter", none);
+  adapters.Register("legacy::Adapter", none);
+  std::ostringstream out;
+  std::ostringstream err;
+  const int code = RunCli(std::vector<std::string>{"list"}, registry, {},
+                          {.out = &out, .err = &err, .adapters = &adapters});
+  EXPECT_EQ(code, ToInt(ExitCode::kRegistrationError));
+  EXPECT_NE(err.str().find("'legacy::Adapter'"), std::string::npos) << err.str();
+  EXPECT_NE(err.str().find("'orbis::Adapter'"), std::string::npos) << err.str();
+  EXPECT_EQ(out.str(), "");
+}
+
 }  // namespace
 }  // namespace dsb::cli

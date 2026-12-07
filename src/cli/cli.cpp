@@ -1,9 +1,12 @@
 #include "dsb/cli/cli.h"
 
+#include <format>
 #include <memory>
+#include <string>
 #include <system_error>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "dsb/base/log.h"
 #include "dsb/core/host_adapter.h"
@@ -28,12 +31,24 @@ std::filesystem::path WorkingDirectory(const CliEnvironment& environment) {
 
 // A storybook whose registrations conflict would answer differently depending on which entry
 // won, so no command runs on it.
-int ReportRegistrationErrors(const Registry& registry, std::ostream& err) {
+// Conflicting stories, or a second host adapter: which one wins depends on the order of static
+// initialization, so no command runs on them.
+bool ReportRegistrationErrors(const Registry& registry, const HostAdapterSlot& adapters,
+                              std::ostream& err) {
+  const std::vector<std::string> extra_adapters = adapters.Conflicts();
+  if (registry.RegistrationErrors().empty() && extra_adapters.empty()) {
+    return false;
+  }
   for (const Error& error : registry.RegistrationErrors()) {
     err << "error: " << error.message << '\n';
   }
-  err << "The storybook's registrations conflict; fix the stories above.\n";
-  return ToInt(ExitCode::kRegistrationError);
+  for (const std::string& adapter : extra_adapters) {
+    err << std::format(
+        "error: The host adapter '{}' was registered besides '{}'; register one per storybook\n",
+        adapter, adapters.Name());
+  }
+  err << "The storybook's registrations conflict; fix the registrations above.\n";
+  return true;
 }
 
 Expected<services::ProjectConfig> LoadConfig(const GlobalOptions& global, const StorybookInfo& info,
@@ -88,8 +103,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   if (const auto level = ParseLogLevel(line.global.log_level)) {
     Logger::Global().SetLevel(*level);
   }
-  if (!registry.RegistrationErrors().empty()) {
-    return ReportRegistrationErrors(registry, err);
+  if (ReportRegistrationErrors(registry, *environment.adapters, err)) {
+    return ToInt(ExitCode::kRegistrationError);
   }
   const std::filesystem::path working_dir = WorkingDirectory(environment);
   Expected<services::ProjectConfig> config = LoadConfig(line.global, info, working_dir);
@@ -103,8 +118,8 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   if (!config) {
     return Fail(config.error(), context);
   }
-  context.service = std::make_shared<services::WorkbenchService>(registry, CreateHostAdapter(),
-                                                                 std::move(config).value());
+  context.service = std::make_shared<services::WorkbenchService>(
+      registry, environment.adapters->Create(), std::move(config).value());
   return Dispatch(line.command, context);
 }
 

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "dsb/cli/storybook_info.h"
+#include "dsb/core/host_adapter.h"
 #include "dsb/core/registry.h"
 
 namespace dsb::cli {
@@ -36,6 +37,8 @@ struct CliEnvironment {
   /// Colour the results with ANSI escapes. Main sets it when stdout is a terminal that shows
   /// colour and NO_COLOR is not set; tests leave it off, so their output is plain text.
   bool colour = false;
+  /// Where the storybook's host adapter registered; tests pass a slot of their own.
+  const HostAdapterSlot* adapters = &HostAdapterSlot::Global();
 };
 
 /// Runs the dearstorybook command line on `registry`. `args` are the arguments after the

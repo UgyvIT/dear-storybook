@@ -202,7 +202,7 @@ every command of the storybook then refuses to run:
 
 ```text
 error: Stories 'Long text' and 'Long  text' of 'Display/Status badge' have the same id 'display-status-badge--long-text'
-The storybook's registrations conflict; fix the stories above.
+The storybook's registrations conflict; fix the registrations above.
 ```
 
 The exit code is 4 (see [Command line](cli.md#exit-codes)).

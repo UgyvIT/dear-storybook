@@ -328,12 +328,13 @@ change:
 | 4 | The storybook's registrations conflict. Every command refuses to run and lists the conflicts. |
 | 5 | The feature is not part of this build: `gui` in a storybook built without the GUI. |
 
-Registration errors are checked before anything else, so a broken storybook fails every command
-with code 4:
+Registration errors are checked as soon as the command line parses, before anything else: a broken
+storybook fails every command with code 4, though `--help`, `--version` and a wrong command line
+are answered first. Stories that share an id, and a second host adapter, are such errors:
 
 ```text
 error: Stories 'Long text' and 'Long  text' of 'Display/Status badge' have the same id 'display-status-badge--long-text'
-The storybook's registrations conflict; fix the stories above.
+The storybook's registrations conflict; fix the registrations above.
 ```
 
 ## The project config: dearstorybook.json
