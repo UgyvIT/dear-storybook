@@ -95,6 +95,20 @@ TEST(ContactSheet, WritesTheCaptionAboveTheImage) {
   }
 }
 
+// A title wider than the sheet is shortened as a caption is, inside the padding: it used to run
+// on to the sheet's edge and be cut off there.
+TEST(ContactSheet, ShortensATitleWiderThanTheSheet) {
+  const Image image = Pattern(20, 10);
+  const Image sheet =
+      Composed({{.image = &image}}, {.title = "Controls/Inputs/Numeric/Slider with a long name"});
+  const Rgba8 background = sheet.At(1, 1);
+  for (int y = kSheetPadding; y < kSheetPadding + kLine; ++y) {
+    for (int x = sheet.Width() - kSheetPadding; x < sheet.Width(); ++x) {
+      ASSERT_EQ(sheet.At(x, y), background) << x << "," << y;
+    }
+  }
+}
+
 TEST(ContactSheet, DrawsTheSameSheetEveryTime) {
   const Image image = Pattern(20, 10);
   const std::vector<ContactSheetCell> cells{{.image = &image, .caption = "A"},

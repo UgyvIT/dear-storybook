@@ -114,9 +114,14 @@ class SheetPainter {
     ImGui::Begin("##dsb_contact_sheet", nullptr, kSheetWindowFlags);
     ImDrawList& draw = *ImGui::GetWindowDrawList();
     if (!options_->title.empty()) {
+      // Shortened as a caption is: the cells set the sheet's width, not the title.
       ImGui::PushFont(DefaultHostAdapter::Font(DefaultFont::kStrong), 0.0F);
-      draw.AddText(Corner(kSheetPadding, kSheetPadding), ImGui::GetColorU32(ImGuiCol_Text),
-                   options_->title.c_str());
+      DrawCaption(draw,
+                  {.x = kSheetPadding,
+                   .y = kSheetPadding,
+                   .width = layout_->width - (2 * kSheetPadding),
+                   .height = layout_->title_height - kTitleGap},
+                  options_->title);
       ImGui::PopFont();
     }
     for (std::size_t i = 0; i < cells_.size(); ++i) {
