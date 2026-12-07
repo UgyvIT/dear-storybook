@@ -44,6 +44,8 @@ void StoryHost::Reconfigure(const Mode& mode, const ForcedState& forced,
 
 void StoryHost::Close() {
   ++generation_;
+  texture_.Retire();
+  picture_size_ = {};
   params_ = {};
   session_.reset();
   failure_.reset();

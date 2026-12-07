@@ -151,10 +151,14 @@ TEST_F(StoryHostTest, CountsWhatTheWorkbenchChanges) {
 
 TEST_F(StoryHostTest, ClosesTheStory) {
   host_.Open({.story = "display-status-badge--warning"});
+  Tick();
+  ASSERT_FALSE(host_.Texture().Empty());
   host_.Close();
   Tick(1);
   EXPECT_EQ(host_.Session(), nullptr);
   EXPECT_TRUE(host_.Params().story.empty());
+  EXPECT_TRUE(host_.Texture().Empty()) << "its picture goes with it";
+  EXPECT_EQ(host_.PictureSize().x, 0.0F);
 }
 
 }  // namespace

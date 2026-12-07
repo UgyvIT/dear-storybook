@@ -34,7 +34,7 @@ class StoryHost {
   /// current args (what the user set in the controls survives a theme switch).
   void Reconfigure(const Mode& mode, const ForcedState& forced, const std::string& background);
 
-  /// No story: the canvas shows its empty state.
+  /// No story: the canvas shows its empty state, and the last story's picture goes.
   void Close();
 
   /// Runs one story frame with `input` and refreshes the texture. Call once per workbench
