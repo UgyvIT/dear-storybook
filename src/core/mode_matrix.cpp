@@ -23,14 +23,14 @@ constexpr std::size_t kAxisCount = static_cast<std::size_t>(ModeAxis::kMotion) +
 /// The alternatives of one expression, per axis in canonical order.
 using Alternatives = std::array<std::vector<ModeToken>, kAxisCount>;
 
-// The non-empty expressions: an empty one, as in "light;" or a stray ";;", would add the base
-// mode, which nobody asked for.
+// The expressions that name a mode: a blank one, as in "light;", a stray ";;" or ",", would add
+// the base mode, which nobody asked for.
 std::vector<std::string_view> Expressions(std::span<const std::string> entries) {
   std::vector<std::string_view> expressions;
   for (const std::string& entry : entries) {
     for (const std::string_view part : Split(entry, ';')) {
-      if (const std::string_view expression = Trim(part); !expression.empty()) {
-        expressions.push_back(expression);
+      if (!IsBlankModeList(part)) {
+        expressions.push_back(Trim(part));
       }
     }
   }
@@ -108,6 +108,11 @@ void AppendProduct(const Alternatives& alternatives, const Mode& base, std::vect
 }
 
 }  // namespace
+
+bool IsBlankModeList(std::string_view list) {
+  return std::ranges::all_of(Split(list, ','),
+                             [](std::string_view token) { return Trim(token).empty(); });
+}
 
 Expected<std::vector<Mode>> ExpandModeMatrix(std::span<const std::string> expressions,
                                              const ModeSpace& space, const ModeAxisLists& lists,

@@ -8,10 +8,7 @@
 namespace dsb::services {
 
 bool IsBlankModeEntry(std::string_view entry) {
-  const auto blank = [](std::string_view token) { return Trim(token).empty(); };
-  return std::ranges::all_of(Split(entry, ';'), [&blank](std::string_view expression) {
-    return std::ranges::all_of(Split(expression, ','), blank);
-  });
+  return std::ranges::all_of(Split(entry, ';'), IsBlankModeList);
 }
 
 Expected<bool> AsksForModes(std::span<const std::string> modes, const ModeAxisLists& axes) {

@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "dsb/base/expected.h"
@@ -23,6 +24,10 @@ struct ModeAxisLists {
   bool operator==(const ModeAxisLists&) const = default;
 };
 
+/// Whether `list`, one expression or an axis list, names no mode: it holds nothing but spaces
+/// and the ',' between tokens, which the expansion skips.
+[[nodiscard]] bool IsBlankModeList(std::string_view list);
+
 /// The largest number of modes one matrix may expand to.
 inline constexpr std::size_t kMaxModeMatrixSize = 256;
 
@@ -30,7 +35,7 @@ inline constexpr std::size_t kMaxModeMatrixSize = 256;
 /// the same axis are alternatives and different axes combine as a cartesian product, so
 /// "dark,light" with scales "100,150" is four modes while "light,compact,125" is one. The
 /// axis lists add alternatives to every expression. Expressions -- separate entries or parts
-/// separated by ';' -- are united; empty ones are left out.
+/// separated by ';' -- are united; blank ones (IsBlankModeList) are left out.
 ///
 /// The result has no duplicates and a stable order: expressions in turn, and within one the
 /// axes vary in the order theme, accent, density, locale, scale, viewport, motion, the last
