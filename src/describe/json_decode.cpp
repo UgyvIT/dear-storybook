@@ -49,7 +49,9 @@ Expected<FieldValue> DecodeInt(const Field& field, const Json& value) {
     if (!IsIntegral(number)) {
       return JsonTypeMismatch(field, "an integer", value);
     }
-    if (number < -kTwoPow63 || number >= kTwoPow63) {
+    // -2^63 itself is refused: INT64_MIN parses as an integer, and a double that rounded to
+    // -2^63 was written below it.
+    if (number <= -kTwoPow63 || number >= kTwoPow63) {
       return OutOfRange(field, value);
     }
     return static_cast<std::int64_t>(number);

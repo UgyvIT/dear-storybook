@@ -1,4 +1,5 @@
 #include <array>
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -209,6 +210,23 @@ TEST(ApplyJson, SaysWhichIntegersAreOutOfRangeOrNotIntegers) {
             R"('limit' expects a non-negative integer, got string "ten")");
   EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":true})"),
             "'tone' expects an enumerator name, got boolean true");
+}
+
+struct OffsetProps {
+  std::int64_t offset = 0;
+};
+
+template <class V>
+void Describe(OffsetProps& p, V& v) {
+  v.field("offset", p.offset);
+}
+
+// A number below INT64_MIN parses as the double -2^63, which used to pass for INT64_MIN itself.
+TEST(ApplyJson, RefusesIntegersBelowTheInt64Range) {
+  EXPECT_EQ(Refusal<OffsetProps>(R"({"offset":-9223372036854775808})"), "");
+  const std::string below = Refusal<OffsetProps>(R"({"offset":-9223372036854775809})");
+  // The type is spelled as the platform's int64_t is.
+  EXPECT_TRUE(below.starts_with("-9.223372036854776e+18 is out of range for 'offset' (")) << below;
 }
 
 TEST(ApplyJson, RejectsColoursAndVectorsOfTheWrongShape) {
