@@ -175,6 +175,22 @@ TEST(MarkdownView, ATableThatFitsDoesNotScroll) {
   EXPECT_EQ(TableBox(), nullptr);
 }
 
+// Dear ImGui asserts on a table of IMGUI_TABLE_MAX_COLUMNS columns or more. md4c reads no table
+// past 128 columns, so none reaches it: the rows stay text.
+TEST(MarkdownView, LeavesATableOfMoreColumnsThanDearImGuiHoldsAsText) {
+  UiHarness ui(ChromeTheme::kDark, 360, 300);
+  std::string row = "|";
+  std::string rule = "|";
+  for (int column = 0; column <= IMGUI_TABLE_MAX_COLUMNS; ++column) {
+    row += " x |";
+    rule += " - |";
+  }
+  MarkdownView view;
+  view.SetSource(row + "\n" + rule + "\n" + row + "\n");
+  ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
+  EXPECT_EQ(TableBox(), nullptr);
+}
+
 // Each cell numbers its links from 0, and a table gives its cells no ID scope of their own: the
 // two links would share one ID, and only the first would answer a click.
 TEST(MarkdownView, GivesTheLinksOfEveryTableCellAnIdOfTheirOwn) {
