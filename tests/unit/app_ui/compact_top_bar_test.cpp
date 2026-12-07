@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -84,6 +85,15 @@ TEST_F(CompactTopBarTest, TheRestartButtonIsOffWhileNoStoryRuns) {
   ASSERT_NE(workbench_.App().story->Session(), nullptr);
   EXPECT_NE(ImGui::GetHoveredID(), 0U);
   EXPECT_FALSE(ImGui::GetCurrentContext()->HoveredIdIsDisabled);
+}
+
+TEST_F(CompactTopBarTest, TheRestartButtonStartsTheStoryOver) {
+  workbench_.State().selected_story_id = "display-status-badge--warning";
+  input_.Frames(3);
+  ASSERT_NE(workbench_.App().story->Session(), nullptr);
+  const std::uint64_t generation = workbench_.App().story->Generation();
+  input_.Click(TopBarButton(kRestartButton));
+  EXPECT_EQ(workbench_.App().story->Generation(), generation + 1);
 }
 
 TEST_F(CompactTopBarTest, TheModeSheetPicksTheStorysMode) {
