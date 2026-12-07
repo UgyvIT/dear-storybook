@@ -128,6 +128,19 @@ TEST(DecodePng, RejectsTruncatedData) {
       << image.error().message;
 }
 
+// The PNG standard puts the image header first; Apple's CgBI variant (premultiplied, its
+// channels swapped) puts its own chunk before it, whose bytes are no width or height.
+TEST(DecodePng, RejectsDataWhoseFirstChunkIsNotTheHeader) {
+  std::vector<std::uint8_t> png(kGray8.begin(), kGray8.begin() + 8);
+  png.insert(png.end(),
+             {0, 0, 0, 4, 'C', 'g', 'B', 'I', 0x50, 0x00, 0x20, 0x06, 0x1C, 0xCD, 0x80, 0x00});
+  png.insert(png.end(), kGray8.begin() + 8, kGray8.end());
+  const Expected<Image> image = DecodePng(png);
+  ASSERT_FALSE(image);
+  EXPECT_EQ(image.error().code, ErrorCode::kParse);
+  EXPECT_EQ(image.error().message, "Not a standard PNG: its first chunk is not the image header");
+}
+
 TEST(DecodePng, RejectsOversizedImagesBeforeDecoding) {
   const Expected<Image> image = DecodePng(kHugeHeader);
   ASSERT_FALSE(image);

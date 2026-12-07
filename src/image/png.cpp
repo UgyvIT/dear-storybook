@@ -6,6 +6,7 @@
 #include <format>
 #include <limits>
 #include <memory>
+#include <string_view>
 #include <utility>
 
 #include <stb_image.h>
@@ -58,12 +59,19 @@ std::uint64_t InflatedBytes(std::uint32_t width, std::uint32_t height, std::uint
 // Rejects oversized images from the IHDR chunk, before anything is allocated. Every PNG starts
 // with signature, IHDR length, "IHDR", width, height, bit depth, colour type.
 Expected<void> CheckDeclaredSize(std::span<const std::uint8_t> bytes) {
+  constexpr std::size_t kTypeOffset = 12;
+  constexpr std::string_view kHeaderType = "IHDR";
   constexpr std::size_t kWidthOffset = 16;
   constexpr std::size_t kHeightOffset = 20;
   constexpr std::size_t kBitDepthOffset = 24;
   constexpr std::size_t kColourTypeOffset = 25;
   if (bytes.size() <= kColourTypeOffset) {
     return MakeError(ErrorCode::kParse, "Truncated PNG: the image header is incomplete");
+  }
+  // Apple's CgBI variant puts a chunk of its own first, and stb would read it as RGB.
+  if (!std::ranges::equal(bytes.subspan(kTypeOffset, kHeaderType.size()), kHeaderType)) {
+    return MakeError(ErrorCode::kParse,
+                     "Not a standard PNG: its first chunk is not the image header");
   }
   const std::uint32_t width = ReadBigEndian32(bytes.subspan(kWidthOffset).first<4>());
   const std::uint32_t height = ReadBigEndian32(bytes.subspan(kHeightOffset).first<4>());
