@@ -141,9 +141,7 @@ Expected<void> JsonObjectReader::RejectUnknownKeys(std::span<const std::string_v
       continue;
     }
     std::string message = std::format("Unknown property '{}'", key);
-    if (const auto suggestion = SuggestClosest(key, known)) {
-      message += std::format("; did you mean '{}'?", *suggestion);
-    }
+    message += DidYouMean(key, known);
     return MakeError(ErrorCode::kInvalidArgument, std::move(message), PointerTo(key));
   }
   return {};

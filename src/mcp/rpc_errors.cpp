@@ -37,9 +37,7 @@ RpcError ToRpcError(const Error& error) {
 
 RpcError MethodNotFound(std::string_view method, std::span<const std::string_view> available) {
   std::string message = std::format("Unknown method '{}'", method);
-  if (const auto suggestion = SuggestClosest(method, available)) {
-    message += std::format("; did you mean '{}'?", *suggestion);
-  }
+  message += DidYouMean(method, available);
   return RpcError{.code = kMethodNotFound, .message = std::move(message)};
 }
 

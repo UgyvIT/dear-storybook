@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <format>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -25,11 +24,8 @@ Unexpected<Error> UnknownMember(const std::vector<Field>& fields, std::string_vi
     names.emplace_back(field.name);
   }
   std::string message = std::format("Unknown field '{}'", key);
-  if (const std::optional<std::string_view> closest = SuggestClosest(key, names)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  } else {
-    message += std::format(" (fields: {})", Join(names, ", "));
-  }
+  const std::string hint = DidYouMean(key, names);
+  message += hint.empty() ? std::format(" (fields: {})", Join(names, ", ")) : hint;
   return MakeError(ErrorCode::kInvalidArgument, std::move(message),
                    JsonPointerAppend(pointer, key));
 }

@@ -41,9 +41,7 @@ Error UnknownBaseStory(const ComponentEntry& component, std::string_view from) {
   }
   std::string message = std::format("ExtraStories for '{}' inherits from the unknown story '{}'",
                                     component.title, from);
-  if (const auto closest = SuggestClosest(from, names)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  }
+  message += DidYouMean(from, names);
   return Error{.code = ErrorCode::kInvalidArgument,
                .message = std::move(message),
                .context = component.title};

@@ -30,9 +30,7 @@ Unexpected<Error> NotFound(const Registry& registry, std::string_view what, std:
                            Kinds kinds) {
   std::string message = std::format("Unknown {} '{}'", what, id);
   const std::vector<std::string_view> known = KnownIds(registry, kinds);
-  if (const auto closest = SuggestClosest(id, known)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  }
+  message += DidYouMean(id, known);
   return Unexpected(Error{
       .code = ErrorCode::kNotFound, .message = std::move(message), .context = std::string(id)});
 }

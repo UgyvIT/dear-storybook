@@ -1,6 +1,7 @@
 #include "dsb/base/suggest.h"
 
 #include <algorithm>
+#include <format>
 #include <limits>
 #include <numeric>
 #include <vector>
@@ -58,6 +59,11 @@ std::optional<std::string_view> SuggestClosest(std::string_view word,
     }
   }
   return best;
+}
+
+std::string DidYouMean(std::string_view word, std::span<const std::string_view> candidates) {
+  const std::optional<std::string_view> closest = SuggestClosest(word, candidates);
+  return closest ? std::format("; did you mean '{}'?", *closest) : std::string();
 }
 
 }  // namespace dsb

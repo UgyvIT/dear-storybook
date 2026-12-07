@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace dsb {
@@ -18,5 +19,10 @@ namespace dsb {
 [[nodiscard]] std::optional<std::string_view> SuggestClosest(
     std::string_view word, std::span<const std::string_view> candidates,
     std::optional<std::size_t> max_distance = std::nullopt);
+
+/// The hint that ends an "Unknown ..." message: "; did you mean 'X'?" naming the candidate
+/// SuggestClosest picks for `word`, or empty when none is close.
+[[nodiscard]] std::string DidYouMean(std::string_view word,
+                                     std::span<const std::string_view> candidates);
 
 }  // namespace dsb

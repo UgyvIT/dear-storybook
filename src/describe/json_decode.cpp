@@ -90,9 +90,7 @@ Expected<FieldValue> DecodeEnum(const Field& field, const Json& value) {
   }
   const std::vector<std::string_view> names = field.enum_info->Names();
   std::string message = std::format("'{}' has no enumerator '{}'", field.name, name);
-  if (const std::optional<std::string_view> closest = SuggestClosest(name, names)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  }
+  message += DidYouMean(name, names);
   message += std::format(" (one of: {})", Join(names, ", "));
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), field.path);
 }

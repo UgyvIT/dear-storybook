@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <format>
-#include <optional>
 #include <span>
 #include <string>
 #include <tuple>
@@ -24,9 +23,7 @@ Expected<void> CheckAxis(std::string_view axis, const std::string& value,
   }
   const std::vector<std::string_view> names(valid.begin(), valid.end());
   std::string message = std::format("Unknown {} '{}'", axis, value);
-  if (const std::optional<std::string_view> closest = SuggestClosest(value, names)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  }
+  message += DidYouMean(value, names);
   message += std::format(" (valid: {})", Join(names, ", "));
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(axis));
 }

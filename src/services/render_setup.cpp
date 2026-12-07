@@ -24,9 +24,7 @@ Expected<std::string> ResolveBackground(std::string_view zone, const ModeSpace& 
   const std::vector<std::string_view> known(space.backgrounds.begin(), space.backgrounds.end());
   std::string message =
       std::format("Unknown background '{}'; expected one of: {}", zone, Join(known, ", "));
-  if (const auto closest = SuggestClosest(zone, known)) {
-    message += std::format("; did you mean '{}'?", *closest);
-  }
+  message += DidYouMean(zone, known);
   return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
                           .message = std::move(message),
                           .context = std::string(zone)});

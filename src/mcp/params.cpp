@@ -50,9 +50,7 @@ Expected<Json, RpcError> OptionalObject(const RequestContext& context, std::stri
 RpcError UnknownName(std::string_view what, std::string_view name,
                      std::span<const std::string_view> known, std::string_view context) {
   std::string message = std::format("Unknown {} '{}'", what, name);
-  if (const auto suggestion = SuggestClosest(name, known)) {
-    message += std::format("; did you mean '{}'?", *suggestion);
-  }
+  message += DidYouMean(name, known);
   return InvalidParams(std::move(message), context);
 }
 

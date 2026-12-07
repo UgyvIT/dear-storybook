@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <format>
-#include <optional>
 #include <utility>
 #include <vector>
 
@@ -48,9 +47,7 @@ Expected<ForcedState> ParseForcedState(std::string_view text) {
     if (match == kFlags.end()) {
       const std::vector<std::string_view> names = FlagNames();
       std::string message = std::format("Unknown state '{}'", word);
-      if (const std::optional<std::string_view> closest = SuggestClosest(word, names)) {
-        message += std::format("; did you mean '{}'?", *closest);
-      }
+      message += DidYouMean(word, names);
       message += std::format(" (valid: {}, none)", Join(names, ", "));
       return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(word));
     }

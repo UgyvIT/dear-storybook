@@ -59,5 +59,11 @@ TEST(SuggestClosest, SkipsCandidatesTooLongOrShortToBeClose) {
   EXPECT_EQ(SuggestClosest("label", kNames), "lable");
 }
 
+TEST(DidYouMean, EndsAMessageWithTheClosestCandidateOrNothing) {
+  constexpr std::array<std::string_view, 2> kNames{"label", "variant"};
+  EXPECT_EQ(DidYouMean("lable", kNames), "; did you mean 'label'?");
+  EXPECT_EQ(DidYouMean("colour", kNames), "");
+}
+
 }  // namespace
 }  // namespace dsb

@@ -110,9 +110,7 @@ class TokenReader {
     }
     const std::vector<std::string_view> candidates(names.begin(), names.end());
     std::string message = std::format("Unknown {} '{}'", ModeAxisName(axis), value);
-    if (const std::optional<std::string_view> closest = SuggestClosest(value, candidates)) {
-      message += std::format("; did you mean '{}'?", *closest);
-    }
+    message += DidYouMean(value, candidates);
     return TokenError(message + std::format(" (valid: {})", Join(candidates, ", ")), token_);
   }
 
@@ -155,11 +153,8 @@ class TokenReader {
       candidates.emplace_back(viewport.preset);
     }
     std::string message = std::format("Unknown mode token '{}'", token_);
-    if (const std::optional<std::string_view> closest = SuggestClosest(token_, candidates)) {
-      message += std::format("; did you mean '{}'?", *closest);
-    } else {
-      message += '.';
-    }
+    const std::string hint = DidYouMean(token_, candidates);
+    message += hint.empty() ? std::string(".") : hint;
     message += std::format(
         " Valid: {}a scale (150 or 150%), a viewport ({}, auto or WxH), "
         "reduced-motion or motion",
