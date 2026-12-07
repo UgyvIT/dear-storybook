@@ -6,11 +6,13 @@
 
 #include <gtest/gtest.h>
 
+#include "support/sample_components.h"
+
 // Component-library style enums (as in the spec), in a named namespace on purpose: the tests
-// check qualified names and enumerator spelling.
+// check qualified names and enumerator spelling. sample::Tone is the shared one: a second
+// definition here would be an ODR violation the moment the two differed.
 // NOLINTBEGIN(readability-identifier-naming,misc-use-internal-linkage)
 namespace sample {
-enum class Tone { Neutral, Info, Success, Warning, Danger };
 enum class Sparse : std::int16_t { Low = -5, Mid = 0, High = 40 };
 enum class HttpStatus : std::uint16_t { Ok = 200, NotFound = 404 };
 }  // namespace sample
