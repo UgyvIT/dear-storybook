@@ -16,7 +16,8 @@ using testing::ComponentHarness;
 constexpr std::string_view kText = "Northwind Traders";
 constexpr const char* kEllipsis = "\xE2\x80\xA6";
 
-// Runs `measure` in a frame of a harness, where the theme's font is current.
+// Runs `measure` in a frame of a harness, where ImGui can measure text: in its default font,
+// since the harness loads none of the theme's, and FitText measures in whichever is current.
 void InFrame(const std::function<void()>& measure) {
   ComponentHarness harness(measure);
   harness.Input().Frames(1);
