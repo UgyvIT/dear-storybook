@@ -224,6 +224,20 @@ TEST_F(CompactShellTest, OnlyAWideTableScrollsSideways) {
   EXPECT_FLOAT_EQ(page->Scroll.x, 0.0F);
 }
 
+// At twice the size a component's name and its path are wider than a phone: they wrap, as the
+// rest of the page does.
+TEST_F(CompactShellTest, TheDocsPageKeepsItsWidthAtTwiceTheSize) {
+  workbench_.State().ui_scale_percent = 200;
+  workbench_.State().touch = true;
+  input_.Frames(3);
+  input_.Click(BarItem(3));  // Docs
+  input_.Frames(4);
+  const ImGuiWindow& table = dsb::testing::Found(WindowNamed("##props-scroll"), "the props table");
+  const ImGuiWindow& page = *table.ParentWindow;
+  // Where the last frame's items reached, clipped or not.
+  EXPECT_LE(page.DC.CursorMaxPos.x, page.WorkRect.Max.x);
+}
+
 // The phone layout as a phone shows it, sized for a finger at two device pixels to a logical
 // one: every view of the bottom bar in turn, the More sheet, then the mode sheet.
 class CompactShellGolden : public CompactShellTest {

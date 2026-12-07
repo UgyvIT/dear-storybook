@@ -38,7 +38,7 @@ void DocsTitle(const Tokens& tokens, const services::StoryInfo& info) {
   const services::ComponentSummary& component = info.component;
   Heading(tokens, component.name.empty() ? component.title : component.name, 1);
   DocsGap(tokens, kPathGap);
-  Text(tokens, ReplaceAll(info.path, "/", " / "), TextTone::kMuted);
+  WrappedText(tokens, ReplaceAll(info.path, "/", " / "), TextTone::kMuted);
 }
 
 void DocsSection(const Tokens& tokens, std::string_view title) {

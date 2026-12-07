@@ -97,7 +97,7 @@ void SectionLabel(const Tokens& tokens, std::string_view text) {
 
 void Heading(const Tokens& tokens, std::string_view text, int level) {
   const FontScope font(tokens.fonts.semibold, HeadingSize(level));
-  Text(tokens, text);
+  WrappedText(tokens, text, TextTone::kPrimary);
 }
 
 std::string FitToWidth(std::string_view text, float width) {
