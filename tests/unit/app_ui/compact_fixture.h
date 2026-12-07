@@ -4,6 +4,7 @@
 #include <imgui_internal.h>
 
 #include "compact/compact_top_bar.h"
+#include "support/found.h"
 #include "workbench_fixture.h"
 
 namespace dsb::app_ui {
@@ -29,9 +30,10 @@ class CompactShellTest : public WorkbenchUiTest {
 
   // Where the top bar puts its parts, as it last drew them.
   [[nodiscard]] TopBarLayout TopBar() const {
-    const ImGuiWindow* bar = ImGui::FindWindowByName("##toolbar");
-    return LayOutTopBar(*workbench_.App().tokens, bar->Pos,
-                        ImVec2(bar->Pos.x + bar->Size.x, bar->Pos.y + bar->Size.y));
+    const ImGuiWindow& bar =
+        dsb::testing::Found(ImGui::FindWindowByName("##toolbar"), "##toolbar window");
+    return LayOutTopBar(*workbench_.App().tokens, bar.Pos,
+                        ImVec2(bar.Pos.x + bar.Size.x, bar.Pos.y + bar.Size.y));
   }
 
   // The centre of the top bar's button `index`, left to right: mode, restart, the palette.

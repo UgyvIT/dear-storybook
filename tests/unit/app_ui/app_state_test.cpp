@@ -93,11 +93,12 @@ TEST(CanvasOptions, ComparesEveryMember) {
 }
 
 TEST(Zoom, StepsThroughEveryStopAndStopsAtTheEnds) {
+  const std::span<const float> stops = ZoomStops();
   std::vector<float> up{kMinZoom};
-  while (up.back() < kMaxZoom) {
+  // Bounded, so that a ZoomIn stuck short of the end fails the test rather than hangs it.
+  while (up.back() < kMaxZoom && up.size() <= stops.size()) {
     up.push_back(ZoomIn(up.back()));
   }
-  const std::span<const float> stops = ZoomStops();
   EXPECT_EQ(up, std::vector<float>(stops.begin(), stops.end()));
   EXPECT_EQ(ZoomIn(kMaxZoom), kMaxZoom);
   EXPECT_EQ(ZoomOut(kMinZoom), kMinZoom);

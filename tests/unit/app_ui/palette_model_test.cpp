@@ -82,8 +82,9 @@ TEST_F(PaletteModelTest, LeavesOutCommandsThatCannotRun) {
 }
 
 TEST_F(PaletteModelTest, AnEmptyQueryListsEverythingInOrder) {
-  EXPECT_EQ(Titles("").size(), 6U);
-  EXPECT_EQ(Titles("").front(), "Toggle grid");
+  const std::vector<std::string> titles = Titles("");
+  ASSERT_EQ(titles.size(), 6U);
+  EXPECT_EQ(titles.front(), "Toggle grid");
 }
 
 TEST_F(PaletteModelTest, RanksTheClosestMatchFirst) {

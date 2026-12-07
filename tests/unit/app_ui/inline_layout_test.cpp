@@ -31,7 +31,7 @@ std::vector<std::string> Texts(const std::vector<MdSpan>& spans,
   for (const InlineLine& line : lines) {
     std::string text;
     for (const PlacedRun& run : line.runs) {
-      text += spans[run.span].text.substr(run.begin, run.length);
+      text += spans.at(run.span).text.substr(run.begin, run.length);
     }
     texts.push_back(text);
   }
@@ -50,7 +50,7 @@ TEST(LayoutInline, KeepsTextThatFitsOnOneLineAsOneRun) {
 TEST(LayoutInline, BreaksAtSpacesAndDropsThem) {
   const std::vector<MdSpan> spans{{.text = "aaa bbb ccc"}};
   const std::vector<InlineLine> lines = Layout(spans, 75.0F);
-  EXPECT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaa bbb", "ccc"}));
+  ASSERT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaa bbb", "ccc"}));
   EXPECT_FLOAT_EQ(lines[0].width, 70.0F);
   EXPECT_FLOAT_EQ(lines[1].runs[0].x, 0.0F);
 }
@@ -68,7 +68,7 @@ TEST(LayoutInline, NeverBreaksAWordThatRunsAcrossSpans) {
       {.text = "aaa "}, {.text = "bold", .style = {.strong = true}}, {.text = ", c"}};
   // "aaa bold," is 90 wide: the comma goes along with "bold" to the next line.
   const std::vector<InlineLine> lines = Layout(spans, 85.0F);
-  EXPECT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaa", "bold, c"}));
+  ASSERT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaa", "bold, c"}));
   ASSERT_EQ(lines[1].runs.size(), 2U);
   EXPECT_EQ(lines[1].runs[0].span, 1U);
   EXPECT_FLOAT_EQ(lines[1].runs[1].x, 40.0F);
@@ -118,7 +118,7 @@ TEST(LayoutInline, CountsTheChipsPaddingWhenBreaking) {
   const std::vector<MdSpan> spans{{.text = "aaaa "}, {.text = "bb", .style = {.code = true}}};
   // 40 + space 10 + padded code 4 + 20 + 4 = 78: too wide for 75.
   const std::vector<InlineLine> lines = Layout(spans, 75.0F, 4.0F);
-  EXPECT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaaa", "bb"}));
+  ASSERT_EQ(Texts(spans, lines), (std::vector<std::string>{"aaaa", "bb"}));
   EXPECT_FLOAT_EQ(lines[1].runs[0].x, 4.0F);
 }
 

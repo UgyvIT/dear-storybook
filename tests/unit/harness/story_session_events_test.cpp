@@ -15,6 +15,7 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/harness/story_session.h"
 
+#include "support/found.h"
 #include "test_stories.h"
 
 namespace dsb::harness {
@@ -172,8 +173,8 @@ class StorySessionInputTest : public StorySessionEventsTest {
   }
 
   [[nodiscard]] std::unique_ptr<StorySession> Session(std::string_view id) const {
-    Expected<std::unique_ptr<StorySession>> session =
-        StorySession::Create(*registry_.FindStory(id), {});
+    Expected<std::unique_ptr<StorySession>> session = StorySession::Create(
+        dsb::testing::Found(registry_.FindStory(id), "story " + std::string(id)), {});
     return session ? std::move(session).value() : nullptr;
   }
 

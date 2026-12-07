@@ -80,8 +80,11 @@ TEST(ParseMarkdown, FlattensASampleDocumentIntoBlocks) {
   EXPECT_EQ(b[7].language, "cpp");
   EXPECT_EQ(b[7].code, "StatusBadge(\"##id\", {});");
   ASSERT_EQ(b[9].rows.size(), 2U);
+  ASSERT_EQ(b[9].rows[0].size(), 2U);
+  ASSERT_EQ(b[9].rows[1].size(), 2U);
   EXPECT_EQ(b[9].header_rows, 1);
   EXPECT_EQ(Plain(b[9].rows[0][1]), "Type");
+  ASSERT_EQ(Plain(b[9].rows[1][0]), "text");
   EXPECT_TRUE(b[9].rows[1][0].front().style.code);
 }
 

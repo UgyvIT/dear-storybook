@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include "contact_sheet_layout.h"
+#include "support/expected_access.h"
 
 namespace dsb::harness {
 namespace {
@@ -30,12 +31,7 @@ Image Pattern(int width, int height) {
 
 Image Composed(const std::vector<ContactSheetCell>& cells,
                const ContactSheetOptions& options = {}) {
-  Expected<Image> sheet = ComposeContactSheet(cells, options);
-  if (!sheet) {
-    ADD_FAILURE() << sheet.error().message;
-    return {};
-  }
-  return std::move(sheet).value();
+  return dsb::testing::ValueOf(ComposeContactSheet(cells, options));
 }
 
 // Where the image of the first cell of a one-row sheet without a title starts.

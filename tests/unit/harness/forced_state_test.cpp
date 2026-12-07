@@ -50,7 +50,7 @@ class ForcedStateTest : public ::testing::Test {
     SessionConfig config;
     config.forced = ValueOf(ParseForcedState(forced));
     std::unique_ptr<StorySession> session = stories_.Session(id, config);
-    EXPECT_TRUE(session->Settle());
+    static_cast<void>(ValueOf(session->Settle()));  // or the tests would read an empty capture
     return session;
   }
 
@@ -58,14 +58,9 @@ class ForcedStateTest : public ::testing::Test {
   [[nodiscard]] std::vector<int> SettledFrames(std::string_view forced) const {
     SessionConfig config;
     config.forced = ValueOf(ParseForcedState(forced));
-    const Expected<std::vector<FrameMetrics>> frames =
-        stories_.Session("test-label--button", config)->Settle();
     std::vector<int> numbers;
-    if (!frames) {
-      ADD_FAILURE() << frames.error().ToString();
-      return numbers;
-    }
-    for (const FrameMetrics& frame : *frames) {
+    for (const FrameMetrics& frame :
+         ValueOf(stories_.Session("test-label--button", config)->Settle())) {
       numbers.push_back(frame.frame);
     }
     return numbers;
