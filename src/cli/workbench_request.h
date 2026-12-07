@@ -23,7 +23,7 @@ void AddWorkbenchRequestOptions(CLI::App& command, std::string& story, std::stri
 struct WorkbenchRequest {
   /// Empty: the story open when the workbench last closed, else the first.
   std::string_view story{};
-  std::string_view mode{};  ///< Empty: the story's default mode.
+  std::string_view mode{};  ///< Empty: the mode the workbench last closed in, else the default.
   std::string_view args{};  ///< JSON text, or @file; empty: the story's own props.
 };
 
