@@ -148,7 +148,7 @@ void RegisterWorkbenchCommands(CommandRegistry& registry, const CommandTargets& 
                 .icon = icons::kKeyboard,
                 .shortcut = shortcut::kShortcutOverlay,
                 .run = [shortcuts] { shortcuts->Toggle(); }});
-  registry.Add({.id = "workbench.toggle-theme",
+  registry.Add({.id = std::string(kToggleThemeId),
                 .title = "Switch workbench theme",
                 .icon = icons::kSunMoon,
                 .run = [state] {

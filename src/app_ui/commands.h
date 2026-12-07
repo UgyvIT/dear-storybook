@@ -16,6 +16,8 @@ namespace dsb::app_ui {
 
 /// The id of the command that opens and closes the command palette.
 inline constexpr std::string_view kCommandPaletteId = "workbench.command-palette";
+/// The id of the command that switches the workbench between its dark and light theme.
+inline constexpr std::string_view kToggleThemeId = "workbench.toggle-theme";
 
 /// One action of the workbench.
 struct Command {

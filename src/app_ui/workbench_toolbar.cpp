@@ -165,13 +165,13 @@ void DrawUiScalePill(const Tokens& tokens, AppState& state, float right, float t
   static_cast<void>(ItemTooltip(tokens, "Interface size", FormatChord(shortcut::kLargerInterface)));
 }
 
-void DrawChromeSwitch(const Tokens& tokens, AppState& state, float right) {
-  const bool dark = state.chrome_theme == ChromeTheme::kDark;
+void DrawChromeSwitch(const AppContext& app, float right) {
+  const bool dark = app.state->chrome_theme == ChromeTheme::kDark;
   ImGui::SameLine();
   ImGui::SetCursorPosX(right - ImGui::GetFrameHeight());
-  if (IconButton(tokens, "##chrome-theme", dark ? icons::kSun : icons::kMoon,
+  if (IconButton(*app.tokens, "##chrome-theme", dark ? icons::kSun : icons::kMoon,
                  {.tooltip = dark ? "Light workbench" : "Dark workbench"})) {
-    state.chrome_theme = dark ? ChromeTheme::kLight : ChromeTheme::kDark;
+    app.commands->Run(kToggleThemeId);
   }
 }
 
@@ -189,7 +189,7 @@ void DrawRightGroup(const AppContext& app, float right, float taken, bool labell
     DrawUiScalePill(tokens, *app.state, palette_left - tokens.Px(kPillGap), taken);
     DrawPaletteButton(app, palette_right);
   }
-  DrawChromeSwitch(tokens, *app.state, right);
+  DrawChromeSwitch(app, right);
 }
 
 }  // namespace
