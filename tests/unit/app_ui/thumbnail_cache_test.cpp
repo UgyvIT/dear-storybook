@@ -19,14 +19,16 @@ namespace {
 using State = ThumbnailCache::State;
 using testing::UiHarness;
 
+constexpr int kSide = 160;  // the side the tests ask for, unless one says otherwise
+
 // Renders a 4 x 2 picture and remembers what it was asked for.
 struct FakeRenderer {
   std::vector<std::string> calls;
   bool fail = false;
 
   ThumbnailCache::Renderer Get() {
-    return [this](const std::string& story, const std::string& mode) -> Expected<Image> {
-      calls.push_back(story + "@" + mode);
+    return [this](const std::string& story, const std::string& mode, int side) -> Expected<Image> {
+      calls.push_back(story + "@" + mode + (side == kSide ? "" : "@" + std::to_string(side)));
       if (fail) {
         return Unexpected(Error{.code = ErrorCode::kInternal, .message = "boom"});
       }
@@ -40,7 +42,7 @@ void Ask(UiHarness& ui, ThumbnailCache& cache, std::initializer_list<const char*
   ui.Frames(
       [&] {
         for (const char* story : stories) {
-          static_cast<void>(cache.Get(story, "dark"));
+          static_cast<void>(cache.Get(story, "dark", kSide));
         }
       },
       1);
@@ -56,7 +58,7 @@ int Render(UiHarness& ui, ThumbnailCache& cache, FakeRenderer& renderer, int fra
 // What Get answers for the dark picture of `story` in a frame of its own.
 ThumbnailCache::Thumbnail Look(UiHarness& ui, ThumbnailCache& cache, const char* story) {
   ThumbnailCache::Thumbnail thumbnail{};
-  ui.Frames([&] { thumbnail = cache.Get(story, "dark"); }, 1);
+  ui.Frames([&] { thumbnail = cache.Get(story, "dark", kSide); }, 1);
   return thumbnail;
 }
 
@@ -100,13 +102,29 @@ TEST(ThumbnailCache, KeepsAPicturePerMode) {
   ThumbnailCache cache;
   ui.Frames(
       [&] {
-        static_cast<void>(cache.Get("a", "dark"));
-        static_cast<void>(cache.Get("a", "light"));
-        static_cast<void>(cache.Get("a", "dark"));
+        static_cast<void>(cache.Get("a", "dark", kSide));
+        static_cast<void>(cache.Get("a", "light", kSide));
+        static_cast<void>(cache.Get("a", "dark", kSide));
       },
       1);
   EXPECT_EQ(cache.Size(), 2U);
   EXPECT_EQ(cache.Queued(), 2U);
+}
+
+// Another interface size asks for another side: the picture is drawn again at it.
+TEST(ThumbnailCache, KeepsAPicturePerSide) {
+  UiHarness ui;
+  ThumbnailCache cache;
+  FakeRenderer renderer;
+  ui.Frames(
+      [&] {
+        static_cast<void>(cache.Get("a", "dark", kSide));
+        static_cast<void>(cache.Get("a", "dark", 2 * kSide));
+      },
+      1);
+  EXPECT_EQ(cache.Size(), 2U);
+  EXPECT_EQ(Render(ui, cache, renderer, 2), 2);
+  EXPECT_EQ(renderer.calls, (std::vector<std::string>{"a@dark", "a@dark@320"}));
 }
 
 TEST(ThumbnailCache, RemembersAFailure) {

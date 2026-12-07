@@ -122,7 +122,8 @@ std::optional<std::string> StoryGallery(const Tokens& tokens, std::span<const Ga
     const ImVec2 min(origin.x + (static_cast<float>(column) * (card_width + gap)),
                      origin.y + (static_cast<float>(row) * (card_height + gap)));
     const GalleryStory& story = stories[i];
-    if (Card(tokens, story, story.id == current, thumbnails.Get(story.id, mode), min,
+    if (Card(tokens, story, story.id == current,
+             thumbnails.Get(story.id, mode, ThumbnailSide(tokens)), min,
              ImVec2(card_width, card_height))) {
       clicked = story.id;
     }

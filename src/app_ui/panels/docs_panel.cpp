@@ -144,9 +144,9 @@ void DocsPanel::DrawUsage(const Tokens& tokens, const DocsPage& page, float widt
 
 void DocsPanel::RenderThumbnail(const AppContext& app) {
   const services::WorkbenchService& service = *app.service;
-  const int side = ThumbnailSide(*app.tokens);
-  static_cast<void>(thumbnails_.RenderNext(
-      [&service, side](const std::string& story, const std::string& story_mode) -> Expected<Image> {
+  static_cast<void>(
+      thumbnails_.RenderNext([&service](const std::string& story, const std::string& story_mode,
+                                        int side) -> Expected<Image> {
         Expected<services::RenderResult> rendered =
             service.Render({.story = story, .mode = story_mode, .max_image_side = side});
         if (!rendered) {

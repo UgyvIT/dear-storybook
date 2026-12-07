@@ -70,6 +70,22 @@ TEST(DocsPanel, RendersOneThumbnailPerFrame) {
   EXPECT_EQ(thumbnails.Queued(), 0U);
 }
 
+// The pictures are rendered for the interface size: a larger one draws them again, larger,
+// rather than stretch the small ones it has.
+TEST(DocsPanel, RendersTheThumbnailsAgainForAnotherInterfaceSize) {
+  DocsScene scene(ChromeTheme::kDark, kWidth, kHeight);
+  scene.Open({.story = kWarning}, 3);
+  const ThumbnailCache& thumbnails = scene.panel.Thumbnails();
+  ASSERT_EQ(thumbnails.Queued(), 0U);
+  Tokens larger = scene.ui.Get();
+  larger.scale = 1.5F;
+  scene.app.tokens = &larger;
+  scene.input.Frames(1);
+  EXPECT_EQ(thumbnails.Size(), 6U) << "the three pictures again, at the larger side";
+  EXPECT_EQ(thumbnails.Queued(), 2U) << "the frame rendered one of them";
+  scene.app.tokens = &scene.ui.Get();
+}
+
 TEST(DocsPanel, OpensAStoryWhenItsCardIsPressed) {
   DocsScene scene(ChromeTheme::kDark, kWidth, kHeight);
   scene.Open({.story = kWarning});

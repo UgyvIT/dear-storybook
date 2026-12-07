@@ -1,11 +1,11 @@
 #pragma once
 
+#include <compare>
 #include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "dsb/base/expected.h"
@@ -15,7 +15,7 @@
 
 namespace dsb::app_ui {
 
-/// Small pictures of stories for the Docs panel's gallery, one texture per story and mode.
+/// Small pictures of stories for the Docs panel's gallery, one texture per story, mode and size.
 ///
 /// Rendering a story takes a moment, so asking for a picture only queues it, and RenderNext
 /// renders one queued picture per call: a panel calls it once a frame, opening it never stalls
@@ -24,9 +24,9 @@ namespace dsb::app_ui {
 /// be in the frame's draw lists.
 class ThumbnailCache {
  public:
-  /// Draws `story` in `mode` for a thumbnail.
+  /// Draws `story` in `mode` for a thumbnail, at most `side` pixels wide and high.
   using Renderer =
-      std::function<Expected<Image>(const std::string& story, const std::string& mode)>;
+      std::function<Expected<Image>(const std::string& story, const std::string& mode, int side)>;
 
   enum class State { kPending, kReady, kFailed };
 
@@ -38,8 +38,9 @@ class ThumbnailCache {
 
   explicit ThumbnailCache(std::size_t capacity = 48) : capacity_(capacity) {}
 
-  /// The picture of `story` in `mode`, queued when it is not known yet.
-  [[nodiscard]] Thumbnail Get(const std::string& story, const std::string& mode);
+  /// The picture of `story` in `mode`, at most `side` pixels wide and high, queued when it is
+  /// not known yet. One of another side, for another interface size, is another picture.
+  [[nodiscard]] Thumbnail Get(const std::string& story, const std::string& mode, int side);
 
   /// Renders the oldest queued picture with `render` and uploads it, and lets go of dropped
   /// pictures whose textures the backend has destroyed. Call once per frame, between NewFrame
@@ -56,7 +57,12 @@ class ThumbnailCache {
   void Release();
 
  private:
-  using Key = std::pair<std::string, std::string>;  // story, mode
+  struct Key {
+    std::string story;
+    std::string mode;
+    int side = 0;
+    auto operator<=>(const Key&) const = default;
+  };
 
   struct Entry {
     State state = State::kPending;

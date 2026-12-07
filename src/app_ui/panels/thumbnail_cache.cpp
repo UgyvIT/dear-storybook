@@ -1,13 +1,15 @@
 #include "panels/thumbnail_cache.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <imgui.h>
 
 namespace dsb::app_ui {
 
-ThumbnailCache::Thumbnail ThumbnailCache::Get(const std::string& story, const std::string& mode) {
-  Key key{story, mode};
+ThumbnailCache::Thumbnail ThumbnailCache::Get(const std::string& story, const std::string& mode,
+                                              int side) {
+  Key key{.story = story, .mode = mode, .side = side};
   auto found = entries_.find(key);
   if (found == entries_.end()) {
     if (entries_.size() >= capacity_) {
@@ -34,7 +36,7 @@ bool ThumbnailCache::RenderNext(const Renderer& render) {
     return false;  // evicted while it waited
   }
   Entry& entry = *found->second;
-  const Expected<Image> image = render(key.first, key.second);
+  const Expected<Image> image = render(key.story, key.mode, key.side);
   if (!image || image->Empty()) {
     entry.state = State::kFailed;
     return true;
