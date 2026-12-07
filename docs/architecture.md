@@ -274,7 +274,10 @@ resources and the skill: [mcp.md](mcp.md).
 3. Each frame, `Workbench::Frame` draws the panels. `StoryHost` holds the selected story's
    `StorySession`, opened through `WorkbenchService::OpenSession`, and steps it once with the
    canvas input (mouse, keys and text mapped into canvas pixels). The session draws in its own
-   ImGui context and the software renderer captures the frame.
+   ImGui context and the software renderer captures the frame. The platform sends typed text
+   only while the workbench's context asks for it, so while the canvas has the keys and a text
+   field of the story wants them (`StorySession::WantsTextInput`), the canvas asks for it right
+   after the story's frame, as a field of the workbench would.
 4. `CanvasTexture` copies the capture into a user `ImTextureData` of the workbench's context and
    queues a whole-rectangle upload. The canvas panel draws it with `ImGui::Image`; the OpenGL 3
    backend uploads and draws it with the rest of the workbench. The workbench draws at the
