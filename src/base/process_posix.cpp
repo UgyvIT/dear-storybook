@@ -1,13 +1,18 @@
 // Child processes on POSIX: posix_spawn with pipes, poll for timed reads, waitpid for exit.
 
-#include <array>
 #include <cerrno>
+#include <chrono>
 #include <csignal>
+#include <cstddef>
 #include <filesystem>
 #include <format>
+#include <memory>
+#include <optional>
+#include <span>
 #include <string>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <fcntl.h>
