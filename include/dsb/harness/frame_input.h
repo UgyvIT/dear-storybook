@@ -30,9 +30,10 @@ struct FrameInput {
   std::vector<KeyEvent> keys{};  ///< In the order they happened.
   std::string text{};            ///< Characters typed, UTF-8.
   float delta_time = 1.0F / 60.0F;
-  /// Image pixels per canvas pixel, in [1, kMaxPixelDensity]. Above 1 the story keeps its
-  /// layout, input coordinates and metrics, but its fonts are rasterised at that density and
-  /// Capture() is that much larger, as on a HiDPI screen: a zoomed-in canvas stays sharp.
+  /// Image pixels per canvas pixel, in [1, kMaxPixelDensity], and lowered further for a canvas
+  /// too wide or tall for an image (kMaxImageExtent) at that density. Above 1 the story keeps
+  /// its layout, input coordinates and metrics, but its fonts are rasterised at that density
+  /// and Capture() is that much larger, as on a HiDPI screen: a zoomed-in canvas stays sharp.
   /// Snapshots use 1.
   float pixel_density = 1.0F;
 };

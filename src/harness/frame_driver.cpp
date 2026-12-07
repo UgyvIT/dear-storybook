@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <exception>
 #include <format>
@@ -11,6 +12,8 @@
 
 #include <imgui.h>
 #include <imgui_internal.h>
+
+#include "dsb/image/image.h"
 
 #include "imgui_assert_trap.h"
 #include "story_window.h"
@@ -93,6 +96,17 @@ StoryOutcome RunStory(ArgsInstance& args, Ctx& ctx) {
   return outcome;
 }
 
+// The density asked for, in [1, kMaxPixelDensity], and no denser than an image can be wide: the
+// capture covers at most the canvas. 1 for a density that is not a number.
+float PixelDensity(float asked, const CanvasLayout& layout) {
+  if (std::isnan(asked)) {
+    return 1.0F;
+  }
+  const int longest = std::max({layout.width, layout.height, 1});
+  const float fits = static_cast<float>(kMaxImageExtent) / static_cast<float>(longest);
+  return std::clamp(asked, 1.0F, std::max(1.0F, std::min(kMaxPixelDensity, fits)));
+}
+
 FrameMetrics CountDrawData(const ImDrawData& draw_data) {
   FrameMetrics metrics;
   metrics.vertices = draw_data.TotalVtxCount;
@@ -114,7 +128,7 @@ Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   io.DisplaySize =
       ImVec2(static_cast<float>(job.layout->width), static_cast<float>(job.layout->height));
   // The viewport takes this as its framebuffer scale, which sets the fonts' rasteriser density.
-  const float density = std::clamp(job.input->pixel_density, 1.0F, kMaxPixelDensity);
+  const float density = PixelDensity(job.input->pixel_density, *job.layout);
   io.DisplayFramebufferScale = ImVec2(density, density);
   FrameInput input = *job.input;
   job.forced->BeforeFrame(input, io);

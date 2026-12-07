@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -109,6 +110,17 @@ TEST_F(StorySessionTest, LimitsThePixelDensity) {
   EXPECT_EQ(session->Capture().Width(), static_cast<int>(200 * kMaxPixelDensity));
   ASSERT_TRUE(session->Frame({.pixel_density = 0.25F}));
   EXPECT_EQ(session->Capture().Width(), 200);
+}
+
+// An image is at most kMaxImageExtent wide: a wide canvas is drawn only as dense as fits, not
+// into an empty capture. A density that is not a number counts as 1.
+TEST_F(StorySessionTest, DrawsAWideCanvasOnlyAsDenseAsAnImageCanHold) {
+  const std::unique_ptr<StorySession> session =
+      Settled("test-label--default", FixedViewport(5000, 100));
+  ASSERT_TRUE(session->Frame({.pixel_density = kMaxPixelDensity}));
+  EXPECT_EQ(session->Capture().Width(), kMaxImageExtent);
+  ASSERT_TRUE(session->Frame({.pixel_density = std::numeric_limits<float>::quiet_NaN()}));
+  EXPECT_EQ(session->Capture().Width(), 5000);
 }
 
 TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
