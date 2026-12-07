@@ -149,7 +149,7 @@ int RunTestCommand(const TestCommand& command, const CommandContext& context) {
   if (!result) {
     return Fail(result.error(), context);
   }
-  *context.out << (command.json ? DumpJsonPretty(Json(*result)) + '\n'
+  *context.out << (command.json ? DumpJsonPretty(Json(*result))
                                 : FormatTestSummary(*result, context.colour));
   if (Expected<void> written = WriteReports(command, *result, context); !written) {
     return Fail(written.error(), context);

@@ -128,6 +128,7 @@ TEST_F(CliTestCommandTest, PrintsTheRunAsJson) {
   EXPECT_EQ(json->at("succeeded"), true);
   EXPECT_EQ(json->at("total"), 1);
   EXPECT_EQ(json->at("cases").at(0).at("story"), "layout-card--default");
+  EXPECT_FALSE(run.out.ends_with("\n\n"));  // one line break at the end, as list --json has
 }
 
 TEST_F(CliTestCommandTest, KeepsJsonOutputParseableWithReports) {
