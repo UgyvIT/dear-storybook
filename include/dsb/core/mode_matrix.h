@@ -12,7 +12,7 @@
 namespace dsb {
 
 /// Alternatives for single axes from dedicated flags (--theme dark,light --scale 100,150).
-/// Each is a comma-separated list; empty means "not given".
+/// Each is a comma-separated list; empty or blank (IsBlankModeList) means "not given".
 struct ModeAxisLists {
   std::string themes{};
   std::string accents{};

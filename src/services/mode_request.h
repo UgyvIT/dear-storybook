@@ -15,7 +15,9 @@ namespace dsb::services {
 
 /// Whether a request names modes of its own, to use instead of a story's or the project's: a
 /// mode expression or an axis list. Expressions that are all blank, such as --modes "$MODES"
-/// with MODES unset, name none, and are refused rather than read as the default mode alone.
+/// with MODES unset, name none, and are refused rather than read as the default mode alone. A
+/// blank axis list (IsBlankModeList) names none either, and counts as not given, as an empty
+/// one does.
 [[nodiscard]] Expected<bool> AsksForModes(std::span<const std::string> modes,
                                           const ModeAxisLists& axes);
 

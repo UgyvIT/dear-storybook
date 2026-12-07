@@ -166,5 +166,13 @@ TEST_F(WorkbenchTestsTest, RefusesModeExpressionsThatAreAllBlank) {
   }
 }
 
+// A blank axis list beside them names no mode either, so it cannot make them pass.
+TEST_F(WorkbenchTestsTest, RefusesBlankModeExpressionsBesideABlankAxisList) {
+  const Expected<TestRunResult> result =
+      service_.RunTests({.modes = {" "}, .axes = {.themes = " , "}});
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().context, "modes");
+}
+
 }  // namespace
 }  // namespace dsb::services

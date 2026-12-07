@@ -1,6 +1,7 @@
 #include "mode_request.h"
 
 #include <algorithm>
+#include <array>
 #include <string_view>
 
 #include "dsb/base/strings.h"
@@ -12,7 +13,9 @@ bool IsBlankModeEntry(std::string_view entry) {
 }
 
 Expected<bool> AsksForModes(std::span<const std::string> modes, const ModeAxisLists& axes) {
-  if (axes != ModeAxisLists{}) {
+  const std::array<std::string_view, 6> lists{axes.themes,  axes.accents, axes.densities,
+                                              axes.locales, axes.scales,  axes.viewports};
+  if (!std::ranges::all_of(lists, IsBlankModeList)) {
     return true;
   }
   if (modes.empty()) {

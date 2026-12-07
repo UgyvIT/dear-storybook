@@ -1,4 +1,5 @@
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -66,6 +67,18 @@ TEST_F(WorkbenchMatrixTest, CombinesExpressionsWithAxes) {
   for (const MatrixCell& cell : result.cells) {
     ASSERT_TRUE(cell.metrics.has_value()) << cell.mode;
     EXPECT_FALSE(cell.error.has_value());
+  }
+}
+
+// An axis list of spaces and commas names no alternative, as an empty one, so the story keeps
+// its own modes: the list used to set them aside for the default mode alone.
+TEST_F(WorkbenchMatrixTest, TakesABlankAxisListForNone) {
+  for (const std::string_view blank : {" ", " , "}) {
+    MatrixParams params{.story = "display-status-badge--long-text"};
+    params.axes.themes = blank;
+    EXPECT_EQ(Modes(Matrix(params)),
+              (std::vector<std::string>{"dark,normal,100", "light,compact,100"}))
+        << blank;
   }
 }
 
