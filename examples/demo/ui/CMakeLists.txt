@@ -27,6 +27,8 @@ add_library(demo_ui STATIC
     src/Field.cpp
     src/Field.h
     src/ProgressBar.cpp
+    src/ProgressValue.cpp
+    src/ProgressValue.h
     src/RadioGroup.cpp
     src/Schemes.cpp
     src/Schemes.h

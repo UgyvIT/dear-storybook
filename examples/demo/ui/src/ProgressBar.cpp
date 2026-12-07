@@ -2,13 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
 #include <string>
 
 #include <imgui.h>
 
 #include "Draw.h"
 #include "Field.h"
+#include "ProgressValue.h"
 #include "demo/ui/Theme.h"
 
 namespace demo::ui {
@@ -31,9 +31,8 @@ float SweepPhase(bool still) {
 // The line above the track: the label at the left, the percentage at the right.
 void LabelLine(const ProgressBarProps& props, float value, float width) {
   const bool percent = props.showPercent && !props.indeterminate;
-  detail::FieldLabelLine(props.label,
-                         percent ? std::format("{:.0f} %", value * 100.0F) : std::string(), width,
-                         CurrentTheme().fonts.regular);
+  detail::FieldLabelLine(props.label, percent ? detail::ProgressPercentText(value) : std::string(),
+                         width, CurrentTheme().fonts.regular);
 }
 
 ImU32 FillColor(Tone tone, const Palette& c) {
