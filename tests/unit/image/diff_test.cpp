@@ -199,6 +199,14 @@ TEST(Compare, TakesAnAllowanceOutsideItsRangeAtItsNearestEnd) {
   EXPECT_TRUE(Compare(Edge(), WithPixel(Edge(), 2, 2, kGrey), {.max_diff_pixels = -1}).passed);
 }
 
+// Nor is its colour threshold: a NaN one is none, so only identical pixels are the same.
+TEST(Compare, TakesANaNThresholdAsNone) {
+  const Image white(10, 10, kWhite);
+  const DiffResult result = Compare(white, WithPixel(white, 2, 2, kGrey),
+                                    {.threshold = std::numeric_limits<double>::quiet_NaN()});
+  EXPECT_EQ(result.diff_pixels, 1);
+}
+
 TEST(Compare, UsesTheLargerAllowance) {
   Image actual(10, 10, kWhite);
   Fill(actual, {0, 0, 5, 1}, kBlack);

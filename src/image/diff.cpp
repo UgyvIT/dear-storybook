@@ -15,6 +15,12 @@ constexpr double kBaselineFade = 0.1;  // how visible the baseline stays under t
 
 enum class PixelVerdict { kSame, kDifferent, kAntialiased };
 
+// The threshold in [0, 1]: a story's own is not range-checked, and a NaN one is none, as a NaN
+// allowance is.
+double Threshold(double threshold) noexcept {
+  return std::isnan(threshold) ? 0.0 : std::clamp(threshold, 0.0, 1.0);
+}
+
 class Comparison {
  public:
   Comparison(const Image& baseline, const Image& actual, const DiffOptions& options)
@@ -22,8 +28,7 @@ class Comparison {
         actual_(&actual),
         options_(&options),
         overlap_(Intersect(baseline.Bounds(), actual.Bounds())),
-        max_distance_(detail::kMaxColorDistance * Square(std::clamp(options.threshold, 0.0, 1.0))) {
-  }
+        max_distance_(detail::kMaxColorDistance * Square(Threshold(options.threshold))) {}
 
   DiffResult Run() {
     const Rect canvas = Union(baseline_->Bounds(), actual_->Bounds());
