@@ -1,6 +1,8 @@
 #pragma once
 
 #include <memory>
+#include <string>
+#include <string_view>
 
 #include "dsb/mcp/resource.h"
 #include "dsb/services/workbench_service.h"
@@ -18,5 +20,9 @@ namespace dsb::mcp_tools {
 /// the provider.
 [[nodiscard]] std::unique_ptr<mcp::ResourceProvider> WorkbenchResources(
     const services::WorkbenchService& service);
+
+/// The summary of a component's Markdown docs, which by convention is their first paragraph:
+/// its lines joined by spaces, as docs wrap them in the source. Headings before it are skipped.
+[[nodiscard]] std::string DocSummary(std::string_view markdown);
 
 }  // namespace dsb::mcp_tools

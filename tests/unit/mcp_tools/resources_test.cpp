@@ -1,3 +1,5 @@
+#include "resources.h"
+
 #include <algorithm>
 #include <format>
 #include <string>
@@ -142,6 +144,16 @@ TEST_F(ResourcesTest, NamesTheServedResourcesForAnUnknownUri) {
   EXPECT_NE(error.at("message").get<std::string>().find("dsb://components/{id}"), std::string::npos)
       << error.dump();
   EXPECT_EQ(ReadError("dsb://schema/").at("code"), mcp::kLegacyResourceNotFound);
+}
+
+// Docs are wrapped in the source, as a raw string: a line is often half a sentence.
+TEST(DocSummary, IsTheFirstParagraphOnOneLine) {
+  EXPECT_EQ(DocSummary("An alert is a message that stays\nuntil its cause is resolved.\n\n"
+                       "## Usage\nShow one at a time."),
+            "An alert is a message that stays until its cause is resolved.");
+  EXPECT_EQ(DocSummary("\n# Alert\n\n  Stays in the layout.  \r\n\nMore."), "Stays in the layout.");
+  EXPECT_EQ(DocSummary("Shows the state of an order."), "Shows the state of an order.");
+  EXPECT_EQ(DocSummary(""), "");
 }
 
 }  // namespace

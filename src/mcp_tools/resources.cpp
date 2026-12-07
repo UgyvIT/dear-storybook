@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "dsb/base/json.h"
+#include "dsb/base/strings.h"
 
 #include "story_images.h"
 
@@ -20,11 +21,6 @@ constexpr std::string_view kSchemaTemplate = "dsb://schema/{id}";
 
 constexpr std::string_view kMarkdown = "text/markdown";
 constexpr std::string_view kJsonSchema = "application/schema+json";
-
-// The first line of a component's docs, which is its summary by convention.
-std::string Summary(std::string_view doc) {
-  return std::string(doc.substr(0, doc.find('\n')));
-}
 
 // The value of the template's {id}, if `uri` matches it.
 std::optional<std::string> IdIn(std::string_view uri_template, std::string_view uri) {
@@ -59,7 +55,7 @@ class Resources final : public mcp::ResourceProvider {
       resources.push_back({.uri = std::format("dsb://components/{}", component.id),
                            .name = std::format("components/{}", component.id),
                            .title = std::format("{} docs", component.title),
-                           .description = Summary(component.doc),
+                           .description = DocSummary(component.doc),
                            .mime_type = std::string(kMarkdown)});
       resources.push_back({.uri = std::format("dsb://schema/{}", component.id),
                            .name = std::format("schema/{}", component.id),
@@ -130,6 +126,21 @@ class Resources final : public mcp::ResourceProvider {
 };
 
 }  // namespace
+
+std::string DocSummary(std::string_view markdown) {
+  std::vector<std::string_view> paragraph;
+  for (const std::string_view raw : Split(markdown, '\n')) {
+    const std::string_view line = Trim(raw);
+    if (line.empty() || line.starts_with('#')) {
+      if (!paragraph.empty()) {
+        break;
+      }
+      continue;  // a blank line or a heading before the first paragraph
+    }
+    paragraph.push_back(line);
+  }
+  return Join(paragraph, " ");
+}
 
 std::unique_ptr<mcp::ResourceProvider> WorkbenchResources(
     const services::WorkbenchService& service) {
