@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "component_harness.h"
 #include "demo/ui/Theme.h"
@@ -61,6 +62,50 @@ TEST_F(SelectTest, ChoosesTheClickedOptionAndCloses) {
   EXPECT_EQ(props_.selected, 3);
   EXPECT_EQ(changes_, 1);
   EXPECT_FALSE(open_);
+}
+
+// The open list's window, from Dear ImGui's stack of open popups.
+ImRect OpenList() {
+  const ImGuiContext& context = *ImGui::GetCurrentContext();
+  return context.OpenPopupStack.empty() || context.OpenPopupStack.back().Window == nullptr
+             ? ImRect()
+             : context.OpenPopupStack.back().Window->Rect();
+}
+
+// A select near the bottom of the screen opens its list above the field, where it fits.
+TEST(SelectPlacement, OpensItsListAboveAFieldNearTheBottom) {
+  const SelectProps props{.label = {}};
+  ComponentHarness harness([&] {
+    ImGui::Dummy(ImVec2(0.0F, 150.0F));
+    static_cast<void>(Select("##select", props));
+  });
+  harness.Input().Frames(2);
+  const dsb::testing::ItemRect field = harness.LastItem();
+  harness.Input().Click(field.Centre());
+  harness.Input().Frames(2);
+  const ImRect list = OpenList();
+  ASSERT_GT(list.GetHeight(), 0.0F) << "the list did not open";
+  EXPECT_LE(list.Max.y, ImGui::GetIO().DisplaySize.y);
+  EXPECT_LE(list.Max.y, field.min.y);
+}
+
+// Where the list fits on neither side, it keeps to the roomier one and scrolls.
+TEST(SelectPlacement, KeepsAListThatFitsNowhereOnTheScreen) {
+  const SelectProps props{.label = {}};
+  ComponentHarness harness(
+      [&] {
+        ImGui::Dummy(ImVec2(0.0F, 30.0F));
+        static_cast<void>(Select("##select", props));
+      },
+      {}, {.width = 400.0F, .height = 120.0F});
+  harness.Input().Frames(2);
+  const dsb::testing::ItemRect field = harness.LastItem();
+  harness.Input().Click(field.Centre());
+  harness.Input().Frames(2);
+  const ImRect list = OpenList();
+  ASSERT_GT(list.GetHeight(), 0.0F) << "the list did not open";
+  EXPECT_GE(list.Min.y, field.max.y);
+  EXPECT_LE(list.Max.y, ImGui::GetIO().DisplaySize.y);
 }
 
 TEST_F(SelectTest, StaysClosedWhenDisabled) {

@@ -1,6 +1,7 @@
 #include "demo/ui/Select.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstddef>
 #include <optional>
@@ -97,7 +98,23 @@ bool Option(std::string_view text, bool chosen, float width) {
   return clicked;
 }
 
-// The open list under the field, at least as wide as the field and as wide as its longest
+// Places the next window, the open list of `height`, under the field, or above it where it would
+// cross the bottom of the screen and fits there. Where it fits on neither side it takes the
+// roomier one, and scrolls. Dear ImGui keeps no window placed this way on the screen itself.
+void PlaceList(ImVec2 field_min, ImVec2 field_max, float height) {
+  const ImGuiViewport& screen = *ImGui::GetMainViewport();
+  const float gap = CurrentTheme().metrics.field.helperGap;
+  const float below = screen.WorkPos.y + screen.WorkSize.y - (field_max.y + gap);
+  const float above = field_min.y - gap - screen.WorkPos.y;
+  const bool under = height <= below || below >= above;
+  // Anchored by its edge next to the field, whatever height the list ends up with.
+  ImGui::SetNextWindowPos(ImVec2(field_min.x, under ? field_max.y + gap : field_min.y - gap),
+                          ImGuiCond_Always, ImVec2(0.0F, under ? 0.0F : 1.0F));
+  ImGui::SetNextWindowSizeConstraints(ImVec2(0.0F, 0.0F),
+                                      ImVec2(FLT_MAX, std::max(under ? below : above, 0.0F)));
+}
+
+// The open list next to the field, at least as wide as the field and as wide as its longest
 // option; returns the option clicked this frame.
 std::optional<int> OptionList(const SelectProps& props, ImVec2 field_min, ImVec2 field_max) {
   const Theme& theme = CurrentTheme();
@@ -108,7 +125,9 @@ std::optional<int> OptionList(const SelectProps& props, ImVec2 field_min, ImVec2
     width = std::max(width, text + (2.0F * TextInset()) + theme.metrics.toggle.box);
   }
   const float padding = std::round(theme.metrics.spacing * 0.5F);
-  ImGui::SetNextWindowPos(ImVec2(field_min.x, field_max.y + theme.metrics.field.helperGap));
+  const auto rows = static_cast<float>(props.options.size());
+  PlaceList(field_min, field_max,
+            (rows * theme.metrics.ForSize(Size::Small).height) + (2.0F * padding));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padding, padding));
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0F, 0.0F));
   const bool open = ImGui::BeginPopup(kPopup);
