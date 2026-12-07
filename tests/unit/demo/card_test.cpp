@@ -54,6 +54,16 @@ TEST_F(CardTest, GrowsWhenNarrower) {
   EXPECT_GT(Height(harness_.LastItem()), wide);
 }
 
+// A blank line between paragraphs is a line of its own: the body used to close up around it.
+TEST_F(CardTest, KeepsABlankLineBetweenParagraphs) {
+  props_.body = "First.\nThen.\nSecond.";
+  harness_.Input().Frames(1);
+  const float three_lines = Height(harness_.LastItem());
+  props_.body = "First.\n\nSecond.";
+  harness_.Input().Frames(1);
+  EXPECT_EQ(Height(harness_.LastItem()), three_lines);
+}
+
 TEST_F(CardTest, ReportsThePrimaryButtonAtTheEnd) {
   props_.footer = CardFooter{};
   harness_.Input().Frames(2);

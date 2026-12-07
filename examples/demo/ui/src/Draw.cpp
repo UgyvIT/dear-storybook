@@ -72,16 +72,20 @@ std::vector<std::string_view> WrapLines(std::string_view text, float width) {
   const char* const end = text.data() + text.size();
   while (cursor < end) {
     const char* line_end = font->CalcWordWrapPosition(size, cursor, end, std::max(width, 1.0F));
-    if (line_end == cursor) {
+    if (line_end == cursor && *cursor != '\n') {
       ++line_end;  // a character wider than the line still takes one
     }
     std::string_view line(cursor, static_cast<std::size_t>(line_end - cursor));
-    while (!line.empty() && (line.back() == ' ' || line.back() == '\n')) {
+    while (!line.empty() && line.back() == ' ') {
       line.remove_suffix(1);
     }
     lines.push_back(line);
     cursor = line_end;
-    while (cursor < end && (*cursor == ' ' || *cursor == '\n')) {
+    // The blanks the line broke at and the one line break that ended it: a further break is a
+    // blank line of its own, as between two paragraphs.
+    bool broken = false;
+    while (cursor < end && (*cursor == ' ' || (*cursor == '\n' && !broken))) {
+      broken = broken || *cursor == '\n';
       ++cursor;
     }
   }
