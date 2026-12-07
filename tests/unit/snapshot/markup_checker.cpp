@@ -2,13 +2,16 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <optional>
 #include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -37,24 +40,27 @@ bool IsSpace(char c) {
   return c == ' ' || c == '\t' || c == '\n' || c == '\r';
 }
 
-bool IsDigit(char c) {
-  return c >= '0' && c <= '9';
-}
-
-bool IsHexDigit(char c) {
-  return IsDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-}
-
-// "#38" or "#x26", the body of a character reference.
-bool IsNumericReference(std::string_view body) {
-  if (body.starts_with("#x")) {
-    return body.size() > 2 && std::ranges::all_of(body.substr(2), IsHexDigit);
+// The character a reference body, "#38" or "#x26", names: digits only, which from_chars takes
+// up to the first other character; nullopt without one, for another or for a number too big.
+std::optional<char32_t> NumericReference(std::string_view body) {
+  if (!body.starts_with('#')) {
+    return std::nullopt;
   }
-  return body.size() > 1 && body.front() == '#' && std::ranges::all_of(body.substr(1), IsDigit);
+  const bool hex = body.starts_with("#x");
+  const std::string_view digits = body.substr(hex ? 2 : 1);
+  std::uint32_t value = 0;
+  const auto [end, error] =
+      std::from_chars(digits.data(), digits.data() + digits.size(), value, hex ? 16 : 10);
+  if (error != std::errc() || end != digits.data() + digits.size()) {
+    return std::nullopt;
+  }
+  return static_cast<char32_t>(value);
 }
 
+// XML's Char production: no other control characters, surrogates, U+FFFE or U+FFFF.
 bool IsAllowedCharacter(char32_t c) {
-  return c >= 0x20 ? c != 0xFFFE && c != 0xFFFF : c == U'\t' || c == U'\n' || c == U'\r';
+  return c == U'\t' || c == U'\n' || c == U'\r' || (c >= 0x20 && c <= 0xD7FF)
+         || (c >= 0xE000 && c <= 0xFFFD) || (c >= 0x10000 && c <= 0x10FFFF);
 }
 
 class MarkupChecker {
@@ -125,7 +131,7 @@ class MarkupChecker {
 
   void Node() {
     if (At("<!--")) {
-      Skip("-->", "an unterminated comment");
+      Comment();
     } else if (At("</")) {
       EndTag();
     } else if (At("<")) {
@@ -133,6 +139,22 @@ class MarkupChecker {
     } else {
       Text();
     }
+  }
+
+  // Its text holds only characters markup allows, and in XML no "--" nor a '-' at its end.
+  void Comment() {
+    pos_ += 4;  // "<!--"
+    const std::size_t end = text_.find("-->", pos_);
+    const std::string_view body = text_.substr(pos_, end - pos_);  // without "-->", the rest
+    if (end == std::string_view::npos) {
+      Fail("an unterminated comment");
+    } else if (!Html() && (body.find("--") != std::string_view::npos || body.ends_with('-'))) {
+      Fail("'--' in a comment");
+    }
+    while (!problem_ && pos_ < end) {
+      Character();
+    }
+    pos_ = end == std::string_view::npos ? text_.size() : end + 3;
   }
 
   std::string Name() {
@@ -193,6 +215,9 @@ class MarkupChecker {
         return;
       }
       ++pos_;  // the closing quote
+      if (!At(">") && !At("/>") && (pos_ >= text_.size() || !IsSpace(text_[pos_]))) {
+        Fail("attributes need space between them");
+      }
     }
   }
 
@@ -229,21 +254,26 @@ class MarkupChecker {
       } else if (text_[pos_] == '&') {
         Reference();
       } else {
-        const utf8::DecodedCodePoint decoded = utf8::DecodeOne(text_.substr(pos_));
-        if (!decoded.valid || !IsAllowedCharacter(decoded.code_point)) {
-          Fail("malformed UTF-8 or a forbidden control character");
-        }
-        pos_ += decoded.length;
+        Character();
       }
     }
+  }
+
+  void Character() {
+    const utf8::DecodedCodePoint decoded = utf8::DecodeOne(text_.substr(pos_));
+    if (!decoded.valid || !IsAllowedCharacter(decoded.code_point)) {
+      Fail("malformed UTF-8 or a character markup forbids");
+    }
+    pos_ += decoded.length;
   }
 
   void Reference() {
     const std::size_t end = text_.find(';', pos_);
     const std::string_view body =
         end == std::string_view::npos ? std::string_view() : text_.substr(pos_ + 1, end - pos_ - 1);
-    if (!IsNumericReference(body) && !Contains(kNamedReferences, body)) {
-      Fail("a raw '&' or an unknown reference");
+    const std::optional<char32_t> number = NumericReference(body);
+    if (number ? !IsAllowedCharacter(*number) : !Contains(kNamedReferences, body)) {
+      Fail("a raw '&', an unknown reference or one to a character markup forbids");
       return;
     }
     pos_ = end + 1;

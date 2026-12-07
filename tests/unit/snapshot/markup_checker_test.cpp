@@ -19,23 +19,32 @@ TEST(MarkupCheckerTest, AcceptsWellFormedXml) {
 
 TEST(MarkupCheckerTest, RejectsBrokenXml) {
   for (const std::string_view broken : {
-           "",                   // no root
-           "<a>",                // never closed
-           "<a></b>",            // wrong end tag
-           "<a><b></a></b>",     // crossed
-           "<a/><b/>",           // two roots
-           "text<a/>",           // text outside the root
-           "<a x=1/>",           // unquoted attribute
-           "<a x='1' x='2'/>",   // repeated attribute
-           "<a x='<'/>",         // raw '<' in a value
-           "<a x='1/>",          // unterminated value
-           "<a>&</a>",           // raw '&'
-           "<a>&nbsp;</a>",      // not an XML entity
-           "<a>&#xZZ;</a>",      // bad character reference
-           "<a>1 < 2</a>",       // raw '<'
-           "<a>\x01</a>",        // forbidden control character
-           "<a>\xFF</a>",        // malformed UTF-8
-           "<a><!-- open </a>",  // unterminated comment
+           "",                        // no root
+           "<a>",                     // never closed
+           "<a></b>",                 // wrong end tag
+           "<a><b></a></b>",          // crossed
+           "<a/><b/>",                // two roots
+           "text<a/>",                // text outside the root
+           "<a x=1/>",                // unquoted attribute
+           "<a x='1' x='2'/>",        // repeated attribute
+           "<a x='<'/>",              // raw '<' in a value
+           "<a x='1/>",               // unterminated value
+           "<a>&</a>",                // raw '&'
+           "<a>&nbsp;</a>",           // not an XML entity
+           "<a>&#xZZ;</a>",           // bad character reference
+           "<a>1 < 2</a>",            // raw '<'
+           "<a>\x01</a>",             // forbidden control character
+           "<a>\xFF</a>",             // malformed UTF-8
+           "<a><!-- open </a>",       // unterminated comment
+           "<a>&#1;</a>",             // a reference to a forbidden character
+           "<a>&#xD800;</a>",         // to a surrogate
+           "<a>&#xFFFE;</a>",         // to a noncharacter
+           "<a>&#x110000;</a>",       // beyond Unicode
+           "<a>&#99999999999;</a>",   // beyond 32 bits
+           "<a x='1'y='2'/>",         // no space between attributes
+           "<a><!-- a -- b --></a>",  // '--' in a comment
+           "<a><!-- a ---></a>",      // a comment ending in '-'
+           "<a><!-- \x01 --></a>",    // a forbidden character in a comment
        }) {
     EXPECT_FALSE(IsWellFormed(broken, MarkupDialect::kXml)) << broken;
   }
