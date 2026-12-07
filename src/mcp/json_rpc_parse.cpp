@@ -92,6 +92,17 @@ Expected<Message, MessageError> ParseCall(const Json& envelope, EnvelopeId id) {
   return Notification{.method = method.get<std::string>(), .params = std::move(params)};
 }
 
+// Whether an integer JSON number fits in an int. Unsigned numbers compare as unsigned: one past
+// the range of int64_t would wrap to a negative number through get<int64_t>.
+bool FitsInInt(const Json& number) {
+  if (number.is_number_unsigned()) {
+    return number.get<std::uint64_t>()
+           <= static_cast<std::uint64_t>(std::numeric_limits<int>::max());
+  }
+  const auto value = number.get<std::int64_t>();
+  return value >= std::numeric_limits<int>::min() && value <= std::numeric_limits<int>::max();
+}
+
 // A response's id numbers a request of the server's own, so a refusal of a malformed response
 // goes without it: under that id it would answer a request of the client's that has the same
 // number.
@@ -107,11 +118,11 @@ Expected<RpcError, MessageError> ParseErrorObject(const Json& error) {
     return Unexpected(
         InvalidRequest(std::nullopt, "An error needs an integer 'code' and a string 'message'"));
   }
-  const auto value = code->get<std::int64_t>();
-  if (value < std::numeric_limits<int>::min() || value > std::numeric_limits<int>::max()) {
+  if (!FitsInInt(*code)) {
     return Unexpected(InvalidRequest(std::nullopt, "The error 'code' is out of range"));
   }
-  RpcError parsed{.code = static_cast<int>(value), .message = message->get<std::string>()};
+  RpcError parsed{.code = static_cast<int>(code->get<std::int64_t>()),
+                  .message = message->get<std::string>()};
   if (const Json* data = Member(error, "data")) {
     parsed.data = *data;
   }

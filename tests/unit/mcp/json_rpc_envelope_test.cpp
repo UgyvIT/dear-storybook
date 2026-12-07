@@ -151,7 +151,8 @@ TEST(JsonRpcEnvelope, RefusesMalformedErrorObjects) {
   for (const std::string_view error :
        {R"("bad")", R"({"message":"x"})", R"({"code":"1","message":"x"})",
         R"({"code":1.5,"message":"x"})", R"({"code":1})", R"({"code":1,"message":2})",
-        R"({"code":99999999999,"message":"x"})"}) {
+        R"({"code":99999999999,"message":"x"})",
+        R"({"code":18446744073709551615,"message":"x"})"}) {
     const std::string line = R"({"jsonrpc":"2.0","id":8,"error":)" + std::string(error) + "}";
     const MessageError refusal = Refusal(line);
     EXPECT_EQ(refusal.error.code, kInvalidRequest) << line;
