@@ -18,9 +18,15 @@ struct DrawContext {
   const ControlsOptions* options = nullptr;
   ControlsResult* result = nullptr;
 
-  /// The field at the same path in the defaults, or null.
+  /// The field at the same path in the defaults, or null. An optional's value has the
+  /// optional's path: for the value, it is the default's engaged value.
   [[nodiscard]] const describe::Field* DefaultOf(const describe::Field& field) const {
-    return defaults->Find(field.path);
+    const describe::Field* found = defaults->Find(field.path);
+    while (found != nullptr && found->kind != field.kind
+           && found->kind == describe::FieldKind::kOptional && !found->children.empty()) {
+      found = &found->children.front();
+    }
+    return found;
   }
   /// Records a structural edit; the first one of a frame wins, as the tree is stale after it.
   void Edit(Json args) const {

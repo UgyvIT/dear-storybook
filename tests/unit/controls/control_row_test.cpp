@@ -1,6 +1,8 @@
 #include "control_row.h"
 
 #include <limits>
+#include <optional>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -8,6 +10,7 @@
 
 #include "dsb/describe/reflector.h"
 
+#include "control_context.h"
 #include "controls_harness.h"
 #include "support/field_at.h"
 #include "support/sample_components.h"
@@ -69,6 +72,37 @@ TEST(ApplyValue, RefusesNumbersJsonCannotHold) {
   EXPECT_FLOAT_EQ(props.accent.w, 1.0F);
   EXPECT_FLOAT_EQ(props.padding.y, 8.0F);
   EXPECT_TRUE(ApplyValue(accent, describe::FieldValue(describe::Color4{.r = 1.0F}), buffers));
+}
+
+struct TagsProps {
+  std::optional<std::vector<int>> tags = std::vector<int>{1};
+};
+
+template <class V>
+void Describe(TagsProps& p, V& v) {
+  v.field("tags", p.tags);
+}
+
+// An optional's value has the optional's path. The list it holds used to find the optional as
+// its default, of another kind: its header never showed a change, nor a reset button.
+TEST(DrawContext, FindsTheDefaultOfAnOptionalsValue) {
+  TagsProps props;
+  props.tags = std::vector<int>{1, 2};
+  TagsProps defaults;
+  describe::ArgBuffers buffers;
+  const describe::FieldTree tree = describe::Reflect(props, buffers);
+  const describe::FieldTree default_tree = describe::Reflect(defaults);
+  const DrawContext ctx{.tree = &tree, .defaults = &default_tree};
+  const describe::Field& optional = FieldAt(tree, "/tags");
+  ASSERT_EQ(optional.children.size(), 1U);
+  const describe::Field& list = optional.children.front();
+  const describe::Field* list_default = ctx.DefaultOf(list);
+  ASSERT_NE(list_default, nullptr);
+  EXPECT_EQ(list_default->kind, describe::FieldKind::kList);
+  EXPECT_TRUE(IsModified(list, list_default));
+  const describe::Field* optional_default = ctx.DefaultOf(optional);
+  ASSERT_NE(optional_default, nullptr);
+  EXPECT_EQ(optional_default->kind, describe::FieldKind::kOptional);
 }
 
 struct DocumentedProps {
