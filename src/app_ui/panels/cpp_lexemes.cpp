@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace dsb::app_ui::cpp_lexemes {
 namespace {

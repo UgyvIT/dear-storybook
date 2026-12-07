@@ -1,5 +1,6 @@
 #include "workbench_commands.h"
 
+#include <functional>
 #include <string>
 #include <string_view>
 

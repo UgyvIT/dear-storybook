@@ -1,5 +1,10 @@
 #include "dsb/describe/arg_buffers.h"
 
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+
 namespace dsb::describe {
 
 std::string_view ArgBuffers::StoreString(const void* member_address, std::string text) {

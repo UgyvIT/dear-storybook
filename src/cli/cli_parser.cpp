@@ -1,7 +1,11 @@
 #include "cli_parser.h"
 
 #include <format>
+#include <optional>
+#include <span>
 #include <sstream>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <CLI/CLI.hpp>

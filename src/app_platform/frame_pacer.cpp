@@ -1,5 +1,7 @@
 #include "frame_pacer.h"
 
+#include <chrono>
+
 namespace dsb::app_platform {
 
 std::chrono::milliseconds FramePacer::EventWait(bool continuous) const noexcept {

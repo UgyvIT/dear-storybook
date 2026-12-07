@@ -1,6 +1,8 @@
 #include "panels/sidebar_rows.h"
 
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace dsb::app_ui {
 namespace {

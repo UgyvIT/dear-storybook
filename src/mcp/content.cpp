@@ -1,6 +1,9 @@
 #include "dsb/mcp/content.h"
 
+#include <cstdint>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace dsb::mcp {
 

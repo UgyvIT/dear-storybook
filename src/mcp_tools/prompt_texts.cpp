@@ -1,7 +1,9 @@
 #include "prompt_texts.h"
 
 #include <format>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 

@@ -1,5 +1,8 @@
 #include "xml_escape.h"
 
+#include <string>
+#include <string_view>
+
 #include "dsb/base/utf8.h"
 
 namespace dsb::snapshot {

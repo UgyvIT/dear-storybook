@@ -1,9 +1,11 @@
 #include "test_images.h"
 
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "dsb/image/ops.h"
 #include "dsb/image/png.h"

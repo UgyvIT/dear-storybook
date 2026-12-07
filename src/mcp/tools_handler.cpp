@@ -1,6 +1,7 @@
 #include "tools_handler.h"
 
 #include <format>
+#include <string>
 #include <utility>
 
 #include "dsb/base/log.h"

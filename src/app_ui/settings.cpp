@@ -1,8 +1,12 @@
 #include "settings.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 

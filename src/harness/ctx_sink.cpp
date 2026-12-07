@@ -1,6 +1,7 @@
 #include "ctx_sink.h"
 
 #include <string>
+#include <string_view>
 
 namespace dsb::harness {
 

@@ -1,6 +1,10 @@
 #include "schema_builder.h"
 
+#include <initializer_list>
+#include <span>
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace dsb::mcp_tools::schema {
 namespace {

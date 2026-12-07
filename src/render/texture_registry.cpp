@@ -1,5 +1,7 @@
 #include "texture_registry.h"
 
+#include <optional>
+
 namespace dsb::render {
 
 void TextureRegistry::Process(ImVector<ImTextureData*>* textures) {

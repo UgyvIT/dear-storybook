@@ -1,5 +1,9 @@
 #include "dsb/base/utf8.h"
 
+#include <cstddef>
+#include <string>
+#include <string_view>
+
 namespace dsb::utf8 {
 namespace {
 

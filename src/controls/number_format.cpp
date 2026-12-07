@@ -5,6 +5,7 @@
 #include <format>
 #include <limits>
 #include <optional>
+#include <string>
 
 #include "dsb/describe/control_hint.h"
 

@@ -1,6 +1,7 @@
 #include "confinement.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
 #include <system_error>
 

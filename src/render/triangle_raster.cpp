@@ -1,6 +1,7 @@
 #include "triangle_raster.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <optional>

@@ -1,6 +1,7 @@
 #include "render_arguments.h"
 
 #include <format>
+#include <string>
 #include <utility>
 #include <vector>
 

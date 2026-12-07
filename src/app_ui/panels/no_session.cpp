@@ -2,6 +2,7 @@
 
 #include <format>
 #include <string>
+#include <string_view>
 
 #include "story_host.h"
 #include "widgets/empty_state.h"

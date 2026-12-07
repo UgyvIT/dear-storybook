@@ -1,7 +1,10 @@
 #include "panels/cpp_highlighter.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "panels/cpp_lexemes.h"
 

@@ -1,7 +1,10 @@
 // `list`: the stories or components of the storybook, as a table or as JSON.
 
+#include <cstddef>
 #include <format>
 #include <memory>
+#include <string>
+#include <string_view>
 
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>

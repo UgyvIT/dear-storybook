@@ -1,6 +1,7 @@
 #include "contact_sheet_layout.h"
 
 #include <algorithm>
+#include <span>
 
 namespace dsb::harness {
 namespace {

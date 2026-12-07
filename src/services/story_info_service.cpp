@@ -1,7 +1,10 @@
 #include "story_info_service.h"
 
 #include <memory>
+#include <span>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/describe/cpp_snippet.h"
 #include "dsb/describe/json_codec.h"

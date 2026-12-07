@@ -1,5 +1,7 @@
 // PageAddress outside a browser.
 
+#include <string>
+
 #include "page_address.h"
 
 namespace dsb::cli {

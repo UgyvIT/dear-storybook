@@ -1,7 +1,9 @@
 // `shot`: renders one story to a PNG file, optionally with its metrics as JSON.
 
+#include <filesystem>
 #include <format>
 #include <memory>
+#include <utility>
 
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>

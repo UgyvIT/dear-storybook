@@ -1,6 +1,7 @@
 #include "dsb/harness/action_log.h"
 
 #include <atomic>
+#include <cstdint>
 #include <utility>
 
 #include "bounded_append.h"

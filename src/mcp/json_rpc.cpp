@@ -1,6 +1,10 @@
 #include "dsb/mcp/json_rpc.h"
 
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <utility>
+#include <variant>
 
 namespace dsb::mcp {
 namespace {

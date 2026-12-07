@@ -1,7 +1,9 @@
 #include "dsb/base/glob.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <string>
+#include <string_view>
 
 #include "dsb/base/strings.h"
 #include "dsb/base/utf8.h"

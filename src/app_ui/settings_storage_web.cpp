@@ -2,8 +2,12 @@
 // call of setItem replaces an entry whole, which is as atomic as a renamed file.
 
 #include <cstdlib>
+#include <filesystem>
 #include <format>
 #include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
 
 #include <emscripten/em_js.h>
 

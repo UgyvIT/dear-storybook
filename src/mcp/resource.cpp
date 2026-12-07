@@ -1,7 +1,13 @@
 #include "dsb/mcp/resource.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/strings.h"
 

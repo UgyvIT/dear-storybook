@@ -1,7 +1,9 @@
 #include "overlays/palette_row.h"
 
 #include <cmath>
+#include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <imgui.h>

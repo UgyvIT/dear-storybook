@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>

@@ -5,10 +5,12 @@
 #include <chrono>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <format>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <imgui.h>
 #include <imgui_internal.h>

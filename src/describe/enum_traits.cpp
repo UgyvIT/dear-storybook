@@ -1,6 +1,9 @@
 #include "dsb/describe/enum_traits.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <string_view>
+#include <vector>
 
 namespace dsb::describe {
 

@@ -1,5 +1,7 @@
 #include "markdown/md_parser.h"
 
+#include <string_view>
+
 #include <md4c.h>
 
 #include "imgui_flags.h"

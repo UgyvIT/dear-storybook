@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 
 #include <imgui.h>
 #include <imgui_internal.h>

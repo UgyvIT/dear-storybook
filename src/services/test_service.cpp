@@ -2,6 +2,7 @@
 
 #include <format>
 #include <utility>
+#include <vector>
 
 #include "dsb/snapshot/snapshot_store.h"
 #include "dsb/snapshot/test_runner.h"

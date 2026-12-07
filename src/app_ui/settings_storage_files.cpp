@@ -1,8 +1,13 @@
 // The settings files as files: every platform but the browser.
 
+#include <filesystem>
 #include <format>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/file_io.h"
 

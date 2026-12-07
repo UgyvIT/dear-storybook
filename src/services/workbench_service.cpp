@@ -1,5 +1,8 @@
 #include "dsb/services/workbench_service.h"
 
+#include <memory>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/harness/default_host_adapter.h"

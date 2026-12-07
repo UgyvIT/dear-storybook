@@ -1,6 +1,7 @@
 #include "widgets/key_hint.h"
 
 #include <cmath>
+#include <string_view>
 
 #include "theme/color.h"
 #include "widgets/scopes.h"

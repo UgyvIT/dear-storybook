@@ -1,9 +1,13 @@
 #include "story_images.h"
 
+#include <cstdint>
 #include <format>
+#include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/image/png.h"
 

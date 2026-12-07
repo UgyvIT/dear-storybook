@@ -1,8 +1,12 @@
 #include "palette_model.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <optional>
+#include <span>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/assets/icons_lucide.h"
 

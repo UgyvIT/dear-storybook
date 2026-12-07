@@ -1,6 +1,10 @@
 #include "dsb/assets/icons.h"
 
 #include <algorithm>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 
 #include "dsb/base/utf8.h"
 

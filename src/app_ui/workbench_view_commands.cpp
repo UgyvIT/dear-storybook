@@ -1,8 +1,10 @@
 #include "workbench_view_commands.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <span>
 #include <string>
+#include <vector>
 
 #include <imgui.h>
 

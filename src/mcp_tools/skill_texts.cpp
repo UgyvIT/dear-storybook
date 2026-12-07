@@ -1,6 +1,7 @@
 #include "skill_texts.h"
 
 #include <format>
+#include <string>
 #include <string_view>
 #include <vector>
 

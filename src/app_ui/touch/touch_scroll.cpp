@@ -1,6 +1,7 @@
 #include "touch/touch_scroll.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 

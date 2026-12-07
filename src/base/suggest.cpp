@@ -1,9 +1,14 @@
 #include "dsb/base/suggest.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <limits>
 #include <numeric>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "dsb/base/strings.h"

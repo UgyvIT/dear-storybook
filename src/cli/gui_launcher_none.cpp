@@ -1,5 +1,6 @@
 // LaunchWorkbench for builds without the GUI shell (DSB_BUILD_GUI off).
 
+#include <memory>
 #include <string>
 
 #include "gui_launcher.h"

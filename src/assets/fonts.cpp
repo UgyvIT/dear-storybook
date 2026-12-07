@@ -1,5 +1,8 @@
 #include "dsb/assets/fonts.h"
 
+#include <span>
+#include <string_view>
+
 #include "dsb_embed/InterRegular.h"
 #include "dsb_embed/InterSemiBold.h"
 #include "dsb_embed/JetBrainsMonoRegular.h"

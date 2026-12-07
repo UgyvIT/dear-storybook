@@ -1,5 +1,8 @@
 #include "skill.h"
 
+#include <string>
+#include <string_view>
+
 #include "dsb/base/strings.h"
 
 #include "skill_texts.h"

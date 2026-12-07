@@ -1,9 +1,12 @@
 #include "capture_key.h"
 
 #include <atomic>
+#include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <span>
 #include <type_traits>
+#include <vector>
 
 #include <imgui.h>
 

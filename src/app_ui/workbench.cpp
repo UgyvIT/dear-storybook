@@ -1,5 +1,9 @@
 #include "dsb/app_ui/workbench.h"
 
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "settings.h"

@@ -3,8 +3,11 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <cstddef>
 #include <format>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include <imgui.h>

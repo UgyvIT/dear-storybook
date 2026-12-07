@@ -1,5 +1,6 @@
 #include "dsb/describe/field.h"
 
+#include <string_view>
 #include <utility>
 
 namespace dsb::describe {

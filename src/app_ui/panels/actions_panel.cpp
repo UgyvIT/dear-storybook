@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <format>
+#include <span>
+#include <string>
 #include <vector>
 
 #include <imgui.h>

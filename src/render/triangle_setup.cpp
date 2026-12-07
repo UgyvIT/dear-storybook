@@ -1,6 +1,9 @@
 #include "triangle_setup.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
+#include <optional>
 #include <utility>
 
 namespace dsb::render {

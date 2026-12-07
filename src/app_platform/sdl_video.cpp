@@ -1,5 +1,7 @@
 #include "sdl_video.h"
 
+#include <memory>
+
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
 

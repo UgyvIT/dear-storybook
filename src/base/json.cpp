@@ -4,6 +4,8 @@
 #include <array>
 #include <cstddef>
 #include <format>
+#include <string>
+#include <string_view>
 
 #include <nlohmann/json.hpp>
 

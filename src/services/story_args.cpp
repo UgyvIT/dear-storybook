@@ -1,6 +1,7 @@
 #include "story_args.h"
 
 #include <format>
+#include <memory>
 #include <utility>
 
 #include <nlohmann/json.hpp>

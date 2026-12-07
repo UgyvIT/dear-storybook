@@ -1,5 +1,6 @@
 #include "overlays/shortcut_overlay.h"
 
+#include <cstddef>
 #include <span>
 #include <string>
 

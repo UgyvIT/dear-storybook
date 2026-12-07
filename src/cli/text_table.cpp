@@ -1,7 +1,11 @@
 #include "text_table.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/utf8.h"
 

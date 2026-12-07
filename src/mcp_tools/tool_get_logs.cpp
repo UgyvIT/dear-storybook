@@ -1,6 +1,7 @@
 // get_logs: what the workbench logged recently.
 
 #include <array>
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <string>

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <ratio>
 #include <span>
 #include <string>
 #include <utility>

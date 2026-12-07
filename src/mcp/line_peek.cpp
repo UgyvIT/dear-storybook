@@ -1,6 +1,7 @@
 #include "dsb/mcp/line_peek.h"
 
 #include <string>
+#include <string_view>
 
 #include "dsb/mcp/json_rpc.h"
 

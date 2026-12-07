@@ -1,8 +1,11 @@
 #include "deep_link.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

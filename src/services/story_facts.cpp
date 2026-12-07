@@ -1,6 +1,9 @@
 #include "story_facts.h"
 
 #include <format>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "dsb/base/strings.h"
 

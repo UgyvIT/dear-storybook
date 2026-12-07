@@ -1,8 +1,10 @@
 // render: one story drawn once, with its image.
 
 #include <array>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 

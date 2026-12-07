@@ -3,6 +3,7 @@
 #include <format>
 #include <map>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/base/strings.h"

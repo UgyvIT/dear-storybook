@@ -1,7 +1,10 @@
 #include "dsb/cli/cli.h"
 
+#include <filesystem>
 #include <format>
 #include <memory>
+#include <ostream>
+#include <span>
 #include <string>
 #include <system_error>
 #include <utility>

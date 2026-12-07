@@ -1,8 +1,14 @@
 #include "dsb/mcp/tool.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "wire_json.h"
 

@@ -1,6 +1,7 @@
 #include "dsb/describe/control_hint.h"
 
 #include <limits>
+#include <string_view>
 
 namespace dsb::describe {
 namespace {

@@ -1,8 +1,13 @@
 #include "report_images.h"
 
+#include <cstddef>
+#include <filesystem>
 #include <format>
 #include <string>
+#include <string_view>
 #include <system_error>
+#include <utility>
+#include <vector>
 
 #include "dsb/base/error.h"
 #include "dsb/base/file_io.h"

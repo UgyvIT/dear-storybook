@@ -2,6 +2,8 @@
 
 #include <cfloat>
 #include <cmath>
+#include <string>
+#include <string_view>
 
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>

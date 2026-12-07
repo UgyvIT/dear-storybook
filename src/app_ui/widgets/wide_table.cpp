@@ -5,7 +5,9 @@
 #include <functional>
 #include <iterator>
 #include <numeric>
+#include <span>
 #include <string>
+#include <string_view>
 
 #include "imgui_flags.h"
 #include "widgets/scopes.h"

@@ -2,11 +2,14 @@
 // --help: it is a developer aid, used for the README's screenshot.
 
 #include <charconv>
+#include <cstddef>
+#include <filesystem>
 #include <format>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 
 #include <CLI/CLI.hpp>

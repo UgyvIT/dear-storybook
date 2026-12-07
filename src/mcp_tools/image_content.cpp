@@ -1,7 +1,9 @@
 #include "image_content.h"
 
 #include <cstdint>
+#include <initializer_list>
 #include <utility>
+#include <vector>
 
 #include "dsb/image/png.h"
 

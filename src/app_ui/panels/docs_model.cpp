@@ -1,6 +1,8 @@
 #include "panels/docs_model.h"
 
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace dsb::app_ui {
 namespace {

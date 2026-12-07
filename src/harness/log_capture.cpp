@@ -1,7 +1,10 @@
 #include "dsb/harness/log_capture.h"
 
+#include <cstddef>
 #include <iterator>
 #include <numeric>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "bounded_append.h"

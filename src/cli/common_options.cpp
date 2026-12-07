@@ -1,6 +1,8 @@
 #include "common_options.h"
 
+#include <filesystem>
 #include <string>
+#include <string_view>
 
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>

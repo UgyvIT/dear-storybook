@@ -1,5 +1,6 @@
 #include "line_framing.h"
 
+#include <optional>
 #include <utility>
 
 #include "dsb/base/strings.h"

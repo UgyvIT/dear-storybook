@@ -1,7 +1,10 @@
 #include "panels/sidebar_row_view.h"
 
 #include <cmath>
+#include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <imgui.h>

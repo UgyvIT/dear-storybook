@@ -1,7 +1,13 @@
 #include "dsb/base/sha256.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <string_view>
 
 namespace dsb::sha256 {
 namespace {

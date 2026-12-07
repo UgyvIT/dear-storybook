@@ -1,8 +1,13 @@
 #include "dsb/base/log.h"
 
 #include <cstdio>
+#include <memory>
+#include <mutex>
+#include <optional>
 #include <ostream>
 #include <string>
+#include <string_view>
+#include <utility>
 
 #include "dsb/base/strings.h"
 

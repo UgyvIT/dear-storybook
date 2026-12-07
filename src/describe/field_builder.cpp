@@ -1,5 +1,8 @@
 #include "dsb/describe/field_builder.h"
 
+#include <initializer_list>
+#include <string_view>
+
 namespace dsb::describe {
 namespace {
 

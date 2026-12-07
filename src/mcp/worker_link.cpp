@@ -1,5 +1,13 @@
 #include "worker_link.h"
 
+#include <chrono>
+#include <cstddef>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <stop_token>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace dsb::mcp {

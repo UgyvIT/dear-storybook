@@ -1,6 +1,8 @@
 #include "resources_handler.h"
 
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/base64.h"
 #include "dsb/mcp/protocol.h"

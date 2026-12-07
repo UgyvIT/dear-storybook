@@ -1,5 +1,8 @@
 #include "dsb/base/slug.h"
 
+#include <string_view>
+#include <utility>
+
 #include "dsb/base/strings.h"
 #include "dsb/base/utf8.h"
 

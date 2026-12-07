@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <format>
+#include <optional>
 #include <set>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/base/sha256.h"

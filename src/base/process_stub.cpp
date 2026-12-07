@@ -1,6 +1,7 @@
 // Child processes where there are none: the web build.
 
 #include <filesystem>
+#include <memory>
 
 #include "process_native.h"
 

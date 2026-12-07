@@ -1,6 +1,7 @@
 #include "gl_context.h"
 
 #include <format>
+#include <memory>
 
 #include <SDL3/SDL_video.h>
 

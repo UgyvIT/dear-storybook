@@ -1,5 +1,9 @@
 #include "fuzzy_match.h"
 
+#include <cstddef>
+#include <optional>
+#include <string_view>
+
 #include "dsb/base/utf8.h"
 
 namespace dsb::app_ui {

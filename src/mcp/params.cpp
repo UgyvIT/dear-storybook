@@ -1,6 +1,7 @@
 #include "params.h"
 
 #include <format>
+#include <span>
 #include <utility>
 
 #include "dsb/base/suggest.h"

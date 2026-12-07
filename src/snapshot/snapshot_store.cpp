@@ -1,8 +1,10 @@
 #include "dsb/snapshot/snapshot_store.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
 #include <iterator>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>

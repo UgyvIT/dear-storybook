@@ -1,6 +1,8 @@
 #include "structural_edit.h"
 
+#include <cstddef>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/describe/json_codec.h"

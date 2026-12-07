@@ -1,5 +1,8 @@
 #include "dsb/base/error.h"
 
+#include <string>
+#include <string_view>
+
 namespace dsb {
 
 std::string_view ErrorCodeName(ErrorCode code) noexcept {

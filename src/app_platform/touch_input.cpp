@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>

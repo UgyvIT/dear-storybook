@@ -1,6 +1,11 @@
 #include "rpc_errors.h"
 
+#include <cstddef>
 #include <format>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/base/log.h"

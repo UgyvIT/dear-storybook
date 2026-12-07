@@ -2,7 +2,10 @@
 
 #include <array>
 #include <format>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/core/mode_parser.h"
 #include "dsb/harness/contact_sheet.h"

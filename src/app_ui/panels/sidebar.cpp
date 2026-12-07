@@ -1,6 +1,7 @@
 #include "panels/sidebar.h"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <imgui.h>

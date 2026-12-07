@@ -2,6 +2,7 @@
 // interaction states forced onto it.
 
 #include <array>
+#include <cstddef>
 #include <format>
 #include <string>
 #include <string_view>

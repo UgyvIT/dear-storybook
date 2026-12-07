@@ -1,5 +1,6 @@
 #include "dsb/snapshot/html_report.h"
 
+#include <filesystem>
 #include <utility>
 #include <vector>
 

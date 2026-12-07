@@ -2,6 +2,7 @@
 
 #include <format>
 #include <string>
+#include <string_view>
 
 #include "dsb/mcp_tools/workbench_tools.h"
 

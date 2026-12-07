@@ -1,7 +1,11 @@
 #include "markdown/inline_layout.h"
 
+#include <cstddef>
+#include <span>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/utf8.h"
 

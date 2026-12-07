@@ -3,7 +3,9 @@
 #include <array>
 #include <cstddef>
 #include <format>
+#include <functional>
 #include <map>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>

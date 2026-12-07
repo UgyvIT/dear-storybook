@@ -1,6 +1,7 @@
 // get_story: everything needed to work with one story without reading its source.
 
 #include <array>
+#include <string>
 #include <string_view>
 
 #include "schemas.h"

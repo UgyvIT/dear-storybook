@@ -1,6 +1,7 @@
 #include "sdl_error.h"
 
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include <SDL3/SDL_error.h>

@@ -1,8 +1,12 @@
 #include "config_sections.h"
 
 #include <array>
+#include <filesystem>
 #include <format>
 #include <initializer_list>
+#include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

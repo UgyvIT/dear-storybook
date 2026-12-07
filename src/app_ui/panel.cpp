@@ -1,5 +1,7 @@
 #include "panel.h"
 
+#include <string>
+
 #include "dsb/assets/icons.h"
 
 namespace dsb::app_ui {

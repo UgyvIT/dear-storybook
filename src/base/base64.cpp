@@ -1,7 +1,13 @@
 #include "dsb/base/base64.h"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace dsb::base64 {
 namespace {

@@ -3,7 +3,9 @@
 #include <array>
 #include <cerrno>
 #include <csignal>
+#include <cstddef>
 #include <format>
+#include <string_view>
 #include <system_error>
 
 #include <fcntl.h>

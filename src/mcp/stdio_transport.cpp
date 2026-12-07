@@ -1,9 +1,11 @@
+#include <cstddef>
 #include <iostream>
 #include <istream>
 #include <optional>
 #include <ostream>
 #include <streambuf>
 #include <string>
+#include <string_view>
 
 #ifdef _WIN32
 #include <fcntl.h>

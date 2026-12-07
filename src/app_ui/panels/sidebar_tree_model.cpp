@@ -1,8 +1,13 @@
 #include "panels/sidebar_tree_model.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <iterator>
 #include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include "fuzzy_match.h"
 

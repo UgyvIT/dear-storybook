@@ -2,6 +2,8 @@
 
 #include <exception>
 #include <format>
+#include <functional>
+#include <stdexcept>
 #include <string_view>
 #include <utility>
 

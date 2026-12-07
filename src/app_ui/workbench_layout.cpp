@@ -1,5 +1,7 @@
 #include "workbench_layout.h"
 
+#include <vector>
+
 #include <imgui.h>
 #include <imgui_internal.h>
 

@@ -1,6 +1,8 @@
 #include "panels/thumbnail_cache.h"
 
 #include <algorithm>
+#include <memory>
+#include <string>
 #include <utility>
 
 #include <imgui.h>

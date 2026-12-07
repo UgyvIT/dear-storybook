@@ -1,6 +1,7 @@
 #include "terminal.h"
 
 #include <cstdlib>
+#include <string_view>
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN

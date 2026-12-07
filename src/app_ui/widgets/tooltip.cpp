@@ -1,5 +1,7 @@
 #include "widgets/tooltip.h"
 
+#include <string_view>
+
 #include <imgui.h>
 
 #include "widgets/key_hint.h"

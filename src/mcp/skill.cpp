@@ -1,6 +1,8 @@
 #include "dsb/mcp/skill.h"
 
 #include <format>
+#include <string>
+#include <string_view>
 
 #include <nlohmann/json.hpp>
 

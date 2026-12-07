@@ -1,6 +1,10 @@
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <limits>
+#include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

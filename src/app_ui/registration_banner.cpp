@@ -2,6 +2,8 @@
 
 #include <cmath>
 #include <format>
+#include <span>
+#include <string>
 #include <string_view>
 
 #include "dsb/assets/icons.h"

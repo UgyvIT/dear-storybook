@@ -4,6 +4,8 @@
 #include <cmath>
 #include <format>
 #include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include <imgui.h>

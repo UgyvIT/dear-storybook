@@ -1,5 +1,7 @@
 #include "wire_json.h"
 
+#include <string>
+
 #include "dsb/base/base64.h"
 
 namespace dsb::mcp {

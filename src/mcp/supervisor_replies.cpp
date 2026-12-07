@@ -1,6 +1,10 @@
 #include "supervisor_replies.h"
 
+#include <cstddef>
 #include <format>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include <nlohmann/json.hpp>

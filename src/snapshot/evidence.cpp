@@ -1,6 +1,8 @@
 #include "dsb/snapshot/evidence.h"
 
+#include <filesystem>
 #include <string>
+#include <string_view>
 #include <system_error>
 
 namespace dsb::snapshot {

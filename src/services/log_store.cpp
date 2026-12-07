@@ -1,7 +1,12 @@
 #include "dsb/services/log_store.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <mutex>
 #include <numeric>
+#include <string>
 #include <utility>
 
 namespace dsb::services {

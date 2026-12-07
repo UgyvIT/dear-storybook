@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <format>
+#include <string>
 #include <string_view>
 #include <utility>
 

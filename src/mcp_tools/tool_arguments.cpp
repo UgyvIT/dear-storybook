@@ -1,6 +1,8 @@
 #include "tool_arguments.h"
 
 #include <format>
+#include <string>
+#include <string_view>
 
 namespace dsb::mcp_tools {
 

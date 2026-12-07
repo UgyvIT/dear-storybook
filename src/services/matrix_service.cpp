@@ -1,7 +1,10 @@
 #include "matrix_service.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <format>
+#include <span>
+#include <string>
 #include <utility>
 #include <vector>
 

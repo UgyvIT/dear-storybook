@@ -1,6 +1,9 @@
 #include "protocol_stdout.h"
 
+#include <cstddef>
+#include <cstdio>
 #include <iostream>
+#include <memory>
 
 #ifdef _WIN32
 #include <fcntl.h>

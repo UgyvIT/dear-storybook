@@ -1,5 +1,7 @@
 #include "story_host.h"
 
+#include <memory>
+#include <string>
 #include <utility>
 
 #include "dsb/describe/json_codec.h"

@@ -1,5 +1,7 @@
 #include "imgui_backends.h"
 
+#include <memory>
+
 #include <imgui.h>
 
 #include <imgui_impl_opengl3.h>

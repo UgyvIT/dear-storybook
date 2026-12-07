@@ -1,6 +1,9 @@
 #include "dsb/services/conventions.h"
 
+#include <filesystem>
 #include <format>
+#include <string>
+#include <string_view>
 
 #include "dsb/base/file_io.h"
 

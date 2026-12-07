@@ -1,7 +1,9 @@
 // Where each operating system keeps per-user settings.
 
 #include <cstdlib>
+#include <filesystem>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/base/slug.h"

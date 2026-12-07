@@ -1,10 +1,13 @@
 #include "dsb/core/registry.h"
 
 #include <algorithm>
+#include <any>
 #include <cstddef>
 #include <format>
 #include <iterator>
 #include <memory>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

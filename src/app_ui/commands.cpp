@@ -1,7 +1,9 @@
 #include "commands.h"
 
 #include <algorithm>
+#include <functional>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace dsb::app_ui {

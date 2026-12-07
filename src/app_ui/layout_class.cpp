@@ -1,5 +1,7 @@
 #include "layout_class.h"
 
+#include <string_view>
+
 namespace dsb::app_ui {
 
 LayoutClass ClassifyLayout(ImVec2 size, bool touch) noexcept {

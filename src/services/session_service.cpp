@@ -1,5 +1,6 @@
 #include "session_service.h"
 
+#include <memory>
 #include <string>
 #include <utility>
 

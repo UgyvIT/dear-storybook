@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <format>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>

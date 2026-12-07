@@ -1,7 +1,10 @@
 #include "canvas_texture.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
+#include <memory>
+#include <span>
 #include <utility>
 
 #include <imgui_internal.h>

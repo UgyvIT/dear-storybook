@@ -2,7 +2,9 @@
 
 #include <exception>
 #include <format>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "dsb/base/log.h"

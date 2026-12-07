@@ -1,5 +1,8 @@
 #include "cli_output.h"
 
+#include <filesystem>
+#include <string_view>
+
 #include "dsb/base/file_io.h"
 #include "dsb/cli/cli.h"
 

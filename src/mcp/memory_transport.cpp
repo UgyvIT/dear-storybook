@@ -1,6 +1,9 @@
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "dsb/mcp/transport.h"
 

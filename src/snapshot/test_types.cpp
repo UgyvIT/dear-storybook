@@ -1,5 +1,6 @@
 #include "dsb/snapshot/test_types.h"
 
+#include <string_view>
 #include <utility>
 
 namespace dsb::snapshot {
