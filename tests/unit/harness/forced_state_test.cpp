@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <memory>
+#include <numeric>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,23 @@ class ForcedStateTest : public ::testing::Test {
     std::unique_ptr<StorySession> session = stories_.Session(id, config);
     EXPECT_TRUE(session->Settle());
     return session;
+  }
+
+  // The number of each frame that Settle draws for the button with `forced`.
+  [[nodiscard]] std::vector<int> SettledFrames(std::string_view forced) const {
+    SessionConfig config;
+    config.forced = ParseForcedState(forced).value();
+    const Expected<std::vector<FrameMetrics>> frames =
+        stories_.Session("test-label--button", config)->Settle();
+    std::vector<int> numbers;
+    if (!frames) {
+      ADD_FAILURE() << frames.error().ToString();
+      return numbers;
+    }
+    for (const FrameMetrics& frame : *frames) {
+      numbers.push_back(frame.frame);
+    }
+    return numbers;
   }
 
   testing::TestStories stories_;
@@ -104,13 +122,10 @@ TEST_F(ForcedStateTest, ShowsTheTooltipOfAHoveredTarget) {
 }
 
 TEST_F(ForcedStateTest, SettlesLongerForHoverAndPress) {
-  SessionConfig config;
-  config.forced.hover = true;
-  const std::unique_ptr<StorySession> session = stories_.Session("test-label--button", config);
-  const Expected<std::vector<FrameMetrics>> frames = session->Settle();
-  ASSERT_TRUE(frames);
-  EXPECT_EQ(frames->size(), static_cast<std::size_t>(RenderOptions{}.warmup_frames + 3));
-  EXPECT_EQ(frames->back().frame, RenderOptions{}.warmup_frames + 2);
+  std::vector<int> longer(static_cast<std::size_t>(RenderOptions{}.warmup_frames + 3));
+  std::iota(longer.begin(), longer.end(), 0);
+  EXPECT_EQ(SettledFrames("hover"), longer);
+  EXPECT_EQ(SettledFrames("pressed"), longer);
 }
 
 // A press begins on the third frame: one finds the target, one moves onto it, one presses. The
