@@ -39,6 +39,7 @@ float Inside(float fraction, int size) {
 void ReportTouchesAsTouchesOnly() {
   SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
   SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+  SDL_SetHint(SDL_HINT_PEN_TOUCH_EVENTS, "0");  // a pen is a mouse, as SDL also makes it
 }
 
 std::optional<TouchEvent> ToTouchEvent(const SDL_Event& event, SDL_Window& window) {

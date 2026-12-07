@@ -112,6 +112,14 @@ TEST_F(TouchInputTest, AsksSdlForNoMouseFromFingers) {
   EXPECT_FALSE(SDL_GetHintBoolean(SDL_HINT_MOUSE_TOUCH_EVENTS, true));
 }
 
+// A pen reaches the client as a mouse, as SDL makes it by default: not as a finger as well.
+TEST_F(TouchInputTest, AsksSdlForNoFingersFromAPen) {
+  if (!Open(Options())) {
+    GTEST_SKIP() << skip_reason_;
+  }
+  EXPECT_FALSE(SDL_GetHintBoolean(SDL_HINT_PEN_TOUCH_EVENTS, true));
+}
+
 // Fingers on a trackpad are where the pad is touched, not the window; the pointer they move
 // arrives as a mouse.
 TEST_F(TouchInputTest, TakesNoFingersOfNoWindow) {
