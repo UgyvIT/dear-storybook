@@ -30,15 +30,18 @@ std::string LastLines(std::string_view text, std::size_t count) {
   while (text.ends_with('\n')) {
     text.remove_suffix(1);
   }
-  std::size_t start = text.size();
-  for (std::size_t lines = 0; lines < count && start > 0; ++lines) {
-    const std::size_t newline = text.rfind('\n', start - 1);
-    start = newline == std::string_view::npos ? 0 : newline;
+  if (count == 0) {
+    return {};
   }
-  if (start > 0) {
-    ++start;  // past the line break
+  // The line break before the last `count` lines; with no more lines than that, all of them.
+  std::size_t newline = text.size();
+  for (std::size_t lines = 0; lines < count; ++lines) {
+    newline = newline == 0 ? std::string_view::npos : text.rfind('\n', newline - 1);
+    if (newline == std::string_view::npos) {
+      return std::string(text);
+    }
   }
-  return std::string(text.substr(start));
+  return std::string(text.substr(newline + 1));
 }
 
 std::optional<std::string> ReplayLine(std::string_view initialize) {

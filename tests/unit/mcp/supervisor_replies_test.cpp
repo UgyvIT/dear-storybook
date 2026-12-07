@@ -21,6 +21,16 @@ TEST(LastLines, KeepsTheEndWithoutAFinalLineBreak) {
   EXPECT_EQ(LastLines("\n\n", 3), "");
 }
 
+TEST(LastLines, CountsALeadingEmptyLine) {
+  EXPECT_EQ(LastLines("\nabc", 1), "abc");
+  EXPECT_EQ(LastLines("\nabc", 2), "\nabc");
+  EXPECT_EQ(LastLines("\n\nabc", 2), "\nabc");
+}
+
+TEST(LastLines, KeepsNoLinesForACountOfNone) {
+  EXPECT_EQ(LastLines("a\nb", 0), "");
+}
+
 TEST(ReplayLine, GivesTheInitializeTheReplayId) {
   const std::optional<std::string> line =
       ReplayLine(R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"x":1}})");
