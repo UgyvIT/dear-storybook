@@ -89,6 +89,14 @@ TEST(SnapToStep, ReachesAMaximumOnTheGrid) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.7, {.min = 0.0, .max = 0.7, .step = 0.1}), 0.7);
 }
 
+// An int8_t holds -128 to 127, which -130 and 130, the nearest steps of 5, are not in.
+TEST(SnapToStep, StaysInWhatTheTypeHolds) {
+  EXPECT_DOUBLE_EQ(SnapToStep(-128.0, {.step = 5.0}, -128.0, 127.0), -125.0);
+  EXPECT_DOUBLE_EQ(SnapToStep(127.0, {.step = 5.0}, -128.0, 127.0), 125.0);
+  EXPECT_DOUBLE_EQ(SnapToStep(255.0, {.step = 10.0}, 0.0, 255.0), 250.0);
+  EXPECT_DOUBLE_EQ(SnapToStep(12.0, {.min = 10.0, .step = 5.0}, 0.0, 255.0), 10.0);
+}
+
 TEST(SnapToStep, LeavesValuesWithoutAStepAlone) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.123, {.min = 0.0, .max = 1.0}), 0.123);
 }

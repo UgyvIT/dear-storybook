@@ -155,6 +155,27 @@ TEST(NarrowIntegerControls, DragsUpToTheTypesLimits) {
   EXPECT_EQ(static_cast<int>(panel.Value().level), -128);
 }
 
+struct SteppedNarrowProps {
+  std::int8_t level = 100;
+};
+
+template <class V>
+void Describe(SteppedNarrowProps& p, V& v) {
+  v.field("level", p.level).step(5);
+}
+
+// The nearest step of 5 to -128 is -130, which an int8_t does not hold: the value stops on the
+// last step it does.
+TEST(NarrowIntegerControls, StepsWithinTheTypesLimits) {
+  ControlsHarness<SteppedNarrowProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();  // opens it as text
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  panel.Input().Type("-128");
+  panel.Input().Press(ImGuiKey_Enter);
+  EXPECT_EQ(static_cast<int>(panel.Value().level), -125);
+}
+
 struct DistanceProps {
   double distance = 1234567.0;
 };

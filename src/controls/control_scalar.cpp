@@ -125,7 +125,9 @@ bool EditNumber(const Field& field, describe::ArgBuffers& buffers) {
     return false;
   }
   if (field.meta.step) {
-    value = Traits::FromDouble(SnapToStep(static_cast<double>(value), field.meta));
+    value = Traits::FromDouble(SnapToStep(static_cast<double>(value), field.meta,
+                                          static_cast<double>(bounds.min),
+                                          static_cast<double>(bounds.max)));
   }
   return ApplyValue(field, Traits::To(value), buffers);
 }

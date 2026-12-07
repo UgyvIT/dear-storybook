@@ -23,9 +23,12 @@ namespace dsb::controls {
 [[nodiscard]] float DragSpeed(const describe::FieldMeta& meta, describe::FieldKind kind) noexcept;
 
 /// `value` on the nearest multiple of the step counted from the minimum (or 0), rounded to the
-/// step's decimals. A value past the range ends on the last step inside it, so the result is
-/// always on the grid. Unchanged without a step.
-[[nodiscard]] double SnapToStep(double value, const describe::FieldMeta& meta) noexcept;
+/// step's decimals. A value past the range, or past `lowest` and `highest` (what the field's
+/// type holds), ends on the last step inside them, so the result is always on the grid.
+/// Unchanged without a step.
+[[nodiscard]] double SnapToStep(double value, const describe::FieldMeta& meta,
+                                double lowest = -std::numeric_limits<double>::infinity(),
+                                double highest = std::numeric_limits<double>::infinity()) noexcept;
 
 /// `value` rounded to the nearest integer of type `T`, held to its limits: a bound or a step
 /// beyond what `T` can hold ends on the limit (std::llround would be undefined there). NaN

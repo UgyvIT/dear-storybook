@@ -79,7 +79,8 @@ float DragSpeed(const describe::FieldMeta& meta, describe::FieldKind kind) noexc
   return integer ? kIntegerDragSpeed : kFloatDragSpeed;
 }
 
-double SnapToStep(double value, const describe::FieldMeta& meta) noexcept {
+double SnapToStep(double value, const describe::FieldMeta& meta, double lowest,
+                  double highest) noexcept {
   if (!meta.step || *meta.step <= 0.0) {
     return value;
   }
@@ -88,17 +89,21 @@ double SnapToStep(double value, const describe::FieldMeta& meta) noexcept {
   const double scale = std::pow(10.0, StepDecimals(step));
   // The value `steps` steps from the base, rounded: 0.35, not 0.35000000000000003.
   const auto at = [&](double steps) { return std::round((base + (steps * step)) * scale) / scale; };
+  const double top = meta.max ? std::min(*meta.max, highest) : highest;
+  const double bottom = meta.min ? std::max(*meta.min, lowest) : lowest;
   double steps = std::round((value - base) / step);
-  if (meta.max && at(steps) > *meta.max) {
-    // The last step inside the range, which the division can leave one short of: 0.3 / 0.1 is
-    // 2.9999999999999996.
-    steps = std::floor((*meta.max - base) / step);
-    if (at(steps + 1.0) <= *meta.max) {
+  // The last step inside the range, which a division can leave one short of: 0.3 / 0.1 is
+  // 2.9999999999999996.
+  if (at(steps) > top) {
+    steps = std::floor((top - base) / step);
+    if (at(steps + 1.0) <= top) {
       steps += 1.0;
     }
-  }
-  if (meta.min && steps < 0.0) {
-    steps = 0.0;  // the minimum is the first step
+  } else if (at(steps) < bottom) {
+    steps = std::ceil((bottom - base) / step);
+    if (at(steps - 1.0) >= bottom) {
+      steps -= 1.0;
+    }
   }
   return at(steps);
 }
