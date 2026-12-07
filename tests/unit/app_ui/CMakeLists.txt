@@ -73,6 +73,7 @@ dsb_add_test(dsb_app_ui_tests
         workbench_handle_test.cpp
         ui_scale_test.cpp
         workbench_screenshot_test.cpp
+        workbench_settings_log_test.cpp
         workbench_state_test.cpp
         workbench_toolbar_test.cpp
         workbench_ui_test.cpp
