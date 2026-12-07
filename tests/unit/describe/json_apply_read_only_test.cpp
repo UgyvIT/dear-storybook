@@ -95,6 +95,27 @@ TEST(ApplyJson, KeepsReadOnlyMembersOfListElementsThatComeBack) {
   EXPECT_EQ(Refusal<RowsProps>(R"({"rows":[{"id":7},{"id":1}]})"), "'id' is read-only");
 }
 
+// A read-only value may come back in any form its field reads, such as an enum's number or a
+// colour without its alpha.
+TEST(ApplyJson, TakesReadOnlyValuesBackInEveryFormTheyAreRead) {
+  BadgeProps badge;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(badge, buffers);
+  tree.Find("/tone")->meta.read_only = true;
+  EXPECT_TRUE(ApplyJson(tree, Parse(R"({"tone":1})"), buffers));  // Tone::Info
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":2})"), "") << "only when read-only";
+  const Expected<void> changed = ApplyJson(tree, Parse(R"({"tone":2})"), buffers);
+  ASSERT_FALSE(changed);
+  EXPECT_EQ(changed.error().message, "'tone' is read-only");
+  EXPECT_EQ(badge.tone, sample::Tone::Info);
+
+  sample::CardProps card;
+  FieldTree card_tree = Reflect(card, buffers);
+  card_tree.Find("/accent")->meta.read_only = true;
+  EXPECT_TRUE(ApplyJson(card_tree, Parse(R"({"accent":[0.42,0.55,1]})"), buffers));
+  EXPECT_FALSE(ApplyJson(card_tree, Parse(R"({"accent":[0.42,0.55,1,0.5]})"), buffers));
+}
+
 // The props' own values coming back, as a structural edit of the controls sends them.
 TEST(ApplyJson, SetsReadOnlyFieldsWhenTheValuesAreThePropsOwn) {
   BadgeProps props;

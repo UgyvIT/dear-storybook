@@ -88,9 +88,19 @@ class Applier {
   }
 
   // Whether `value` is what a read-only field held before the call, or, where it held nothing,
-  // as an element new to a list, what it holds now.
+  // as an element new to a list, what it holds now. A scalar compares by the value it reads as,
+  // so that every form its kind takes will do: an enum's number, a colour without its alpha.
   static bool KeepsItsValue(const Field& field, const Json& value, const Json* before) {
-    return before != nullptr ? value == *before : value == FieldToJson(field);
+    const Json held = before != nullptr ? *before : FieldToJson(field);
+    if (value == held) {
+      return true;
+    }
+    if (!IsScalarKind(field.kind)) {
+      return false;
+    }
+    const Expected<FieldValue> given = detail::DecodeScalar(field, value);
+    const Expected<FieldValue> kept = detail::DecodeScalar(field, held);
+    return given && kept && *given == *kept;
   }
 
   Expected<void> ApplyScalar(const Field& field, const Json& value) {
