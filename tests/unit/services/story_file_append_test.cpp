@@ -24,6 +24,18 @@ TEST(HasSavedStory, MatchesOnlyTheWholeId) {
   EXPECT_FALSE(HasSavedStory("", "badge--waiting"));
 }
 
+// The variable a saved story is declared as is taken only as a whole identifier: the same
+// letters at the start or the end of a longer name belong to another.
+TEST(HasIdentifier, MatchesOnlyAWholeIdentifier) {
+  EXPECT_TRUE(HasIdentifier("auto kWaiting = 1;", "kWaiting"));
+  EXPECT_TRUE(HasIdentifier("kWaiting", "kWaiting"));
+  EXPECT_TRUE(HasIdentifier("auto kWaiting2 = 1;\nauto kWaiting = 2;", "kWaiting"));
+  EXPECT_FALSE(HasIdentifier("auto kWaiting2 = 1;", "kWaiting"));
+  EXPECT_FALSE(HasIdentifier("auto xkWaiting = 1;", "kWaiting"));
+  EXPECT_FALSE(HasIdentifier("auto k_Waiting = 1;", "kWaiting"));
+  EXPECT_FALSE(HasIdentifier("", "kWaiting"));
+}
+
 TEST(AppendBlock, SeparatesTheBlockWithABlankLine) {
   EXPECT_EQ(AppendBlock("int a;\n", kBlock),
             "int a;\n\n// dsb:saved-story badge--waiting\nint x;\n");
