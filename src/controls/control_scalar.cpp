@@ -171,6 +171,13 @@ bool DrawVec2(const Field& field, describe::ArgBuffers& buffers) {
   if (!edited) {
     return false;
   }
+  if (field.meta.step) {  // each on the grid, as a number field's value
+    constexpr double kFloatMax = std::numeric_limits<float>::max();
+    for (float& component : components) {
+      component = static_cast<float>(
+          SnapToStep(static_cast<double>(component), field.meta, -kFloatMax, kFloatMax));
+    }
+  }
   value = {.x = components[0], .y = components[1]};
   return ApplyValue(field, FieldValue(std::in_place_type<describe::Vec2>, value), buffers);
 }

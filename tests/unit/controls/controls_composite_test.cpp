@@ -102,5 +102,26 @@ TEST_F(GroupControlsTest, TakesAColourAsHex) {
   EXPECT_FLOAT_EQ(panel_.Value().tint.w, 128.0F / 255.0F);
 }
 
+struct OffsetProps {
+  sample::Size2 offset{.x = 0.5F, .y = 0.0F};
+};
+
+template <class V>
+void Describe(OffsetProps& p, V& v) {
+  v.field("offset", p.offset).step(0.25);
+}
+
+// Each of a vec2's numbers stays on the step's grid, as a number field's does.
+TEST(Vec2Controls, StepsEachNumber) {
+  ControlsHarness<OffsetProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();  // opens x as text
+  panel.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  panel.Input().Type("0.13");
+  panel.Input().Press(ImGuiKey_Enter);
+  EXPECT_FLOAT_EQ(panel.Value().offset.x, 0.25F);
+  EXPECT_FLOAT_EQ(panel.Value().offset.y, 0.0F);
+}
+
 }  // namespace
 }  // namespace dsb::controls
