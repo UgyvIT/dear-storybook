@@ -20,11 +20,13 @@ StoryContext::StoryContext(LogCapture& logs, HostAdapter& adapter, const Mode& m
     : scope_(logs) {
   const CurrentContextGuard active = scope_.Activate();
   // The host's code runs before the backend is attached: if it fails, the context can be
-  // destroyed without the backend's shutdown.
+  // destroyed without the backend's shutdown. Its globals belong to no context until it is done:
+  // a failure halfway can leave them pointing into this one.
+  ModeOwner() = nullptr;
   adapter.LoadFonts(ModeScale(mode));
   adapter.ApplyMode(mode);
-  ModeOwner() = ImGui::GetCurrentContext();
   renderer_.SetupBackend(ImGui::GetIO(), ImGui::GetPlatformIO());
+  ModeOwner() = ImGui::GetCurrentContext();
   // A story is drawn to be looked at and tested: a link in it (ImGui::TextLinkOpenURL) must not
   // start a program, as ImGui's default handler does (xdg-open, open), from a test run, an MCP
   // render or the canvas.
@@ -44,6 +46,7 @@ void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
     return;
   }
   const CurrentContextGuard active = scope_.Activate();
+  ModeOwner() = nullptr;  // as in the constructor
   adapter.ApplyMode(mode);
   ModeOwner() = scope_.Get();
 }

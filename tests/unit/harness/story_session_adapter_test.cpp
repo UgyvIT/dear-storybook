@@ -17,12 +17,15 @@ namespace dsb::harness {
 namespace {
 
 // Remembers the context ApplyMode styled, as a global theme would, and counts the frames that
-// began in another one.
+// began in another one. Failing, it throws once it has styled, as a theme whose last step fails.
 class GlobalThemeAdapter final : public HostAdapter {
  public:
   void ApplyMode(const Mode& /*mode*/) override {
     styled_ = ImGui::GetCurrentContext();
     ++applied_;
+    if (failing_) {
+      throw std::runtime_error("the theme failed halfway");
+    }
   }
   void LoadFonts(float /*scale*/) override {}
   void BeginFrame(float /*dt*/) override {
@@ -33,8 +36,10 @@ class GlobalThemeAdapter final : public HostAdapter {
 
   [[nodiscard]] int Applied() const noexcept { return applied_; }
   [[nodiscard]] int Mismatches() const noexcept { return mismatches_; }
+  void SetFailing(bool failing) noexcept { failing_ = failing; }
 
  private:
+  bool failing_ = false;
   ImGuiContext* styled_ = nullptr;
   int applied_ = 0;
   int mismatches_ = 0;
@@ -79,6 +84,18 @@ TEST_F(StorySessionAdapterTest, TwoSessionsTakingTurnsEachDrawInTheirOwnContext)
     ASSERT_TRUE(first->Frame());
     ASSERT_TRUE(second->Frame());
   }
+  EXPECT_EQ(adapter_.Mismatches(), 0);
+}
+
+// The global then holds the failed session's context, which is gone: the other session styles
+// its own again.
+TEST_F(StorySessionAdapterTest, ReappliesTheModeAfterAnotherSessionFailedToApplyIt) {
+  const std::unique_ptr<StorySession> canvas = Session();
+  ASSERT_TRUE(canvas->Frame());
+  adapter_.SetFailing(true);
+  EXPECT_FALSE(Session()->Frame());
+  adapter_.SetFailing(false);
+  ASSERT_TRUE(canvas->Frame());
   EXPECT_EQ(adapter_.Mismatches(), 0);
 }
 
