@@ -101,13 +101,15 @@ Json DiffInput() {
 }
 
 Json DiffOutput() {
-  return schema::Object({{"story", schema::String()},
-                         {"mode", schema::String()},
-                         {"modeId", schema::String()},
-                         {"baselinePath", schema::String()},
-                         {"options", DiffOptions()},
-                         {"diff", DiffResult()},
-                         {"triptych", ImageSize("The attached baseline / actual / diff image")}});
+  return schema::Object(
+      {{"story", schema::String()},
+       {"mode", schema::String()},
+       {"modeId", schema::String()},
+       {"baselinePath", schema::String()},
+       {"options", DiffOptions()},
+       {"diff", DiffResult()},
+       {"triptych", ImageSize("The baseline / actual / diff image at its full size; the attached "
+                              "one is scaled down to the server's image limit")}});
 }
 
 Json LogsInput() {

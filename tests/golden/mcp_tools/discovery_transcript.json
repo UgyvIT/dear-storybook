@@ -1378,7 +1378,7 @@
                 },
                 "triptych": {
                   "type": "object",
-                  "description": "The attached baseline / actual / diff image",
+                  "description": "The baseline / actual / diff image at its full size; the attached one is scaled down to the server's image limit",
                   "properties": {
                     "width": {
                       "type": "integer",
