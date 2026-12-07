@@ -10,6 +10,8 @@
 
 #include <gtest/gtest.h>
 
+#include "support/expected_error.h"
+
 namespace dsb::base64 {
 namespace {
 
@@ -57,7 +59,7 @@ TEST(Base64, RejectsMalformedInput) {
   EXPECT_FALSE(Decode("Zm9v\n"));  // whitespace
   EXPECT_FALSE(Decode("Zm9-"));    // URL-safe alphabet is not accepted
   EXPECT_FALSE(Decode("Z=9v"));    // padding in the middle
-  EXPECT_EQ(Decode("Zm9-").error().context, "offset 3");
+  EXPECT_EQ(dsb::testing::ErrorOf(Decode("Zm9-")).context, "offset 3");
 }
 
 }  // namespace

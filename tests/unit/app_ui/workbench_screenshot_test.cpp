@@ -5,6 +5,7 @@
 
 #include "dsb/services/workbench_service.h"
 
+#include "support/expected_error.h"
 #include "support/fixture_storybook.h"
 #include "support/golden_image.h"
 
@@ -39,11 +40,13 @@ TEST_F(WorkbenchScreenshotTest, LeavesTheCallersContextCurrent) {
 }
 
 TEST_F(WorkbenchScreenshotTest, RejectsImpossibleOptions) {
-  EXPECT_EQ(RenderWorkbenchScreenshot(service_, {.size = {.width = 0, .height = 600}}).error().code,
+  EXPECT_EQ(
+      testing::ErrorOf(RenderWorkbenchScreenshot(service_, {.size = {.width = 0, .height = 600}}))
+          .code,
+      ErrorCode::kInvalidArgument);
+  EXPECT_EQ(testing::ErrorOf(RenderWorkbenchScreenshot(service_, {.scale = 9.0F})).code,
             ErrorCode::kInvalidArgument);
-  EXPECT_EQ(RenderWorkbenchScreenshot(service_, {.scale = 9.0F}).error().code,
-            ErrorCode::kInvalidArgument);
-  EXPECT_EQ(RenderWorkbenchScreenshot(service_, {.frames = 0}).error().code,
+  EXPECT_EQ(testing::ErrorOf(RenderWorkbenchScreenshot(service_, {.frames = 0})).code,
             ErrorCode::kInvalidArgument);
 }
 

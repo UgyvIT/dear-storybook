@@ -10,6 +10,7 @@
 #include "dsb/services/workbench_service.h"
 #include "dsb/snapshot/snapshot_store.h"
 
+#include "support/expected_error.h"
 #include "support/fixture_storybook.h"
 #include "support/sample_components.h"
 #include "support/temp_dir.h"
@@ -115,9 +116,11 @@ TEST_F(WorkbenchDiffTest, ExplainsAMissingBaseline) {
 }
 
 TEST_F(WorkbenchDiffTest, RefusesUnknownStoriesAndModes) {
-  EXPECT_EQ(service_.Diff({.story = "layout-crad--default"}).error().code, ErrorCode::kNotFound);
-  EXPECT_EQ(service_.Diff({.story = "layout-card--default", .mode = "sepia"}).error().code,
-            ErrorCode::kInvalidArgument);
+  EXPECT_EQ(testing::ErrorOf(service_.Diff({.story = "layout-crad--default"})).code,
+            ErrorCode::kNotFound);
+  EXPECT_EQ(
+      testing::ErrorOf(service_.Diff({.story = "layout-card--default", .mode = "sepia"})).code,
+      ErrorCode::kInvalidArgument);
 }
 
 TEST_F(WorkbenchDiffTest, ReportsAStoryThatFailsWhileDrawing) {

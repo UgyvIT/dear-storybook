@@ -12,6 +12,7 @@
 #include "dsb/base/file_io.h"
 #include "dsb/image/image.h"
 
+#include "support/expected_error.h"
 #include "support/temp_dir.h"
 
 namespace dsb {
@@ -121,7 +122,8 @@ TEST(DecodePng, RejectsDataWithoutSignature) {
 
 TEST(DecodePng, RejectsTruncatedData) {
   const std::span<const std::uint8_t> header = std::span(kGray8).first(12);
-  EXPECT_EQ(DecodePng(header).error().message, "Truncated PNG: the image header is incomplete");
+  EXPECT_EQ(testing::ErrorOf(DecodePng(header)).message,
+            "Truncated PNG: the image header is incomplete");
   const Expected<Image> image = DecodePng(std::span(kGray8).first(50));
   ASSERT_FALSE(image);
   EXPECT_EQ(image.error().code, ErrorCode::kParse);
