@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string_view>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -114,6 +115,57 @@ TEST(BuildJsonSchema, RefersToARecursiveStructFromItsDefinition) {
   EXPECT_EQ(schema.at("$defs").at("TreeNode"), node);
   EXPECT_EQ(BuildFieldSchema(FieldAt(tree, "/children"))["$defs"]["TreeNode"], node);
   EXPECT_FALSE(SchemaOf<sample::TableProps>("Table").contains("$defs"));
+}
+
+// Two recursive structs of one name in two namespaces: the C++ names under $defs are
+// unqualified, so the second is numbered.
+namespace first {
+struct Node {
+  std::vector<Node> children;
+  std::vector<Node> links;
+};
+
+template <class V>
+void Describe(Node& n, V& v) {
+  v.field("children", n.children);
+  v.field("links", n.links);
+}
+}  // namespace first
+
+namespace second {
+struct Node {
+  std::vector<Node> children;
+};
+
+template <class V>
+void Describe(Node& n, V& v) {
+  v.field("children", n.children);
+}
+}  // namespace second
+
+struct ForestProps {
+  std::vector<first::Node> left;
+  std::vector<second::Node> right;
+};
+
+template <class V>
+void Describe(ForestProps& p, V& v) {
+  v.field("left", p.left);
+  v.field("right", p.right);
+}
+
+// Every reference names the definition of its own struct: a struct met twice inside itself
+// refers to the one definition twice, and a namesake gets one of its own.
+TEST(BuildJsonSchema, NamesTheDefinitionsOfNamesakeStructsApart) {
+  const Json schema = SchemaOf<ForestProps>("Forest");
+  const Json& left = schema.at("properties").at("left").at("items");
+  const Json& right = schema.at("properties").at("right").at("items");
+  const Json first_ref = {{"$ref", "#/$defs/Node"}};
+  EXPECT_EQ(left.at("properties").at("children").at("items"), first_ref);
+  EXPECT_EQ(left.at("properties").at("links").at("items"), first_ref);
+  EXPECT_EQ(right.at("properties").at("children").at("items"), Json({{"$ref", "#/$defs/Node_2"}}));
+  EXPECT_EQ(schema.at("$defs").at("Node"), left);
+  EXPECT_EQ(schema.at("$defs").at("Node_2"), right);
 }
 
 TEST(BuildJsonSchema, CarriesPresentationMetadata) {
