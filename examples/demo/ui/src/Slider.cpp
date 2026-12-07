@@ -121,7 +121,9 @@ SliderResult Slider(const char* id, const SliderProps& props) {
   const ThumbState state{.hovered = ImGui::IsItemHovered(), .active = ImGui::IsItemActive()};
   const ImVec2 min = ImGui::GetItemRectMin();
   const ImVec2 max = ImGui::GetItemRectMax();
-  if (state.active) {
+  // Only a held button drags: the keyboard activates the track too (Space on it), and the
+  // pointer, wherever it rests, must not move the value then.
+  if (state.active && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
     // The thumb's centre follows the mouse along the track, which is inset by its radius.
     const float travel = std::max(width - thumb, 1.0F);
     const float fraction = (ImGui::GetIO().MousePos.x - (min.x + (thumb * 0.5F))) / travel;

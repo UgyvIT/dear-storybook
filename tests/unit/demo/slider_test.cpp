@@ -62,6 +62,17 @@ TEST_F(SliderTest, StaysInTheRangeWhenDraggedPastAnEnd) {
   EXPECT_EQ(props_.value, 100.0F);
 }
 
+// Space on the focused track activates it as a click would, but no mouse moves it: the value
+// used to jump to wherever the pointer was, the far left here.
+TEST_F(SliderTest, KeepsItsValueWhenTheKeyboardActivatesIt) {
+  harness_.Input().Frames(2);
+  harness_.Input().MoveMouse(ImVec2(0.0F, 0.0F));
+  harness_.Input().Tab();
+  harness_.Input().Press(ImGuiKey_Space);
+  EXPECT_EQ(props_.value, 40.0F);
+  EXPECT_EQ(changes_, 0);
+}
+
 TEST_F(SliderTest, IgnoresClicksWhenDisabled) {
   props_.disabled = true;
   ClickAt(0.75F);
