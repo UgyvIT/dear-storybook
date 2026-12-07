@@ -188,7 +188,10 @@ TEST(ChildProcess, ReadsALineManyReadsLong) {
   std::string long_line(std::size_t{16} * 1024 * 1024, 'x');
   long_line.back() = 'y';
   EXPECT_EQ(EchoBack(child, "before"), "before");
-  EXPECT_EQ(EchoBack(child, long_line), long_line);
+  const std::string echoed = EchoBack(child, long_line);
+  // Not EXPECT_EQ, whose failure would print both lines, 32 MiB in all.
+  EXPECT_TRUE(echoed == long_line)
+      << "echoed " << echoed.size() << " bytes, starting " << echoed.substr(0, 40);
   EXPECT_EQ(EchoBack(child, "after"), "after");
 }
 
@@ -264,8 +267,7 @@ TEST(ChildProcess, KillsARunningChildWhenDestroyed) {
 TEST(ChildProcess, MovesWithoutDisturbingTheChild) {
   ChildProcess first = Spawn({"echo"});
   ChildProcess second = std::move(first);
-  ASSERT_TRUE(second.WriteLine("still here"));
-  EXPECT_EQ(second.ReadLine(10s).line, "still here");
+  EXPECT_EQ(EchoBack(second, "still here"), "still here");
 }
 
 TEST(SpawnDetached, StartsAChildThatRunsOnItsOwn) {
