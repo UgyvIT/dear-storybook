@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/base/json.h"
 #include "dsb/mcp/json_rpc.h"
 
 namespace dsb::mcp {
@@ -33,6 +34,18 @@ TEST(JsonRpcEnvelope, RefusesMalformedJsonAsAParseError) {
     EXPECT_EQ(refusal.error.code, kParseError) << line;
     EXPECT_FALSE(refusal.id.has_value()) << line;
     EXPECT_TRUE(Mentions(refusal, "Parse error at byte")) << refusal.error.message;
+  }
+}
+
+// A number too big for a double, and nesting too deep, have no byte to point at.
+TEST(JsonRpcEnvelope, RefusesJsonItCannotHoldAsAParseError) {
+  const std::string deep =
+      std::string(kMaxJsonDepth + 1, '[') + std::string(kMaxJsonDepth + 1, ']');
+  for (const std::string& line :
+       {std::string(R"({"jsonrpc":"2.0","id":1e400,"method":"ping"})"), deep}) {
+    const MessageError refusal = Refusal(line);
+    EXPECT_EQ(refusal.error.code, kParseError) << line;
+    EXPECT_EQ(refusal.error.message.rfind("Parse error: ", 0), 0U) << refusal.error.message;
   }
 }
 

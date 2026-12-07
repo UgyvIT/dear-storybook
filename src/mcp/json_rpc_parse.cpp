@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <format>
 #include <limits>
+#include <string>
 #include <utility>
 
 #include "dsb/base/utf8.h"
@@ -186,8 +187,10 @@ Expected<Message, MessageError> ParseMessage(std::string_view line) {
   Expected<Json> json = ParseJson(line);
   if (!json) {
     const Error& error = json.error();
-    return Unexpected(Refusal(kParseError, std::nullopt,
-                              std::format("Parse error at {}: {}", error.context, error.message)));
+    // A number too big for a double, or nesting too deep, has no byte to point at.
+    const std::string where = error.context.empty() ? "" : " at " + error.context;
+    return Unexpected(
+        Refusal(kParseError, std::nullopt, std::format("Parse error{}: {}", where, error.message)));
   }
   return MessageFromJson(*json);
 }
