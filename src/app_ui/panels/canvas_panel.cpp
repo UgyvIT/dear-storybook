@@ -79,6 +79,11 @@ std::string CanvasCaption(const Viewport& viewport, ImVec2 image) {
 }
 
 void CanvasPanel::Draw(AppContext& app) {
+  DrawBody(app);
+  story_has_keys_ = app.state->canvas_has_input;
+}
+
+void CanvasPanel::DrawBody(AppContext& app) {
   pending_ = {};
   app.state->probe.reset();  // set again while the pointer is over the story
   DrawToolbar(app);

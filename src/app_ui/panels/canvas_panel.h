@@ -11,6 +11,7 @@
 
 #include "canvas_input.h"
 #include "canvas_layout.h"
+#include "imgui_flags.h"
 #include "panel.h"
 
 namespace dsb::app_ui {
@@ -27,8 +28,12 @@ class CanvasPanel final : public Panel {
   [[nodiscard]] std::string_view Id() const override { return "canvas"; }
   [[nodiscard]] std::string_view Title() const override { return "Canvas"; }
   [[nodiscard]] char32_t Icon() const override { return icons::kFrame; }
+  /// No scrolling: the canvas uses the wheel itself. While the story has the keys, no keyboard
+  /// navigation either: Tab would walk the toolbar too, and Space press its buttons, as the
+  /// story moves its own focus and presses its own.
   [[nodiscard]] ImGuiWindowFlags WindowFlags() const override {
-    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+    return CombineFlags(ImGuiWindowFlags_NoScrollbar, ImGuiWindowFlags_NoScrollWithMouse,
+                        story_has_keys_ ? ImGuiWindowFlags_NoNavInputs : ImGuiWindowFlags_None);
   }
   [[nodiscard]] bool Edgeless() const override { return true; }
   void Draw(AppContext& app) override;
@@ -63,6 +68,7 @@ class CanvasPanel final : public Panel {
   static void DrawViewToggles(const AppContext& app);
   /// The background and forced-state pills, when they fit before the screen x `right`.
   void DrawStoryControls(const AppContext& app, float right);
+  void DrawBody(AppContext& app);
   void DrawStory(AppContext& app, const CanvasArea& area);
   // Where the options put the story. While the story is in use (the pointer is on it, or it has
   // the keys), it is placed at the size its picture had when that began: a popup or tooltip it
@@ -82,6 +88,7 @@ class CanvasPanel final : public Panel {
   CanvasInput input_;
   harness::FrameInput pending_{};
   float shown_zoom_ = 1.0F;
+  bool story_has_keys_ = false;  ///< As the panel last drew; see WindowFlags.
   /// The picture size LayOut places while the story is in use, and the StoryHost generation
   /// it was taken in.
   struct HeldPicture {

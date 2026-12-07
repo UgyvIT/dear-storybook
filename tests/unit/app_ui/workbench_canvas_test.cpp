@@ -87,6 +87,12 @@ void DrawMenu(MenuProps& /*props*/, Ctx& /*ctx*/) {
   }
 }
 
+// A button, then the button of DrawMenu: Tab after a click on the first reaches the second.
+void DrawPair(MenuProps& props, Ctx& ctx) {
+  ImGui::Button("A", ImVec2(160.0F, 60.0F));
+  DrawMenu(props, ctx);
+}
+
 // A button with a tooltip far wider than the story.
 void DrawHint(MenuProps& /*props*/, Ctx& /*ctx*/) {
   ImGui::Button("Hi", ImVec2(48.0F, 48.0F));
@@ -104,6 +110,7 @@ class WorkbenchCanvasTest : public WorkbenchUiTest {
     const ScopedRegistrationTarget target(stories_.Edit());
     const Component<MenuProps> menu{.title = "Inputs/Menu", .render = DrawMenu};
     const Component<MenuProps> hint{.title = "Inputs/Hint", .render = DrawHint};
+    const Component<MenuProps> pair{.title = "Inputs/Pair", .render = DrawPair};
   }
 };
 
@@ -138,6 +145,25 @@ TEST_F(WorkbenchCanvasTest, KeepsAHoveredStoryStillWhileItsTooltipShows) {
   input_.Frames(60);  // past the tooltip's delay
   EXPECT_GT(workbench_.Story().PictureSize().x, 150.0F) << "the tooltip shows";
   EXPECT_EQ(Pointed(workbench_.State()), before);
+}
+
+// The story's keys are the story's alone: Tab moves the story's focus, not the workbench's along
+// the canvas toolbar, and Space presses the story's button, not a toolbar one.
+TEST_F(WorkbenchCanvasTest, LeavesTheToolbarAloneWhileTheStoryHasTheKeys) {
+  workbench_.State().selected_story_id = "inputs-pair--default";
+  input_.Frames(3);
+  input_.Click(ImVec2(kStory.x, kStory.y - 34.0F));  // its first button
+  input_.Frames(2);
+  ASSERT_TRUE(workbench_.State().canvas_has_input);
+  ASSERT_LT(workbench_.Story().PictureSize().y, 300.0F);
+  const CanvasOptions before = workbench_.State().canvas;
+  input_.Press(ImGuiKey_Tab);  // shows the focus on the first button, clicked
+  input_.Press(ImGuiKey_Tab);  // moves it to the second
+  input_.Press(ImGuiKey_Space);
+  input_.Frames(2);
+  EXPECT_GT(workbench_.Story().PictureSize().y, 300.0F) << "the story's list opened";
+  EXPECT_TRUE(workbench_.State().canvas == before) << "the toolbar was pressed";
+  EXPECT_TRUE(workbench_.State().canvas_has_input);
 }
 
 // What the workbench opens under a pointer at rest is its own picture, placed whole.
