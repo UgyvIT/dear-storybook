@@ -1,9 +1,13 @@
 #include "panels/canvas_panel.h"
 
+#include <cstdint>
 #include <string>
+#include <string_view>
+#include <utility>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "canvas_panel_fixture.h"
 #include "support/golden_image.h"
@@ -76,6 +80,37 @@ TEST_F(CanvasPanelTest, AFailedStoryCanBeRestarted) {
   Open({.story = "layout-card--default", .mode = Mode{.scale_percent = 200}});
   ASSERT_TRUE(host_.Failure().has_value());
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/canvas_failure_dark.png", ui_.Render()));
+}
+
+// Points inside the first and the last button of the failure card, as the last frame laid them
+// out: the buttons close the card, the first at its left edge and the last before where the row
+// ended.
+std::pair<ImVec2, ImVec2> FailureCardButtons() {
+  for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
+    if (window->Active
+        && std::string_view(window->Name).find("/failure_") != std::string_view::npos) {
+      const ImGuiWindowTempData& row = window->DC;
+      const float y = row.CursorPosPrevLine.y + (row.PrevLineSize.y * 0.5F);
+      return {ImVec2(row.CursorStartPos.x + 4.0F, y),
+              ImVec2(row.CursorPosPrevLine.x - ImGui::GetStyle().ItemSpacing.x - 4.0F, y)};
+    }
+  }
+  ADD_FAILURE() << "no failure card";
+  return {};
+}
+
+// The failure card's buttons: the first runs the story again from its start, the last puts the
+// error on the clipboard.
+TEST_F(CanvasPanelTest, TheFailureCardRestartsTheStoryAndCopiesTheError) {
+  Open({.story = "layout-card--default", .mode = Mode{.scale_percent = 200}});
+  ASSERT_TRUE(host_.Failure().has_value());
+  const std::string error = host_.Failure().value_or(Error{}).ToString();
+  const std::uint64_t generation = host_.Generation();
+  input_.Click(FailureCardButtons().first);
+  EXPECT_EQ(host_.Generation(), generation + 1);
+  ASSERT_TRUE(host_.Failure().has_value());  // and fails again, as it did
+  input_.Click(FailureCardButtons().second);
+  EXPECT_STREQ(ImGui::GetClipboardText(), error.c_str());
 }
 
 // What failed is the story, its mode or its props, which a restart would only fail on again.
