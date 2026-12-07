@@ -69,7 +69,8 @@ story's theme, accent, density, scale, viewport and background and the workbench
 and size; restarting the story; and the command palette. Windows narrower than 960 pixels
 (or lower than 560 with a finger, such as a phone held sideways) get this layout, on the
 desktop too, as the docked panels would leave the canvas only a strip; the docked layout comes
-back as it was when the window widens.
+back as it was when the window widens. While a text field takes typing, the layout stays as it
+is: a tablet held sideways keeps its docked panels when the keyboard takes half the height.
 
 Once a finger has been used, everything it taps grows to at least 44 pixels: story rows,
 buttons, fields and the rows of the sheets; scrollbars thin to an indicator, as the finger drags

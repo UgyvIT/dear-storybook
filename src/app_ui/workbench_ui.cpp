@@ -145,8 +145,13 @@ void WorkbenchUi::Frame() {
     ApplyChromeTheme();
   }
   const ImVec2 display = ImGui::GetIO().DisplaySize;
-  state_.layout =
+  const LayoutClass fitted =
       ClassifyLayout(ImVec2(display.x / tokens_.scale, display.y / tokens_.scale), state_.touch);
+  // The on-screen keyboard takes height while a field waits for typing: a tablet held sideways
+  // must not turn compact then, or the field would leave the screen and the keyboard close.
+  if (!state_.touch || !ImGui::GetIO().WantTextInput) {
+    state_.layout = fitted;
+  }
   // An overlay that had the keyboard before this frame answers its own keys in it. A compact
   // sheet only while the compact layout draws it: left open when the layout turned wide, it
   // cannot close and must not keep the shortcuts off.
