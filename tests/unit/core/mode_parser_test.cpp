@@ -92,6 +92,13 @@ TEST(ParseMode, StartsFromTheHostsDefaultMode) {
   EXPECT_EQ(mode->scale_percent, 150);
 }
 
+TEST(ParseMode, ReadsTheDefaultOfAnAxisTheHostListsNothingOn) {
+  ModeSpace space;
+  space.accents = {};
+  EXPECT_EQ(Parse("accent=default,light", space).accent, "default");
+  EXPECT_EQ(Parse("default", space).accent, "default");
+}
+
 TEST(ParseMode, AppliesTokensOnTopOfTheBase) {
   Mode base;
   base.density = "compact";

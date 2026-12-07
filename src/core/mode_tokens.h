@@ -22,7 +22,8 @@ enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMo
 /// The axis for an explicit "key=" prefix ("theme", "scale", ...), or nullopt.
 [[nodiscard]] std::optional<ModeAxis> ModeAxisFromKey(std::string_view key) noexcept;
 
-/// The names a named axis offers in `space` (themes, accents, densities or locales).
+/// The names a named axis offers in `space` (themes, accents, densities or locales). An axis
+/// the space lists nothing on offers Mode{}'s value alone: the host does not vary it.
 [[nodiscard]] std::span<const std::string> AxisNames(const ModeSpace& space, ModeAxis axis);
 
 /// "Unknown theme 'ligth'; did you mean 'light'? (valid: dark, light)": `value` is not one of

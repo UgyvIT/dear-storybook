@@ -96,6 +96,18 @@ TEST(DefaultMode, TakesTheHostsFirstNameWhereTheHostLacksTheDefault) {
   EXPECT_TRUE(ValidateMode(mode, space));
 }
 
+// A host that lists nothing on an axis does not vary it: Mode{}'s value is the one it holds.
+TEST(ValidateMode, TakesAnAxisTheHostListsNothingOnAsHoldingTheDefault) {
+  ModeSpace space;
+  space.locales = {};
+  EXPECT_TRUE(ValidateMode(DefaultMode(space), space));
+  Mode french;
+  french.locale = "fr";
+  const Expected<void> valid = ValidateMode(french, space);
+  ASSERT_FALSE(valid);
+  EXPECT_EQ(valid.error().message, "Unknown locale 'fr' (valid: en)");
+}
+
 TEST(ValidateMode, RejectsOutOfBoundsNumbers) {
   const ModeSpace space;
   Mode tiny;

@@ -1,10 +1,11 @@
 #include "dsb/core/mode.h"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <span>
 #include <string>
-#include <tuple>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -15,13 +16,14 @@
 namespace dsb {
 namespace {
 
-Expected<void> CheckAxis(std::string_view axis, const std::string& value,
-                         std::span<const std::string> valid) {
-  if (std::ranges::find(valid, value) != valid.end()) {
-    return {};
-  }
-  return MakeError(ErrorCode::kInvalidArgument, detail::UnknownNameMessage(axis, value, valid),
-                   std::string(axis));
+using detail::ModeAxis;
+
+// The named axes of `mode` with their values, as `Mode` holds them.
+template <typename M>
+auto NamedAxes(M& mode) {
+  return std::array{
+      std::pair{ModeAxis::kTheme, &mode.theme}, std::pair{ModeAxis::kAccent, &mode.accent},
+      std::pair{ModeAxis::kDensity, &mode.density}, std::pair{ModeAxis::kLocale, &mode.locale}};
 }
 
 }  // namespace
@@ -44,23 +46,22 @@ const Viewport* ModeSpace::FindViewport(std::string_view preset) const {
 
 Mode DefaultMode(const ModeSpace& space) {
   Mode mode;
-  for (const auto& [value, offered] :
-       {std::pair{&mode.theme, &space.themes}, std::pair{&mode.accent, &space.accents},
-        std::pair{&mode.density, &space.densities}, std::pair{&mode.locale, &space.locales}}) {
-    if (!offered->empty() && std::ranges::find(*offered, *value) == offered->end()) {
-      *value = offered->front();
+  for (const auto& [axis, value] : NamedAxes(mode)) {
+    const std::span<const std::string> offered = detail::AxisNames(space, axis);
+    if (std::ranges::find(offered, *value) == offered.end()) {
+      *value = offered.front();
     }
   }
   return mode;
 }
 
 Expected<void> ValidateMode(const Mode& mode, const ModeSpace& space) {
-  for (const auto& [axis, value, valid] : {std::tuple{"theme", &mode.theme, &space.themes},
-                                           std::tuple{"accent", &mode.accent, &space.accents},
-                                           std::tuple{"density", &mode.density, &space.densities},
-                                           std::tuple{"locale", &mode.locale, &space.locales}}) {
-    if (auto checked = CheckAxis(axis, *value, *valid); !checked) {
-      return checked;
+  for (const auto& [axis, value] : NamedAxes(mode)) {
+    const std::span<const std::string> valid = detail::AxisNames(space, axis);
+    if (std::ranges::find(valid, *value) == valid.end()) {
+      const std::string_view name = detail::ModeAxisName(axis);
+      return MakeError(ErrorCode::kInvalidArgument, detail::UnknownNameMessage(name, *value, valid),
+                       std::string(name));
     }
   }
   if (mode.scale_percent < kMinScalePercent || mode.scale_percent > kMaxScalePercent) {

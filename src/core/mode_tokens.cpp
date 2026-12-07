@@ -63,15 +63,21 @@ std::optional<ModeAxis> ModeAxisFromKey(std::string_view key) noexcept {
 }
 
 std::span<const std::string> AxisNames(const ModeSpace& space, ModeAxis axis) {
+  // An axis the host lists nothing on does not vary: it holds Mode{}'s value.
+  static const Mode kUnvaried;
+  const auto names = [](const std::vector<std::string>& listed,
+                        const std::string& unvaried) -> std::span<const std::string> {
+    return listed.empty() ? std::span(&unvaried, 1) : std::span(listed);
+  };
   switch (axis) {
     case ModeAxis::kTheme:
-      return space.themes;
+      return names(space.themes, kUnvaried.theme);
     case ModeAxis::kAccent:
-      return space.accents;
+      return names(space.accents, kUnvaried.accent);
     case ModeAxis::kDensity:
-      return space.densities;
+      return names(space.densities, kUnvaried.density);
     case ModeAxis::kLocale:
-      return space.locales;
+      return names(space.locales, kUnvaried.locale);
     default:
       return {};
   }
