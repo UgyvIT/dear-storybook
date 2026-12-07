@@ -1,7 +1,6 @@
 #include "dsb/harness/story_session.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <format>
@@ -29,12 +28,6 @@ namespace {
 
 // The time step of the settling frame: long enough for any UI animation to finish.
 constexpr float kSettleDeltaTime = 10.0F;
-
-// A capture version no session in the process has used.
-std::uint64_t NextCaptureVersion() {
-  static std::atomic<std::uint64_t> last{0};
-  return ++last;
-}
 
 }  // namespace
 

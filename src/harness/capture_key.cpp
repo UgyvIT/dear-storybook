@@ -1,5 +1,6 @@
 #include "capture_key.h"
 
+#include <atomic>
 #include <cstring>
 #include <span>
 #include <type_traits>
@@ -101,6 +102,11 @@ void CaptureKey::Assign(const ImDrawData& view, Rgba8 background, bool transpare
       WriteCommand(out, command);
     }
   }
+}
+
+std::uint64_t NextCaptureVersion() {
+  static std::atomic<std::uint64_t> last{0};
+  return ++last;
 }
 
 }  // namespace dsb::harness

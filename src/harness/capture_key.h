@@ -39,4 +39,8 @@ class CaptureKey {
 /// texture requests, so that it fails there instead of the capture aborting after it.
 void CheckTextureIds(const ImDrawData& draw_data);
 
+/// A capture version no session in the process has used (StorySession::CaptureVersion).
+/// Thread-safe.
+[[nodiscard]] std::uint64_t NextCaptureVersion();
+
 }  // namespace dsb::harness
