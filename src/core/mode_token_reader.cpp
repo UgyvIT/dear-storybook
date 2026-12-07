@@ -1,4 +1,5 @@
 #include <array>
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <span>
@@ -30,6 +31,16 @@ Unexpected<Error> TokenError(std::string message, std::string_view token) {
   return MakeError(ErrorCode::kInvalidArgument, std::move(message), std::string(token));
 }
 
+// "a or b", "a, b or c": a choice between `options`, of which there are at least two.
+std::string Choice(std::span<const std::string> options) {
+  std::string text = options.front();
+  for (std::size_t at = 1; at < options.size(); ++at) {
+    text += at + 1 == options.size() ? " or " : ", ";
+    text += options[at];
+  }
+  return text;
+}
+
 std::string PresetNames(const ModeSpace& space) {
   std::vector<std::string_view> names;
   names.reserve(space.viewports.size());
@@ -53,10 +64,7 @@ class TokenReader {
       return std::move(readings.front());
     }
     if (readings.size() > 1) {
-      return TokenError(std::format("'{}' could be the {} or the {}; write {} or {}", token_,
-                                    ModeAxisName(readings[0].axis), ModeAxisName(readings[1].axis),
-                                    ExplicitModeToken(readings[0]), ExplicitModeToken(readings[1])),
-                        token_);
+      return Ambiguous(readings);
     }
     // A number or a size that no parse took holds no value in range, such as 0 or 0x0.
     if (IsScaleShaped(token_)) {
@@ -69,6 +77,17 @@ class TokenReader {
   }
 
  private:
+  [[nodiscard]] Unexpected<Error> Ambiguous(std::span<const ModeToken> readings) const {
+    std::vector<std::string> axes;
+    std::vector<std::string> tokens;
+    for (const ModeToken& reading : readings) {
+      axes.push_back(std::format("the {}", ModeAxisName(reading.axis)));
+      tokens.push_back(ExplicitModeToken(reading));
+    }
+    return TokenError(
+        std::format("'{}' could be {}; write {}", token_, Choice(axes), Choice(tokens)), token_);
+  }
+
   Expected<ModeToken> ReadKeyValue(std::string_view key, std::string_view value) {
     const std::optional<ModeAxis> axis = ModeAxisFromKey(key);
     if (!axis) {

@@ -128,6 +128,10 @@ TEST(ParseMode, AsksToDisambiguateWordsOfSeveralAxes) {
   space.accents = {"default", "light"};
   EXPECT_EQ(ErrorOf("light", space),
             "'light' could be the theme or the accent; write theme=light or accent=light");
+  space.locales = {"en", "light"};
+  EXPECT_EQ(ErrorOf("light", space),
+            "'light' could be the theme, the accent or the locale; write theme=light, "
+            "accent=light or locale=light");
   EXPECT_EQ(Parse("accent=light", space).accent, "light");
 }
 
