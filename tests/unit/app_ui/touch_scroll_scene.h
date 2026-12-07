@@ -1,6 +1,7 @@
 #pragma once
 
 #include <format>
+#include <optional>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -52,6 +53,10 @@ class TouchScrollTest : public ::testing::Test {
     ImGui::SetNextWindowSize(ImVec2(400.0F, 300.0F));
     ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
     ImGui::BeginChild("list", ImVec2(300.0F, 200.0F));
+    if (jump_list_to_) {  // as the keyboard or the program scrolls it
+      ImGui::SetScrollY(*jump_list_to_);
+      jump_list_to_.reset();
+    }
     for (int row = 0; row < kRows; ++row) {
       if (ImGui::Button(std::format("Row {}", row).c_str(), ImVec2(280.0F, 96.0F))) {
         ++clicks_;
@@ -103,6 +108,7 @@ class TouchScrollTest : public ::testing::Test {
   TouchTranslator translator_;
   double time_ = 0.0;
   bool modal_ = false;
+  std::optional<float> jump_list_to_;  ///< Scrolls the list there in the next frame.
   int clicks_ = 0;
   int presses_ = 0;
   ImVec2 list_;

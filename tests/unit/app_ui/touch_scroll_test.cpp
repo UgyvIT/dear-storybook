@@ -57,6 +57,23 @@ TEST_F(TouchScrollTest, ATouchStopsAFlingAndDoesNotTap) {
   EXPECT_EQ(presses_, presses);  // not even pressed
 }
 
+// Scrolled by something else while a finger holds it, the list goes on from there when the
+// finger moves: it is not pulled back to where the finger had left it.
+TEST_F(TouchScrollTest, AFingerGoesOnFromWhereSomethingElseScrolledTheList) {
+  Frames(2);
+  const ImVec2 at = Drag(list_, ImVec2(0.0F, -100.0F), 5, 0.1);
+  ASSERT_FLOAT_EQ(list_scroll_, 100.0F);
+  jump_list_to_ = 1000.0F;
+  Frames(2);
+  ASSERT_FLOAT_EQ(list_scroll_, 1000.0F);
+  const ImVec2 moved(at.x, at.y - 50.0F);
+  Touch(Phase::kMove, moved, time_ + 0.1);
+  Frames(1);
+  Touch(Phase::kUp, moved, time_ + 1.0);  // held still before lifting: no fling
+  Frames();
+  EXPECT_FLOAT_EQ(list_scroll_, 1050.0F);
+}
+
 // The finger that caught a fling scrolls on when it moves, as one that pressed the list does.
 TEST_F(TouchScrollTest, AFingerThatCaughtAFlingScrollsOn) {
   Frames(2);
