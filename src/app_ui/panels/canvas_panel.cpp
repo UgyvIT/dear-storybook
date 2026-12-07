@@ -114,10 +114,14 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
   const ImVec2 picture = app.story->PictureSize();
   const bool rulers = app.state->canvas.rulers;
   const CanvasArea inside = rulers ? InsideRulers(area, tokens) : area;
-  const CanvasLayout layout =
-      LayoutCanvas(inside, picture, app.state->canvas, tokens.Px(kFitMargin));
+  const CanvasLayout layout = LayOut(app, inside, picture);
   shown_zoom_ = layout.transform.zoom;
   Interact(app, inside, layout);
+  if (!app.state->canvas_has_input) {
+    held_picture_.reset();
+  } else if (!held_picture_) {
+    held_picture_ = picture;
+  }
 
   ImDrawList& list = *ImGui::GetWindowDrawList();
   list.PushClipRect(area.min, area.max, true);
@@ -138,6 +142,15 @@ void CanvasPanel::DrawStory(AppContext& app, const CanvasArea& area) {
   if (app.story->Failure()) {
     DrawFailure(app, area);
   }
+}
+
+CanvasLayout CanvasPanel::LayOut(const AppContext& app, const CanvasArea& area,
+                                 ImVec2 picture) const {
+  const bool held = app.state->canvas_has_input && held_picture_.has_value();
+  CanvasLayout layout = LayoutCanvas(area, held ? *held_picture_ : picture, app.state->canvas,
+                                     app.tokens->Px(kFitMargin));
+  layout.size = ImVec2(picture.x * layout.transform.zoom, picture.y * layout.transform.zoom);
+  return layout;
 }
 
 void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout) {

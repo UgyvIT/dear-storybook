@@ -1,7 +1,12 @@
+#include <optional>
+#include <utility>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 
+#include "dsb/core/component.h"
 #include "dsb/core/forced_state.h"
+#include "dsb/core/registry.h"
 
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -64,6 +69,50 @@ TEST_F(WorkbenchUiTest, AsksForTypingWhileAFieldOfTheStoryHasTheKeys) {
   input_.Press(ImGuiKey_Escape);  // the canvas gives the keys back
   input_.Frames(2);
   EXPECT_FALSE(ImGui::GetIO().WantTextInput);
+}
+
+struct MenuProps {};
+
+template <class V>
+void Describe(MenuProps& /*props*/, V& /*v*/) {}
+
+// A button that opens a list below it, which grows the story's picture.
+void DrawMenu(MenuProps& /*props*/, Ctx& /*ctx*/) {
+  if (ImGui::Button("Open", ImVec2(160.0F, 60.0F))) {
+    ImGui::OpenPopup("list");
+  }
+  if (ImGui::BeginPopup("list")) {
+    ImGui::Dummy(ImVec2(240.0F, 300.0F));
+    ImGui::EndPopup();
+  }
+}
+
+// A popup grows the picture; centred again, the story would move from under the pointer.
+TEST_F(WorkbenchUiTest, KeepsTheStoryUnderThePointerWhenItsPopupGrowsThePicture) {
+  {
+    const ScopedRegistrationTarget target(stories_.Edit());
+    const Component<MenuProps> menu{.title = "Inputs/Menu", .render = DrawMenu};
+  }
+  workbench_.State().selected_story_id = "inputs-menu--default";
+  // The story pixel under the pointer, as the status bar shows it; (-1, -1) off the story.
+  const auto pointed = [this] {
+    const std::optional<CanvasProbe>& probe = workbench_.State().probe;
+    return probe ? std::pair(probe->x, probe->y) : std::pair(-1, -1);
+  };
+  input_.Frames(3);
+  input_.MoveMouse(kStory);  // on the button
+  input_.Frames(2);
+  const std::pair<int, int> before = pointed();
+  ASSERT_NE(before.first, -1);
+  input_.Click(kStory);
+  input_.Frames(3);
+  ASSERT_GT(workbench_.Story().PictureSize().y, 300.0F) << "the list is open";
+  EXPECT_EQ(pointed(), before) << "the same story pixel under the pointer";
+  input_.Press(ImGuiKey_Escape);  // the canvas gives the keys back: the picture is centred whole
+  input_.Frames(2);
+  const std::pair<int, int> released = pointed();
+  ASSERT_NE(released.first, -1);
+  EXPECT_NE(released.second, before.second);
 }
 
 }  // namespace

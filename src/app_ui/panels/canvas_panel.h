@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -62,6 +63,11 @@ class CanvasPanel final : public Panel {
   /// The background and forced-state pills, when they fit before the screen x `right`.
   void DrawStoryControls(const AppContext& app, float right);
   void DrawStory(AppContext& app, const CanvasArea& area);
+  // Where the options put the story. While the story has the keys, it is laid out at the size
+  // its picture had when it took them: a popup it opens grows the picture, and the story must
+  // not move or zoom from under the pointer to make room. Released, it is laid out whole again.
+  [[nodiscard]] CanvasLayout LayOut(const AppContext& app, const CanvasArea& area,
+                                    ImVec2 picture) const;
   void Interact(AppContext& app, const CanvasArea& area, const CanvasLayout& layout);
   // Pans, zooms and fits the view as the mouse, the wheel and two fingers ask; a pinch takes the
   // keys back from the story.
@@ -71,6 +77,7 @@ class CanvasPanel final : public Panel {
   CanvasInput input_;
   harness::FrameInput pending_{};
   float shown_zoom_ = 1.0F;
+  std::optional<ImVec2> held_picture_{};    ///< See LayOut.
   std::vector<std::string> backgrounds_{};  ///< The mode space's, read once.
 };
 
