@@ -113,6 +113,17 @@ TEST_F(ForcedStateTest, SettlesLongerForHoverAndPress) {
   EXPECT_EQ(frames->back().frame, RenderOptions{}.warmup_frames + 2);
 }
 
+// A press begins on the third frame: one finds the target, one moves onto it, one presses. The
+// long settling step must come after that, however few warm-up frames are asked for, or what
+// the press starts would not settle.
+TEST_F(ForcedStateTest, SettlesAfterThePressHasBegun) {
+  SessionConfig config;
+  config.forced.pressed = true;
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--press-timer", config);
+  ASSERT_TRUE(session->Settle({.warmup_frames = 2}));
+  EXPECT_EQ(session->Actions().Entries().back().payload, "10");
+}
+
 TEST_F(ForcedStateTest, PassesEveryForcedStateToTheStory) {
   const std::unique_ptr<StorySession> session = Settled("test-label--forced", "loading,error");
   EXPECT_EQ(session->Actions().Entries().back().payload, "loading,error");

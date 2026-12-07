@@ -1,5 +1,6 @@
 #include "test_stories.h"
 
+#include <format>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -108,6 +109,13 @@ void Modifiers(const LabelProps& props, Ctx& ctx) {
   ctx.Action("held", held);
 }
 
+// A button that reports how long, in whole seconds, it has been held down; -1 when it is not.
+void PressTimer(const LabelProps& props, Ctx& ctx) {
+  ImGui::Button(props.text.c_str());
+  const float held = ImGui::IsItemActive() ? ImGui::GetIO().MouseDownDuration[0] : -1.0F;
+  ctx.Action("held", std::format("{:.0f}", held));
+}
+
 // A custom draw callback: the software renderer cannot run it and counts it as skipped.
 void CustomDraw(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 
@@ -146,6 +154,7 @@ void RegisterStories() {
           {.name = "Marked", .render = Marked},
           {.name = "Hint", .render = Hint},
           {.name = "Modifiers", .render = Modifiers},
+          {.name = "Press timer", .render = PressTimer},
           {.name = "Callback",
            .render =
                [](LabelProps& props, Ctx& /*ctx*/) {
