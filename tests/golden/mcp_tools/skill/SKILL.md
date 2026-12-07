@@ -1,5 +1,5 @@
 ---
-name: dearstorybook
+name: "dearstorybook"
 description: "Work on the dearstorybook storybook's C++ Dear ImGui components: find and render stories, test them against their baselines, and write or review components with this server's tools."
 ---
 

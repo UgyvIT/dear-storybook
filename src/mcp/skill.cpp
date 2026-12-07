@@ -11,8 +11,9 @@ std::string SkillUri(std::string_view name, std::string_view path) {
 }
 
 std::string SkillMarkdown(const Skill& skill) {
-  // A JSON string is a valid YAML double-quoted scalar, so any description stays one value.
-  return std::format("---\nname: {}\ndescription: {}\n---\n\n{}", skill.name,
+  // A JSON string is a valid YAML double-quoted scalar: any description stays one value, and
+  // a name such as "true", "null" or "123" stays a string.
+  return std::format("---\nname: {}\ndescription: {}\n---\n\n{}", nlohmann::json(skill.name).dump(),
                      nlohmann::json(skill.description).dump(), skill.body);
 }
 

@@ -129,10 +129,22 @@ TEST_F(ServerSkillsTest, ServesEveryManifestEntryWithItsSizeAndDigest) {
 TEST_F(ServerSkillsTest, WritesTheFrontMatterAboveTheBody) {
   EXPECT_EQ(ReadText(server_, "skill://guide/SKILL.md"),
             "---\n"
-            "name: guide\n"
+            "name: \"guide\"\n"
             "description: \"How to use the test server: \\\"quoted\\\", on one line\"\n"
             "---\n\n"
             "# Guide\n\nRead [the tools](references/tools.md).\n");
+}
+
+// Unquoted, YAML would read names such as these as a boolean, a null or a number.
+TEST_F(ServerSkillsTest, QuotesANameYamlWouldReadAsAnotherType) {
+  for (const std::string name : {"true", "null", "123", "1e3"}) {
+    Skill skill = GuideSkill();
+    skill.name = name;
+    ASSERT_TRUE(server_.AddSkill(skill)) << name;
+    EXPECT_TRUE(ReadText(server_, "skill://" + name + "/SKILL.md")
+                    .starts_with("---\nname: \"" + name + "\"\n"))
+        << name;
+  }
 }
 
 TEST_F(ServerSkillsTest, ReportsAnUnknownSkillFileAsAMissingResource) {
