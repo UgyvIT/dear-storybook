@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string_view>
 
 #include "Draw.h"
 #include "demo/ui/Theme.h"

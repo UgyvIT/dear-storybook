@@ -3,7 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
+#include <string_view>
+#include <vector>
 
 namespace demo::ui::detail {
 namespace {

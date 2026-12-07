@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <format>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 #include <imgui.h>

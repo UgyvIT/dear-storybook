@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>

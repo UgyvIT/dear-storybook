@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <format>
+#include <string>
 
 #include <imgui.h>
 

@@ -1,6 +1,7 @@
 #include "demo/ui/Button.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include <imgui.h>
 

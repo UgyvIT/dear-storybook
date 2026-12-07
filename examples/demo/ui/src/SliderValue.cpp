@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <format>
+#include <string>
 
 namespace demo::ui::detail {
 namespace {
