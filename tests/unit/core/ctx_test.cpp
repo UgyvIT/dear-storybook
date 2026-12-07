@@ -87,8 +87,15 @@ TEST(ParseForcedState, SuggestsTheClosestName) {
 TEST(FormatForcedState, WritesTheCanonicalOrder) {
   EXPECT_EQ(FormatForcedState({}), "none");
   EXPECT_EQ(FormatForcedState({.focus = true, .loading = true}), "focus,loading");
-  const ForcedState all{true, true, true, true, true, true};
-  EXPECT_EQ(ParseForcedState(FormatForcedState(all)).value(), all);
+  // A new state fails this until `all` names it too.
+  static_assert(sizeof(ForcedState) == 6 * sizeof(bool), "set every state of ForcedState below");
+  const ForcedState all{.hover = true,
+                        .pressed = true,
+                        .focus = true,
+                        .disabled = true,
+                        .loading = true,
+                        .error = true};
+  EXPECT_EQ(ParseForcedState(FormatForcedState(all)).value_or(ForcedState{}), all);
 }
 
 }  // namespace
