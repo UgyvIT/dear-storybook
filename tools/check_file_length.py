@@ -22,8 +22,9 @@ ALLOW_LIST: set[str] = {
 
 
 def tracked_files(root: Path) -> list[Path]:
+    """The files git tracks: a build tree outside /build/, with its fetched sources, is not."""
     output = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        ["git", "ls-files", "--cached"],
         cwd=root,
         check=True,
         capture_output=True,

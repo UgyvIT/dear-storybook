@@ -1,6 +1,7 @@
 # Script mode helper for the `format` and `format-check` targets.
 #   cmake -DCLANG_FORMAT=<exe> -DMODE=fix|check -DROOT=<source dir> -P DsbClangFormatScript.cmake
-# Formats the C++ files tracked by git, so build trees and fetched dependencies are never touched.
+# Formats the C++ files tracked by git, so build trees and fetched dependencies are never touched,
+# wherever they are: untracked files count only once added, as .gitignore covers only /build/.
 foreach(var IN ITEMS CLANG_FORMAT MODE ROOT)
     if(NOT DEFINED ${var})
         message(FATAL_ERROR "DsbClangFormatScript: ${var} is not set")
@@ -9,8 +10,7 @@ endforeach()
 
 find_package(Git QUIET REQUIRED)
 execute_process(
-    COMMAND "${GIT_EXECUTABLE}" ls-files --cached --others --exclude-standard
-            -- "*.h" "*.hpp" "*.cpp"
+    COMMAND "${GIT_EXECUTABLE}" ls-files --cached -- "*.h" "*.hpp" "*.cpp"
     WORKING_DIRECTORY "${ROOT}"
     OUTPUT_VARIABLE files
     OUTPUT_STRIP_TRAILING_WHITESPACE
