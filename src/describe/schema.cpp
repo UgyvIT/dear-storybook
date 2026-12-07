@@ -69,6 +69,8 @@ Json StringSchema(const Field& field) {
   return schema;
 }
 
+// The enumerator names; and the integers too where the field's value has no name (a value-
+// initialized enum without a 0 enumerator, or flags combined), which it is written as.
 Json EnumSchema(const Field& field) {
   Json names = Json::array();
   if (field.enum_info != nullptr) {
@@ -76,7 +78,11 @@ Json EnumSchema(const Field& field) {
       names.push_back(std::string(entry.name));
     }
   }
-  return Json{{"type", "string"}, {"enum", std::move(names)}};
+  Json named{{"type", "string"}, {"enum", std::move(names)}};
+  if (FieldToJson(field).is_string()) {
+    return named;
+  }
+  return Json{{"anyOf", Json::array({std::move(named), Json{{"type", "integer"}}})}};
 }
 
 Json ColorSchema() {

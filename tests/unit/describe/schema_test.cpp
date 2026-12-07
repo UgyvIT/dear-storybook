@@ -1,5 +1,7 @@
 #include "dsb/describe/schema.h"
 
+#include <cstdint>
+
 #include <gtest/gtest.h>
 
 #include <nlohmann/json.hpp>
@@ -122,6 +124,28 @@ TEST(BuildJsonSchema, ListsEnumeratorNames) {
   const Json tone = SchemaOf<sample::BadgeProps>("Badge")["properties"]["tone"];
   EXPECT_EQ(DumpJson(tone["enum"]), R"(["Neutral","Info","Success","Warning","Danger"])");
   EXPECT_EQ(tone["default"], Json("Info"));
+}
+
+enum class Level : std::uint8_t { kLow = 1, kHigh = 2 };
+
+// 0, which no enumerator is: the very case under test.
+struct LevelProps {
+  Level level{};  // NOLINT(bugprone-invalid-enum-default-initialization)
+};
+
+template <class V>
+void Describe(LevelProps& p, V& v) {
+  v.field("level", p.level);
+}
+
+// A value without an enumerator is written as its number, which the schema of names alone
+// refused, its own default first of all.
+TEST(BuildJsonSchema, TakesTheNumberOfAnEnumValueWithoutAName) {
+  const Json level = SchemaOf<LevelProps>("Level")["properties"]["level"];
+  EXPECT_EQ(level["default"], Json(0));
+  ASSERT_TRUE(level.contains("anyOf")) << level.dump();
+  EXPECT_EQ(DumpJson(level["anyOf"][0]["enum"]), R"(["kLow","kHigh"])");
+  EXPECT_EQ(level["anyOf"][1], Json::parse(R"({"type":"integer"})"));
 }
 
 TEST(BuildJsonSchema, MakesOptionalsNullable) {
