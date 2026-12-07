@@ -75,6 +75,7 @@ TEST_F(RegistryTest, DoesNotTouchTheGlobalRegistry) {
 
 TEST_F(RegistryTest, GivesComponentsWithoutStoriesADefaultStory) {
   Register("Display/Status badge");
+  ASSERT_EQ(registry_.Components().size(), 1U);
   const ComponentEntry& badge = *registry_.Components()[0];
   ASSERT_EQ(badge.stories.size(), 1U);
   EXPECT_EQ(badge.stories[0].id, "display-status-badge--default");

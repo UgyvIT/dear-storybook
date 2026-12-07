@@ -13,6 +13,7 @@
 #include "dsb/core/component.h"
 #include "dsb/describe/json_codec.h"
 
+#include "support/found.h"
 #include "support/sample_components.h"
 
 namespace dsb {
@@ -44,13 +45,12 @@ class ExtraStoriesTest : public ::testing::Test {
   }
 
   [[nodiscard]] const ComponentEntry& Badge() const {
-    return *registry_.FindComponent("display-status-badge");
+    return dsb::testing::Found(registry_.FindComponent("display-status-badge"),
+                               "component display-status-badge");
   }
 
   [[nodiscard]] const StoryEntry& Story(std::string_view id) const {
-    const StoryEntry* story = registry_.FindStory(id);
-    EXPECT_NE(story, nullptr) << id;
-    return story == nullptr ? Badge().stories.front() : *story;
+    return dsb::testing::Found(registry_.FindStory(id), "story " + std::string(id));
   }
 
   [[nodiscard]] std::vector<std::string> StoryIds() const {

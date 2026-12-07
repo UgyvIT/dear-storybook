@@ -10,6 +10,7 @@
 #include "dsb/core/component.h"
 #include "dsb/describe/json_codec.h"
 
+#include "support/found.h"
 #include "support/sample_components.h"
 
 namespace dsb {
@@ -21,9 +22,7 @@ using sample::Tone;
 class ComponentModelTest : public ::testing::Test {
  protected:
   [[nodiscard]] const StoryEntry& Story(std::string_view id) const {
-    const StoryEntry* story = registry_.FindStory(id);
-    EXPECT_NE(story, nullptr) << id;
-    return *story;
+    return dsb::testing::Found(registry_.FindStory(id), "story " + std::string(id));
   }
 
   static std::string ArgsJson(ArgsInstance& args) {

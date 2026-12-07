@@ -10,6 +10,7 @@
 #include "dsb/base/utf8.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/found.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
@@ -22,8 +23,7 @@ std::vector<DocsRow> RowsOf(Props props = {}) {
 
 const DocsRow& RowAt(const std::vector<DocsRow>& rows, std::string_view path) {
   const auto row = std::ranges::find(rows, path, &DocsRow::path);
-  EXPECT_NE(row, rows.end()) << path;
-  return *row;
+  return dsb::testing::Found(row == rows.end() ? nullptr : &*row, "docs row " + std::string(path));
 }
 
 TEST(BuildDocsRows, HasOneRowPerScalarFieldInDeclarationOrder) {

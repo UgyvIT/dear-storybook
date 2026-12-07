@@ -1,6 +1,7 @@
 # Shared test infrastructure: main(), fixtures, matchers and golden-file helpers.
 add_library(dsb_test_support STATIC
     expected_error.h
+    found.h
     golden.cpp
     golden.h
     image_matchers.h
