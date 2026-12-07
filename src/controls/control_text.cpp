@@ -1,8 +1,10 @@
 #include "control_text.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include <imgui.h>
 #include <imgui_stdlib.h>
