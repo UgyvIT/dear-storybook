@@ -61,10 +61,18 @@ TEST(ReportImagesTest, ShowsWhatThereIsToReview) {
 // A baseline that cannot be read leaves its case in error, with the actual image written to
 // review instead; the report used to leave it out. A story that failed has none to show.
 TEST(ReportImagesTest, ShowsTheActualImageOfACaseInError) {
-  EXPECT_EQ(Shown(SnapshotCase(TestStatus::kError)), "actual");
-  TestCaseResult failed = SnapshotCase(TestStatus::kError);
+  TestCaseResult unreadable = SnapshotCase(TestStatus::kError);
+  unreadable.diff_path.clear();
+  EXPECT_EQ(Shown(unreadable), "actual");
+  TestCaseResult failed = unreadable;
   failed.actual_path.clear();
   EXPECT_EQ(Shown(failed), "");
+}
+
+// A baseline that differed and could not be updated: compared, so the case shows what changed
+// as a failed one does.
+TEST(ReportImagesTest, ShowsWhatChangedInACaseWhoseBaselineCouldNotBeUpdated) {
+  EXPECT_EQ(Shown(SnapshotCase(TestStatus::kError)), "baseline actual diff");
 }
 
 TEST(ReportImagesTest, ShowsOnlyImagesTheCaseNames) {

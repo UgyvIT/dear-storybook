@@ -85,8 +85,11 @@ bool ShowsImage(const TestCaseResult& c, ImageRole role) noexcept {
     // A missing or unreadable baseline has nothing to show in that role, even though its path
     // is known: only the actual image is there to review.
     case TestStatus::kMissingBaseline:
-    case TestStatus::kError:
       return role == ImageRole::kActual;
+    // A diff means the baseline was read and compared, and only the new one could not be
+    // written: what changed is to review, as in a failed case.
+    case TestStatus::kError:
+      return role == ImageRole::kActual || !c.diff_path.empty();
     case TestStatus::kPassed:
     case TestStatus::kSkipped:
       break;

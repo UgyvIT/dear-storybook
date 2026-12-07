@@ -28,8 +28,9 @@ inline constexpr std::array<ImageRole, 3> kImageRoles{ImageRole::kBaseline, Imag
 
 /// Whether the report shows a case's image in `role`: a failed snapshot shows all three, a
 /// missing baseline the actual image, an updated baseline the new baseline and its diff, a case
-/// in error (an unreadable baseline) its actual image, each only when the case names a file for
-/// it. Other cases have nothing to review.
+/// in error its actual image (an unreadable baseline) or all three (a baseline that differed and
+/// could not be updated), each only when the case names a file for it. Other cases have nothing
+/// to review.
 [[nodiscard]] bool ShowsImage(const TestCaseResult& c, ImageRole role) noexcept;
 
 /// The report-relative URLs of one case's images. A role the report shows with an empty URL
