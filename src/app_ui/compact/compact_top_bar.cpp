@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstddef>
 #include <string>
 #include <string_view>
 
@@ -24,12 +23,6 @@ constexpr float kButtonGap = 2.0F;
 constexpr float kTitleGap = 8.0F;      // between the title and the first button
 constexpr float kTitlePadding = 8.0F;  // inside the title's tap highlight
 constexpr float kLineGap = 1.0F;
-
-// "Status badge" of "Display/Status badge".
-std::string_view Leaf(std::string_view title) {
-  const std::size_t slash = title.rfind('/');
-  return slash == std::string_view::npos ? title : title.substr(slash + 1);
-}
 
 // `text` on one line from `min`, cut with an ellipsis where it would pass `right`.
 void FittedText(ImVec2 min, float right, std::string_view text, const ImVec4& color) {
@@ -69,7 +62,7 @@ bool DrawTitle(const AppContext& app, const TopBarLayout& layout) {
       std::round(layout.title_min.y + ((size.y - caption - tokens.Px(kLineGap) - name) * 0.5F));
   {
     const FontScope font(tokens.fonts.regular, type_size::kCaption);
-    FittedText(ImVec2(left, top), right, Leaf(story->component->title), p.text_muted);
+    FittedText(ImVec2(left, top), right, story->component->name, p.text_muted);
   }
   const FontScope font(tokens.fonts.semibold, type_size::kHeading3);
   FittedText(ImVec2(left, top + caption + tokens.Px(kLineGap)), right, story->name, p.text_primary);
