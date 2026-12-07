@@ -19,6 +19,8 @@ dsb_add_library(dsb_mcp
         "${inc}/tool.h"
         "${inc}/transport.h"
     SOURCES
+        client_writer.cpp
+        client_writer.h
         content.cpp
         dispatcher.cpp
         dispatcher.h

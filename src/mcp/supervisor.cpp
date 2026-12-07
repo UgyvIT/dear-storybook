@@ -17,6 +17,7 @@
 #include "dsb/base/log.h"
 #include "dsb/mcp/line_peek.h"
 
+#include "client_writer.h"
 #include "line_framing.h"
 #include "pending_requests.h"
 #include "rpc_errors.h"
@@ -45,7 +46,7 @@ struct Supervisor::Impl {
                             && local_tools.contains(peek.tool);
     if (peek.kind == LinePeek::Kind::kInvalid || local_call) {
       if (const std::optional<std::string> reply = local.HandleLine(line)) {
-        WriteClient(*reply);
+        client.Write(*reply);
       }
       return;
     }
@@ -80,7 +81,7 @@ struct Supervisor::Impl {
     }
     const std::string reply = IdInUseReply(peek.id, pending->what);
     lock.unlock();
-    WriteClient(reply);
+    client.Write(reply);
     return true;
   }
 
@@ -90,7 +91,7 @@ struct Supervisor::Impl {
     if (Expected<void> ready = EnsureWorker(lock); !ready) {
       lock.unlock();
       if (request) {
-        WriteClient(UnstartedReply(peek.id, ready.error()));
+        client.Write(UnstartedReply(peek.id, ready.error()));
       }
       return;
     }
@@ -98,22 +99,6 @@ struct Supervisor::Impl {
       in_flight.Add({.id = peek.id, .what = DescribeRequest(peek), .generation = generation});
     }
     worker->Send(line);  // queued: a worker that reads no more does not hold the client up
-  }
-
-  void WriteClient(std::string_view line) {
-    const std::scoped_lock lock(write_mutex);
-    if (client == nullptr || write_failure) {
-      return;
-    }
-    if (Expected<void> written = client->Write(line); !written) {
-      LogError(kLogCategory, "{}", written.error().message);
-      write_failure = written.error();
-    }
-  }
-
-  bool WriteFailed() {
-    const std::scoped_lock lock(write_mutex);
-    return write_failure.has_value();
   }
 
   // ---- the worker, under `mutex`
@@ -183,7 +168,7 @@ struct Supervisor::Impl {
         return;
       }
     }
-    WriteClient(line);
+    client.Write(line);
   }
 
   void OnWorkerExit(std::uint64_t id, const WorkerExit& exit) {
@@ -207,7 +192,7 @@ struct Supervisor::Impl {
                orphans.empty() ? "" : std::format(" while serving {}", orphans.front().what));
     }
     for (const PendingRequests::Request& orphan : orphans) {
-      WriteClient(OrphanReply(orphan.id, orphan.what, exit, asked));
+      client.Write(OrphanReply(orphan.id, orphan.what, exit, asked));
     }
   }
 
@@ -215,9 +200,7 @@ struct Supervisor::Impl {
   std::set<std::string, std::less<>> local_tools;
   SupervisorOptions options;
 
-  std::mutex write_mutex;  // guards client and write_failure
-  Transport* client = nullptr;
-  std::optional<Error> write_failure;
+  ClientWriter client;
 
   std::mutex mutex;  // guards what follows, except that worker changes on Run's thread only
   std::uint64_t generation = 0;
@@ -250,20 +233,17 @@ Expected<void> Supervisor::RestartWorker() {
 }
 
 Expected<void> Supervisor::Run(Transport& client) {
-  {
-    const std::scoped_lock lock(impl_->write_mutex);
-    impl_->client = &client;
-  }
+  impl_->client.Attach(client);
   {
     std::unique_lock lock(impl_->mutex);
     // Started early so that a broken worker shows in the log at once; a failure is retried
     // with the first message.
     static_cast<void>(impl_->EnsureWorker(lock));
   }
-  for (ReadResult read = client.Read(); read.status != ReadStatus::kEnd && !impl_->WriteFailed();
+  for (ReadResult read = client.Read(); read.status != ReadStatus::kEnd && !impl_->client.Failed();
        read = client.Read()) {
     if (read.status == ReadStatus::kOversized) {
-      impl_->WriteClient(OversizedLineReply(read.limit));
+      impl_->client.Write(OversizedLineReply(read.limit));
     } else {
       impl_->HandleClientLine(read.line);
     }
@@ -273,10 +253,8 @@ Expected<void> Supervisor::Run(Transport& client) {
     std::unique_lock lock(impl_->mutex);
     impl_->StopWorker(lock);
   }
-  const std::scoped_lock lock(impl_->write_mutex);
-  impl_->client = nullptr;
-  if (impl_->write_failure) {
-    return Unexpected(*impl_->write_failure);
+  if (std::optional<Error> failure = impl_->client.Detach()) {
+    return Unexpected(std::move(*failure));
   }
   return {};
 }

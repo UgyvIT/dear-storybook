@@ -1,5 +1,6 @@
 dsb_add_test(dsb_mcp_tests
     SOURCES
+        client_writer_test.cpp
         dispatcher_test.cpp
         json_rpc_envelope_test.cpp
         json_rpc_test.cpp
