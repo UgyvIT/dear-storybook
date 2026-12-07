@@ -2,8 +2,13 @@
 
 #include <format>
 #include <string>
+#include <string_view>
 #include <utility>
 
+#include <nlohmann/json.hpp>
+
+#include "dsb/base/expected.h"
+#include "dsb/base/json.h"
 #include "dsb/base/log.h"
 
 #include "params.h"
@@ -33,8 +38,7 @@ ToolResult Run(const Tool& tool, const Json& arguments) {
   }
 }
 
-}  // namespace
-
+// The tools/list entry describing `tool`.
 Json ToolJson(const Tool& tool) {
   Json json = Json::object();
   json["name"] = tool.name;
@@ -47,6 +51,33 @@ Json ToolJson(const Tool& tool) {
   json["annotations"] = AnnotationsJson(tool.annotations);
   return json;
 }
+
+// The CallToolResult for `result` of the tool `name`. Fails with kInternalError if the tool
+// broke its contract by returning structured content that is not a JSON object.
+MethodResult CallToolResultJson(std::string_view name, const ToolResult& result) {
+  const Json& structured = result.structured;
+  if (!structured.is_null() && !structured.is_object()) {
+    return Unexpected(InternalError(
+        std::format("Tool '{}' returned structured content that is not a JSON object", name)));
+  }
+  Json content = Json::array();
+  if (!structured.is_null()) {
+    content.push_back(ContentBlockJson(ContentBlock::Text(DumpJson(structured))));
+  }
+  for (const ContentBlock& block : result.extra_content) {
+    content.push_back(ContentBlockJson(block));
+  }
+  Json json = Json::object();
+  json["content"] = std::move(content);
+  if (result.is_error) {
+    json["isError"] = true;
+  } else if (!structured.is_null()) {
+    json["structuredContent"] = structured;
+  }
+  return json;
+}
+
+}  // namespace
 
 MethodResult ListTools(const RequestContext& context, const ToolRegistry& tools) {
   if (Expected<void, RpcError> cursor = RejectCursor(context); !cursor) {
@@ -73,29 +104,6 @@ MethodResult CallTool(const RequestContext& context, const ToolRegistry& tools) 
     return Unexpected(std::move(arguments).error());
   }
   return CallToolResultJson(tool->name, Run(*tool, *arguments));
-}
-
-MethodResult CallToolResultJson(std::string_view name, const ToolResult& result) {
-  const Json& structured = result.structured;
-  if (!structured.is_null() && !structured.is_object()) {
-    return Unexpected(InternalError(
-        std::format("Tool '{}' returned structured content that is not a JSON object", name)));
-  }
-  Json content = Json::array();
-  if (!structured.is_null()) {
-    content.push_back(ContentBlockJson(ContentBlock::Text(DumpJson(structured))));
-  }
-  for (const ContentBlock& block : result.extra_content) {
-    content.push_back(ContentBlockJson(block));
-  }
-  Json json = Json::object();
-  json["content"] = std::move(content);
-  if (result.is_error) {
-    json["isError"] = true;
-  } else if (!structured.is_null()) {
-    json["structuredContent"] = structured;
-  }
-  return json;
 }
 
 }  // namespace dsb::mcp

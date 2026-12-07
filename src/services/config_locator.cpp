@@ -12,15 +12,7 @@ bool IsFile(const std::filesystem::path& path) {
   return std::filesystem::is_regular_file(path, error);
 }
 
-}  // namespace
-
-std::filesystem::path AbsolutePath(const std::filesystem::path& path) {
-  std::error_code error;
-  const std::filesystem::path absolute =
-      std::filesystem::absolute(path.empty() ? std::filesystem::path(".") : path, error);
-  return (error ? path : absolute).lexically_normal();
-}
-
+// The first dearstorybook.json in `start` or one of its parents, or an empty path.
 std::filesystem::path SearchUpwards(const std::filesystem::path& start) {
   for (std::filesystem::path directory = AbsolutePath(start); !directory.empty();
        directory = directory.parent_path()) {
@@ -33,6 +25,15 @@ std::filesystem::path SearchUpwards(const std::filesystem::path& start) {
     }
   }
   return {};
+}
+
+}  // namespace
+
+std::filesystem::path AbsolutePath(const std::filesystem::path& path) {
+  std::error_code error;
+  const std::filesystem::path absolute =
+      std::filesystem::absolute(path.empty() ? std::filesystem::path(".") : path, error);
+  return (error ? path : absolute).lexically_normal();
 }
 
 Expected<std::filesystem::path> FindConfigFile(const ConfigLocator& locator) {

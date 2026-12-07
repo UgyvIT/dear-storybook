@@ -6,7 +6,6 @@
 
 #include <optional>
 #include <string>
-#include <string_view>
 
 #include <nlohmann/json.hpp>
 
@@ -18,11 +17,6 @@
 #include "method_table.h"
 
 namespace dsb::mcp {
-
-/// The version to answer a legacy initialize with: the requested one if it is a legacy
-/// version, otherwise the newest legacy version (the client then decides whether it can go
-/// on). The stateless version is not negotiable through initialize, which it does not have.
-[[nodiscard]] std::string_view NegotiateLegacyVersion(std::string_view requested) noexcept;
 
 /// The version a request names in params._meta (stateless era), or nullopt for a legacy
 /// request. An unsupported version fails with kUnsupportedProtocolVersion and

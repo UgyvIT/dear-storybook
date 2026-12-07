@@ -51,8 +51,7 @@ std::string RealEnvironment(std::string_view name) {
   return value == nullptr ? std::string() : std::string(value);
 }
 
-}  // namespace
-
+// The platform this binary was built for.
 SettingsPlatform CurrentSettingsPlatform() noexcept {
 #ifdef _WIN32
   return SettingsPlatform::kWindows;
@@ -62,6 +61,8 @@ SettingsPlatform CurrentSettingsPlatform() noexcept {
   return SettingsPlatform::kLinux;
 #endif
 }
+
+}  // namespace
 
 std::filesystem::path SettingsDirectory(std::string_view storybook_name,
                                         const EnvironmentLookup& environment,

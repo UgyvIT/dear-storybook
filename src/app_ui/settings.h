@@ -69,9 +69,6 @@ using EnvironmentLookup = std::function<std::string(std::string_view name)>;
 /// The operating systems with their own convention for per-user settings.
 enum class SettingsPlatform { kLinux, kMacOs, kWindows };
 
-/// The platform this binary was built for.
-[[nodiscard]] SettingsPlatform CurrentSettingsPlatform() noexcept;
-
 /// The per-user directory for the settings of the storybook called `storybook_name`:
 ///
 /// - Linux: $XDG_CONFIG_HOME (or ~/.config)/dearstorybook/<name>

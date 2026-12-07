@@ -10,11 +10,6 @@
 
 namespace dsb::app_ui {
 
-/// The colour of a highlighted token: shades of the text colour only, as colour is kept for
-/// status (keywords, types and values bright, names in the secondary text colour, punctuation
-/// and comments muted).
-[[nodiscard]] const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept;
-
 struct CodeBlockOptions {
   bool line_numbers = false;  ///< A gutter of line numbers, for code.
   /// Long lines wrap at the box instead of scrolling sideways: for a command line, which has

@@ -20,6 +20,25 @@ constexpr float kGutterGap = 20.0F;   // between the line numbers and the code
 constexpr float kLineSpacing = 1.4F;  // a line's height for the font's size: room to read
 
 // The height of one line of code: the font's size and the room above and below it.
+// The colour of a highlighted token: shades of the text colour only, as colour is kept for
+// status (keywords, types and values bright, names in the secondary text colour, punctuation and
+// comments muted).
+const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept {
+  switch (kind) {
+    case TokenClass::kKeyword:
+    case TokenClass::kType:
+    case TokenClass::kString:
+    case TokenClass::kNumber:
+      return palette.text_primary;
+    case TokenClass::kComment:
+    case TokenClass::kPunctuation:
+      return palette.text_muted;
+    case TokenClass::kPlain:
+      break;
+  }
+  return palette.text_secondary;
+}
+
 float CodeLineHeight() {
   return std::round(ImGui::GetFontSize() * kLineSpacing);
 }
@@ -135,22 +154,6 @@ Layout Measure(const Tokens& tokens, std::string_view text, bool wrap, bool line
 }
 
 }  // namespace
-
-const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept {
-  switch (kind) {
-    case TokenClass::kKeyword:
-    case TokenClass::kType:
-    case TokenClass::kString:
-    case TokenClass::kNumber:
-      return palette.text_primary;
-    case TokenClass::kComment:
-    case TokenClass::kPunctuation:
-      return palette.text_muted;
-    case TokenClass::kPlain:
-      break;
-  }
-  return palette.text_secondary;
-}
 
 void CodeBlock(const Tokens& tokens, const char* id, std::string_view text,
                std::span<const Token> spans, const CodeBlockOptions& options) {

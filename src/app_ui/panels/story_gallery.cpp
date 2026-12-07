@@ -102,11 +102,12 @@ bool Card(const Tokens& t, const GalleryStory& story, bool current,
   return clicked;
 }
 
-}  // namespace
-
+// The longest side, in pixels, the gallery asks thumbnails to be rendered at.
 int ThumbnailSide(const Tokens& tokens) noexcept {
   return static_cast<int>(std::lround(tokens.Px(kThumbnailSide)));
 }
+
+}  // namespace
 
 std::optional<std::string> StoryGallery(const Tokens& tokens, std::span<const GalleryStory> stories,
                                         std::string_view current, const std::string& mode,

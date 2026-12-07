@@ -41,11 +41,14 @@ std::string ClientName(const Json& params) {
   return version.empty() ? name : std::format("{} {}", name, version);
 }
 
-}  // namespace
-
+// The version to answer a legacy initialize with: the requested one if it is a legacy version,
+// otherwise the newest legacy version (the client then decides whether it can go on). The
+// stateless version is not negotiable through initialize, which it does not have.
 std::string_view NegotiateLegacyVersion(std::string_view requested) noexcept {
   return IsLegacyVersion(requested) ? requested : kLegacyVersions.front();
 }
+
+}  // namespace
 
 Expected<std::optional<std::string>, RpcError> ReadStatelessVersion(const Json& params) {
   const auto meta = params.find("_meta");

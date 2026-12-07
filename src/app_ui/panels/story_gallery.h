@@ -21,7 +21,4 @@ namespace dsb::app_ui {
                                                       const std::string& mode,
                                                       ThumbnailCache& thumbnails, float width);
 
-/// The longest side, in pixels, the gallery asks thumbnails to be rendered at.
-[[nodiscard]] int ThumbnailSide(const Tokens& tokens) noexcept;
-
 }  // namespace dsb::app_ui

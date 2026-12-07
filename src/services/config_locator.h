@@ -15,7 +15,4 @@ namespace dsb::services {
 /// the working directory. Kept as given, normalized, where the working directory is unknown.
 [[nodiscard]] std::filesystem::path AbsolutePath(const std::filesystem::path& path);
 
-/// The first dearstorybook.json in `start` or one of its parents, or an empty path.
-[[nodiscard]] std::filesystem::path SearchUpwards(const std::filesystem::path& start);
-
 }  // namespace dsb::services

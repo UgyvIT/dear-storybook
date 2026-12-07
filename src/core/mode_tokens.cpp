@@ -47,6 +47,21 @@ std::optional<int> ParsePositiveInt(std::string_view text) {
   return static_cast<int>(*value);
 }
 
+// "390x844" (or "390X844") -> a custom viewport. Positive numbers that fit an int only; no check
+// of the viewport range.
+std::optional<Viewport> ParseSizeToken(std::string_view token) {
+  const std::size_t separator = token.find_first_of("xX");
+  if (separator == std::string_view::npos) {
+    return std::nullopt;
+  }
+  const std::optional<int> width = ParsePositiveInt(token.substr(0, separator));
+  const std::optional<int> height = ParsePositiveInt(token.substr(separator + 1));
+  if (!width || !height) {
+    return std::nullopt;
+  }
+  return Viewport{.width = *width, .height = *height};
+}
+
 }  // namespace
 
 std::string_view ModeAxisName(ModeAxis axis) noexcept {
@@ -106,19 +121,6 @@ std::optional<std::string> FindName(std::span<const std::string> names, std::str
 
 std::optional<int> ParseScaleToken(std::string_view token) {
   return ParsePositiveInt(WithoutPercent(token));
-}
-
-std::optional<Viewport> ParseSizeToken(std::string_view token) {
-  const std::size_t separator = token.find_first_of("xX");
-  if (separator == std::string_view::npos) {
-    return std::nullopt;
-  }
-  const std::optional<int> width = ParsePositiveInt(token.substr(0, separator));
-  const std::optional<int> height = ParsePositiveInt(token.substr(separator + 1));
-  if (!width || !height) {
-    return std::nullopt;
-  }
-  return Viewport{.width = *width, .height = *height};
 }
 
 std::optional<Viewport> ParseViewportToken(std::string_view token, const ModeSpace& space) {
