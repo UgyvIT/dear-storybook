@@ -12,8 +12,9 @@ if(NOT IS_DIRECTORY "${DIRECTORY}")
 endif()
 
 file(GLOB_RECURSE sources LIST_DIRECTORIES false
-    "${DIRECTORY}/*.h" "${DIRECTORY}/*.hpp" "${DIRECTORY}/*.inl"
-    "${DIRECTORY}/*.c" "${DIRECTORY}/*.cc" "${DIRECTORY}/*.cpp")
+    "${DIRECTORY}/*.h" "${DIRECTORY}/*.hh" "${DIRECTORY}/*.hpp" "${DIRECTORY}/*.hxx"
+    "${DIRECTORY}/*.inl" "${DIRECTORY}/*.ipp"
+    "${DIRECTORY}/*.c" "${DIRECTORY}/*.cc" "${DIRECTORY}/*.cpp" "${DIRECTORY}/*.cxx")
 list(SORT sources)
 if(NOT sources)
     message(FATAL_ERROR "CheckIncludes: no C++ sources under '${DIRECTORY}'")
