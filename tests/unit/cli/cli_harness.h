@@ -2,9 +2,12 @@
 
 #include <filesystem>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
+#include "dsb/base/expected.h"
+#include "dsb/base/file_io.h"
 #include "dsb/cli/cli.h"
 
 #include "support/fixture_storybook.h"
@@ -19,9 +22,19 @@ struct CliRun {
   std::string err;
 };
 
-/// Runs the command line on the fixture storybook in an empty temporary working directory.
+/// Runs the command line on the fixture storybook in a temporary working directory.
 class CliHarness {
  public:
+  /// The working directory gets an empty config, where the command line's search for one stops:
+  /// a config above the temporary directory (a checkout's, with TMPDIR inside it) would apply
+  /// otherwise, and the tests would write into its directories.
+  CliHarness() {
+    if (Expected<void> written = WriteFileAtomic(temp_.Path() / "dearstorybook.json", "{}\n");
+        !written) {
+      throw std::runtime_error(written.error().ToString());
+    }
+  }
+
   [[nodiscard]] CliRun Run(const std::vector<std::string>& args,
                            const StorybookInfo& info = {.name = "storybook"}) const {
     return RunWith(args, info, false, "");
