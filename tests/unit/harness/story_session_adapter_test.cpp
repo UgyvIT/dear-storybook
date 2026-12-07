@@ -121,6 +121,7 @@ TEST(StorySessionAdapter, ReportsAnExceptionFromTheHost) {
   const Expected<FrameMetrics> frame = session->Frame();
   ASSERT_FALSE(frame);
   EXPECT_EQ(frame.error().message, "The frame failed outside the story: no Inter.ttf");
+  ASSERT_FALSE(session->Logs().Entries().empty());
   EXPECT_EQ(session->Logs().Entries().back().source, LogSource::kHarness);
 }
 

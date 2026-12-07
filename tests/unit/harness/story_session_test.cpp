@@ -130,6 +130,7 @@ TEST_F(StorySessionTest, AdvancesTheStorysClockByTheStepItUses) {
     ASSERT_TRUE(session->Frame({.delta_time = step}));
   }
   ASSERT_TRUE(session->Frame());
+  ASSERT_FALSE(session->Actions().Entries().empty());
   EXPECT_NEAR(session->Actions().Entries().back().time, 3.0 / 60.0, 1e-6);
 }
 

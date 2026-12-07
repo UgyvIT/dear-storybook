@@ -202,4 +202,9 @@ std::unique_ptr<harness::StorySession> TestStories::Session(
   return std::move(session).value();
 }
 
+std::string LastActionPayload(const harness::StorySession& session) {
+  const auto& entries = session.Actions().Entries();
+  return entries.empty() ? std::string("<no action>") : entries.back().payload;
+}
+
 }  // namespace dsb::testing

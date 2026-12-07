@@ -58,7 +58,7 @@ std::string HeldAfter(const testing::TestStories& stories, const char* text,
       || !session->Frame({.keys = std::move(keys)})) {
     return "the story failed";
   }
-  return session->Actions().Entries().back().payload;
+  return testing::LastActionPayload(*session);
 }
 
 // A key event names the key as ImGui reports it. ImGui's Mac behaviour swaps Cmd and Ctrl as a
@@ -91,11 +91,11 @@ TEST_F(StorySessionEventsTest, CountsFramesFromEveryRestart) {
 TEST_F(StorySessionEventsTest, RestartClearsWidgetStateLogsAndActions) {
   const std::unique_ptr<StorySession> session = stories_.Session("test-label--counter");
   ASSERT_TRUE(session->Settle());
-  EXPECT_EQ(session->Actions().Entries().back().payload, "3");
+  EXPECT_EQ(testing::LastActionPayload(*session), "3");
   session->Restart();
   EXPECT_TRUE(session->Actions().Entries().empty());
   ASSERT_TRUE(session->Frame());
-  EXPECT_EQ(session->Actions().Entries().back().payload, "1");  // a fresh ImGui context
+  EXPECT_EQ(testing::LastActionPayload(*session), "1");  // a fresh ImGui context
 }
 
 TEST_F(StorySessionEventsTest, RestartKeepsTheArgs) {
@@ -177,12 +177,6 @@ class StorySessionInputTest : public StorySessionEventsTest {
     return session ? std::move(session).value() : nullptr;
   }
 
-  // The payload of the last action, or empty without one.
-  static std::string LastPayload(const StorySession& session) {
-    const auto& entries = session.Actions().Entries();
-    return entries.empty() ? std::string() : entries.back().payload;
-  }
-
   Registry registry_;
 };
 
@@ -208,7 +202,7 @@ TEST_F(StorySessionInputTest, FeedsTypedTextToTheStory) {
   ASSERT_TRUE(session->Frame());
   ASSERT_TRUE(session->Frame({.text = "5 €"}));
   ASSERT_TRUE(session->Frame());
-  EXPECT_EQ(LastPayload(*session), "5 €");
+  EXPECT_EQ(testing::LastActionPayload(*session), "5 €");
 }
 
 TEST_F(StorySessionInputTest, FeedsTheWheelToTheStory) {
@@ -217,12 +211,12 @@ TEST_F(StorySessionInputTest, FeedsTheWheelToTheStory) {
   FrameInput over{.mouse_inside = true, .mouse_x = 60.0F, .mouse_y = 60.0F};  // over the list
   ASSERT_TRUE(session->Frame(over));
   ASSERT_TRUE(session->Frame(over));
-  ASSERT_EQ(LastPayload(*session), "0");  // logged, so the payload below is a number
-  over.wheel_y = -1.0F;                   // down
+  ASSERT_EQ(testing::LastActionPayload(*session), "0");  // logged, so the payload below is a number
+  over.wheel_y = -1.0F;                                  // down
   ASSERT_TRUE(session->Frame(over));
   over.wheel_y = 0.0F;
   ASSERT_TRUE(session->Frame(over));
-  EXPECT_GT(std::stoi(LastPayload(*session)), 0);
+  EXPECT_GT(std::stoi(testing::LastActionPayload(*session)), 0);
 }
 
 }  // namespace

@@ -77,6 +77,7 @@ TEST_F(StorySessionFailureTest, FinishesTheFrameWhenTheStoryThrows) {
   const Expected<FrameMetrics> failed = session->Frame();
   ASSERT_FALSE(failed);
   EXPECT_EQ(failed.error().message, "The story threw: bad text");
+  ASSERT_FALSE(session->Logs().Entries().empty());
   EXPECT_EQ(session->Logs().Entries().back().level, LogLevel::kError);
   EXPECT_EQ(session->Logs().Entries().back().source, LogSource::kStory);
 

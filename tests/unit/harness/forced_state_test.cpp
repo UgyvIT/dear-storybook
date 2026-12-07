@@ -121,12 +121,12 @@ TEST_F(ForcedStateTest, SettlesAfterThePressHasBegun) {
   config.forced.pressed = true;
   const std::unique_ptr<StorySession> session = stories_.Session("test-label--press-timer", config);
   ASSERT_TRUE(session->Settle({.warmup_frames = 2}));
-  EXPECT_EQ(session->Actions().Entries().back().payload, "10");
+  EXPECT_EQ(testing::LastActionPayload(*session), "10");
 }
 
 TEST_F(ForcedStateTest, PassesEveryForcedStateToTheStory) {
   const std::unique_ptr<StorySession> session = Settled("test-label--forced", "loading,error");
-  EXPECT_EQ(session->Actions().Entries().back().payload, "loading,error");
+  EXPECT_EQ(testing::LastActionPayload(*session), "loading,error");
 }
 
 }  // namespace

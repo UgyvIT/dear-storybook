@@ -40,6 +40,7 @@ TEST(LogCapture, DropsTheOldestEntriesBeyondItsLimit) {
   }
   EXPECT_LE(logs.Entries().size(), LogCapture::kMaxEntries);
   EXPECT_EQ(logs.Entries().size() + logs.Dropped(), total);
+  ASSERT_FALSE(logs.Entries().empty());
   EXPECT_EQ(logs.Entries().back().message, std::to_string(total - 1));
   EXPECT_EQ(logs.Entries().front().message, std::to_string(logs.Dropped()));
   EXPECT_EQ(logs.CountAtLeast(LogLevel::kInfo), total);  // counts include dropped entries

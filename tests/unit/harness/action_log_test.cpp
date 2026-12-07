@@ -28,6 +28,7 @@ TEST(ActionLog, DropsTheOldestRecordsBeyondItsLimit) {
   }
   EXPECT_LE(actions.Entries().size(), ActionLog::kMaxEntries);
   EXPECT_EQ(actions.Total(), total);
+  ASSERT_FALSE(actions.Entries().empty());
   EXPECT_EQ(actions.Entries().front().payload, std::to_string(actions.Dropped()));
   EXPECT_EQ(actions.Entries().back().payload, std::to_string(total - 1));
 }

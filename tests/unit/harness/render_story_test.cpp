@@ -81,7 +81,7 @@ TEST_F(RenderStoryTest, IsUnaffectedByWhatWasRenderedBefore) {
 TEST_F(RenderStoryTest, ReturnsWhatTheStoryReported) {
   const RenderOutput output = Rendered("test-label--reporter");
   const auto frames = static_cast<std::size_t>(RenderOptions{}.warmup_frames);
-  EXPECT_EQ(output.actions.size(), frames);
+  ASSERT_EQ(output.actions.size(), frames);
   EXPECT_EQ(output.logs.size(), frames);
   EXPECT_EQ(output.actions.back().name, "rendered");
 }

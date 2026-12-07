@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <string_view>
 
 #include "dsb/core/registry.h"
@@ -43,5 +44,9 @@ class TestStories {
  private:
   Registry registry_;
 };
+
+/// The payload of the last action that the story of `session` reported, or "<no action>" without
+/// one: a test that expects a payload then fails, where back() on the empty log is undefined.
+[[nodiscard]] std::string LastActionPayload(const harness::StorySession& session);
 
 }  // namespace dsb::testing
