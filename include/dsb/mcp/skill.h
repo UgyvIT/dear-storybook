@@ -19,7 +19,8 @@ inline constexpr std::string_view kSkillsExtension = "io.modelcontextprotocol/sk
 /// A file of a skill besides its SKILL.md, such as a reference SKILL.md links to.
 struct SkillFile {
   /// Relative to the skill's root, with '/' separators, e.g. "references/tools.md". Not
-  /// "SKILL.md", not absolute, and without "." or ".." segments.
+  /// "SKILL.md", not absolute, and without "." or ".." segments. Segments hold only letters,
+  /// digits, '-', '.', '_' and '~', which a URI holds as themselves.
   std::string path;
   /// The file's text, UTF-8.
   std::string text;

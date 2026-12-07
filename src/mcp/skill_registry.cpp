@@ -27,13 +27,23 @@ bool IsValidName(std::string_view name) noexcept {
   return !name.empty() && std::ranges::all_of(name, IsNameCharacter);
 }
 
-// A relative path of plain segments: no leading or trailing '/', no empty, "." or "..".
+// A character a URI path holds as itself: what RFC 3986 calls unreserved. Any other, such as
+// '#', '?', '%' or a space, a client would read as part of the URI's syntax or encode, and then
+// ask for a URI that names no file.
+bool IsPathCharacter(char c) noexcept {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-'
+         || c == '.' || c == '_' || c == '~';
+}
+
+// A relative path of plain segments: no leading or trailing '/', no empty, "." or "..", and
+// only characters a URI holds as themselves.
 bool IsPlainPath(std::string_view path) {
   if (path.empty()) {
     return false;
   }
   return std::ranges::none_of(Split(path, '/'), [](std::string_view segment) {
-    return segment.empty() || segment == "." || segment == "..";
+    return segment.empty() || segment == "." || segment == ".."
+           || !std::ranges::all_of(segment, IsPathCharacter);
   });
 }
 
@@ -42,8 +52,8 @@ Expected<void> CheckFiles(const Skill& skill) {
   for (const SkillFile& file : skill.files) {
     if (!IsPlainPath(file.path)) {
       return Unexpected(
-          Invalid(std::format("Skill '{}': '{}' is not a relative path of plain "
-                              "segments",
+          Invalid(std::format("Skill '{}': '{}' is not a relative path of plain segments "
+                              "(letters, digits, '-', '.', '_' and '~')",
                               skill.name, file.path)));
     }
     if (!paths.insert(file.path).second) {
