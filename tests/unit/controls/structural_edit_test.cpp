@@ -25,15 +25,15 @@ class StructuralEditTest : public ::testing::Test {
 
 TEST_F(StructuralEditTest, ReplacesTheValueAtAPath) {
   const Json args = WithValueAt(tree_, "/footer/primaryLabel", "Go");
-  EXPECT_EQ(args["footer"]["primaryLabel"], "Go");
-  EXPECT_EQ(args["rows"], (Json{"A-1", "B-2"}));  // everything else is kept
+  EXPECT_EQ(args.at("footer").at("primaryLabel"), "Go");
+  EXPECT_EQ(args.at("rows"), (Json{"A-1", "B-2"}));  // everything else is kept
 }
 
 TEST_F(StructuralEditTest, AppendsTheElementPrototype) {
   EXPECT_EQ(WithElementAdded(tree_, Find("/rows"))["rows"], (Json{"A-1", "B-2", ""}));
   const Json columns = WithElementAdded(tree_, Find("/columns"))["columns"];
   ASSERT_EQ(columns.size(), 3U);
-  EXPECT_EQ(columns[2], (Json{{"title", "Column"}, {"width", 0.0}, {"sortable", true}}));
+  EXPECT_EQ(columns.at(2), (Json{{"title", "Column"}, {"width", 0.0}, {"sortable", true}}));
 }
 
 TEST_F(StructuralEditTest, RemovesAnElement) {

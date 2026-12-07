@@ -31,8 +31,8 @@ TEST(ToJson, WritesFloatsInTheShortestFormTheAuthorWrote) {
   CardProps props;
   const FieldTree tree = Reflect(props);
   const Json json = ToJson(tree);
-  EXPECT_EQ(DumpJson(json["accent"]), "[0.42,0.55,1.0,1.0]");
-  EXPECT_EQ(DumpJson(json["padding"]), "[12.0,8.0]");
+  EXPECT_EQ(DumpJson(json.at("accent")), "[0.42,0.55,1.0,1.0]");
+  EXPECT_EQ(DumpJson(json.at("padding")), "[12.0,8.0]");
 }
 
 TEST(ToJson, EncodesGroupsAsNestedObjects) {
@@ -46,11 +46,12 @@ TEST(ToJson, EncodesOptionalsAsValueOrNullAndListsAsArrays) {
   TableProps props;
   const FieldTree tree = Reflect(props);
   const Json json = ToJson(tree);
-  EXPECT_TRUE(json["highlight"].is_null());
-  EXPECT_EQ(DumpJson(json["footer"]), R"({"primaryLabel":"Save","secondaryLabel":"Cancel"})");
-  EXPECT_EQ(DumpJson(json["tags"]), R"(["urgent","export"])");
-  EXPECT_EQ(DumpJson(json["weights"]), "[0.25,0.75]");
-  EXPECT_EQ(DumpJson(json["columns"][0]), R"({"title":"Order","width":120.0,"sortable":true})");
+  EXPECT_TRUE(json.at("highlight").is_null());
+  EXPECT_EQ(DumpJson(json.at("footer")), R"({"primaryLabel":"Save","secondaryLabel":"Cancel"})");
+  EXPECT_EQ(DumpJson(json.at("tags")), R"(["urgent","export"])");
+  EXPECT_EQ(DumpJson(json.at("weights")), "[0.25,0.75]");
+  EXPECT_EQ(DumpJson(json.at("columns").at(0)),
+            R"({"title":"Order","width":120.0,"sortable":true})");
 }
 
 TEST(ToJson, FallsBackToTheIntegerForEnumValuesWithoutAName) {

@@ -37,8 +37,8 @@ TEST(ReplayLine, GivesTheInitializeTheReplayId) {
       ReplayLine(R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"x":1}})");
   ASSERT_TRUE(line.has_value());
   const Json replay = Json::parse(line.value_or("{}"));
-  EXPECT_EQ(replay["id"], kReplayId);
-  EXPECT_EQ(replay["params"], Json({{"x", 1}}));
+  EXPECT_EQ(replay.at("id"), kReplayId);
+  EXPECT_EQ(replay.at("params"), Json({{"x", 1}}));
   EXPECT_FALSE(ReplayLine("[]"));
 }
 
@@ -53,13 +53,13 @@ TEST(OrphanReply, CarriesACrashedWorkersLastWords) {
   const Json crash = Json::parse(OrphanReply(7, "tools/call render",
                                              {.exit_code = -11, .error_tail = "a\nSegfault\n"},
                                              /*asked=*/false));
-  EXPECT_EQ(crash["id"], 7);
-  EXPECT_EQ(crash["error"]["code"], kWorkerUnavailable);
-  EXPECT_EQ(crash["error"]["data"], Json({{"exitCode", -11}, {"stderr", "a\nSegfault"}}));
+  EXPECT_EQ(crash.at("id"), 7);
+  EXPECT_EQ(crash.at("error").at("code"), kWorkerUnavailable);
+  EXPECT_EQ(crash.at("error").at("data"), Json({{"exitCode", -11}, {"stderr", "a\nSegfault"}}));
   const Json stopped =
       Json::parse(OrphanReply("x", "ping", {.exit_code = std::nullopt}, /*asked=*/true));
-  EXPECT_EQ(stopped["error"]["message"], "The worker was stopped before it answered ping");
-  EXPECT_EQ(stopped["error"]["data"], Json({{"exitCode", nullptr}}));
+  EXPECT_EQ(stopped.at("error").at("message"), "The worker was stopped before it answered ping");
+  EXPECT_EQ(stopped.at("error").at("data"), Json({{"exitCode", nullptr}}));
 }
 
 TEST(ParseWorkerLogLine, KeepsTheLevelAndCategoryOfALogLine) {

@@ -86,9 +86,9 @@ TEST_F(ToolsHandlerTest, ListsToolsInRegistrationOrder) {
   Add(NamedTool("alpha", Returning({})));
   const Json tools = Call(server_, "tools/list").at("tools");
   ASSERT_EQ(tools.size(), 3U);
-  EXPECT_EQ(tools[0].at("name"), "echo");
-  EXPECT_EQ(tools[1].at("name"), "zeta");
-  EXPECT_EQ(tools[2].at("name"), "alpha");
+  EXPECT_EQ(tools.at(0).at("name"), "echo");
+  EXPECT_EQ(tools.at(1).at("name"), "zeta");
+  EXPECT_EQ(tools.at(2).at("name"), "alpha");
 }
 
 TEST_F(ToolsHandlerTest, DescribesEachTool) {
@@ -155,9 +155,10 @@ TEST_F(ToolsHandlerTest, AppendsImageAndTextBlocksAfterTheStructuredText) {
                                                        ContentBlock::Text("note")}))));
   const Json content = CallTool("shot").at("content");
   ASSERT_EQ(content.size(), 3U);
-  EXPECT_EQ(content[0].at("text"), R"({"width":2})");
-  EXPECT_EQ(content[1], (Json{{"type", "image"}, {"data", "iVBORw=="}, {"mimeType", "image/png"}}));
-  EXPECT_EQ(content[2], (Json{{"type", "text"}, {"text", "note"}}));
+  EXPECT_EQ(content.at(0).at("text"), R"({"width":2})");
+  EXPECT_EQ(content.at(1),
+            (Json{{"type", "image"}, {"data", "iVBORw=="}, {"mimeType", "image/png"}}));
+  EXPECT_EQ(content.at(2), (Json{{"type", "text"}, {"text", "note"}}));
 }
 
 TEST_F(ToolsHandlerTest, ReturnsOnlyTheExtraContentWithoutStructuredContent) {

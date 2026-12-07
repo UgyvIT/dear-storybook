@@ -92,11 +92,11 @@ TEST_F(ShortWorkbenchTest, StateSaysWhatAFingerScrolled) {
   input_.Frames(5);
   const Json state = StateOf(workbench_);
   ASSERT_TRUE(state.contains("scroll"));
-  EXPECT_GT(state["scroll"].value("y", 0.0), 0.0);
-  EXPECT_NE(state["scroll"].value("window", "").find("tree"), std::string::npos);
+  EXPECT_GT(state.at("scroll").value("y", 0.0), 0.0);
+  EXPECT_NE(state.at("scroll").value("window", "").find("tree"), std::string::npos);
   EXPECT_EQ(state.value("layout", ""), "compact");
   EXPECT_EQ(state.value("activeView", ""), "sidebar");
-  EXPECT_TRUE(state["scroll"]["settled"].is_boolean());
+  EXPECT_TRUE(state.at("scroll").at("settled").is_boolean());
 }
 
 }  // namespace

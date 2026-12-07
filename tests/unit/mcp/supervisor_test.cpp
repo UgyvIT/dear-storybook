@@ -65,10 +65,10 @@ bool Contains(const std::string& text, std::string_view part) {
 
 // The worker's last words reached the client...
 void ExpectCrashReply(const Json& crash) {
-  EXPECT_EQ(crash["error"]["code"], kWorkerUnavailable);
+  EXPECT_EQ(crash.at("error").at("code"), kWorkerUnavailable);
   EXPECT_TRUE(Contains(ErrorMessage(crash), "crashed while serving tools/call crash"));
-  EXPECT_EQ(crash["error"]["data"]["exitCode"], 70);
-  EXPECT_TRUE(Contains(crash["error"]["data"].value("stderr", ""), "boom: something broke"));
+  EXPECT_EQ(crash.at("error").at("data").at("exitCode"), 70);
+  EXPECT_TRUE(Contains(crash.at("error").at("data").value("stderr", ""), "boom: something broke"));
 }
 
 // ...and the log, with the worker's own lines.
@@ -87,7 +87,7 @@ TEST(Supervisor, ForwardsRequestsAndRepliesBothWays) {
   Supervisor supervisor(Info(), Options());
   RunningSupervisor running(supervisor);
   const Json reply = running.Call(1, "render");
-  EXPECT_EQ(reply["result"]["tool"], "render");
+  EXPECT_EQ(reply.at("result").at("tool"), "render");
   const int worker = Pid(reply);
   EXPECT_GT(worker, 0);
   EXPECT_EQ(Pid(running.Request(2, "ping")), worker);  // one worker serves on
@@ -102,7 +102,7 @@ TEST(Supervisor, RunsItsOwnToolsAndForwardsTheRest) {
                                   }}));
   RunningSupervisor running(supervisor);
   const Json here = running.Call(1, "here");
-  EXPECT_EQ(here["result"]["structuredContent"], Json({{"here", true}})) << here.dump();
+  EXPECT_EQ(here.at("result").at("structuredContent"), Json({{"here", true}})) << here.dump();
   EXPECT_EQ(running.Call(2, "elsewhere")["result"]["tool"], "elsewhere");
 }
 
@@ -136,7 +136,7 @@ TEST(Supervisor, AnswersTheRequestsOfACrashedWorkerAndStartsANewOne) {
   const Json crash = running.Call(2, "crash");
   const Json after = running.Call(3, "render");
   EXPECT_NE(Pid(after), first);
-  EXPECT_EQ(after["result"]["initialized"], true);  // the new worker was initialized again
+  EXPECT_EQ(after.at("result").at("initialized"), true);  // the new worker was initialized again
   running.Stop();
   ExpectCrashReply(crash);
   ExpectCrashLogged(log);
@@ -152,7 +152,7 @@ TEST(Supervisor, InitializesAWorkerStartedForTheHandshakeOnce) {
                                      {{"protocolVersion", "2025-06-18"},
                                       {"capabilities", Json::object()},
                                       {"clientInfo", {{"name", "test"}, {"version", "1"}}}});
-  EXPECT_EQ(reply["result"]["initializes"], 1) << reply.dump();
+  EXPECT_EQ(reply.at("result").at("initializes"), 1) << reply.dump();
   running.Client().Send(R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
   static_cast<void>(running.Call(3, "crash"));
   EXPECT_EQ(running.Call(4, "render")["result"]["initializes"], 1) << "replayed once";
@@ -205,7 +205,7 @@ TEST(Supervisor, KillsAWorkerThatDoesNotFinishInTime) {
       R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"hang"}})");
   EXPECT_EQ(running.Call(3, "restart")["result"]["structuredContent"]["restarted"], true);
   const Json hung = running.Client().ReplyTo(2);
-  EXPECT_EQ(hung["error"]["code"], kWorkerUnavailable);
+  EXPECT_EQ(hung.at("error").at("code"), kWorkerUnavailable);
   EXPECT_NE(ErrorMessage(hung).find("stopped before it answered tools/call hang"),
             std::string::npos);
   EXPECT_NE(Pid(running.Call(4, "render")), first);
@@ -239,7 +239,7 @@ TEST(Supervisor, ReportsAWorkerThatCannotStart) {
   Supervisor supervisor(Info(), options);
   RunningSupervisor running(supervisor);
   const Json reply = running.Call(1, "render");
-  EXPECT_EQ(reply["error"]["code"], kWorkerUnavailable);
+  EXPECT_EQ(reply.at("error").at("code"), kWorkerUnavailable);
   EXPECT_NE(ErrorMessage(reply).find("could not be started"), std::string::npos);
   running.Stop();
   EXPECT_TRUE(running.Served());
