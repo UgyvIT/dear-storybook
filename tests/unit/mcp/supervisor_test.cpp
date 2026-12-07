@@ -20,35 +20,17 @@ namespace dsb::mcp {
 namespace {
 
 using namespace std::chrono_literals;
+using testing::Contains;
+using testing::ErrorMessage;
+using testing::Info;
 using testing::LogCapture;
+using testing::Options;
+using testing::RestartTool;
 using testing::RunningSupervisor;
-
-SupervisorOptions Options(std::chrono::milliseconds stop_timeout = 20s) {
-  return {.worker = {.program = DSB_MCP_FAKE_WORKER}, .stop_timeout = stop_timeout};
-}
-
-ServerInfo Info() {
-  return {.name = "supervisor-test", .version = "1"};
-}
 
 int Pid(const Json& reply) {
   EXPECT_TRUE(reply.contains("result")) << reply.dump();
   return reply.value("result", Json::object()).value("pid", 0);
-}
-
-std::string ErrorMessage(const Json& reply) {
-  EXPECT_TRUE(reply.contains("error")) << reply.dump();
-  return reply.value("error", Json::object()).value("message", "");
-}
-
-// A tool run by the supervisor that replaces the worker, as reload does after a build.
-Tool RestartTool(Supervisor& supervisor) {
-  return {.name = "restart", .handler = [&supervisor](const Json& /*arguments*/) {
-            if (Expected<void> restarted = supervisor.RestartWorker(); !restarted) {
-              throw ToolError(restarted.error());
-            }
-            return ToolResult::Success({{"restarted", true}});
-          }};
 }
 
 bool Logged(const LogCapture& log, LogLevel level, std::string_view category,
@@ -57,10 +39,6 @@ bool Logged(const LogCapture& log, LogLevel level, std::string_view category,
     return record.level == level && record.category == category
            && record.message.find(text) != std::string::npos;
   });
-}
-
-bool Contains(const std::string& text, std::string_view part) {
-  return text.find(part) != std::string::npos;
 }
 
 // The worker's last words reached the client...

@@ -1,7 +1,7 @@
 #pragma once
 
 // A client for supervisor tests: a transport that the test feeds while the supervisor runs on
-// its own thread, and that waits for the replies to arrive.
+// its own thread, and that waits for the replies to arrive; and what the tests share besides.
 
 #include <chrono>
 #include <condition_variable>
@@ -15,11 +15,15 @@
 #include <utility>
 #include <vector>
 
+#include <gtest/gtest.h>
+
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/json.h"
 #include "dsb/base/log.h"
+#include "dsb/mcp/server.h"
 #include "dsb/mcp/supervisor.h"
+#include "dsb/mcp/tool.h"
 #include "dsb/mcp/transport.h"
 
 #include "line_framing.h"
@@ -138,6 +142,35 @@ class RunningSupervisor {
   Expected<void> served_;
   std::thread thread_;  // last: it uses the members above
 };
+
+/// Runs the stand-in worker (fake_worker.cpp), stopping it within `stop_timeout`.
+inline SupervisorOptions Options(
+    std::chrono::milliseconds stop_timeout = std::chrono::seconds(20)) {
+  return {.worker = {.program = DSB_MCP_FAKE_WORKER}, .stop_timeout = stop_timeout};
+}
+
+inline ServerInfo Info() {
+  return {.name = "supervisor-test", .version = "1"};
+}
+
+inline std::string ErrorMessage(const Json& reply) {
+  EXPECT_TRUE(reply.contains("error")) << reply.dump();
+  return reply.value("error", Json::object()).value("message", "");
+}
+
+inline bool Contains(const std::string& text, std::string_view part) {
+  return text.find(part) != std::string::npos;
+}
+
+/// A tool run by the supervisor that replaces the worker, as reload does after a build.
+inline Tool RestartTool(Supervisor& supervisor) {
+  return {.name = "restart", .handler = [&supervisor](const Json& /*arguments*/) {
+            if (Expected<void> restarted = supervisor.RestartWorker(); !restarted) {
+              throw ToolError(restarted.error());
+            }
+            return ToolResult::Success({{"restarted", true}});
+          }};
+}
 
 /// Collects log records while it lives.
 class LogCapture {
