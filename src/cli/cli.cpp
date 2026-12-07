@@ -29,8 +29,6 @@ std::filesystem::path WorkingDirectory(const CliEnvironment& environment) {
   return error ? std::filesystem::path(".") : current;
 }
 
-// A storybook whose registrations conflict would answer differently depending on which entry
-// won, so no command runs on it.
 // Conflicting stories, or a second host adapter: which one wins depends on the order of static
 // initialization, so no command runs on them.
 bool ReportRegistrationErrors(const Registry& registry, const HostAdapterSlot& adapters,
