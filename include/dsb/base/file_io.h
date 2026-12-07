@@ -29,4 +29,11 @@ namespace dsb {
 /// Creates `path` and its missing parents; succeeds if it already exists as a directory.
 [[nodiscard]] Expected<void> EnsureDirectory(const std::filesystem::path& path);
 
+/// Whether this process may write `path`: change the file, or create files in the directory.
+/// Asked of the system without opening anything (access(2), which weighs ownership and access
+/// control lists), so that a check made often looks like no write to a file watcher. Windows
+/// cannot tell without trying: there a file is opened for appending, which changes nothing, and
+/// a directory counts as writable. False for a path that does not exist.
+[[nodiscard]] bool IsWritable(const std::filesystem::path& path);
+
 }  // namespace dsb

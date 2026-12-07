@@ -208,17 +208,26 @@ TEST_F(WorkbenchSaveStoryApplyTest, ReportsAStoryFileItCannotRead) {
   EXPECT_NE(error.message.find(StoryFile().string()), std::string::npos) << error.message;
 }
 
-TEST_F(WorkbenchSaveStoryApplyTest, ReportsAStoryFileItCannotWrite) {
-  // The atomic write needs a temporary sibling, which a read-only directory refuses.
+// The atomic write needs a temporary sibling, which a read-only directory refuses: the preview
+// used to offer an append that then failed.
+TEST_F(WorkbenchSaveStoryApplyTest, RefusesAStoryFileInAReadOnlyDirectory) {
   fs::permissions(StoriesDir(), fs::perms::owner_read | fs::perms::owner_exec);
   if (WriteFileAtomic(StoriesDir() / "probe.tmp", "x")) {
     fs::permissions(StoriesDir(), fs::perms::owner_all);
     GTEST_SKIP() << "permissions do not restrict this user";
   }
+  const dsb::testing::FixtureStorybook stories(StoryFile());
+  const WorkbenchService service(stories.Get(), nullptr, config_);
+  const Expected<SaveStoryResult> preview =
+      service.SaveStory({.story = "display-status-badge--warning", .name = "Waiting again"});
   const Error error = Refusal();
   fs::permissions(StoriesDir(), fs::perms::owner_all);
-  EXPECT_EQ(error.code, ErrorCode::kIo);
-  EXPECT_EQ(error.context, fs::canonical(StoryFile()).string());
+  ASSERT_TRUE(preview) << preview.error().ToString();
+  EXPECT_FALSE(preview->can_apply);
+  EXPECT_NE(preview->blocked_reason.find("directory"), std::string::npos)
+      << preview->blocked_reason;
+  EXPECT_EQ(error.code, ErrorCode::kFailedPrecondition);
+  EXPECT_EQ(error.context, fs::canonical(StoriesDir()).string());
   EXPECT_EQ(StoryFileText(), kStoryFileText);
 }
 

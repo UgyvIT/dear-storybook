@@ -1,12 +1,12 @@
 #include "story_file.h"
 
 #include <format>
-#include <fstream>
-#include <ios>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
+
+#include "dsb/base/file_io.h"
 
 #include "confinement.h"
 
@@ -44,15 +44,20 @@ Expected<fs::path> Canonical(const fs::path& path, std::string_view what) {
 
 }  // namespace
 
+// Asked of the system without opening the file: the save dialog asks on every keystroke.
 Expected<void> EnsureWritable(const fs::path& file) {
-  // Opened for appending, which changes nothing: the system decides, with whatever access
-  // control lists and ownership it has.
-  const std::ofstream probe(file, std::ios::app | std::ios::binary);
-  if (!probe.is_open()) {
+  if (!IsWritable(file)) {
     return Refused(std::format("The story file {} is read-only; make it writable (or check it "
                                "out) to save stories into it",
                                file.string()),
                    file.string());
+  }
+  // The new content is written beside the file, then renamed over it.
+  if (const fs::path directory = file.parent_path(); !IsWritable(directory)) {
+    return Refused(std::format("The directory {} of the story file is read-only; saving writes "
+                               "the new file in it, so make it writable",
+                               directory.string()),
+                   directory.string());
   }
   return {};
 }

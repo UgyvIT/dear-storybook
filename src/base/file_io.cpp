@@ -8,6 +8,10 @@
 #include <random>
 #include <system_error>
 
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
 namespace dsb {
 namespace {
 
@@ -115,6 +119,19 @@ Expected<void> EnsureDirectory(const std::filesystem::path& path) {
                      PathContext(path));
   }
   return {};
+}
+
+bool IsWritable(const std::filesystem::path& path) {
+#ifdef _WIN32
+  std::error_code error;
+  if (std::filesystem::is_directory(path, error)) {
+    return true;
+  }
+  return std::filesystem::is_regular_file(path, error)
+         && std::ofstream(path, std::ios::app | std::ios::binary).is_open();
+#else
+  return ::access(path.c_str(), W_OK) == 0;
+#endif
 }
 
 Expected<void> WriteFileAtomic(const std::filesystem::path& path,

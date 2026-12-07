@@ -160,5 +160,30 @@ TEST(FileIo, WriteOverADirectoryFailsAndLeavesNoTemporary) {
   EXPECT_EQ(entries, 1) << "the temporary file is removed";
 }
 
+TEST(FileIo, TellsWhetherAFileOrADirectoryIsWritable) {
+  namespace fs = std::filesystem;
+  const TempDir dir;
+  const fs::path file = dir.Path() / "story.cpp";
+  ASSERT_TRUE(WriteFileAtomic(file, std::string_view("x")));
+  EXPECT_TRUE(IsWritable(file));
+  EXPECT_TRUE(IsWritable(dir.Path()));
+  EXPECT_FALSE(IsWritable(dir.Path() / "missing.cpp"));
+  fs::permissions(file, fs::perms::owner_read);
+  fs::permissions(dir.Path(), fs::perms::owner_read | fs::perms::owner_exec);
+  const bool restricted = !std::ofstream(file, std::ios::app).is_open();
+  const bool file_writable = IsWritable(file);
+  const bool directory_writable = IsWritable(dir.Path());
+  fs::permissions(dir.Path(), fs::perms::owner_all);
+  fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write);
+  if (!restricted) {
+    GTEST_SKIP() << "permissions do not restrict this user";
+  }
+  EXPECT_FALSE(file_writable);
+#ifndef _WIN32  // Windows cannot tell without trying
+  EXPECT_FALSE(directory_writable);
+#endif
+  static_cast<void>(directory_writable);
+}
+
 }  // namespace
 }  // namespace dsb
