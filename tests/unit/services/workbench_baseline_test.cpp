@@ -1,3 +1,4 @@
+#include <chrono>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -92,6 +93,9 @@ TEST_F(WorkbenchBaselineTest, ReplacesAChangedBaseline) {
 
 TEST_F(WorkbenchBaselineTest, LeavesAnIdenticalBaselineUntouched) {
   const BaselineResult first = Accept({.story = "layout-card--default", .mode = "dark"});
+  // An hour back, so that a rewrite shows even where file times are counted in seconds.
+  std::filesystem::last_write_time(
+      first.path, std::filesystem::last_write_time(first.path) - std::chrono::hours(1));
   const auto written_at = std::filesystem::last_write_time(first.path);
   const BaselineResult again = Accept({.story = "layout-card--default", .mode = "dark"});
   EXPECT_TRUE(again.had_baseline);
