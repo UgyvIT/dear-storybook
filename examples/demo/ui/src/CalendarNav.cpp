@@ -61,6 +61,16 @@ Date NearestAvailable(const Date& day, const CalendarProps& props) {
   return day;
 }
 
+namespace {
+
+// Whether any day of `month` can be picked under the limits of `props`.
+bool HasDayToPick(YearMonth month, const CalendarProps& props) {
+  const Date first{.year = month.year, .month = month.month, .day = 1};
+  return Unavailable(NearestAvailable(first, props), props).empty();
+}
+
+}  // namespace
+
 YearMonth Reachable(YearMonth shown, int months, const CalendarProps& props) {
   YearMonth target = Step(shown, months);
   if (IsValid(props.earliest)) {
@@ -68,6 +78,12 @@ YearMonth Reachable(YearMonth shown, int months, const CalendarProps& props) {
   }
   if (IsValid(props.latest)) {
     target = std::min(target, MonthOf(props.latest));
+  }
+  // The month of a limit may hold no day to pick: from a Saturday the 30th on, without
+  // weekends. Back towards `shown` then, which stops it.
+  const int back = shown < target ? -1 : 1;
+  while (target != shown && !HasDayToPick(target, props)) {
+    target = Step(target, back);
   }
   const bool moves = months < 0 ? target < shown : (months > 0 && shown < target);
   return moves ? target : shown;

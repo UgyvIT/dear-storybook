@@ -21,8 +21,8 @@ namespace demo::ui::detail {
 [[nodiscard]] Date NearestAvailable(const Date& day, const CalendarProps& props);
 
 /// The month `months` away from `shown` (before it, if negative), kept within the months that
-/// hold days between `props.earliest` and `props.latest`; `shown` itself when the limits allow
-/// no move that way.
+/// hold a day that can be picked, between `props.earliest` and `props.latest` and on a weekday
+/// if asked; `shown` itself when the limits allow no move that way.
 [[nodiscard]] YearMonth Reachable(YearMonth shown, int months, const CalendarProps& props);
 
 /// The months that the keyboard asks to move this frame: PageUp and PageDown by a month, with

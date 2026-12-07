@@ -6,6 +6,7 @@ dsb_add_test(demo_ui_tests
         avatar_test.cpp
         button_test.cpp
         calendar_dates_test.cpp
+        calendar_nav_test.cpp
         calendar_test.cpp
         card_test.cpp
         checkbox_test.cpp
