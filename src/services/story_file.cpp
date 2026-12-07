@@ -44,7 +44,8 @@ Expected<fs::path> Canonical(const fs::path& path, std::string_view what) {
 
 }  // namespace
 
-// Asked of the system without opening the file: the save dialog asks on every keystroke.
+// Asked without writing anything (see IsWritable: on Windows by opening the file for appending):
+// the save dialog asks on every keystroke.
 Expected<void> EnsureWritable(const fs::path& file) {
   if (!IsWritable(file)) {
     return Refused(std::format("The story file {} is read-only; make it writable (or check it "
