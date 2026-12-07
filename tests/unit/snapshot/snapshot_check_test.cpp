@@ -83,5 +83,22 @@ TEST_F(SnapshotCheckerTest, RefusesAStoryIdTooLongToNameASnapshot) {
   EXPECT_FALSE(std::filesystem::exists(temp_.Path() / "out"));
 }
 
+// What changed is what the reviewer needs, the more so when the baseline stays as it was.
+TEST_F(SnapshotCheckerTest, KeepsWhatChangedWhenTheBaselineCannotBeUpdated) {
+  ASSERT_TRUE(store_.Save("snap-label--default", kMode, White()));
+  const std::filesystem::path story = temp_.Path() / "baselines" / "snap-label--default";
+  std::filesystem::permissions(story, std::filesystem::perms::owner_write,
+                               std::filesystem::perm_options::remove);
+  const TestCaseResult result = Check("snap-label--default", true, 2);
+  std::filesystem::permissions(story, std::filesystem::perms::owner_write,
+                               std::filesystem::perm_options::add);
+  EXPECT_EQ(result.status, TestStatus::kError);
+  EXPECT_TRUE(result.message.starts_with("Cannot write the baseline: ")) << result.message;
+  EXPECT_TRUE(result.message.ends_with("1 pixel differs (6.25% of 16); 0 allowed"))
+      << result.message;
+  EXPECT_FALSE(result.actual_path.empty());
+  EXPECT_FALSE(result.diff_path.empty());
+}
+
 }  // namespace
 }  // namespace dsb::snapshot

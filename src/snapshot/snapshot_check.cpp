@@ -86,9 +86,10 @@ void SnapshotChecker::Judge(const Image& baseline, const Image& actual, const Di
   const std::string description = DescribeDiff(result.diff, options, baseline, actual);
   if (options_.update_baselines) {
     Accept(actual, "Baseline updated: " + description, result);
-    if (result.status == TestStatus::kUpdated) {
-      result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
+    if (result.status == TestStatus::kError) {
+      AppendNote(result.message, description);  // what the baseline would have taken in
     }
+    result.diff_path = WriteEvidence(result.diff.diff_image, EvidenceKind::kDiff, result);
     return;
   }
   result.status = TestStatus::kFailed;
