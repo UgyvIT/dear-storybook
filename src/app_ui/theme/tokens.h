@@ -29,7 +29,7 @@ struct Palette {
   ImVec4 bg_raised;    ///< Popups, cards, toolbar pills.
   ImVec4 bg_sunken;    ///< Inputs, code, the canvas surround.
   ImVec4 bg_hover;     ///< Rows and buttons under the mouse.
-  ImVec4 bg_selected;  ///< The selected row: the accent, mostly transparent.
+  ImVec4 bg_selected;  ///< The selected row: a neutral grey a step beyond bg_hover.
   ImVec4 border_subtle;
   ImVec4 border_strong;
   ImVec4 text_primary;

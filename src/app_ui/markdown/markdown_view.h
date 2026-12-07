@@ -10,9 +10,9 @@
 
 namespace dsb::app_ui {
 
-/// A Markdown document drawn in the workbench's type: headings at the design's 24, 20 and 16
-/// px in SemiBold, body text at 14 px with generous leading, inline code in monospace on a
-/// sunken chip, fenced code in a code block (C++ and JSON coloured as in the Code panel),
+/// A Markdown document drawn in the prose type of the Docs tab (prose_size): headings at 36, 28
+/// and 24 px in SemiBold, body text at 21 px with generous leading, inline code in monospace on
+/// a sunken chip, fenced code in a code block (C++ and JSON highlighted as in the Code panel),
 /// lists, quotes, rules and tables. The Docs panel shows component and story docs with it.
 ///
 /// Parsing and highlighting happen when the text changes, not when it is drawn, so a panel

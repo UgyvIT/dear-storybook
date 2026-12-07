@@ -15,7 +15,7 @@
 namespace dsb::app_ui {
 
 /// The Docs panel: the open story's component as a reference page, in a centred column at most
-/// 760 px wide. The component's name and path head it; its Markdown doc follows, then the
+/// 980 px wide. The component's name and path head it; its Markdown doc follows, then the
 /// story's own doc under the story's name, "Props" (the props table: name, type, default,
 /// constraints, description), "Stories" (a gallery of the component's stories; a click opens
 /// one) and "Usage" (the story's C++ call with a Copy button that says "Copied" for a moment).

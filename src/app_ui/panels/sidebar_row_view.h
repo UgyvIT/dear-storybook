@@ -7,7 +7,7 @@ namespace dsb::app_ui {
 
 /// How a row looks beyond what it shows.
 struct RowLook {
-  bool selected = false;   ///< The selected story: bg.selected with an accent bar on the left.
+  bool selected = false;   ///< The selected story: filled with bg_selected, its icon in accent.
   bool favourite = false;  ///< Keeps the star shown, in the accent colour.
   bool reveal = false;     ///< Scrolls the row into view when it is out of sight.
 };
