@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string_view>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -60,6 +61,27 @@ TEST(DemoFitText, ShowsNothingWhereNotEvenTheEllipsisFits) {
   EXPECT_TRUE(fitted.shown.empty());
   EXPECT_FALSE(fitted.truncated);
   EXPECT_LE(fitted.width, room);
+}
+
+TEST(DemoWrapLines, BreaksAtSpacesAndDropsThem) {
+  std::vector<std::string_view> lines;
+  InFrame([&] { lines = WrapLines("aaa bbb", ImGui::CalcTextSize("aaa b").x); });
+  EXPECT_EQ(lines, (std::vector<std::string_view>{"aaa", "bbb"}));
+}
+
+// Where not one character fits, each line still takes one, all of its bytes: a line cut inside
+// a character shows broken glyphs on both lines.
+TEST(DemoWrapLines, KeepsWholeCharactersWhereNoneFits) {
+  std::vector<std::string_view> lines;
+  InFrame([&] { lines = WrapLines("\xC3\xA9\xC3\xA9", 1.0F); });  // "éé"
+  EXPECT_EQ(lines, (std::vector<std::string_view>{"\xC3\xA9", "\xC3\xA9"}));
+}
+
+// One line break ends a line; a further one is a blank line, as between two paragraphs.
+TEST(DemoWrapLines, KeepsABlankLineBetweenParagraphs) {
+  std::vector<std::string_view> lines;
+  InFrame([&] { lines = WrapLines("a\nb\n\nc", 500.0F); });
+  EXPECT_EQ(lines, (std::vector<std::string_view>{"a", "b", "", "c"}));
 }
 
 }  // namespace
