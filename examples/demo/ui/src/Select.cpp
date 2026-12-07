@@ -135,6 +135,11 @@ std::optional<int> OptionList(const SelectProps& props, ImVec2 field_min, ImVec2
   if (!open) {
     return std::nullopt;
   }
+  if (props.disabled) {  // disabled while the list was open: it closes, and nothing is chosen
+    ImGui::CloseCurrentPopup();
+    ImGui::EndPopup();
+    return std::nullopt;
+  }
   std::optional<int> clicked;
   for (std::size_t i = 0; i < props.options.size(); ++i) {
     const int index = static_cast<int>(i);

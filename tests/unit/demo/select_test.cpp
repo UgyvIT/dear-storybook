@@ -114,5 +114,16 @@ TEST_F(SelectTest, StaysClosedWhenDisabled) {
   EXPECT_FALSE(open_);
 }
 
+// Disabled while its list is open, as a form is while it submits: the list closes unchosen.
+TEST_F(SelectTest, TakesNoChoiceOnceDisabledWithItsListOpen) {
+  Open();
+  ASSERT_TRUE(open_);
+  props_.disabled = true;
+  harness_.Input().Click(OptionCentre(3));
+  harness_.Input().Frames(1);
+  EXPECT_EQ(changes_, 0);
+  EXPECT_FALSE(open_);
+}
+
 }  // namespace
 }  // namespace demo::ui
