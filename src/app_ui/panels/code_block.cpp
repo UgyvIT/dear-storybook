@@ -123,13 +123,10 @@ Layout Measure(const Tokens& tokens, std::string_view text, bool wrap, bool line
 const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept {
   switch (kind) {
     case TokenClass::kKeyword:
-      return palette.text_primary;
     case TokenClass::kType:
-      return palette.info;
     case TokenClass::kString:
-      return palette.success;
     case TokenClass::kNumber:
-      return palette.warning;
+      return palette.text_primary;
     case TokenClass::kComment:
     case TokenClass::kPunctuation:
       return palette.text_muted;

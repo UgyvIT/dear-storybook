@@ -79,7 +79,7 @@ void Cell(std::string_view text, ImFont* font, float size, const ImVec4& color) 
 void Row(const Tokens& t, const PropRow& row) {
   const Palette& p = *t.colors;
   const std::array<const ImVec4*, kColumns.size()> colors = {
-      &p.text_primary, &p.info, &p.text_secondary, &p.text_secondary, &p.text_secondary};
+      &p.text_primary, &p.text_secondary, &p.text_secondary, &p.text_secondary, &p.text_secondary};
   ImGui::TableNextRow();
   const std::array cells = CellsOf(t, row);
   for (std::size_t i = 0; i < cells.size(); ++i) {

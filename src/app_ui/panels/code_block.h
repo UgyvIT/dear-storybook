@@ -10,9 +10,9 @@
 
 namespace dsb::app_ui {
 
-/// The colour of a highlighted token: muted theme colours only, so code reads calmly next to
-/// the component under review (types in the info hue, strings in success, numbers in warning,
-/// keywords brighter than names, punctuation and comments muted).
+/// The colour of a highlighted token: shades of the text colour only, as colour is kept for
+/// status (keywords, types and values bright, names in the secondary text colour, punctuation
+/// and comments muted).
 [[nodiscard]] const ImVec4& TokenColor(const Palette& palette, TokenClass kind) noexcept;
 
 struct CodeBlockOptions {

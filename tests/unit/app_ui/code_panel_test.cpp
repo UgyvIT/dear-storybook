@@ -112,7 +112,7 @@ TEST(CodePanel, FollowsTheControls) {
 
 class CodePanelGolden : public ::testing::TestWithParam<ChromeTheme> {};
 
-TEST_P(CodePanelGolden, ColoursTheCodeQuietly) {
+TEST_P(CodePanelGolden, HighlightsTheCodeInShadesOfTheText) {
   CodeScene scene(GetParam(), 560, 600, std::string(kProgram));
   scene.Open({.story = kWarning});
   ASSERT_TRUE(scene.host.Session()->ApplyArgsJson(EditedArgs()));
