@@ -4,11 +4,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
 
+#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_video.h>
@@ -16,6 +19,7 @@
 #include "dsb/app_platform/platform_client.h"
 
 #include "shell_fixture.h"
+#include "support/found.h"
 
 namespace dsb::app_platform {
 namespace {
@@ -51,7 +55,9 @@ class TouchClient final : public PlatformClient {
 
   [[nodiscard]] const std::vector<TouchEvent>& Touches() const { return touches_; }
   [[nodiscard]] const std::vector<Mouse>& Frames() const { return mouse_; }
-  [[nodiscard]] const Mouse& LastFrame() const { return mouse_.back(); }
+  [[nodiscard]] const Mouse& LastFrame() const {
+    return dsb::testing::Found(mouse_.empty() ? nullptr : &mouse_.back(), "frame drawn");
+  }
   // The first frame from `first` on in which the left button is up; null when there is none.
   [[nodiscard]] const Mouse* FirstRelease(std::size_t first) const {
     for (std::size_t frame = first; frame < mouse_.size(); ++frame) {
@@ -84,7 +90,9 @@ class TouchInputTest : public OffscreenShellTest {
     event.tfinger.x = x;
     event.tfinger.y = y;
     event.tfinger.windowID = window;
-    ASSERT_TRUE(SDL_PushEvent(&event));
+    if (!SDL_PushEvent(&event)) {
+      throw std::runtime_error(std::string("SDL_PushEvent failed: ") + SDL_GetError());
+    }
   }
 
   // Where a finger at those fractions of the window is, in window coordinates.
@@ -96,10 +104,14 @@ class TouchInputTest : public OffscreenShellTest {
   }
 
   // Dear ImGui applies at most one change of each kind per frame, and a touch press a frame
-  // after the finger's position: a few frames apply everything pushed.
+  // after the finger's position: a few frames apply everything pushed. These helpers throw,
+  // which ends the test, where an ASSERT would end only the helper and leave the test to read
+  // frames that were never drawn.
   static void Settle(MainLoop& loop) {
     for (int frame = 0; frame < 4; ++frame) {
-      ASSERT_TRUE(loop.Refresh());
+      if (!loop.Refresh()) {
+        throw std::runtime_error("the main loop quit during a refresh");
+      }
     }
   }
 };
