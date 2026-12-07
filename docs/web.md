@@ -94,8 +94,9 @@ The workbench's Copy buttons put their text on the system's clipboard. Where the
 not allow a program to copy by itself (Safari often, and every browser on a page served over
 plain HTTP, as `--lan` serves it), a sheet shows the text with a Copy button of the page's own,
 which the browser accepts because it is tapped. Ctrl+V (Cmd+V on a Mac) in a text field of the
-workbench pastes what the system's clipboard holds: the page has the browser paste into the
-same invisible input and forwards the text.
+workbench, or of the story on the canvas, pastes what the system's clipboard holds: the page has
+the browser paste into the same invisible input and forwards the text. What a story copies stays
+in the story's own clipboard (see [Determinism](determinism.md)).
 
 In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
 past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin
