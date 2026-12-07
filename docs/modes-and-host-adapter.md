@@ -143,7 +143,9 @@ The canvas behind a story is cleared with a background zone: `surface` (the defa
 `frame` or `transparent`. A story picks one with its decorators, and `shot --background` and the
 MCP `background` argument override it. `transparent` produces a PNG with an alpha channel; the
 other zones are opaque. The colours come from the host adapter, or else from the Dear ImGui
-style: `surface` is `WindowBg`, `sunken` is `FrameBg`, `frame` is `PopupBg`.
+style: `surface` is `WindowBg`, `sunken` is `FrameBg`, `frame` is `PopupBg`. A host whose
+`ModeSpace` lists no backgrounds clears each story with its decorator's zone, else `surface`,
+and the workbench offers no background picker.
 
 ## The host adapter
 
