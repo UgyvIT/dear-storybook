@@ -11,6 +11,9 @@
 
 #include "dsb/base/log.h"
 #include "dsb/base/process.h"
+#include "dsb/base/strings.h"
+
+#include "terminal_escapes.h"
 
 namespace dsb::services {
 namespace {
@@ -35,6 +38,19 @@ std::string Tail(std::string_view text, std::size_t limit) {
     }
   }
   return std::string(tail);
+}
+
+// `output` without its colours and links, of which a cut could leave a piece at the start of the
+// tail; line by line, as ParseDiagnostics reads it, so that one cut short ends with its line.
+std::string Plain(std::string_view output) {
+  std::string plain;
+  plain.reserve(output.size());
+  for (const std::string_view line : Split(output, '\n')) {
+    plain += WithoutEscapes(line);
+    plain += '\n';
+  }
+  plain.pop_back();  // after the last part, which no line break ends
+  return plain;
 }
 
 // A relative program with a directory in it, such as ./scripts/build.sh, is the project's own:
@@ -76,7 +92,7 @@ Expected<BuildResult> RunBuild(const BuildConfig& build) {
   }
   output += run->err;
   result.diagnostics = ParseDiagnostics(output);
-  result.output_tail = Tail(output, kBuildOutputTailBytes);
+  result.output_tail = Tail(Plain(output), kBuildOutputTailBytes);
   LogInfo("build", "{} after {} ms with exit code {}{}", result.built ? "Built" : "Failed",
           result.duration.count(), result.exit_code, result.timed_out ? " (timed out)" : "");
   return result;

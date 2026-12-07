@@ -72,6 +72,8 @@ dsb_add_library(dsb_services
         story_info_service.h
         story_name.cpp
         story_name.h
+        terminal_escapes.cpp
+        terminal_escapes.h
         test_service.cpp
         test_service.h
         workbench_service.cpp

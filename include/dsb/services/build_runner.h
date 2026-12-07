@@ -45,7 +45,8 @@ struct BuildResult {
   bool timed_out = false;
   std::chrono::milliseconds duration{};
   std::vector<Diagnostic> diagnostics{};
-  /// The end of the output (stdout, then stderr), for when no diagnostic explains a failure.
+  /// The end of the output (stdout, then stderr) without its colours, for when no diagnostic
+  /// explains a failure.
   std::string output_tail{};
 };
 

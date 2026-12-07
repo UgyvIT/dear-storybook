@@ -107,6 +107,14 @@ TEST(RunBuild, StartsALongLinesTailAtACharacter) {
   EXPECT_EQ(result.output_tail.size(), kBuildOutputTailBytes - 1);
 }
 
+// A coloured compiler's output: the cut, with the line break 4 bytes into the colour's escape,
+// left ";31m" of it at the start, read as text.
+TEST(RunBuild, KeepsColourEscapesOutOfTheTail) {
+  const std::string text(kBuildOutputTailBytes - 5, 'x');
+  const BuildResult result = Built(Cmake({"-E", "echo", "\x1b[01;31m" + text}));
+  EXPECT_EQ(result.output_tail, text + "\n");
+}
+
 TEST(RunBuild, NeedsACommand) {
   const Expected<BuildResult> result = RunBuild(BuildConfig{});
   ASSERT_FALSE(result);

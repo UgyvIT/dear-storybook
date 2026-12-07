@@ -15,6 +15,8 @@
 #include "dsb/base/strings.h"
 #include "dsb/services/build_runner.h"
 
+#include "terminal_escapes.h"
+
 namespace dsb::services {
 namespace {
 
@@ -84,46 +86,6 @@ int Number(const std::ssub_match& match) {
     std::from_chars(&*match.first, &*match.first + match.length(), value);
   }
   return value;
-}
-
-// Where the escape sequence at `start` (an ESC) ends, at its last byte: a colour such as
-// "\x1b[1;31m" at its final byte, or a link GCC puts around an option's name with
-// -fdiagnostics-urls=always, "\x1b]8;;URL\x1b\\", at BEL or ESC backslash. Past the end of
-// `line` when it is cut short; npos for any other ESC.
-std::size_t EscapeEnd(std::string_view line, std::size_t start) {
-  if (start + 1 >= line.size()) {
-    return std::string_view::npos;
-  }
-  std::size_t i = start + 2;
-  if (line[start + 1] == '[') {
-    while (i < line.size() && (line[i] < '@' || line[i] > '~')) {
-      ++i;
-    }
-    return i;
-  }
-  if (line[start + 1] == ']') {
-    while (i < line.size() && line[i] != '\x07' && !line.substr(i).starts_with("\x1b\\")) {
-      ++i;
-    }
-    return i < line.size() && line[i] == '\x1b' ? i + 1 : i;
-  }
-  return std::string_view::npos;
-}
-
-// `line` without its colours and links.
-std::string WithoutEscapes(std::string_view line) {
-  std::string plain;
-  plain.reserve(line.size());
-  for (std::size_t i = 0; i < line.size(); ++i) {
-    if (line[i] == '\x1b') {
-      if (const std::size_t end = EscapeEnd(line, i); end != std::string_view::npos) {
-        i = end;
-        continue;
-      }
-    }
-    plain += line[i];
-  }
-  return plain;
 }
 
 bool MayHoldDiagnostic(std::string_view line) {

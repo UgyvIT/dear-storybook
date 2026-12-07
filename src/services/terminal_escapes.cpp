@@ -1,0 +1,48 @@
+#include "terminal_escapes.h"
+
+#include <cstddef>
+
+namespace dsb::services {
+namespace {
+
+// Where the escape sequence at `start` (an ESC) ends, at its last byte: a colour at its final
+// byte, a link at BEL or ESC backslash. Past the end of `line` when it is cut short; npos for
+// any other ESC.
+std::size_t EscapeEnd(std::string_view line, std::size_t start) {
+  if (start + 1 >= line.size()) {
+    return std::string_view::npos;
+  }
+  std::size_t i = start + 2;
+  if (line[start + 1] == '[') {
+    while (i < line.size() && (line[i] < '@' || line[i] > '~')) {
+      ++i;
+    }
+    return i;
+  }
+  if (line[start + 1] == ']') {
+    while (i < line.size() && line[i] != '\x07' && !line.substr(i).starts_with("\x1b\\")) {
+      ++i;
+    }
+    return i < line.size() && line[i] == '\x1b' ? i + 1 : i;
+  }
+  return std::string_view::npos;
+}
+
+}  // namespace
+
+std::string WithoutEscapes(std::string_view line) {
+  std::string plain;
+  plain.reserve(line.size());
+  for (std::size_t i = 0; i < line.size(); ++i) {
+    if (line[i] == '\x1b') {
+      if (const std::size_t end = EscapeEnd(line, i); end != std::string_view::npos) {
+        i = end;
+        continue;
+      }
+    }
+    plain += line[i];
+  }
+  return plain;
+}
+
+}  // namespace dsb::services
