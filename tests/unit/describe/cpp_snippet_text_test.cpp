@@ -1,6 +1,7 @@
 // How snippets write text: as C++ string literals, escaped so that the text comes back as it was.
 
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -27,6 +28,18 @@ TEST(BuildCppSnippet, EscapesStringLiterals) {
       "1\x7F";
   EXPECT_EQ(Snippet(props),
             "Badge(\"##id\", {.note = \"say \\\"hi\\\"\\\\\\r\\n\\t\\0011\\177\"});\n");
+}
+
+// A literal makes a std::string or std::string_view up to its first NUL, where the text would
+// end; given its length, it makes all of it.
+TEST(BuildCppSnippet, KeepsTheTextAfterANul) {
+  using std::string_view_literals::operator""sv;
+  BadgeProps props;
+  props.text = "a\0b"sv;
+  props.note = "c\0d"sv;
+  EXPECT_EQ(Snippet(props),
+            "Badge(\"##id\", {.text = std::string_view(\"a\\000b\", 3), "
+            ".note = std::string(\"c\\000d\", 3)});\n");
 }
 
 // Bytes that are not UTF-8 keep their value without making the source file something else.

@@ -135,8 +135,16 @@ std::string CppScalarLiteral(const Field& field) {
       return CppFloatLiteral(std::get<double>(value), field.cpp_type);
     case FieldKind::kEnum:
       return EnumLiteral(field);
-    case FieldKind::kString:
-      return CppStringLiteral(std::get<std::string>(value));
+    case FieldKind::kString: {
+      // A literal makes a std::string or std::string_view up to its first NUL, where it would
+      // end the text; given its length, it makes all of it. A const char* holds no NUL.
+      const auto& text = std::get<std::string>(value);
+      const bool sized = field.cpp_type == "std::string" || field.cpp_type == "std::string_view";
+      if (sized && text.find('\0') != std::string::npos) {
+        return std::format("{}({}, {})", field.cpp_type, CppStringLiteral(text), text.size());
+      }
+      return CppStringLiteral(text);
+    }
     case FieldKind::kColor: {
       const auto& c = std::get<Color4>(value);
       return FloatComponents({c.r, c.g, c.b, c.a});
