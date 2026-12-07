@@ -83,6 +83,23 @@ TEST_F(SidebarTest, TheStarTogglesAFavouriteWithoutSelecting) {
   EXPECT_FALSE(IsFavourite(scene_.state, kWarning));
 }
 
+// Each click folds a header, so the rows below it move up; the last two clicks land on Card
+// and its story only if every fold took.
+TEST_F(SidebarTest, ClickingASectionOrACategoryHeaderFoldsIt) {
+  scene_.state.selected_story_id = kDefault;
+  scene_.input.Frames(2);
+  scene_.input.Click(SidebarScene::RowCentre(3));  // Warning: Recent and Warning go on top
+  scene_.input.MoveMouse(SidebarScene::RowCentre(5));
+  scene_.input.Click(SidebarScene::StarOf(5));  // Warning in the tree: Favourites leads now
+  ASSERT_TRUE(IsFavourite(scene_.state, kWarning));
+  scene_.input.Click(SidebarScene::RowCentre(0));  // Favourites folds to its header
+  scene_.input.Click(SidebarScene::RowCentre(1));  // Recent too
+  scene_.input.Click(SidebarScene::RowCentre(2));  // and the Display category
+  scene_.input.Click(SidebarScene::RowCentre(4));  // Favourites, Recent, Display, Layout, Card
+  scene_.input.Click(SidebarScene::RowCentre(5));  // Card's Default
+  EXPECT_EQ(scene_.state.selected_story_id, kCard);
+}
+
 TEST_F(SidebarTest, TheRecentSectionAppearsAboveTheTreeAfterTheFirstSelection) {
   scene_.state.selected_story_id = kDefault;
   scene_.input.Frames(2);
