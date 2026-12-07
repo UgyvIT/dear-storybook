@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "dsb/base/strings.h"
+#include "dsb/core/mode.h"
 #include "dsb/core/mode_matrix.h"
 
 #include "prompt_texts.h"
@@ -160,7 +161,7 @@ Cases with a missing baseline are new stories, not changes: list them separately
 
 std::string ModesReference(const SkillFacts& facts) {
   const ModeSpace& modes = facts.modes;
-  const Mode defaults{};
+  const Mode defaults = DefaultMode(modes);  // what a mode string starts from
   return std::format(
       R"(# Modes
 

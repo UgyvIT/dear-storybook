@@ -18,6 +18,7 @@
 #include "dsb/core/mode.h"
 
 #include "skill.h"
+#include "skill_texts.h"
 #include "support/golden.h"
 #include "support/mcp_client.h"
 #include "workbench_server.h"
@@ -97,6 +98,15 @@ TEST_F(SkillTest, ListsTheStorybooksOwnModeValues) {
         std::string::npos)
         << viewport.preset;
   }
+}
+
+// A host that offers neither "dark" nor "normal" starts its modes from its own first values.
+TEST(SkillTexts, GiveTheDefaultsOfTheHostsOwnModes) {
+  ModeSpace space;
+  space.themes = {"day", "night"};
+  space.densities = {"cozy", "roomy"};
+  const std::string modes = ModesReference({.program = "app", .modes = space});
+  EXPECT_NE(modes.find("default to `day`, `cozy` and `100`"), std::string::npos) << modes;
 }
 
 TEST_F(SkillTest, MatchesTheReviewedTexts) {
