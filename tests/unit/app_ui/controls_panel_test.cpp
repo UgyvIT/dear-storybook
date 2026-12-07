@@ -1,10 +1,15 @@
 #include "panels/controls_panel.h"
 
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
 
+#include <nlohmann/json.hpp>
+
+#include "dsb/core/component.h"
+#include "dsb/core/registry.h"
 #include "dsb/describe/json_codec.h"
 #include "dsb/services/workbench_service.h"
 
@@ -18,7 +23,35 @@ namespace dsb::app_ui {
 namespace {
 
 using dsb::testing::ScriptedInput;
+using dsb::testing::WithShift;
 using testing::UiHarness;
+
+// Props without a single field.
+struct NoProps {};
+
+template <class V>
+void Describe(NoProps& /*props*/, V& /*v*/) {}
+
+// Rows whose ids the controls show but may not change.
+struct Row {
+  int id = 0;
+  std::string title;
+};
+
+template <class V>
+void Describe(Row& row, V& v) {
+  v.field("id", row.id).readonly();
+  v.field("title", row.title);
+}
+
+struct RowsProps {
+  std::vector<Row> rows{{.id = 7, .title = "a"}, {.id = 8, .title = "b"}};
+};
+
+template <class V>
+void Describe(RowsProps& props, V& v) {
+  v.field("rows", props.rows);
+}
 
 bool AnyPopupOpen() {
   return ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
@@ -78,6 +111,54 @@ TEST_F(ControlsPanelTest, OpensTheSaveDialogWithACodePreview) {
   input_.Press(ImGuiKey_Escape);  // first Escape leaves the field...
   input_.Press(ImGuiKey_Escape);  // ...the second closes the dialog
   EXPECT_FALSE(popup_open_);
+}
+
+// Two args changed, so that only Reset all, not a field's own reset button, restores both.
+TEST_F(ControlsPanelTest, ResetAllRestoresTheStorysArgs) {
+  ASSERT_TRUE(host_.Session()->ApplyArgsJson(Json{{"text", "Delivered"}, {"count", 7}}));
+  input_.Frames(2);
+  // The first field has the focus: Shift+Tab reaches its reset button, wraps to Save as story,
+  // then reaches Reset all, which is enabled once an arg differs.
+  input_.Press(WithShift(ImGuiKey_Tab));
+  input_.Press(WithShift(ImGuiKey_Tab));
+  input_.Press(WithShift(ImGuiKey_Tab));
+  input_.Press(ImGuiKey_Space);
+  EXPECT_EQ(Arg("text"), "\"Waiting for truck\"");
+  EXPECT_EQ(Arg("count"), "3");
+}
+
+// A structural edit sends every arg back, and after a removal the second row's read-only id
+// stands where the first one's was: the panel applies the edit as the props' own values, which
+// a read-only id must not refuse.
+TEST_F(ControlsPanelTest, RemovesAListElementWithAReadOnlyMember) {
+  {
+    const ScopedRegistrationTarget target(stories_.Edit());
+    const Component<RowsProps> table{
+        .title = "Data/Rows",
+        .render = [](RowsProps& /*props*/, Ctx& /*ctx*/) { ImGui::TextUnformatted("x"); },
+    };
+  }
+  host_.Open({.story = "data-rows--default"});
+  input_.Frames(3);
+  // Tab order: the list's header, its add button, then the first row's handle, header and
+  // remove button.
+  input_.Tab(5);
+  input_.Press(ImGuiKey_Space);
+  EXPECT_EQ(Arg("rows"), R"([{"id":8,"title":"b"}])");
+}
+
+TEST_F(ControlsPanelTest, SaysWhenAComponentHasNoProps) {
+  {
+    const ScopedRegistrationTarget target(stories_.Edit());
+    const Component<NoProps> divider{
+        .title = "Layout/Divider",
+        .render = [](NoProps& /*props*/, Ctx& /*ctx*/) { ImGui::Separator(); },
+    };
+  }
+  host_.Open({.story = "layout-divider--default"});
+  input_.Frames(3);
+  EXPECT_TRUE(
+      dsb::testing::MatchesGoldenImage("app_ui/controls_panel_no_props_dark.png", ui_.Render()));
 }
 
 TEST_F(ControlsPanelTest, SaysWhenTheSelectedStoryDidNotOpen) {
