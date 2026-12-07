@@ -14,6 +14,7 @@
 #include "dsb/describe/json_codec.h"
 
 #include "json_decode.h"
+#include "json_same.h"
 
 namespace dsb::describe {
 namespace {
@@ -94,7 +95,7 @@ class Applier {
   // so that every form its kind takes will do: an enum's number, a colour without its alpha.
   static bool KeepsItsValue(const Field& field, const Json& value, const Json* before) {
     const Json held = before != nullptr ? *before : FieldToJson(field);
-    if (value == held) {
+    if (detail::SameJson(value, held)) {  // a NaN given back too
       return true;
     }
     if (!IsScalarKind(field.kind)) {

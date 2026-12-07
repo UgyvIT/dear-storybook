@@ -48,6 +48,7 @@ dsb_add_library(dsb_describe
         json_apply.cpp
         json_decode.cpp
         json_decode.h
+        json_same.h
         json_encode.cpp
         saved_story_code.cpp
         schema.cpp

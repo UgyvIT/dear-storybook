@@ -1,6 +1,8 @@
 // Read-only fields in JSON args: a client may not change them, but may send back the values they
 // have, as get_story's args hold every field.
 
+#include <cmath>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,6 +48,26 @@ struct RowsProps {
 template <class V>
 void Describe(RowsProps& p, V& v) {
   v.field("rows", p.rows);
+}
+
+struct Column {
+  std::string title;
+  float width = std::numeric_limits<float>::quiet_NaN();  // not measured yet
+};
+
+template <class V>
+void Describe(Column& c, V& v) {
+  v.field("title", c.title);
+  v.field("width", c.width).readonly();
+}
+
+struct ColumnsProps {
+  std::vector<Column> columns{{.title = "Name"}};
+};
+
+template <class V>
+void Describe(ColumnsProps& p, V& v) {
+  v.field("columns", p.columns);
 }
 
 // The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
@@ -109,6 +131,19 @@ TEST(ApplyJson, KeepsReadOnlyMembersLeftOutOfListElements) {
   EXPECT_EQ(props.rows[0].id, 7);
   EXPECT_EQ(props.rows[0].title, "b");
   EXPECT_EQ(props.rows[1].id, 0);  // as a new element has it
+}
+
+// NaN equals nothing in IEEE 754: a read-only NaN was refused as changed where it came back as it
+// was, and so was every change to a list of elements holding one, which restores it.
+TEST(ApplyJson, KeepsReadOnlyNaNs) {
+  ColumnsProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"columns":[{"title":"Size"}]})"), buffers));
+  ASSERT_EQ(props.columns.size(), 1U);
+  EXPECT_EQ(props.columns[0].title, "Size");
+  EXPECT_TRUE(std::isnan(props.columns[0].width));
+  EXPECT_TRUE(ApplyJson(tree, ToJson(tree), buffers));
 }
 
 // A read-only value may come back in any form its field reads, such as an enum's number or a
