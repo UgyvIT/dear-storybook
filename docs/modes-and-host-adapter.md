@@ -156,7 +156,7 @@ it:
 | `LoadFonts(float scale)` | once per context, first | Add your fonts to the current context's atlas. |
 | `ApplyMode(const Mode& mode)` | when the context is made, and again before a frame whenever another story's context ran in between | Apply theme, accent, density, scale and locale to the current context. |
 | `BeginFrame(float dt)` | at the start of every story frame | Optional; per-frame work such as animation clocks. |
-| `Modes()` | when modes are parsed and pickers are filled | Return the values you support on each axis (`ModeSpace`). |
+| `Modes()` | when modes are parsed and pickers are filled; the workbench window keeps the answer it got at its start | Return the values you support on each axis (`ModeSpace`), the same every time. |
 | `BackgroundColor(std::string_view zone)` | when the canvas is cleared | Optional; the packed RGBA (`IM_COL32` layout) of a background zone, or `std::nullopt` for the default. |
 
 `ApplyMode` runs again whenever another session drew in between, so state the adapter keeps in
