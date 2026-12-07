@@ -26,6 +26,12 @@ std::string EscapedUnit(const std::string& unit) {
   return escaped;
 }
 
+// The decimals of the values on the grid of `step` counted from the minimum: the step's or the
+// minimum's, whichever are more (0.05 + 0.1 is 0.15).
+int GridDecimals(double step, const describe::FieldMeta& meta) {
+  return std::max(StepDecimals(step), meta.min ? StepDecimals(*meta.min) : 0);
+}
+
 std::string ValueFormat(const describe::Field& field) {
   switch (field.kind) {
     case describe::FieldKind::kInt:
@@ -34,7 +40,7 @@ std::string ValueFormat(const describe::Field& field) {
       return "%llu";
     default:
       if (field.meta.step) {
-        return std::format("%.{}f", StepDecimals(*field.meta.step));
+        return std::format("%.{}f", GridDecimals(*field.meta.step, field.meta));
       }
       return "%g";
   }
@@ -86,7 +92,7 @@ double SnapToStep(double value, const describe::FieldMeta& meta, double lowest,
   }
   const double step = *meta.step;
   const double base = meta.min.value_or(0.0);
-  const double scale = std::pow(10.0, StepDecimals(step));
+  const double scale = std::pow(10.0, GridDecimals(step, meta));
   // The value `steps` steps from the base, rounded: 0.35, not 0.35000000000000003.
   const auto at = [&](double steps) { return std::round((base + (steps * step)) * scale) / scale; };
   const double top = meta.max ? std::min(*meta.max, highest) : highest;

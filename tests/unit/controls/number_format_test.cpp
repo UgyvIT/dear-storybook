@@ -38,6 +38,12 @@ TEST(NumberFormat, PrintsFloatsAsShortAsPossibleOrToTheStep) {
   EXPECT_EQ(NumberFormat(Number(FieldKind::kVec2, {.step = 0.5})), "%.1f");
 }
 
+// A grid counted from 0.05 in steps of 0.1 has two decimals, though the step has one.
+TEST(NumberFormat, ShowsTheDecimalsOfTheMinimumToo) {
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.min = 0.05, .step = 0.1})), "%.2f");
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.min = 1.0, .step = 0.25})), "%.2f");
+}
+
 TEST(NumberFormat, AppendsTheUnit) {
   EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.unit = "px"})), "%g px");
   EXPECT_EQ(NumberFormat(Number(FieldKind::kInt, {.unit = "%"})), "%lld %%");
@@ -75,6 +81,14 @@ TEST(SnapToStep, CountsStepsFromTheMinimum) {
 TEST(SnapToStep, RoundsToTheDecimalsOfTheStep) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.33, {.step = 0.05}), 0.35);
   EXPECT_DOUBLE_EQ(SnapToStep(0.1 + 0.2, {.step = 0.1}), 0.3);
+}
+
+// The grid's values have the minimum's decimals as well: 0.05, 0.15, 0.25, not 0.1, 0.2.
+TEST(SnapToStep, KeepsTheDecimalsOfTheMinimum) {
+  const FieldMeta odd{.min = 0.05, .max = 1.0, .step = 0.1};
+  EXPECT_DOUBLE_EQ(SnapToStep(0.05, odd), 0.05);
+  EXPECT_DOUBLE_EQ(SnapToStep(0.16, odd), 0.15);
+  EXPECT_DOUBLE_EQ(SnapToStep(0.0, odd), 0.05);
 }
 
 TEST(SnapToStep, StaysInTheRange) {
