@@ -103,6 +103,22 @@ TEST(FileIo, ReportsMissingFilesAsNotFound) {
   EXPECT_EQ(text.error().context, missing.generic_string());
 }
 
+// A path that cannot even be looked up is not known to be missing: a baseline behind it would
+// be reported as never accepted.
+TEST(FileIo, ReportsAPathThatCannotBeLookedUpAsAnIoError) {
+  const TempDir dir;
+  const std::filesystem::path loop = dir.Path() / "loop.png";
+  std::error_code error;
+  std::filesystem::create_symlink(loop, loop, error);
+  if (error) {
+    GTEST_SKIP() << "symbolic links are not available: " << error.message();
+  }
+  const Expected<std::vector<std::uint8_t>> bytes = ReadBinaryFile(loop);
+  ASSERT_FALSE(bytes);
+  EXPECT_EQ(bytes.error().code, ErrorCode::kIo) << bytes.error().message;
+  EXPECT_EQ(bytes.error().context, loop.generic_string());
+}
+
 TEST(FileIo, RefusesToReadADirectory) {
   const TempDir dir;
   const Expected<std::string> text = ReadTextFile(dir.Path());

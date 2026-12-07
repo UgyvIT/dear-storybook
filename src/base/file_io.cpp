@@ -72,7 +72,13 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
   }
   std::ifstream stream(path, std::ios::binary);
   if (!stream) {
-    if (!std::filesystem::exists(path, error)) {
+    // Missing only when the lookup says so: one that fails (a loop of links, a directory that
+    // cannot be searched) does not tell.
+    const bool exists = std::filesystem::exists(path, error);
+    if (error) {
+      return IoError("open", path, error);
+    }
+    if (!exists) {
       return MakeError(ErrorCode::kNotFound, "File does not exist", PathContext(path));
     }
     return IoError("open", path);
