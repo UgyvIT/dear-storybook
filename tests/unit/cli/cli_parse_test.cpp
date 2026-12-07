@@ -118,6 +118,14 @@ TEST(CliParse, HidesTheWorkerFlagFromTheHelp) {
   EXPECT_EQ(outcome.out.find("--worker"), std::string::npos) << outcome.out;
 }
 
+// screenshot-ui restores no settings, so it never opens the story the workbench last showed.
+TEST(CliParse, TellsWhichStoryGuiAndScreenshotUiOpenByDefault) {
+  EXPECT_NE(Parse({"gui", "--help"}).out.find("the one open when"), std::string::npos);
+  const std::string shot = Parse({"screenshot-ui", "--help"}).out;
+  EXPECT_NE(shot.find("default: the first story"), std::string::npos) << shot;
+  EXPECT_EQ(shot.find("the one open when"), std::string::npos) << shot;
+}
+
 TEST(CliParse, ReadsScreenshotUiWithItsDefaults) {
   EXPECT_EQ(Parsed({"screenshot-ui", "-o", "ui.png"}).command,
             Command(ScreenshotUiCommand{.output = "ui.png"}));

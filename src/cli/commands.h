@@ -99,8 +99,8 @@ struct GuiCommand {
 /// `screenshot-ui [--story STORY] [--mode M] [--args JSON|@file] [--size WxH]
 /// [--theme dark|light] [--scale F] -o FILE.png`: hidden, a developer aid.
 struct ScreenshotUiCommand {
-  std::string story{};
-  std::string mode{};
+  std::string story{};  ///< Empty: the first story.
+  std::string mode{};   ///< Empty: the default mode.
   std::string args{};
   std::string size = "1440x900";
   std::string theme = "dark";

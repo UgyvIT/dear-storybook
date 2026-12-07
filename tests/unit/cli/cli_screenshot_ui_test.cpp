@@ -80,6 +80,8 @@ TEST_F(CliScreenshotUiTest, RejectsArgsTheStoryDoesNotTake) {
       cli_.Run({"screenshot-ui", "--args", R"({"text":"Shipped"})", "-o", "j.png"});
   EXPECT_EQ(without_story.exit_code, ToInt(ExitCode::kRuntimeError));
   EXPECT_NE(without_story.err.find("--story"), std::string::npos) << without_story.err;
+  // Not "the story it showed last": screenshot-ui restores none.
+  EXPECT_EQ(without_story.err.find("last"), std::string::npos) << without_story.err;
   EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "i.png"));
   EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "j.png"));
 }

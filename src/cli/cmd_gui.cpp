@@ -15,7 +15,8 @@ namespace dsb::cli {
 void AddGuiCommand(CLI::App& root, CommandLine& line) {
   auto command = std::make_shared<GuiCommand>();
   CLI::App* gui = root.add_subcommand("gui", "Open the workbench window");
-  AddWorkbenchRequestOptions(*gui, command->story, command->mode, command->args);
+  AddWorkbenchRequestOptions(*gui, command->story, command->mode, command->args,
+                             "the one open when the workbench last closed");
   // For smoke tests: close the window by itself after N frames.
   gui->add_option("--quit-after-frames", command->quit_after_frames)->group("");
   gui->final_callback([&line, command] { line.command = *command; });

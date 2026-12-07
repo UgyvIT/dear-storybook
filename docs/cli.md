@@ -301,7 +301,7 @@ change:
 | --- | --- |
 | `mcp --worker` | Run as the worker process of the MCP supervisor. The supervisor passes it; never use it yourself. |
 | `gui --quit-after-frames N` | Close the window after `N` frames (used by the GUI tests). |
-| `screenshot-ui -o FILE.png` | Draw the whole workbench, not just a story, into a PNG with the software renderer. Works in headless builds. Options: `--story`, `--mode`, `--args` as for `gui`, `--size WxH` (default `1440x900`), `--theme dark|light` (the workbench's own theme, default `dark`), `--scale F` (content scale, default `1`). |
+| `screenshot-ui -o FILE.png` | Draw the whole workbench, not just a story, into a PNG with the software renderer. Works in headless builds. Options: `--story`, `--mode`, `--args` as for `gui` (but it restores no settings: without `--story` and `--mode` it draws the first story in the default mode), `--size WxH` (default `1440x900`), `--theme dark|light` (the workbench's own theme, default `dark`), `--scale F` (content scale, default `1`). |
 
 ## Output discipline
 

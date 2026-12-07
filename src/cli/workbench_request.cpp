@@ -1,5 +1,6 @@
 #include "workbench_request.h"
 
+#include <format>
 #include <optional>
 #include <string>
 #include <utility>
@@ -16,10 +17,8 @@
 namespace dsb::cli {
 
 void AddWorkbenchRequestOptions(CLI::App& command, std::string& story, std::string& mode,
-                                std::string& args) {
-  command
-      .add_option("--story", story,
-                  "Story to open (default: the one open when the workbench last closed)")
+                                std::string& args, std::string_view default_story) {
+  command.add_option("--story", story, std::format("Story to open (default: {})", default_story))
       ->type_name("STORY");
   command.add_option("--mode", mode, "The story's mode, such as 'light,compact,phone'")
       ->type_name("MODE");
@@ -49,8 +48,8 @@ Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(const WorkbenchReques
   if (describe::HasOverrides(*args)) {
     if (request.story.empty()) {
       return MakeError(ErrorCode::kInvalidArgument,
-                       "--args needs --story: without one, the workbench opens the story it "
-                       "showed last, which the props may not fit",
+                       "--args needs --story: props fit one story, and without --story the "
+                       "workbench opens one of its own choosing",
                        "--args");
     }
     // The window could only show a mistake in the props inside it, so they are tried here

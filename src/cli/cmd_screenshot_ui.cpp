@@ -69,7 +69,9 @@ void AddScreenshotUiCommand(CLI::App& root, CommandLine& line) {
   auto command = std::make_shared<ScreenshotUiCommand>();
   CLI::App* shot = root.add_subcommand("screenshot-ui", "Draw the workbench into a PNG file");
   shot->group("");  // hidden from --help
-  AddWorkbenchRequestOptions(*shot, command->story, command->mode, command->args);
+  // It restores no settings, so that the same command always draws the same picture.
+  AddWorkbenchRequestOptions(*shot, command->story, command->mode, command->args,
+                             "the first story");
   shot->add_option("--size", command->size, "Window size")->type_name("WxH")->capture_default_str();
   shot->add_option("--theme", command->theme, "The workbench's theme")
       ->check(CLI::IsMember({"dark", "light"}))
