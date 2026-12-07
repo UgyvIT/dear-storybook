@@ -41,8 +41,14 @@ TEST(Random, NextIntStaysWithinInclusiveBoundsAndCoversThem) {
 TEST(Random, NextIntHandlesDegenerateAndExtremeRanges) {
   Random random;
   EXPECT_EQ(random.NextInt(7, 7), 7);
-  const long long any = random.NextInt(INT64_MIN, INT64_MAX);
-  EXPECT_GE(any, INT64_MIN);
+  // The full range, whose size does not fit 64 bits: its draws still fall on both sides of 0.
+  std::set<long long> draws;
+  for (int i = 0; i < 16; ++i) {
+    draws.insert(random.NextInt(INT64_MIN, INT64_MAX));
+  }
+  EXPECT_EQ(draws.size(), 16U);
+  EXPECT_LT(*draws.begin(), 0);
+  EXPECT_GT(*draws.rbegin(), 0);
 }
 
 TEST(Random, NextDoubleIsInUnitInterval) {
