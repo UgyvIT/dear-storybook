@@ -16,6 +16,23 @@
 
 namespace dsb::controls::testing {
 
+/// The Tab stops of sample::BadgeProps's controls, from the top of the panel: text, tone
+/// (combo), filled, maxWidth (slider), count (slider), limit (drag), ratio (slider, step 0.05),
+/// note, tooltip (text, then its options button). "Reset all" follows once anything differs,
+/// and a modified field's reset button comes just before its editor.
+struct BadgeTab {
+  static constexpr int kText = 1;
+  static constexpr int kTone = 2;
+  static constexpr int kFilled = 3;
+  static constexpr int kMaxWidth = 4;
+  static constexpr int kCount = 5;
+  static constexpr int kLimit = 6;
+  static constexpr int kRatio = 7;
+  static constexpr int kNote = 8;
+  static constexpr int kTooltip = 9;
+  static constexpr int kTooltipOptions = 10;
+};
+
 /// The display, and the panel window filling it.
 struct PanelSize {
   int width = 400;

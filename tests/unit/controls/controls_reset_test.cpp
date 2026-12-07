@@ -7,20 +7,15 @@
 namespace dsb::controls {
 namespace {
 
+using testing::BadgeTab;
 using testing::ControlsHarness;
-
-// BadgeProps in Tab order: text, tone, filled, maxWidth, count, limit, ratio, note, tooltip and
-// its options button, then "Reset all" once anything differs. A modified field's reset button
-// comes just before its editor.
-constexpr int kFilled = 3;
-constexpr int kTooltip = 9;
 
 class ResetTest : public ::testing::Test {
  protected:
   void SetUp() override { panel_.Input().Frames(2); }
 
   void UncheckFilled() {
-    panel_.Input().Tab(kFilled);
+    panel_.Input().Tab(BadgeTab::kFilled);
     panel_.Input().Press(ImGuiKey_Space);
     ASSERT_FALSE(panel_.Value().filled);
   }
@@ -39,14 +34,16 @@ TEST_F(ResetTest, ResetsAModifiedField) {
 
 TEST_F(ResetTest, ResetsEverythingWithResetAll) {
   UncheckFilled();
-  panel_.Input().Tab(kTooltip - kFilled + 2);  // past the tooltip's options to "Reset all"
+  panel_.Input().Tab(BadgeTab::kTooltip - BadgeTab::kFilled
+                     + 2);  // past the tooltip's options to "Reset all"
   panel_.Input().Press(ImGuiKey_Space);
   EXPECT_EQ(panel_.ResetAlls(), 1);
   EXPECT_TRUE(panel_.Value().filled);
 }
 
 TEST_F(ResetTest, OffersResetAllOnlyOnceSomethingDiffers) {
-  panel_.Input().Tab(kTooltip + 1);  // the tooltip's options button, the last enabled item
+  panel_.Input().Tab(BadgeTab::kTooltip
+                     + 1);  // the tooltip's options button, the last enabled item
   const float last = panel_.Input().FocusedRect().min.y;
   panel_.Input().Tab();
   EXPECT_LT(panel_.Input().FocusedRect().min.y, last);  // wrapped around to the top

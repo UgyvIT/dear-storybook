@@ -11,16 +11,8 @@
 namespace dsb::controls {
 namespace {
 
+using testing::BadgeTab;
 using testing::ControlsHarness;
-
-// BadgeProps in Tab order: text, tone (combo), filled, maxWidth (slider), count (slider),
-// limit (drag), ratio (slider, step 0.05), note, tooltip (text, then its options button).
-constexpr int kTone = 2;
-constexpr int kFilled = 3;
-constexpr int kMaxWidth = 4;
-constexpr int kCount = 5;
-constexpr int kLimit = 6;
-constexpr int kRatio = 7;
 
 class ScalarControlsTest : public ::testing::Test {
  protected:
@@ -38,14 +30,14 @@ class ScalarControlsTest : public ::testing::Test {
 };
 
 TEST_F(ScalarControlsTest, TogglesABoolWithTheCheckbox) {
-  panel_.Input().Tab(kFilled);
+  panel_.Input().Tab(BadgeTab::kFilled);
   panel_.Input().Press(ImGuiKey_Space);
   EXPECT_FALSE(panel_.Value().filled);
   EXPECT_EQ(panel_.ChangedFrames(), 1);
 }
 
 TEST_F(ScalarControlsTest, DragsASliderOnlyWithinItsRange) {
-  panel_.Input().Tab(kMaxWidth);
+  panel_.Input().Tab(BadgeTab::kMaxWidth);
   panel_.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
   const dsb::testing::ItemRect slider = panel_.Input().FocusedRect();
   const ImVec2 centre = slider.Centre();
@@ -56,29 +48,29 @@ TEST_F(ScalarControlsTest, DragsASliderOnlyWithinItsRange) {
 }
 
 TEST_F(ScalarControlsTest, ClampsTypedNumbersToTheRange) {
-  TypeInto(kCount, "150");
+  TypeInto(BadgeTab::kCount, "150");
   EXPECT_EQ(panel_.Value().count, 99);
 }
 
 TEST_F(ScalarControlsTest, SnapsTypedNumbersToTheStep) {
-  TypeInto(kRatio, "0.33");
+  TypeInto(BadgeTab::kRatio, "0.33");
   EXPECT_DOUBLE_EQ(panel_.Value().ratio, 0.35);
 }
 
 TEST_F(ScalarControlsTest, EditsANumberWithoutARangeInItsDragBox) {
-  TypeInto(kLimit, "42");
+  TypeInto(BadgeTab::kLimit, "42");
   EXPECT_EQ(panel_.Value().limit, 42U);
 }
 
 // As a range clamps them: the type holds no more.
 TEST_F(ScalarControlsTest, ClampsTypedNumbersToWhatTheTypeHolds) {
-  TypeInto(kLimit, "99999999999");  // more than an unsigned int holds
+  TypeInto(BadgeTab::kLimit, "99999999999");  // more than an unsigned int holds
   EXPECT_EQ(panel_.Value().limit, std::numeric_limits<unsigned int>::max());
   EXPECT_EQ(panel_.ChangedFrames(), 1);
 }
 
 TEST_F(ScalarControlsTest, PicksAnEnumeratorFromTheCombo) {
-  panel_.Input().Tab(kTone);
+  panel_.Input().Tab(BadgeTab::kTone);
   panel_.Input().Press(ImGuiKey_Space);  // opens it on the current value, Info
   panel_.Input().Frames(2);
   panel_.Input().Press(ImGuiKey_DownArrow);
