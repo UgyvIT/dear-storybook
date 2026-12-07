@@ -160,6 +160,30 @@ TEST_F(SidebarTest, ASearchWithoutMatchesOffersToClearIt) {
   EXPECT_EQ(scene_.state.search, "");
 }
 
+// Both while typing, when the field holds its own copy of the text.
+TEST_F(SidebarTest, TheClearButtonAndEscapeEmptyTheSearch) {
+  constexpr float kSide = type_size::kBody + (2.0F * metrics::kFramePadding.y);  // the field's
+  const ImVec2 clear(
+      static_cast<float>(SidebarScene::kWidth) - metrics::kWindowPadding - (kSide * 0.5F),
+      metrics::kWindowPadding + (kSide * 0.5F));
+  scene_.input.Frames(2);
+  scene_.panel.RequestSearchFocus();
+  scene_.input.Frames(3);
+  scene_.input.Type("warn");
+  scene_.input.Click(clear);
+  scene_.input.Frames(2);
+  EXPECT_EQ(scene_.state.search, "");
+  scene_.panel.RequestSearchFocus();
+  scene_.input.Frames(3);
+  scene_.input.Type("card");
+  scene_.input.Press(ImGuiKey_Enter);  // the field lets go and keeps the text...
+  scene_.panel.RequestSearchFocus();
+  scene_.input.Frames(3);
+  scene_.input.Press(ImGuiKey_Escape);  // ...which Escape takes away, rather than restoring it
+  scene_.input.Frames(2);
+  EXPECT_EQ(scene_.state.search, "");
+}
+
 TEST_F(SidebarTest, AdjacentStoryStepsThroughTheStoriesTheSearchLeaves) {
   scene_.state.selected_story_id = kDefault;
   EXPECT_EQ(scene_.panel.AdjacentStory(scene_.app, 1), kWarning);
