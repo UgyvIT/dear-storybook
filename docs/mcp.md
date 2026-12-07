@@ -82,7 +82,10 @@ client  <-- stdio -->  demo_storybook mcp  <-- stdio -->  demo_storybook mcp --w
   `--allow-write`, `--config`, `--snapshots` and `--log-level`.
 - It relays messages in both directions. It answers some itself: lines that are not valid
   JSON-RPC, lines over the size limit, and the tools `reload` and `get_logs`. Because of that,
-  replies can arrive in a different order than requests; match them by id.
+  replies can arrive in a different order than requests; match them by id. A request that
+  reuses the id of one not answered yet is refused with `-32600` ("The id 7 is still in use by
+  tools/call render, not answered yet; give each request an id of its own"), as its reply could
+  not be told apart.
 - When the worker crashes (a story dereferences a null pointer, an assertion aborts), only the
   requests it had not answered fail, each with error `-32000`:
 
@@ -97,7 +100,8 @@ client  <-- stdio -->  demo_storybook mcp  <-- stdio -->  demo_storybook mcp --w
   client noticing anything but the one error.
 - If a worker cannot be started, requests fail with `-32000` and "The worker could not be
   started: ...". The next message tries again.
-- When stdin closes, the supervisor stops the worker and exits with 0.
+- When stdin closes, the supervisor stops the worker and exits with 0. When a reply cannot be
+  written, the client is gone: it reads no further, stops the worker and exits with 3.
 
 See [ADR 0003](adr/0003-mcp-supervisor.md) for why the server is split this way.
 
