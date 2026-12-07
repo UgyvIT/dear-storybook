@@ -100,6 +100,17 @@ void Describe(EntriesProps& p, V& v) {
   v.field("entries", p.entries);
 }
 
+struct TagsProps {
+  std::vector<int> tags{1, 2};
+  std::optional<int> limit = 3;
+};
+
+template <class V>
+void Describe(TagsProps& p, V& v) {
+  v.field("tags", p.tags).readonly();
+  v.field("limit", p.limit).readonly();
+}
+
 // The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
 template <class Props>
 std::string Refusal(std::string_view json) {
@@ -220,6 +231,16 @@ TEST(ApplyJson, SetsReadOnlyFieldsWhenTheValuesAreThePropsOwn) {
   FieldAt(tree, "/note").meta.read_only = true;
   ASSERT_TRUE(ApplyJson(tree, Parse(R"({"note":"x"})"), buffers, ReadOnly::kSet));
   EXPECT_EQ(props.note, "x");
+}
+
+// A read-only list or optional is compared as a whole: given back as it is, it is taken; given
+// otherwise, even with the same elements in another order, it is refused.
+TEST(ApplyJson, ComparesReadOnlyListsAndOptionalsAsAWhole) {
+  EXPECT_EQ(Refusal<TagsProps>(R"({"tags":[1,2],"limit":3})"), "");
+  EXPECT_EQ(Refusal<TagsProps>(R"({"tags":[2,1]})"), "'tags' is read-only");
+  EXPECT_EQ(Refusal<TagsProps>(R"({"tags":[]})"), "'tags' is read-only");
+  EXPECT_EQ(Refusal<TagsProps>(R"({"limit":null})"), "'limit' is read-only");
+  EXPECT_EQ(Refusal<TagsProps>(R"({"limit":4})"), "'limit' is read-only");
 }
 
 }  // namespace
