@@ -2,6 +2,7 @@ dsb_add_test(dsb_controls_tests
     SOURCES
         control_row_test.cpp
         controls_composite_test.cpp
+        controls_drag_test.cpp
         controls_golden_test.cpp
         controls_harness.h
         controls_list_test.cpp

@@ -176,27 +176,6 @@ TEST(NarrowIntegerControls, StepsWithinTheTypesLimits) {
   EXPECT_EQ(static_cast<int>(panel.Value().level), -125);
 }
 
-struct DistanceProps {
-  double distance = 1234567.0;
-};
-
-template <class V>
-void Describe(DistanceProps& p, V& v) {
-  v.field("distance", p.distance);
-}
-
-// Without a step the box shows "%g", whose 6 significant digits ImGui would round a dragged
-// value to: 1234571 would become 1234570.
-TEST(NumberControls, DragsWithoutRoundingToWhatTheBoxShows) {
-  ControlsHarness<DistanceProps> panel;
-  panel.Input().Frames(2);
-  panel.Input().Tab();
-  panel.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
-  const ImVec2 distance = panel.Input().FocusedRect().Centre();
-  panel.Input().Drag(distance, ImVec2(distance.x + 40.0F, distance.y));  // 0.1 per pixel
-  EXPECT_NEAR(panel.Value().distance, 1234571.0, 1e-3);
-}
-
 // "Any value from 0": ranges as wide as their types, too wide for a slider.
 struct WideRangeProps {
   double size = 10.0;
