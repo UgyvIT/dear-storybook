@@ -10,7 +10,7 @@
 
 #include <gtest/gtest.h>
 
-#include "support/expected_error.h"
+#include "support/expected_access.h"
 
 namespace dsb::base64 {
 namespace {

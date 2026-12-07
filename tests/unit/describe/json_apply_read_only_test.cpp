@@ -13,6 +13,7 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/expected_access.h"
 #include "support/field_at.h"
 #include "support/sample_components.h"
 
@@ -20,10 +21,11 @@ namespace dsb::describe {
 namespace {
 
 using dsb::testing::FieldAt;
+using dsb::testing::ValueOf;
 using sample::BadgeProps;
 
 Json Parse(std::string_view text) {
-  return ParseJson(text).value();
+  return ValueOf(ParseJson(text));
 }
 
 struct Row {

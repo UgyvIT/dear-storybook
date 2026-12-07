@@ -10,7 +10,7 @@
 #include "dsb/services/workbench_service.h"
 #include "dsb/snapshot/snapshot_store.h"
 
-#include "support/expected_error.h"
+#include "support/expected_access.h"
 #include "support/fixture_storybook.h"
 #include "support/sample_components.h"
 #include "support/temp_dir.h"

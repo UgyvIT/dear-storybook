@@ -5,7 +5,7 @@
 
 #include "dsb/services/workbench_service.h"
 
-#include "support/expected_error.h"
+#include "support/expected_access.h"
 #include "support/fixture_storybook.h"
 #include "support/golden_image.h"
 

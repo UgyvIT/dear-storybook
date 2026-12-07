@@ -5,8 +5,12 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include "support/expected_access.h"
+
 namespace dsb {
 namespace {
+
+using dsb::testing::ValueOf;
 
 class MockSink : public CtxSink {
  public:
@@ -72,8 +76,8 @@ TEST(ParseForcedState, ReadsNamesInAnyOrderAndCase) {
 }
 
 TEST(ParseForcedState, TreatsEmptyAndNoneAsNothingForced) {
-  EXPECT_EQ(ParseForcedState("").value(), ForcedState{});
-  EXPECT_EQ(ParseForcedState("none").value(), ForcedState{});
+  EXPECT_EQ(ValueOf(ParseForcedState("")), ForcedState{});
+  EXPECT_EQ(ValueOf(ParseForcedState("none")), ForcedState{});
 }
 
 TEST(ParseForcedState, SuggestsTheClosestName) {

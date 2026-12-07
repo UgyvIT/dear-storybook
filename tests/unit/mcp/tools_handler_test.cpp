@@ -17,11 +17,13 @@
 #include "dsb/mcp/server.h"
 #include "dsb/mcp/tool.h"
 
+#include "support/expected_access.h"
 #include "support/mcp_client.h"
 
 namespace dsb::mcp {
 namespace {
 
+using dsb::testing::ValueOf;
 using testing::Call;
 using testing::CallError;
 using testing::Stateless;
@@ -174,7 +176,7 @@ TEST_F(ToolsHandlerTest, TurnsAToolErrorIntoAnErrorResult) {
   EXPECT_FALSE(result.contains("structuredContent"));
   ASSERT_EQ(result.at("content").size(), 1U);
   EXPECT_EQ(
-      ParseJson(result.at("content")[0].at("text").get<std::string>()).value(),
+      ValueOf(ParseJson(result.at("content")[0].at("text").get<std::string>())),
       (Json{{"error",
              {{"code", "not_found"}, {"message", "Unknown story 'x'"}, {"context", "/story"}}}}));
 }

@@ -14,10 +14,13 @@
 #include "dsb/harness/story_session.h"
 #include "dsb/image/image.h"
 
+#include "support/expected_access.h"
 #include "test_stories.h"
 
 namespace dsb::harness {
 namespace {
+
+using dsb::testing::ValueOf;
 
 // The dark theme's button colours (see default_palette.cpp).
 constexpr Rgba8 kButton{.r = 0x25, .g = 0x25, .b = 0x25, .a = 255};
@@ -45,7 +48,7 @@ class ForcedStateTest : public ::testing::Test {
   [[nodiscard]] std::unique_ptr<StorySession> Settled(std::string_view id,
                                                       std::string_view forced) const {
     SessionConfig config;
-    config.forced = ParseForcedState(forced).value();
+    config.forced = ValueOf(ParseForcedState(forced));
     std::unique_ptr<StorySession> session = stories_.Session(id, config);
     EXPECT_TRUE(session->Settle());
     return session;
@@ -54,7 +57,7 @@ class ForcedStateTest : public ::testing::Test {
   // The number of each frame that Settle draws for the button with `forced`.
   [[nodiscard]] std::vector<int> SettledFrames(std::string_view forced) const {
     SessionConfig config;
-    config.forced = ParseForcedState(forced).value();
+    config.forced = ValueOf(ParseForcedState(forced));
     const Expected<std::vector<FrameMetrics>> frames =
         stories_.Session("test-label--button", config)->Settle();
     std::vector<int> numbers;

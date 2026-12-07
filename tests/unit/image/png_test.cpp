@@ -12,11 +12,13 @@
 #include "dsb/base/file_io.h"
 #include "dsb/image/image.h"
 
-#include "support/expected_error.h"
+#include "support/expected_access.h"
 #include "support/temp_dir.h"
 
 namespace dsb {
 namespace {
+
+using dsb::testing::ValueOf;
 
 // Tiny PNGs written by hand (Python zlib + struct), so decoding is tested against files stb did
 // not produce itself.
@@ -74,15 +76,15 @@ TEST(EncodePng, RoundTripsEveryChannel) {
 }
 
 TEST(EncodePng, WritesAPngSignature) {
-  const std::vector<std::uint8_t> png = EncodePng(Image(1, 1)).value();
+  const std::vector<std::uint8_t> png = ValueOf(EncodePng(Image(1, 1)));
   ASSERT_GE(png.size(), 8U);
   EXPECT_EQ(png[0], 0x89);
   EXPECT_EQ(std::string(png.begin() + 1, png.begin() + 4), "PNG");
 }
 
 TEST(EncodePng, IsByteIdenticalForEqualImages) {
-  const std::vector<std::uint8_t> png = EncodePng(Sample()).value();
-  EXPECT_EQ(png, EncodePng(Sample()).value());
+  const std::vector<std::uint8_t> png = ValueOf(EncodePng(Sample()));
+  EXPECT_EQ(png, ValueOf(EncodePng(Sample())));
   // Pins the encoder output: baselines written on one platform must match on every other. If
   // stb is updated and this changes, every baseline PNG is rewritten byte-wise (not visually).
   EXPECT_EQ(png.size(), 107U);
@@ -97,18 +99,18 @@ TEST(EncodePng, RejectsEmptyImages) {
 }
 
 TEST(DecodePng, ExpandsGrayscale) {
-  const Image image = DecodePng(kGray8).value();
+  const Image image = ValueOf(DecodePng(kGray8));
   ASSERT_EQ(image.Width(), 2);
   EXPECT_EQ(image.At(0, 0), (Rgba8{0, 0, 0, 255}));
   EXPECT_EQ(image.At(1, 0), (Rgba8{255, 255, 255, 255}));
 }
 
 TEST(DecodePng, ExpandsGrayscaleWithAlpha) {
-  EXPECT_EQ(DecodePng(kGrayAlpha8).value().At(0, 0), (Rgba8{200, 200, 200, 100}));
+  EXPECT_EQ(ValueOf(DecodePng(kGrayAlpha8)).At(0, 0), (Rgba8{200, 200, 200, 100}));
 }
 
 TEST(DecodePng, ReducesSixteenBitChannels) {
-  EXPECT_EQ(DecodePng(kRgb16).value().At(0, 0), (Rgba8{255, 128, 0, 255}));
+  EXPECT_EQ(ValueOf(DecodePng(kRgb16)).At(0, 0), (Rgba8{255, 128, 0, 255}));
 }
 
 TEST(DecodePng, RejectsDataWithoutSignature) {

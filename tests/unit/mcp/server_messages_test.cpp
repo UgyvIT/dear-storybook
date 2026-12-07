@@ -14,11 +14,13 @@
 #include "dsb/mcp/server.h"
 #include "dsb/mcp/transport.h"
 
+#include "support/expected_access.h"
 #include "support/mcp_client.h"
 
 namespace dsb::mcp {
 namespace {
 
+using dsb::testing::ValueOf;
 using testing::CallError;
 using testing::ErrorOf;
 using testing::Exchange;
@@ -124,9 +126,9 @@ TEST(ServerRun, AnswersEveryLineInOrderUntilTheInputEnds) {
   ASSERT_TRUE(server.Run(transport));
   const std::vector<std::string> output = transport.TakeOutput();
   ASSERT_EQ(output.size(), 3U);
-  EXPECT_EQ(ParseJson(output[0]).value().at("id"), 1);
-  EXPECT_EQ(ParseJson(output[1]).value().at("error").at("code"), kParseError);
-  EXPECT_EQ(ParseJson(output[2]).value().at("id"), "last");
+  EXPECT_EQ(ValueOf(ParseJson(output[0])).at("id"), 1);
+  EXPECT_EQ(ValueOf(ParseJson(output[1])).at("error").at("code"), kParseError);
+  EXPECT_EQ(ValueOf(ParseJson(output[2])).at("id"), "last");
 }
 
 TEST(ServerRun, AnswersAnOversizedLineAndGoesOn) {
@@ -137,12 +139,12 @@ TEST(ServerRun, AnswersAnOversizedLineAndGoesOn) {
   ASSERT_TRUE(server.Run(transport));
   const std::vector<std::string> output = transport.TakeOutput();
   ASSERT_EQ(output.size(), 2U);
-  const Json oversized = ParseJson(output[0]).value();
+  const Json oversized = ValueOf(ParseJson(output[0]));
   EXPECT_EQ(oversized.at("error").at("code"), kInvalidRequest);
   EXPECT_EQ(oversized.at("error").at("message"),
             "Message exceeds the limit of 64 bytes and was discarded");
   EXPECT_FALSE(oversized.contains("id"));
-  EXPECT_EQ(ParseJson(output[1]).value().at("id"), 2);
+  EXPECT_EQ(ValueOf(ParseJson(output[1])).at("id"), 2);
 }
 
 TEST(ServerRun, ServesStandardStreams) {
@@ -154,7 +156,7 @@ TEST(ServerRun, ServesStandardStreams) {
   const std::string written = out.str();
   ASSERT_FALSE(written.empty());
   EXPECT_EQ(written.find('\n'), written.size() - 1);
-  EXPECT_EQ(ParseJson(written).value().at("id"), 1);
+  EXPECT_EQ(ValueOf(ParseJson(written)).at("id"), 1);
 }
 
 TEST(ServerRun, StopsWhenAReplyCannotBeWritten) {

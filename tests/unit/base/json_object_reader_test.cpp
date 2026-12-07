@@ -10,8 +10,12 @@
 
 #include "dsb/base/json.h"
 
+#include "support/expected_access.h"
+
 namespace dsb {
 namespace {
+
+using dsb::testing::ValueOf;
 
 Json Arguments() {
   return {
@@ -27,12 +31,12 @@ Json Arguments() {
 TEST(JsonObjectReader, ReadsPresentMembers) {
   const Json arguments = Arguments();
   const JsonObjectReader reader(arguments, "/params");
-  EXPECT_EQ(reader.RequiredString("story").value(), "display-badge--default");
-  EXPECT_EQ(reader.Int("scale", 100).value(), 150);
-  EXPECT_DOUBLE_EQ(reader.Number("ratio", 0).value(), 0.5);
-  EXPECT_DOUBLE_EQ(reader.Number("scale", 0).value(), 150.0);
-  EXPECT_TRUE(reader.Bool("update", false).value());
-  EXPECT_EQ(reader.StringArray("modes").value(), (std::vector<std::string>{"dark", "light"}));
+  EXPECT_EQ(ValueOf(reader.RequiredString("story")), "display-badge--default");
+  EXPECT_EQ(ValueOf(reader.Int("scale", 100)), 150);
+  EXPECT_DOUBLE_EQ(ValueOf(reader.Number("ratio", 0)), 0.5);
+  EXPECT_DOUBLE_EQ(ValueOf(reader.Number("scale", 0)), 150.0);
+  EXPECT_TRUE(ValueOf(reader.Bool("update", false)));
+  EXPECT_EQ(ValueOf(reader.StringArray("modes")), (std::vector<std::string>{"dark", "light"}));
 }
 
 // JSON reads integers past what long long holds as unsigned: they stay too large for a range
@@ -40,17 +44,17 @@ TEST(JsonObjectReader, ReadsPresentMembers) {
 TEST(JsonObjectReader, ReadsAnIntegerPastLongLongAsItsLargest) {
   const Json arguments = Json::parse(R"({"huge": 18446744073709551615, "low": -5})");
   const JsonObjectReader reader(arguments);
-  EXPECT_EQ(reader.Int("huge", 0).value(), std::numeric_limits<long long>::max());
-  EXPECT_EQ(reader.Int("low", 0).value(), -5);
+  EXPECT_EQ(ValueOf(reader.Int("huge", 0)), std::numeric_limits<long long>::max());
+  EXPECT_EQ(ValueOf(reader.Int("low", 0)), -5);
 }
 
 TEST(JsonObjectReader, FallsBackForMissingMembers) {
   const Json arguments = Arguments();
   const JsonObjectReader reader(arguments);
-  EXPECT_EQ(reader.String("mode", "dark").value(), "dark");
-  EXPECT_EQ(reader.Int("frames", 3).value(), 3);
-  EXPECT_FALSE(reader.Bool("verbose", false).value());
-  EXPECT_TRUE(reader.StringArray("kinds").value().empty());
+  EXPECT_EQ(ValueOf(reader.String("mode", "dark")), "dark");
+  EXPECT_EQ(ValueOf(reader.Int("frames", 3)), 3);
+  EXPECT_FALSE(ValueOf(reader.Bool("verbose", false)));
+  EXPECT_TRUE(ValueOf(reader.StringArray("kinds")).empty());
   EXPECT_FALSE(reader.Has("mode"));
   EXPECT_TRUE(reader.Has("story"));
 }

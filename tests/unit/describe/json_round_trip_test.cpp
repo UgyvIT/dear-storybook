@@ -13,16 +13,18 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/expected_access.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
 
+using dsb::testing::ValueOf;
 using sample::BadgeProps;
 using sample::CardProps;
 
 Json Parse(std::string_view text) {
-  return ParseJson(text).value();
+  return ValueOf(ParseJson(text));
 }
 
 // Enums whose underlying type std::in_range does not take (char), and one whose values reach

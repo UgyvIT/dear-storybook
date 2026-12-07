@@ -10,6 +10,7 @@
 #include "dsb/core/component.h"
 #include "dsb/describe/json_codec.h"
 
+#include "support/expected_access.h"
 #include "support/field_at.h"
 #include "support/found.h"
 #include "support/sample_components.h"
@@ -18,6 +19,7 @@ namespace dsb {
 namespace {
 
 using dsb::testing::FieldAt;
+using dsb::testing::ValueOf;
 using sample::BadgeProps;
 using sample::Tone;
 
@@ -90,7 +92,7 @@ TEST_F(ComponentModelTest, JsonOverridesLiveInTheBuffersUntilReset) {
   const std::unique_ptr<ArgsInstance> args = Story("badge--default").make_args();
   describe::FieldTree tree = args->Reflect();
   ASSERT_TRUE(
-      describe::ApplyJson(tree, ParseJson(R"({"text":"Changed"})").value(), args->Buffers()));
+      describe::ApplyJson(tree, ValueOf(ParseJson(R"({"text":"Changed"})")), args->Buffers()));
   EXPECT_NE(ArgsJson(*args).find("Changed"), std::string::npos);
   EXPECT_EQ(args->Buffers().StringCount(), 1U);
   args->Reset();
