@@ -97,10 +97,11 @@ TEST_F(ReloadTest, SaysWhereToConfigureAMissingBuild) {
 }
 
 TEST_F(ReloadTest, ReportsARestartThatFails) {
-  restart_ = MakeError(ErrorCode::kIo, "no worker");
+  restart_ = MakeError(ErrorCode::kIo, "no worker", "build/demo_storybook");
   const Json error = ErrorValue(Reload({DSB_CMAKE_COMMAND, "-E", "true"})).at("error");
   EXPECT_EQ(error.at("message"),
             "The build succeeded, but the storybook could not be restarted: no worker");
+  EXPECT_EQ(error.value("context", ""), "build/demo_storybook");
 }
 
 TEST_F(ReloadTest, TakesNoArguments) {

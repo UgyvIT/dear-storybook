@@ -75,7 +75,8 @@ mcp::ToolResult Reload(const services::WorkbenchService& service, const WorkerRe
     return mcp::ToolResult::Failure(
         {.code = restarted.error().code,
          .message = "The build succeeded, but the storybook could not be restarted: "
-                    + restarted.error().message});
+                    + restarted.error().message,
+         .context = restarted.error().context});
   }
   return mcp::ToolResult::Success(BuildJson(*build, true));
 }
