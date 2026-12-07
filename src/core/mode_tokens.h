@@ -29,10 +29,11 @@ enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMo
 [[nodiscard]] std::optional<std::string> FindName(std::span<const std::string> names,
                                                   std::string_view word);
 
-/// "150" or "150%" -> 150. No bounds check.
+/// "150" or "150%" -> 150. Positive numbers that fit an int only; no check of the scale range.
 [[nodiscard]] std::optional<int> ParseScaleToken(std::string_view token);
 
-/// "390x844" (or "390X844") -> a custom viewport. No bounds check.
+/// "390x844" (or "390X844") -> a custom viewport. Positive numbers that fit an int only; no
+/// check of the viewport range.
 [[nodiscard]] std::optional<Viewport> ParseSizeToken(std::string_view token);
 
 /// "auto", a preset of `space`, or a size.

@@ -26,7 +26,8 @@ struct StoryEntry {
   std::string name{};  ///< "Long text".
   std::string doc{};
   const ComponentEntry* component = nullptr;  ///< Set by the registry; stable.
-  std::vector<std::string> modes{};           ///< Mode strings overriding the default test modes.
+  /// Mode matrix expressions ("dark;light,phone") replacing the default test modes.
+  std::vector<std::string> modes{};
   Budget budget{};
   Decorators decorators{};  ///< Component decorators with the story's applied on top.
   SnapshotOptions snapshot{};

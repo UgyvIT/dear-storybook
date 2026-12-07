@@ -91,7 +91,9 @@ that differs from the default:
 
 The mode id names baseline files: `<snapshotDir>/<story-id>/<mode-id>.png`. It is
 `<theme>-<density>-<scale>`, then `-a.<accent>`, `-l.<locale>`, `-v.<preset or WxH>` and `-rm`
-for the axes that differ from the default.
+for the axes that differ from the built-in defaults: accent `default`, locale `en`, the auto
+viewport and full motion. Unlike in mode strings, a host's own defaults do not count, so the ids
+of one story stay the same when the host changes its default mode.
 
 ## Mode matrices
 
