@@ -55,7 +55,7 @@ Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(const WorkbenchReques
     }
     // The window could only show a mistake in the props inside it, so they are tried here
     // first, in a session like the one it opens.
-    const ModeSpace space = context.service->Modes();
+    const ModeSpace& space = context.service->Modes();
     if (auto session = context.service->OpenSession({.story = std::string(request.story),
                                                      .mode = mode.value_or(DefaultMode(space)),
                                                      .args = *args});

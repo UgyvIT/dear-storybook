@@ -43,7 +43,7 @@ Expected<Opening> ReadOpening(const Json& arguments, const services::WorkbenchSe
   if (!mode_text) {
     return Unexpected(mode_text.error());
   }
-  const ModeSpace space = service.Modes();
+  const ModeSpace& space = service.Modes();
   const Expected<Mode> mode = ParseMode(*mode_text, space);
   if (!mode) {
     return Unexpected(mode.error());

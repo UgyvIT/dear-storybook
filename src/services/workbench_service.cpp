@@ -26,6 +26,7 @@ WorkbenchService::WorkbenchService(const Registry& registry, std::unique_ptr<Hos
                                    ProjectConfig config)
     : registry_(&registry),
       adapter_(adapter ? std::move(adapter) : std::make_unique<harness::DefaultHostAdapter>()),
+      modes_(adapter_->Modes()),
       config_(std::move(config)) {}
 
 WorkbenchService::~WorkbenchService() = default;
@@ -95,10 +96,6 @@ Expected<SaveStoryResult> WorkbenchService::SaveStory(const SaveStoryParams& par
 Expected<std::unique_ptr<harness::StorySession>> WorkbenchService::OpenSession(
     const SessionParams& params) const {
   return OpenStorySession(*registry_, *adapter_, params);
-}
-
-ModeSpace WorkbenchService::Modes() const {
-  return adapter_->Modes();
 }
 
 }  // namespace dsb::services

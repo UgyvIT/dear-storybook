@@ -6,6 +6,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <imgui.h>
 
@@ -80,9 +81,7 @@ void DrawStateRows(const Tokens& tokens, ForcedState& forced) {
 
 void CanvasPanel::DrawStoryControls(const AppContext& app, float right) {
   const Tokens& tokens = *app.tokens;
-  if (backgrounds_.empty()) {
-    backgrounds_ = app.service->Modes().backgrounds;
-  }
+  const std::vector<std::string>& backgrounds = app.service->Modes().backgrounds;
   std::string& background = app.state->canvas.background;
   const std::string states = StatesLabel(app.state->forced);
   // Both pills or neither: a narrow canvas drops them rather than overlap the restart button.
@@ -92,13 +91,13 @@ void CanvasPanel::DrawStoryControls(const AppContext& app, float right) {
     return;
   }
   int selected = 0;
-  for (std::size_t index = 0; index < backgrounds_.size(); ++index) {
-    if (backgrounds_[index] == background) {
+  for (std::size_t index = 0; index < backgrounds.size(); ++index) {
+    if (backgrounds[index] == background) {
       selected = static_cast<int>(index);
     }
   }
-  if (PillDropdown(tokens, "##background", "Background", backgrounds_, selected)) {
-    background = backgrounds_.at(static_cast<std::size_t>(selected));
+  if (PillDropdown(tokens, "##background", "Background", backgrounds, selected)) {
+    background = backgrounds.at(static_cast<std::size_t>(selected));
   }
   ImGui::SameLine(0.0F, tokens.Px(kPillGap));
   const IdScope scope("states");

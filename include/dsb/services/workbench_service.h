@@ -97,14 +97,16 @@ class WorkbenchService {
   /// The most recent diagnostic messages; none when no log store is in use.
   [[nodiscard]] LogsResult GetLogs(const LogsQuery& query) const;
 
-  /// The values the host adapter supports on each mode axis.
-  [[nodiscard]] ModeSpace Modes() const;
+  /// The values the host adapter supports on each mode axis, asked of it once, when the
+  /// service is made: front ends read them every frame.
+  [[nodiscard]] const ModeSpace& Modes() const noexcept { return modes_; }
   [[nodiscard]] const ProjectConfig& Config() const noexcept { return config_; }
   [[nodiscard]] const Registry& Stories() const noexcept { return *registry_; }
 
  private:
-  const Registry* registry_;  // never null
-  std::unique_ptr<HostAdapter> adapter_;
+  const Registry* registry_;              // never null
+  std::unique_ptr<HostAdapter> adapter_;  // never null
+  ModeSpace modes_;                       // adapter_'s
   ProjectConfig config_;
   std::shared_ptr<const LogStore> logs_;
 };

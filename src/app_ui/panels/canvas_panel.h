@@ -4,7 +4,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #include "dsb/assets/icons_lucide.h"
 #include "dsb/harness/frame_input.h"
@@ -68,7 +67,7 @@ class CanvasPanel final : public Panel {
   void DrawZoomControls(const AppContext& app, ToolbarRoom room) const;
   static void DrawViewToggles(const AppContext& app);
   /// The background and forced-state pills, when they fit before the screen x `right`.
-  void DrawStoryControls(const AppContext& app, float right);
+  static void DrawStoryControls(const AppContext& app, float right);
   void DrawBody(AppContext& app);
   void DrawStory(AppContext& app, const CanvasArea& area);
   // Where the options put the story. While the story is in use (the pointer is on it, or it has
@@ -98,7 +97,6 @@ class CanvasPanel final : public Panel {
     std::uint64_t generation = 0;
   };
   std::optional<HeldPicture> held_{};
-  std::vector<std::string> backgrounds_{};  ///< The mode space's, read once.
 };
 
 /// The caption above the story: "390 x 844 · Phone", "800 x 600" or "auto · 212 x 48".
