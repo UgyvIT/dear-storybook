@@ -77,14 +77,6 @@ TEST_F(ScalarControlsTest, ClampsTypedNumbersToWhatTheTypeHolds) {
   EXPECT_EQ(panel_.ChangedFrames(), 1);
 }
 
-// Args travel as JSON, which holds no NaN: typed, it is refused as text that is not a number
-// is, though a range clamps it no more than it does the field's value.
-TEST_F(ScalarControlsTest, RefusesATypedNaN) {
-  TypeInto(kMaxWidth, "nan");
-  EXPECT_FLOAT_EQ(panel_.Value().maxWidth, 0.0F);
-  EXPECT_EQ(panel_.ChangedFrames(), 0);
-}
-
 TEST_F(ScalarControlsTest, PicksAnEnumeratorFromTheCombo) {
   panel_.Input().Tab(kTone);
   panel_.Input().Press(ImGuiKey_Space);  // opens it on the current value, Info
@@ -106,7 +98,7 @@ struct AlignProps {
 template <class V>
 void Describe(AlignProps& p, V& v) {
   v.field("align", p.align);
-  v.field("columns", p.columns).range(2, 12).step(2);
+  v.field("columns", p.columns).range(1, 13).step(3);  // 1, 4, 7: not the steps from 0
 }
 
 class SegmentedControlTest : public ::testing::Test {
@@ -125,9 +117,9 @@ TEST_F(SegmentedControlTest, PicksAnEnumeratorFromItsSegments) {
 TEST_F(SegmentedControlTest, StepsIntegersFromTheMinimum) {
   panel_.Input().Tab(4);  // three segments, then the slider
   panel_.Input().Press(dsb::testing::WithCtrl(ImGuiKey_A));
-  panel_.Input().Type("7");
+  panel_.Input().Type("8");
   panel_.Input().Press(ImGuiKey_Enter);
-  EXPECT_EQ(panel_.Value().columns, 8);
+  EXPECT_EQ(panel_.Value().columns, 7);  // steps from 0 would give 9
 }
 
 // A narrow integer without a range of its own.
@@ -251,6 +243,27 @@ TEST(UnboundedNumberControls, ResetToADefaultJsonCannotHold) {
   panel.Input().Press(ImGuiKey_Space);
   EXPECT_TRUE(std::isnan(panel.Value().gap));
   EXPECT_EQ(panel.ChangedFrames(), 2);
+}
+
+// A ranged float whose default is not the range's minimum, where a NaN clamped into the range
+// would leave it unchanged too.
+struct WidthProps {
+  float width = 120.0F;
+};
+
+template <class V>
+void Describe(WidthProps& p, V& v) {
+  v.field("width", p.width).range(0.0, 400.0);
+}
+
+// Args travel as JSON, which holds no NaN: typed into a slider, it is refused as text that is
+// not a number is, not clamped into the range.
+TEST(SliderControls, RefuseATypedNaN) {
+  ControlsHarness<WidthProps> panel;
+  panel.Input().Frames(2);
+  TypeIntoNext(panel.Input(), "nan");
+  EXPECT_FLOAT_EQ(panel.Value().width, 120.0F);
+  EXPECT_EQ(panel.ChangedFrames(), 0);
 }
 
 TEST(ControlsVisibility, SkipsHiddenFieldsUnlessAsked) {

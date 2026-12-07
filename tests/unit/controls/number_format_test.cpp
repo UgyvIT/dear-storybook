@@ -82,10 +82,11 @@ TEST(DragSpeed, TakesOnlyARangeASliderCouldShow) {
   EXPECT_FLOAT_EQ(DragSpeed({.min = 0.0, .max = 2000.0}, FieldKind::kUInt), 10.0F);
 }
 
+// 1, 4, 7, 10, 13: steps counted from 0 would be 3, 6, 9 and 12, and give 9 and 6 here.
 TEST(SnapToStep, CountsStepsFromTheMinimum) {
-  const FieldMeta even{.min = 2.0, .max = 12.0, .step = 2.0};
-  EXPECT_DOUBLE_EQ(SnapToStep(7.0, even), 8.0);
-  EXPECT_DOUBLE_EQ(SnapToStep(6.9, even), 6.0);
+  const FieldMeta from_one{.min = 1.0, .max = 13.0, .step = 3.0};
+  EXPECT_DOUBLE_EQ(SnapToStep(8.0, from_one), 7.0);
+  EXPECT_DOUBLE_EQ(SnapToStep(5.4, from_one), 4.0);
 }
 
 TEST(SnapToStep, RoundsToTheDecimalsOfTheStep) {
