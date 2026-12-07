@@ -4,8 +4,8 @@
 //   slow    answers after 300 ms
 //   hang    never answers
 //   stray   prints a progress line with a carriage return inside, as a story might, then answers
-// Every result is {"pid", "method", "tool", "initialized", "initializes"}: whether an initialize
-// request came before, and how many did.
+// Every result is {"pid", "method", "tool", "initialized", "initializes", "notified"}: whether an
+// initialize request came before, how many did, and how many initialized notifications.
 
 #include <chrono>
 #include <cstdlib>
@@ -35,6 +35,7 @@ int ProcessId() {
 
 int main() {
   int initializes = 0;
+  int notified = 0;
   std::cerr << "[info] fake: ready\n" << std::flush;
   for (std::string line; std::getline(std::cin, line);) {
     const nlohmann::json message = nlohmann::json::parse(line, nullptr, /*allow_exceptions=*/false);
@@ -44,6 +45,7 @@ int main() {
     const std::string method = message.value("method", "");
     if (!message.contains("id")) {
       std::cerr << "[debug] fake: notified " << method << '\n' << std::flush;
+      notified += method == "notifications/initialized" ? 1 : 0;
       continue;
     }
     const std::string tool =
@@ -68,7 +70,8 @@ int main() {
                                     {"method", method},
                                     {"tool", tool},
                                     {"initialized", initializes > 0},
-                                    {"initializes", initializes}}}};
+                                    {"initializes", initializes},
+                                    {"notified", notified}}}};
     std::cout << reply.dump() << '\n' << std::flush;
   }
   std::cerr << "[info] fake: bye\n";

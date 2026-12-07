@@ -12,6 +12,7 @@ dsb_add_test(dsb_mcp_tests
         server_messages_test.cpp
         server_skills_test.cpp
         stdio_transport_test.cpp
+        supervisor_refusal_test.cpp
         supervisor_replies_test.cpp
         supervisor_test.cpp
         supervisor_test_client.h

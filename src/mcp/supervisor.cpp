@@ -44,6 +44,9 @@ struct Supervisor::Impl {
 
   void HandleClientLine(const std::string& line) {
     const LinePeek peek = PeekLine(line);
+    if (peek.kind == LinePeek::Kind::kRequest && RefusedForItsId(peek)) {
+      return;  // nothing else: neither a tool of the supervisor's own, nor a new handshake
+    }
     const bool local_call = peek.kind == LinePeek::Kind::kRequest && peek.method == "tools/call"
                             && local_tools.contains(peek.tool);
     if (peek.kind == LinePeek::Kind::kInvalid || local_call) {
@@ -73,16 +76,23 @@ struct Supervisor::Impl {
     }
   }
 
+  // Refuses request `peek` while the worker has not answered one with its id: the client could
+  // not tell the two replies apart. Only Run's thread adds requests, so the id stays free.
+  bool RefusedForItsId(const LinePeek& peek) {
+    std::unique_lock lock(mutex);
+    const auto pending = in_flight.find(peek.id.dump());
+    if (pending == in_flight.end()) {
+      return false;
+    }
+    const std::string reply = IdInUseReply(peek.id, pending->second.what);
+    lock.unlock();
+    WriteClient(reply);
+    return true;
+  }
+
   void Forward(const std::string& line, const LinePeek& peek) {
     std::unique_lock lock(mutex);
     const bool request = peek.kind == LinePeek::Kind::kRequest;
-    if (const auto pending = request ? in_flight.find(peek.id.dump()) : in_flight.end();
-        pending != in_flight.end()) {
-      const std::string reply = IdInUseReply(peek.id, pending->second.what);
-      lock.unlock();
-      WriteClient(reply);
-      return;
-    }
     if (Expected<void> ready = EnsureWorker(lock); !ready) {
       lock.unlock();
       if (request) {
