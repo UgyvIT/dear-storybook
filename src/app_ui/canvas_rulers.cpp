@@ -35,7 +35,7 @@ RulerScale ChooseRulerScale(float zoom, float min_label_gap, float min_tick_gap)
 std::vector<RulerTick> RulerTicks(float origin, float zoom, float from, float to,
                                   const RulerScale& scale) {
   std::vector<RulerTick> ticks;
-  if (zoom <= 0.0F || scale.minor <= 0 || to <= from) {
+  if (zoom <= 0.0F || scale.minor <= 0 || scale.major <= 0 || to <= from) {
     return ticks;
   }
   // Only ticks whose story pixel an int holds: a story panned beyond them leaves no ticks, and

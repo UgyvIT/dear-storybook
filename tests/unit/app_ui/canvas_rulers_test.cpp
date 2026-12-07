@@ -37,6 +37,12 @@ TEST(RulerTicks, IsEmptyForADegenerateRange) {
   EXPECT_TRUE(RulerTicks(0.0F, 0.0F, 0.0F, 10.0F, {}).empty());
 }
 
+// A scale without a step to count in or a mark to label marks nothing.
+TEST(RulerTicks, IsEmptyForAScaleWithoutSteps) {
+  EXPECT_TRUE(RulerTicks(0.0F, 1.0F, 0.0F, 100.0F, {.minor = 0, .major = 50}).empty());
+  EXPECT_TRUE(RulerTicks(0.0F, 1.0F, 0.0F, 100.0F, {.minor = 10, .major = 0}).empty());
+}
+
 // An image panned beyond where an int names its pixels (a saved pan can be anything) leaves the
 // ruler blank, rather than counting ticks that overflow.
 TEST(RulerTicks, IsEmptyWhereTheStoryIsBeyondCounting) {
