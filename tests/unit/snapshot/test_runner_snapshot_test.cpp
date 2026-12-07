@@ -87,6 +87,7 @@ TEST_F(RunnerTest, ReportsABaselineThatCannotBeWrittenAsAnError) {
   const TestCaseResult snapshot = Case(Run(options), kLabel, TestKind::kSnapshot);
   EXPECT_EQ(snapshot.status, TestStatus::kError);
   EXPECT_TRUE(snapshot.message.starts_with("Cannot ")) << snapshot.message;
+  EXPECT_FALSE(snapshot.actual_path.empty());  // what the baseline would have become
 }
 
 TEST_F(RunnerTest, FailsWhenTheSizeChanged) {

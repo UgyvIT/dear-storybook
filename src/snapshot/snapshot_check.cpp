@@ -120,6 +120,8 @@ void SnapshotChecker::Accept(const Image& actual, std::string message,
   if (Expected<void> saved = store_->Save(result.story_id, result.mode_id, actual); !saved) {
     result.status = TestStatus::kError;
     result.message = "Cannot write the baseline: " + saved.error().message;
+    // What the baseline would have become, to review once it can be written.
+    result.actual_path = WriteEvidence(actual, EvidenceKind::kActual, result);
     return;
   }
   result.status = TestStatus::kUpdated;
