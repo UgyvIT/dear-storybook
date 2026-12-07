@@ -109,11 +109,13 @@ TEST_F(CliMcpCommandTest, OffersTheWriteToolsOnlyWhenAllowed) {
   const std::string input = Lines({Request(1, "tools/list")});
   const std::vector<std::string> read_only =
       ToolNames(Replies(cli_.RunWithInput({"mcp", "--no-supervisor"}, input).out).at(0));
-  EXPECT_EQ(std::ranges::count(read_only, "accept_baseline"), 0);
   const testing::CliRun writable =
       cli_.RunWithInput({"mcp", "--no-supervisor", "--allow-write"}, input);
   const std::vector<std::string> names = ToolNames(Replies(writable.out).at(0));
-  EXPECT_EQ(names.back(), "save_story");
+  for (const char* const tool : {"accept_baseline", "save_story"}) {
+    EXPECT_EQ(std::ranges::count(read_only, tool), 0) << tool;
+    EXPECT_EQ(std::ranges::count(names, tool), 1) << tool;
+  }
   const Json hello =
       Replies(cli_.RunWithInput({"mcp", "--no-supervisor", "--allow-write"}, Initialize()).out)
           .at(0);
