@@ -38,7 +38,8 @@ class CanvasPanel final : public Panel {
   [[nodiscard]] bool Edgeless() const override { return true; }
   void Draw(AppContext& app) override;
 
-  /// The story's input for this frame (none when the canvas was not drawn), then forgets it.
+  /// The story's input for this frame, then forgets it. When the canvas took no input (it was
+  /// not drawn, or had no picture), only the releases of the keys the story still holds.
   [[nodiscard]] harness::FrameInput TakeInput();
   /// After the story's frame, before the workbench's ends: while the story has the keys and a
   /// text field of it wants typing, asks the platform for typing as a field of the workbench
@@ -87,6 +88,7 @@ class CanvasPanel final : public Panel {
 
   CanvasInput input_;
   harness::FrameInput pending_{};
+  bool collected_ = false;  ///< Interact gathered pending_ this frame.
   float shown_zoom_ = 1.0F;
   bool story_has_keys_ = false;  ///< As the panel last drew; see WindowFlags.
   /// The picture size LayOut places while the story is in use, and the StoryHost generation

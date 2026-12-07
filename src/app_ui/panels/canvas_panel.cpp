@@ -180,6 +180,7 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   Navigate(*app.state, area, layout, hovered);
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
+  collected_ = true;
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
                                              app.story->PictureSize());
@@ -238,6 +239,9 @@ void CanvasPanel::AskForTyping(const AppContext& app) {
 }
 
 harness::FrameInput CanvasPanel::TakeInput() {
+  if (!std::exchange(collected_, false)) {
+    input_.ReleaseKeys(pending_.keys);  // a key held when the canvas went out of sight
+  }
   return std::exchange(pending_, harness::FrameInput{});
 }
 

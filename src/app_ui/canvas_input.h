@@ -34,6 +34,10 @@ class CanvasInput {
   [[nodiscard]] harness::FrameInput Collect(const CanvasTransform& transform, bool hovered,
                                             bool focused);
 
+  /// Appends the release of every key the story still holds, for a frame without Collect: the
+  /// story steps on unseen, and would otherwise keep them down.
+  void ReleaseKeys(std::vector<harness::KeyEvent>& events) { CollectKeys(false, events); }
+
  private:
   // The keyboard keys (Tab .. the last key before the gamepad) and the four modifiers.
   static constexpr int kKeyboardKeys = ImGuiKey_GamepadStart - ImGuiKey_NamedKey_BEGIN;

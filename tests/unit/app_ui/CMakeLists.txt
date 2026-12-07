@@ -4,9 +4,11 @@ dsb_add_test(dsb_app_ui_tests
         app_state_test.cpp
         canvas_input_test.cpp
         canvas_layout_test.cpp
+        canvas_panel_fixture.h
         canvas_panel_test.cpp
         canvas_rulers_test.cpp
         canvas_texture_test.cpp
+        canvas_view_test.cpp
         code_panel_test.cpp
         command_palette_test.cpp
         commands_test.cpp
