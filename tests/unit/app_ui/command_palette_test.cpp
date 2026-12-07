@@ -169,6 +169,9 @@ TEST_F(CommandPaletteOnAPhone, KeepsEverythingInsideItAtTwiceTheSize) {
       dsb::testing::Found(ImGui::FindWindowByName("##command-palette"), "##command-palette window");
   // Where the last frame's items reached, clipped or not.
   EXPECT_LE(palette.DC.CursorMaxPos.x, palette.WorkRect.Max.x);
+  // Its list scrolls, never the palette, whose field and footer stay in sight.
+  EXPECT_EQ(palette.ScrollMax.y, 0.0F);
+  EXPECT_LE(palette.Pos.y + palette.Size.y, ImGui::GetMainViewport()->WorkSize.y);
 }
 
 class CommandPaletteGolden : public CommandPaletteTest {};

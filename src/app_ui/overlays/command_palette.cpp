@@ -63,6 +63,13 @@ void Hint(const Tokens& tokens, std::string_view keys, std::string_view action) 
   Text(tokens, action, TextTone::kMuted);
 }
 
+// How much DrawFooter adds below the list, at most: the divider, the padding and a line of
+// hints, with the spacing after each.
+float FooterHeight(const Tokens& tokens) {
+  return 1.0F + tokens.Px(kFooterPadding) + ImGui::GetFrameHeight()
+         + (3.0F * ImGui::GetStyle().ItemSpacing.y);
+}
+
 // How wide Hint draws `keys` and `action`, measured in the order it draws them.
 float HintWidth(const Tokens& tokens, std::string_view keys, std::string_view action) {
   const float caps = KeyHintSize(tokens, keys).x;
@@ -210,7 +217,12 @@ std::optional<std::size_t> CommandPalette::DrawRows(const Tokens& tokens) {
     ImGui::Dummy(ImVec2(0.0F, padding));
     return std::nullopt;
   }
-  const int shown = std::min(static_cast<int>(rows_.size()), kVisibleRows);
+  // As many rows as fit above the footer, at most kVisibleRows: the list scrolls, never the
+  // palette, which would take its field or its footer out of sight on a phone.
+  const float room = OverlayBottom(tokens) - ImGui::GetCursorScreenPos().y - FooterHeight(tokens)
+                     - (2.0F * padding);
+  const int fit = std::max(static_cast<int>(room / row), 1);
+  const int shown = std::min({static_cast<int>(rows_.size()), kVisibleRows, fit});
   const float height = (static_cast<float>(shown) * row) + (2.0F * padding);
   const StyleScope window_padding(ImGuiStyleVar_WindowPadding, ImVec2(padding, padding));
   const StyleScope spacing(ImGuiStyleVar_ItemSpacing, ImVec2(0.0F, 0.0F));
