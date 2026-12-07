@@ -98,13 +98,15 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
     return IoError("open", path, reason);
   }
   try {
+    errno = 0;
     Container data{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
     if (stream.bad()) {
-      return IoError("read", path);
+      return IoError("read", path, StreamFailure(errno));
     }
     return data;
   } catch (const std::ios_base::failure&) {
-    return IoError("read", path);  // libstdc++ throws on a failed read, whatever the mask says
+    // libstdc++ throws on a failed read, whatever the mask says
+    return IoError("read", path, StreamFailure(errno));
   }
 }
 

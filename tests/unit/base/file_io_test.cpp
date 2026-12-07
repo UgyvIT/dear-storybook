@@ -146,6 +146,17 @@ TEST(FileIo, SaysWhyAFileCannotBeOpened) {
   EXPECT_EQ(text.error().context, file.generic_string());
 }
 
+#ifdef __linux__
+// A file that opens but cannot be read: this process's memory, from the unmapped address 0.
+TEST(FileIo, SaysWhyAFileCannotBeRead) {
+  const Expected<std::vector<std::uint8_t>> bytes = ReadBinaryFile("/proc/self/mem");
+  ASSERT_FALSE(bytes);
+  EXPECT_EQ(bytes.error().code, ErrorCode::kIo);
+  EXPECT_EQ(bytes.error().message,
+            "Cannot read file: " + std::make_error_code(std::errc::io_error).message());
+}
+#endif
+
 TEST(FileIo, EnsureDirectoryIsIdempotentAndFailsOnFiles) {
   const TempDir dir;
   const auto sub = dir.Path() / "a" / "b";
