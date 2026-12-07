@@ -57,6 +57,21 @@ TEST_F(TouchKeyboardTest, ATapOnATextFieldAsksForTheKeyboard) {
   EXPECT_TRUE(workbench_.WantsKeyboard()) << "the field still waits for keys";
 }
 
+// As soon as for a field of the workbench: the page asks while it handles the tap.
+TEST_F(TouchKeyboardTest, ATapOnATextFieldOfTheStoryAsksForTheKeyboard) {
+  AddNoteStory();
+  workbench_.State().selected_story_id = "inputs-note--default";
+  workbench_.State().compact_view = "canvas";
+  workbench_.State().touch = true;
+  input_.Frames(4);
+  const ImGuiWindow* view = ImGui::FindWindowByName("##compact-canvas");
+  const ImVec2 middle(view->Pos.x + (view->Size.x * 0.5F), view->Pos.y + (view->Size.y * 0.5F));
+  Finger(Phase::kDown, middle);  // three frames: the story's field has the keys
+  EXPECT_TRUE(workbench_.WantsKeyboard()) << "while the page handles the tap";
+  Finger(Phase::kUp, middle);
+  EXPECT_TRUE(workbench_.WantsKeyboard()) << "the field still waits for keys";
+}
+
 TEST_F(TouchKeyboardTest, AScrollThatStartsOnATextFieldDoesNot) {
   ImGui::GetIO().DisplaySize = ImVec2(static_cast<float>(kPhoneWidth), 420.0F);  // it scrolls
   ShowControls();

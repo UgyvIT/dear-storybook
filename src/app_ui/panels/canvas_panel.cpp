@@ -153,11 +153,6 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   Navigate(*app.state, area, layout, hovered);
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
   pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
-  if (focused && app.story->Session()->WantsTextInput()) {
-    // The story's text field has the keys: the platform delivers typing (SDL sends none
-    // otherwise), and a phone shows its keyboard, as for a field of the workbench.
-    ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
-  }
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
                                              app.story->PictureSize());
@@ -206,6 +201,13 @@ void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
     options.pan = {};
   }
   options.pan = ImVec2(options.pan.x + by.x, options.pan.y + by.y);
+}
+
+void CanvasPanel::AskForTyping(const AppContext& app) {
+  const harness::StorySession* session = app.story->Session();
+  if (app.state->canvas_has_input && session != nullptr && session->WantsTextInput()) {
+    ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
+  }
 }
 
 harness::FrameInput CanvasPanel::TakeInput() {

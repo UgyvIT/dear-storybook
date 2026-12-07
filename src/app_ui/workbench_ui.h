@@ -84,7 +84,9 @@ class WorkbenchUi {
   void DrawPanels(float banner);
   [[nodiscard]] DefaultLayout Layout();
   void SyncStory();
-  [[nodiscard]] SessionLook Look() const;
+  [[nodiscard]] SessionLook Look() const {
+    return {.mode = state_.mode, .forced = state_.forced, .background = state_.canvas.background};
+  }
 
   WorkbenchOptions options_;
   ModeSpace space_;

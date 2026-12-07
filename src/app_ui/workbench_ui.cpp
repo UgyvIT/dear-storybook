@@ -175,6 +175,7 @@ void WorkbenchUi::Frame() {
   }
   SyncStory();
   story_.Tick(canvas_.TakeInput());
+  CanvasPanel::AskForTyping(app_);
   FollowPointer();  // after the frame: its widgets answered the input at the size it was aimed at
 }
 
@@ -253,10 +254,6 @@ void WorkbenchUi::DrawPanels(float banner) {
     }
     ImGui::End();
   }
-}
-
-WorkbenchUi::SessionLook WorkbenchUi::Look() const {
-  return {.mode = state_.mode, .forced = state_.forced, .background = state_.canvas.background};
 }
 
 void WorkbenchUi::SyncStory() {

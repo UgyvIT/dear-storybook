@@ -33,6 +33,11 @@ class CanvasPanel final : public Panel {
 
   /// The story's input for this frame (none when the canvas was not drawn), then forgets it.
   [[nodiscard]] harness::FrameInput TakeInput();
+  /// After the story's frame, before the workbench's ends: while the story has the keys and a
+  /// text field of it wants typing, asks the platform for typing as a field of the workbench
+  /// does, in the same frame. SDL sends no typed text otherwise, and a phone opens its keyboard
+  /// only for a tap that leaves a field waiting.
+  static void AskForTyping(const AppContext& app);
 
   /// The zoom actions of the toolbar, the shortcuts and the palette. They start from the zoom
   /// last shown, so zooming in from "fit" continues from what the user sees.

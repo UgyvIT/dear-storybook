@@ -1,11 +1,7 @@
-#include <array>
-
 #include <gtest/gtest.h>
 #include <imgui.h>
 
-#include "dsb/core/component.h"
 #include "dsb/core/forced_state.h"
-#include "dsb/core/registry.h"
 
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -54,22 +50,10 @@ TEST_F(WorkbenchUiTest, DropsThePixelReadoutWhenTheCanvasIsHidden) {
   EXPECT_FALSE(workbench_.State().probe.has_value());
 }
 
-struct NoteProps {};
-
-template <class V>
-void Describe(NoteProps& /*props*/, V& /*v*/) {}
-
 // The platform sends typed text only while asked to: a text field of the story that has the keys
 // must ask, as one of the workbench does, or nothing typed reaches the story.
 TEST_F(WorkbenchUiTest, AsksForTypingWhileAFieldOfTheStoryHasTheKeys) {
-  {
-    const ScopedRegistrationTarget target(stories_.Edit());
-    const Component<NoteProps> note{
-        .title = "Inputs/Note", .render = [](NoteProps& /*props*/, Ctx& /*ctx*/) {
-          static std::array<char, 64> text{};
-          ImGui::InputTextMultiline("##note", text.data(), text.size(), ImVec2(240.0F, 120.0F));
-        }};
-  }
+  AddNoteStory();
   workbench_.State().selected_story_id = "inputs-note--default";
   input_.Frames(3);
   ASSERT_FALSE(workbench_.WantsKeyboard());
