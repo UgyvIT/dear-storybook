@@ -10,6 +10,10 @@
 
 namespace dsb::detail {
 
+/// The bare words of the motion axis.
+inline constexpr std::string_view kReducedMotionWord = "reduced-motion";
+inline constexpr std::string_view kFullMotionWord = "motion";
+
 /// The axes of a mode, in canonical order.
 enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMotion };
 
@@ -50,17 +54,22 @@ enum class ModeAxis { kTheme, kAccent, kDensity, kLocale, kScale, kViewport, kMo
 /// One token of a mode string, classified: the axis it sets and the value.
 struct ModeToken {
   ModeAxis axis = ModeAxis::kTheme;
-  std::string text;  ///< As written, for messages.
-  std::string name;  ///< Theme, accent, density or locale in the space's spelling.
+  std::string text{};  ///< As written, for messages.
+  std::string name{};  ///< Theme, accent, density or locale in the space's spelling.
   int scale_percent = 0;
-  Viewport viewport;
+  Viewport viewport{};
   bool reduced_motion = false;
 
   bool operator==(const ModeToken& other) const;  // compares axis and value, not text
 };
 
-/// Classifies one token (see ParseMode for the syntax). Errors explain the valid values.
+/// Classifies one token (see ParseMode for the syntax). Errors explain the valid values; a bare
+/// word that could be the value of two axes is one.
 [[nodiscard]] Expected<ModeToken> ReadModeToken(std::string_view token, const ModeSpace& space);
+
+/// The token written with its axis, which reads back as nothing else: theme=light, scale=150,
+/// viewport=phone, viewport=390x844, motion=reduced.
+[[nodiscard]] std::string ExplicitModeToken(const ModeToken& token);
 
 /// Sets the token's axis on `mode`.
 void ApplyModeToken(const ModeToken& token, Mode& mode);

@@ -47,6 +47,20 @@ TEST(FormatMode, RoundTripsThroughParseMode) {
   }
 }
 
+// A preset's bare name can read back as another value: a scale, or a name of another axis.
+TEST(FormatMode, WritesAViewportPresetWithItsAxisWhenItsNameReadsAsAnotherValue) {
+  ModeSpace space;
+  space.viewports.push_back({.width = 1280, .height = 720, .preset = "720"});
+  space.viewports.push_back({.width = 600, .height = 800, .preset = "compact"});
+  EXPECT_EQ(FormatMode(Make("viewport=720", space), space), "dark,normal,100,viewport=720");
+  EXPECT_EQ(FormatMode(Make("density=compact,viewport=compact", space), space),
+            "dark,density=compact,100,viewport=compact");
+  for (const char* text : {"viewport=720", "density=compact,viewport=compact,125"}) {
+    const Mode mode = Make(text, space);
+    EXPECT_EQ(Make(FormatMode(mode, space), space), mode) << text;
+  }
+}
+
 TEST(FormatMode, LeavesOutWhatTheHostsDefaultModeHas) {
   ModeSpace space;
   space.themes = {"day", "night"};

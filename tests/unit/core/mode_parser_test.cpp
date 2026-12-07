@@ -124,6 +124,31 @@ TEST(ParseMode, AsksToDisambiguateWordsOfSeveralAxes) {
   EXPECT_EQ(Parse("accent=light", space).accent, "light");
 }
 
+// A viewport preset, a scale or a motion word that also names a theme, density, accent or
+// locale is as ambiguous as a name two of those share; it used to be read as the viewport.
+TEST(ParseMode, AsksToDisambiguateAViewportOrMotionWordThatIsAlsoAName) {
+  ModeSpace space;
+  space.viewports.push_back({.width = 600, .height = 800, .preset = "compact"});
+  space.accents = {"default", "auto", "motion"};
+  EXPECT_EQ(ErrorOf("light,compact", space),
+            "'compact' could be the viewport or the density; write viewport=compact or "
+            "density=compact");
+  EXPECT_EQ(ErrorOf("auto", space),
+            "'auto' could be the viewport or the accent; write viewport=auto or accent=auto");
+  EXPECT_EQ(ErrorOf("motion", space),
+            "'motion' could be the motion or the accent; write motion=full or accent=motion");
+  EXPECT_EQ(Parse("density=compact", space).density, "compact");
+  EXPECT_EQ(Parse("viewport=compact", space).viewport.preset, "compact");
+}
+
+TEST(ParseMode, AsksToDisambiguateAViewportPresetNamedLikeAScale) {
+  ModeSpace space;
+  space.viewports.push_back({.width = 1280, .height = 720, .preset = "720"});
+  EXPECT_EQ(ErrorOf("720", space),
+            "'720' could be the scale or the viewport; write scale=720 or viewport=720");
+  EXPECT_EQ(Parse("viewport=720", space).viewport.preset, "720");
+}
+
 TEST(ParseMode, RejectsAnAxisGivenTwice) {
   EXPECT_EQ(ErrorOf("dark,light"),
             "'light' sets the theme again (after 'dark'); one mode string "

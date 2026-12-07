@@ -65,7 +65,8 @@ string unambiguous:
 - One mode string is one mode. Setting an axis twice (`dark,light`) is an error; use a mode matrix
   for several modes.
 - A bare word that two axes share must be written with its axis: if a host had a theme and an
-  accent both called `ocean`, write `theme=ocean`.
+  accent both called `ocean`, write `theme=ocean`. The same holds for a viewport preset named like a
+  density (`viewport=compact`), a scale (`viewport=720`) or a motion word.
 - Unknown words are errors that suggest the closest valid word and list every valid value:
 
 ```text

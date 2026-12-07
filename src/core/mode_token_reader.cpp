@@ -14,8 +14,6 @@
 namespace dsb::detail {
 namespace {
 
-constexpr std::string_view kReducedMotion = "reduced-motion";
-constexpr std::string_view kFullMotion = "motion";
 // The axes whose values are names, with the plural their list goes under in error messages.
 struct WordAxis {
   ModeAxis axis;
@@ -50,17 +48,24 @@ class TokenReader {
     if (const std::size_t equals = token_.find('='); equals != std::string_view::npos) {
       return ReadKeyValue(Trim(token_.substr(0, equals)), Trim(token_.substr(equals + 1)));
     }
-    if (EqualsIgnoreCaseAscii(token_, kReducedMotion)
-        || EqualsIgnoreCaseAscii(token_, kFullMotion)) {
-      return Motion(EqualsIgnoreCaseAscii(token_, kReducedMotion));
+    std::vector<ModeToken> readings = Readings();
+    if (readings.size() == 1) {
+      return std::move(readings.front());
     }
-    if (const std::optional<int> scale = ParseScaleToken(token_)) {
-      return Scale(*scale);
+    if (readings.size() > 1) {
+      return TokenError(std::format("'{}' could be the {} or the {}; write {} or {}", token_,
+                                    ModeAxisName(readings[0].axis), ModeAxisName(readings[1].axis),
+                                    ExplicitModeToken(readings[0]), ExplicitModeToken(readings[1])),
+                        token_);
     }
-    if (std::optional<Viewport> viewport = ParseViewportToken(token_, *space_)) {
-      return ViewportToken(std::move(*viewport));
+    // A number or a size that no parse took holds no value in range, such as 0 or 0x0.
+    if (IsScaleShaped(token_)) {
+      return TokenError(ScaleOutOfRange(token_), token_);
     }
-    return ReadWord();
+    if (IsSizeShaped(token_)) {
+      return TokenError(ViewportOutOfRange(token_), token_);
+    }
+    return UnknownWord();
   }
 
  private:
@@ -114,35 +119,30 @@ class TokenReader {
     return TokenError(message + std::format(" (valid: {})", Join(candidates, ", ")), token_);
   }
 
-  Expected<ModeToken> ReadWord() {
-    std::vector<std::pair<ModeAxis, std::string>> matches;
+  // Every value the bare token can be read as: motion, scale, viewport, then the named axes.
+  [[nodiscard]] std::vector<ModeToken> Readings() const {
+    std::vector<ModeToken> readings;
+    if (EqualsIgnoreCaseAscii(token_, kReducedMotionWord)
+        || EqualsIgnoreCaseAscii(token_, kFullMotionWord)) {
+      readings.push_back(Motion(EqualsIgnoreCaseAscii(token_, kReducedMotionWord)));
+    }
+    if (const std::optional<int> scale = ParseScaleToken(token_)) {
+      readings.push_back(Scale(*scale));
+    }
+    if (std::optional<Viewport> viewport = ParseViewportToken(token_, *space_)) {
+      readings.push_back(ViewportToken(std::move(*viewport)));
+    }
     for (const WordAxis& word : kWordAxes) {
       if (std::optional<std::string> name = FindName(AxisNames(*space_, word.axis), token_)) {
-        matches.emplace_back(word.axis, std::move(*name));
+        readings.push_back(Name(word.axis, std::move(*name)));
       }
     }
-    if (matches.size() == 1) {
-      return Name(matches.front().first, std::move(matches.front().second));
-    }
-    if (matches.size() > 1) {
-      const std::string_view first = ModeAxisName(matches[0].first);
-      const std::string_view second = ModeAxisName(matches[1].first);
-      return TokenError(std::format("'{}' could be the {} or the {}; write {}={} or {}={}", token_,
-                                    first, second, first, token_, second, token_),
-                        token_);
-    }
-    // A number or a size that no parse took holds no value in range, such as 0 or 0x0.
-    if (IsScaleShaped(token_)) {
-      return TokenError(ScaleOutOfRange(token_), token_);
-    }
-    if (IsSizeShaped(token_)) {
-      return TokenError(ViewportOutOfRange(token_), token_);
-    }
-    return UnknownWord();
+    return readings;
   }
 
   [[nodiscard]] Unexpected<Error> UnknownWord() const {
-    std::vector<std::string_view> candidates{kReducedMotion, kFullMotion, kAutoViewportName};
+    std::vector<std::string_view> candidates{kReducedMotionWord, kFullMotionWord,
+                                             kAutoViewportName};
     std::string valid;
     for (const WordAxis& word : kWordAxes) {
       const std::span<const std::string> names = AxisNames(*space_, word.axis);
@@ -202,6 +202,26 @@ bool ModeToken::operator==(const ModeToken& other) const {
 
 Expected<ModeToken> ReadModeToken(std::string_view token, const ModeSpace& space) {
   return TokenReader(space, token).Read();
+}
+
+std::string ExplicitModeToken(const ModeToken& token) {
+  const std::string_view axis = ModeAxisName(token.axis);
+  switch (token.axis) {
+    case ModeAxis::kScale:
+      return std::format("{}={}", axis, token.scale_percent);
+    case ModeAxis::kViewport:
+      if (!token.viewport.preset.empty()) {
+        return std::format("{}={}", axis, token.viewport.preset);
+      }
+      if (token.viewport.IsAuto()) {
+        return std::format("{}={}", axis, kAutoViewportName);
+      }
+      return std::format("{}={}x{}", axis, token.viewport.width, token.viewport.height);
+    case ModeAxis::kMotion:
+      return std::format("{}={}", axis, token.reduced_motion ? "reduced" : "full");
+    default:
+      return std::format("{}={}", axis, token.name);
+  }
 }
 
 void ApplyModeToken(const ModeToken& token, Mode& mode) {
