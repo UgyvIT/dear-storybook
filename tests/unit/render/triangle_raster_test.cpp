@@ -150,11 +150,12 @@ TEST_F(TriangleRasterTest, ModulatesTexelsByVertexColour) {
 }
 
 // Whether the triangle covers pixel (x, y) by the definition: all three edge functions cover
-// its centre. The rasterizer must agree pixel for pixel, though it does not test each one.
+// its centre. The rasterizer must agree pixel for pixel, though it does not test each one. Not
+// limited to the setup's bounds, which the rasterizer walks: bounds too tight would hide here.
 bool CoversByDefinition(const std::optional<TriangleSetup>& setup, int x, int y) {
-  return setup && setup->bounds.Contains(x, y)
-         && std::ranges::all_of(
-             setup->edges, [x, y](const EdgeFunction& edge) { return edge.Covers(edge.At(x, y)); });
+  return setup && std::ranges::all_of(setup->edges, [x, y](const EdgeFunction& edge) {
+           return edge.Covers(edge.At(x, y));
+         });
 }
 
 constexpr int kCoverageSize = 32;
