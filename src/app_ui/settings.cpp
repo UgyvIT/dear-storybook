@@ -49,7 +49,9 @@ void ApplyCanvas(const Settings& settings, const ModeSpace& space, AppState& sta
   const std::string default_background = state.canvas.background;
   state.canvas = settings.canvas;
   state.canvas.zoom = ClampZoom(state.canvas.zoom);
-  if (std::ranges::find(space.backgrounds, state.canvas.background) == space.backgrounds.end()) {
+  // A host that offers no backgrounds has no wrong one either.
+  if (!space.backgrounds.empty()
+      && std::ranges::find(space.backgrounds, state.canvas.background) == space.backgrounds.end()) {
     Warn(warnings, std::format("Ignoring the saved background '{}'", settings.canvas.background));
     state.canvas.background = default_background;
   }

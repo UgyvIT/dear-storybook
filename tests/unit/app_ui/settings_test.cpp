@@ -188,6 +188,17 @@ TEST(ApplySettings, KeepsTheBackgroundWhenTheSpaceLacksTheSavedOne) {
   EXPECT_EQ(warnings.size(), 1U);
 }
 
+// A host may offer no backgrounds at all: then no saved one is wrong, and none is warned about.
+TEST(ApplySettings, TakesAnyBackgroundWhenTheSpaceHasNone) {
+  Settings settings;
+  settings.canvas.background = "surface";
+  AppState state;
+  Warnings warnings;
+  ApplySettings(settings, ModeSpace{.backgrounds = {}}, state, &warnings);
+  EXPECT_EQ(state.canvas.background, "surface");
+  EXPECT_TRUE(warnings.empty()) << warnings.front();
+}
+
 TEST(SaveSettings, WritesBothFilesThatLoadBack) {
   const testing::TempDir temp;
   const std::filesystem::path dir = temp.Path() / "config" / "demo";
