@@ -68,6 +68,31 @@ TEST(WorkbenchUiHost, StartsInTheHostsOwnDefaultModeAndBackground) {
       << workbench.Story().Failure().value_or(Error{}).message;
 }
 
+// A host that draws every story on its own ground and offers no backgrounds to pick from.
+class NoBackgroundsAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  [[nodiscard]] ModeSpace Modes() const override {
+    ModeSpace space;
+    space.backgrounds.clear();
+    return space;
+  }
+};
+
+TEST(WorkbenchUiHost, OpensStoriesForAHostWithoutBackgrounds) {
+  testing::UiHarness ui(ChromeTheme::kDark, 1280, 800);
+  const dsb::testing::FixtureStorybook stories;
+  const services::WorkbenchService service(stories.Get(), std::make_unique<NoBackgroundsAdapter>(),
+                                           services::ProjectConfig{});
+  WorkbenchUi workbench(service, {.deterministic = true});
+  workbench.Setup(1.0F);
+  dsb::testing::ScriptedInput input(ui.Fixture(), [&workbench] { workbench.Frame(); });
+  input.Frames(3);
+  EXPECT_NE(workbench.Story().Session(), nullptr)
+      << workbench.Story().Failure().value_or(Error{}).message;
+}
+
 // A window too short for the story list, which scrolls.
 class ShortWorkbenchTest : public WorkbenchUiTest {
  protected:

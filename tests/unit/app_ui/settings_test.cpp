@@ -200,14 +200,23 @@ TEST(ApplySettings, KeepsTheBackgroundWhenNoneWasSaved) {
   EXPECT_TRUE(warnings.empty()) << warnings.front();
 }
 
-// A host may offer no backgrounds at all: then no saved one is wrong, and none is warned about.
-TEST(ApplySettings, TakesAnyBackgroundWhenTheSpaceHasNone) {
+// A host may offer no backgrounds at all: the workbench then picks none, and a session given
+// one the host does not offer would not open. What it saved then is none either.
+TEST(ApplySettings, DropsASavedBackgroundWhenTheSpaceHasNone) {
   Settings settings;
   settings.canvas.background = "surface";
   AppState state;
+  state.canvas.background.clear();  // as the workbench starts for such a host
   Warnings warnings;
   ApplySettings(settings, ModeSpace{.backgrounds = {}}, state, &warnings);
-  EXPECT_EQ(state.canvas.background, "surface");
+  EXPECT_EQ(state.canvas.background, "");
+  ASSERT_EQ(warnings.size(), 1U);
+  EXPECT_EQ(warnings.front(), "Ignoring the saved background 'surface'");
+
+  warnings.clear();
+  ApplySettings(CaptureSettings(state, ModeSpace{.backgrounds = {}}), ModeSpace{.backgrounds = {}},
+                state, &warnings);
+  EXPECT_EQ(state.canvas.background, "");
   EXPECT_TRUE(warnings.empty()) << warnings.front();
 }
 

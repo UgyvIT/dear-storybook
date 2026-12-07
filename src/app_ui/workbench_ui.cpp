@@ -67,12 +67,12 @@ WorkbenchUi::WorkbenchUi(const services::WorkbenchService& service, WorkbenchOpt
 // The host's defaults, then the saved settings, then what the command line asks for over them.
 void WorkbenchUi::Restore() {
   const Registry& registry = app_.service->Stories();
-  // Mode{} and the "surface" background may be values the host does not offer.
+  // Mode{} and the "surface" background may be values the host does not offer. A host that
+  // offers no backgrounds gets none: each story then draws on its own decorator's.
   state_.mode = DefaultMode(space_);
-  if (!space_.backgrounds.empty()
-      && std::ranges::find(space_.backgrounds, state_.canvas.background)
-             == space_.backgrounds.end()) {
-    state_.canvas.background = space_.backgrounds.front();
+  if (std::ranges::find(space_.backgrounds, state_.canvas.background) == space_.backgrounds.end()) {
+    state_.canvas.background =
+        space_.backgrounds.empty() ? std::string() : space_.backgrounds.front();
   }
   if (!options_.settings_dir.empty()) {
     std::vector<std::string> warnings;
