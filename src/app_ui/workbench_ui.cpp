@@ -155,6 +155,11 @@ void WorkbenchUi::Frame() {
   DrawBars();
   state_.probe.reset();  // the canvas probes again if it draws; hidden, it shows no pixel
   DrawPanels(DrawBanner());
+  if (!canvas_.Shown()) {
+    // Out of sight however it went, a compact view or a tab picked without a click on it: the
+    // canvas takes no keys, and the workbench's shortcuts work again.
+    state_.canvas_has_input = false;
+  }
   palette_.Draw(app_);
   shortcuts_.Draw(app_);
   if (!state_.canvas_has_input && !overlay_keys) {

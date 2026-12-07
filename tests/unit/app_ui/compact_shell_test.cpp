@@ -50,6 +50,18 @@ TEST_F(CompactShellTest, ATapOnTheTitleLeavesTheKeyboardToTheWorkbench) {
   EXPECT_FALSE(workbench_.State().canvas_has_input);
 }
 
+// The canvas can go out of sight without the focus moving, as when a window narrowed past the
+// compact width shows another view: the workbench's shortcuts used to stay off until it came back.
+TEST_F(CompactShellTest, ACanvasOutOfSightLeavesTheKeyboardToTheWorkbench) {
+  input_.Frames(3);
+  input_.Click(ImVec2(kPhoneWidth * 0.5F, kPhoneHeight * 0.5F));  // the story, centred
+  ASSERT_TRUE(workbench_.State().canvas_has_input);
+  workbench_.State().compact_view = "controls";
+  input_.Frames(2);
+  EXPECT_FALSE(Shown("##compact-canvas"));
+  EXPECT_FALSE(workbench_.State().canvas_has_input);
+}
+
 TEST_F(CompactShellTest, MoreOpensASheetWithTheOtherViews) {
   input_.Frames(3);
   input_.Click(BarItem(4));
