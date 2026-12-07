@@ -49,10 +49,13 @@ void RowLabel(const Tokens& tokens, std::string_view label) {
 bool ListRows(const Tokens& tokens, std::span<const std::string> names, int& selected,
               float width) {
   const Palette& p = *tokens.colors;
-  const StyleScope touching(ImGuiStyleVar_ItemSpacing, ImVec2(0.0F, 0.0F));
+  const ImVec2 spacing = ImGui::GetStyle().ItemSpacing;
   bool changed = false;
   for (int index = 0; std::cmp_less(index, names.size()); ++index) {
     const IdScope row(index);
+    // The rows touch; the last keeps the spacing below it that any other control has.
+    const bool last = std::cmp_equal(index + 1, names.size());
+    const StyleScope touching(ImGuiStyleVar_ItemSpacing, last ? spacing : ImVec2(0.0F, 0.0F));
     const std::string& name = names[static_cast<std::size_t>(index)];
     const ImVec2 min = ImGui::GetCursorScreenPos();
     const ImVec2 max(min.x + width, min.y + tokens.Hit(kListRowHeight));

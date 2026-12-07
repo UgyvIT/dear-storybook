@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -30,6 +31,12 @@ class CompactTopBarTest : public CompactShellTest {
       values += choice.names.size();
     }
     return static_cast<int>(values);
+  }
+
+  // The focused item's rectangle in the sheet's content, wherever the sheet has scrolled to.
+  [[nodiscard]] static ImRect FocusedInSheet() {
+    const ImGuiContext& g = *ImGui::GetCurrentContext();
+    return g.NavWindow->NavRectRel[static_cast<int>(g.NavLayer)];
   }
 
   // Tabs to the sheet's item `index`, counted from 1, and activates it.
@@ -113,6 +120,34 @@ TEST_F(CompactTopBarTest, AChoiceTooWideForTheSheetListsItsValues) {
   EXPECT_GT(phone.max.x - phone.min.x, 0.5F * static_cast<float>(kPhoneWidth));
   input_.Press(ImGuiKey_Enter);
   EXPECT_EQ(workbench_.State().mode.viewport.preset, "tablet");
+}
+
+// A list's rows touch, but the last keeps the spacing any control has below it: the next row
+// sits as far below a list as below segments.
+TEST_F(CompactTopBarTest, LeavesTheSameGapBelowAListAsBelowSegments) {
+  workbench_.State().ui_scale_percent = 200;  // the viewports become a list, as above
+  input_.Frames(3);
+  OpenModeSheet();
+  const std::vector<ModeChoice> choices =
+      ModeChoices(workbench_.App().service->Modes(), workbench_.State().mode);
+  ASSERT_EQ(choices.front().axis, ModeAxis::kTheme);
+  ASSERT_EQ(choices.back().axis, ModeAxis::kViewport);
+  const int themes = static_cast<int>(choices.front().names.size());
+  input_.Tab(1);
+  const ImRect first_theme = FocusedInSheet();
+  input_.Tab(themes - 1);
+  const ImRect last_theme = FocusedInSheet();
+  ASSERT_EQ(last_theme.Min.y, first_theme.Min.y) << "the themes are segments in one row";
+  input_.Tab(1);
+  const float below_segments = FocusedInSheet().Min.y - last_theme.Max.y;
+  int values = 0;  // up to the last viewport
+  for (const ModeChoice& choice : choices) {
+    values += static_cast<int>(choice.names.size());
+  }
+  input_.Tab(values - themes - 1);
+  const ImRect last_viewport = FocusedInSheet();
+  input_.Tab(1);  // the first background
+  EXPECT_EQ(FocusedInSheet().Min.y - last_viewport.Max.y, below_segments);
 }
 
 TEST_F(CompactTopBarTest, TheModeSheetPicksTheBackground) {
