@@ -20,19 +20,12 @@ constexpr std::array<std::string_view, 9> kRootKeys{
     "$schema", "snapshotDir", "outputDir", "conventionsFile", "storiesDir", "defaultModes",
     "diff",    "build",       "mcp"};
 
-std::filesystem::path AbsoluteDirectory(const std::filesystem::path& path) {
-  std::error_code error;
-  const std::filesystem::path absolute =
-      std::filesystem::absolute(path.empty() ? std::filesystem::path(".") : path, error);
-  return (error ? path : absolute).lexically_normal();
-}
-
 ProjectConfig Defaults(const std::filesystem::path& root,
                        const std::filesystem::path& default_snapshot_dir) {
   ProjectConfig config;
   config.root = root;
-  config.snapshot_dir = default_snapshot_dir.empty() ? root / "__snapshots__"
-                                                     : AbsoluteDirectory(default_snapshot_dir);
+  config.snapshot_dir =
+      default_snapshot_dir.empty() ? root / "__snapshots__" : AbsolutePath(default_snapshot_dir);
   config.output_dir = root / ".dearstorybook" / "out";
   config.default_modes = DefaultTestModes();
   config.build.cwd = root;
@@ -90,7 +83,7 @@ Expected<ProjectConfig> ParseProjectConfig(const Json& document, const std::file
   if (!reader) {
     return Unexpected(reader.error());
   }
-  const std::filesystem::path base = AbsoluteDirectory(root);
+  const std::filesystem::path base = AbsolutePath(root);
   ProjectConfig config = Defaults(base, default_snapshot_dir);
   for (Expected<void> step :
        {ReadPaths(*reader, base, config), ReadModes(*reader, config.default_modes),
@@ -109,7 +102,7 @@ Expected<ProjectConfig> LoadProjectConfig(const ConfigLocator& locator) {
     return Unexpected(file.error());
   }
   if (file->empty()) {
-    return Defaults(AbsoluteDirectory(locator.start_dir), locator.default_snapshot_dir);
+    return Defaults(AbsolutePath(locator.start_dir), locator.default_snapshot_dir);
   }
   const Expected<std::string> text = ReadTextFile(*file);
   if (!text) {
