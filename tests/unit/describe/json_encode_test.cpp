@@ -1,5 +1,5 @@
-#include <cstddef>
 #include <limits>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -106,14 +106,14 @@ TEST(ToJsonDiff, CountsANanAsAChange) {
 
 constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
 
-// Field `index` of two props, as SameFieldValue sees them.
+// The field at `path` of two props, as SameFieldValue sees them.
 template <class Props>
-bool SameField(Props a, Props b, std::size_t index) {
-  return SameFieldValue(Reflect(a).fields.at(index), Reflect(b).fields.at(index));
+bool SameField(Props a, Props b, std::string_view path) {
+  return SameFieldValue(FieldAt(Reflect(a), path), FieldAt(Reflect(b), path));
 }
 
 TEST(SameFieldValue, TakesANanForTheSameAsANanOnly) {
-  constexpr std::size_t kMaxWidth = 3;
+  constexpr std::string_view kMaxWidth = "/maxWidth";
   BadgeProps nan;
   nan.maxWidth = kNan;
   EXPECT_TRUE(SameField(nan, nan, kMaxWidth));
@@ -123,7 +123,7 @@ TEST(SameFieldValue, TakesANanForTheSameAsANanOnly) {
 }
 
 TEST(SameFieldValue, ComparesListsAndGroupsMemberByMember) {
-  constexpr std::size_t kWeights = 2;
+  constexpr std::string_view kWeights = "/weights";
   TableProps nan;
   nan.weights = {0.25F, kNan};
   TableProps longer;
@@ -132,7 +132,7 @@ TEST(SameFieldValue, ComparesListsAndGroupsMemberByMember) {
   EXPECT_FALSE(SameField(nan, TableProps{}, kWeights));
   EXPECT_FALSE(SameField(longer, TableProps{}, kWeights));
 
-  constexpr std::size_t kFooter = 3;
+  constexpr std::string_view kFooter = "/footer";
   CardProps back;
   back.footer.secondaryLabel = "Back";
   EXPECT_TRUE(SameField(CardProps{}, CardProps{}, kFooter));
