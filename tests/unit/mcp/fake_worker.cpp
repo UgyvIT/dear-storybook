@@ -4,8 +4,8 @@
 //   slow    answers after 300 ms
 //   hang    never answers
 //   stray   prints a progress line with a carriage return inside, as a story might, then answers
-// Every result is {"pid", "method", "tool", "initialized"}, the last telling whether an
-// initialize request came before.
+// Every result is {"pid", "method", "tool", "initialized", "initializes"}: whether an initialize
+// request came before, and how many did.
 
 #include <chrono>
 #include <cstdlib>
@@ -34,7 +34,7 @@ int ProcessId() {
 }  // namespace
 
 int main() {
-  bool initialized = false;
+  int initializes = 0;
   std::cerr << "[info] fake: ready\n" << std::flush;
   for (std::string line; std::getline(std::cin, line);) {
     const nlohmann::json message = nlohmann::json::parse(line, nullptr, /*allow_exceptions=*/false);
@@ -49,7 +49,7 @@ int main() {
     const std::string tool =
         method == "tools/call" ? message.value("params", nlohmann::json::object()).value("name", "")
                                : "";
-    initialized = initialized || method == "initialize";
+    initializes += method == "initialize" ? 1 : 0;
     if (tool == "crash") {
       std::cerr << "[warn] fake: about to crash\nboom: something broke\n" << std::flush;
       std::_Exit(70);
@@ -61,11 +61,14 @@ int main() {
     } else if (tool == "stray") {
       std::cout << "50%\r60%\n" << std::flush;
     }
-    const nlohmann::json reply = {
-        {"jsonrpc", "2.0"},
-        {"id", message["id"]},
-        {"result",
-         {{"pid", ProcessId()}, {"method", method}, {"tool", tool}, {"initialized", initialized}}}};
+    const nlohmann::json reply = {{"jsonrpc", "2.0"},
+                                  {"id", message["id"]},
+                                  {"result",
+                                   {{"pid", ProcessId()},
+                                    {"method", method},
+                                    {"tool", tool},
+                                    {"initialized", initializes > 0},
+                                    {"initializes", initializes}}}};
     std::cout << reply.dump() << '\n' << std::flush;
   }
   std::cerr << "[info] fake: bye\n";

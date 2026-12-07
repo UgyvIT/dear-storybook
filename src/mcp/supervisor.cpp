@@ -51,15 +51,25 @@ struct Supervisor::Impl {
       }
       return;
     }
-    if (peek.kind == LinePeek::Kind::kRequest && peek.method == "initialize") {
+    const bool initialize = peek.kind == LinePeek::Kind::kRequest && peek.method == "initialize";
+    const bool initialized =
+        peek.kind == LinePeek::Kind::kNotification && peek.method == "notifications/initialized";
+    if (initialize) {
+      // A worker started for this line gets the line itself, not an older handshake before it.
+      const std::scoped_lock lock(mutex);
+      replay_initialize.reset();
+      replay_initialized = false;
+    }
+    Forward(line, peek);
+    // Recorded once sent, so that a worker started to take the line does not get it twice; the
+    // next one started gets it replayed.
+    if (initialize) {
       const std::scoped_lock lock(mutex);
       replay_initialize = ReplayLine(line);
-    } else if (peek.kind == LinePeek::Kind::kNotification
-               && peek.method == "notifications/initialized") {
+    } else if (initialized) {
       const std::scoped_lock lock(mutex);
       replay_initialized = true;
     }
-    Forward(line, peek);
   }
 
   void Forward(const std::string& line, const LinePeek& peek) {

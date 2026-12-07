@@ -142,6 +142,21 @@ TEST(Supervisor, AnswersTheRequestsOfACrashedWorkerAndStartsANewOne) {
   EXPECT_FALSE(MentionsTheReplay(running.Client().Written()));  // its reply was dropped
 }
 
+// A worker started for the client's own initialize gets that one only, not a replay of it too.
+TEST(Supervisor, InitializesAWorkerStartedForTheHandshakeOnce) {
+  Supervisor supervisor(Info(), Options());
+  RunningSupervisor running(supervisor);
+  static_cast<void>(running.Call(1, "crash"));  // gone before the handshake
+  const Json reply = running.Request(2, "initialize",
+                                     {{"protocolVersion", "2025-06-18"},
+                                      {"capabilities", Json::object()},
+                                      {"clientInfo", {{"name", "test"}, {"version", "1"}}}});
+  EXPECT_EQ(reply["result"]["initializes"], 1) << reply.dump();
+  running.Client().Send(R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
+  static_cast<void>(running.Call(3, "crash"));
+  EXPECT_EQ(running.Call(4, "render")["result"]["initializes"], 1) << "replayed once";
+}
+
 TEST(Supervisor, RestartsTheWorkerAfterItAnsweredWhatItWasSent) {
   Supervisor supervisor(Info(), Options());
   ASSERT_TRUE(supervisor.AddTool(RestartTool(supervisor)));
