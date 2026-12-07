@@ -2,6 +2,7 @@
 // makes a mouse of them for one that does not. Synthetic SDL finger events on SDL's offscreen
 // video driver (no window appears on the desktop).
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
@@ -103,6 +104,25 @@ class TouchInputTest : public OffscreenShellTest {
     return {x * static_cast<float>(width), y * static_cast<float>(height)};
   }
 
+  // Expects `touch` to be the `phase` of `finger` at those fractions of the window.
+  void ExpectTouch(const TouchEvent& touch, Phase phase, std::int64_t finger, float x,
+                   float y) const {
+    EXPECT_EQ(touch.phase, phase) << "finger " << finger;
+    EXPECT_EQ(touch.finger, finger);
+    EXPECT_FLOAT_EQ(touch.x, At(x, y).x) << "finger " << finger;
+    EXPECT_FLOAT_EQ(touch.y, At(x, y).y) << "finger " << finger;
+  }
+
+  // A client that takes no touches, its loop, and the first finger held down in the middle.
+  struct Held {
+    explicit Held(TouchInputTest& test) : loop(test.Loop(client)) {
+      test.Push(SDL_EVENT_FINGER_DOWN, 1, 0.5F, 0.5F);
+      Settle(loop);
+    }
+    TouchClient client{/*takes_touches=*/false};
+    MainLoop loop;
+  };
+
   // Dear ImGui applies at most one change of each kind per frame, and a touch press a frame
   // after the finger's position: a few frames apply everything pushed. These helpers throw,
   // which ends the test, where an ASSERT would end only the helper and leave the test to read
@@ -160,51 +180,53 @@ TEST_F(TouchInputTest, HandsFingersToTheClientInWindowCoordinates) {
 
   const std::vector<TouchEvent>& touches = client.Touches();
   ASSERT_EQ(touches.size(), 4U);
-  EXPECT_EQ(touches[0].phase, Phase::kDown);
-  EXPECT_EQ(touches[0].finger, 7);
-  EXPECT_FLOAT_EQ(touches[0].x, At(0.5F, 0.25F).x);
-  EXPECT_FLOAT_EQ(touches[0].y, At(0.5F, 0.25F).y);
-  EXPECT_EQ(touches[1].phase, Phase::kMove);
-  EXPECT_FLOAT_EQ(touches[1].x, At(0.75F, 0.5F).x);
-  EXPECT_FLOAT_EQ(touches[1].y, At(0.75F, 0.5F).y);
-  EXPECT_EQ(touches[2].phase, Phase::kUp);
-  EXPECT_EQ(touches[3].phase, Phase::kCancel);
-  EXPECT_EQ(touches[3].finger, 8);
-  for (const TouchClient::Mouse& frame : client.Frames()) {
-    EXPECT_FALSE(frame.down);  // the client took them: no mouse
-  }
+  ExpectTouch(touches[0], Phase::kDown, 7, 0.5F, 0.25F);
+  ExpectTouch(touches[1], Phase::kMove, 7, 0.75F, 0.5F);
+  ExpectTouch(touches[2], Phase::kUp, 7, 0.75F, 0.5F);
+  ExpectTouch(touches[3], Phase::kCancel, 8, 0.0F, 0.0F);
+  // The client took them: no mouse.
+  EXPECT_TRUE(std::ranges::none_of(client.Frames(), &TouchClient::Mouse::down));
 }
 
 TEST_F(TouchInputTest, MakesAMouseOfTheFirstFingerForAClientThatTakesNoTouches) {
   if (!Open(Options())) {
     GTEST_SKIP() << skip_reason_;
   }
-  TouchClient client(/*takes_touches=*/false);
-  MainLoop loop = Loop(client);
-  Push(SDL_EVENT_FINGER_DOWN, 1, 0.5F, 0.5F);
-  Settle(loop);
-  EXPECT_TRUE(client.LastFrame().down);
-  EXPECT_FLOAT_EQ(client.LastFrame().position.x, At(0.5F, 0.5F).x);
-  EXPECT_FLOAT_EQ(client.LastFrame().position.y, At(0.5F, 0.5F).y);
-  EXPECT_EQ(client.LastFrame().source, ImGuiMouseSource_TouchScreen);
+  const Held held(*this);
+  const TouchClient::Mouse& mouse = held.client.LastFrame();
+  EXPECT_TRUE(mouse.down);
+  EXPECT_FLOAT_EQ(mouse.position.x, At(0.5F, 0.5F).x);
+  EXPECT_FLOAT_EQ(mouse.position.y, At(0.5F, 0.5F).y);
+  EXPECT_EQ(mouse.source, ImGuiMouseSource_TouchScreen);
+}
 
-  // A second finger does not move the mouse the first one holds.
+TEST_F(TouchInputTest, LetsNoSecondFingerMoveTheMouseTheFirstHolds) {
+  if (!Open(Options())) {
+    GTEST_SKIP() << skip_reason_;
+  }
+  Held held(*this);
   Push(SDL_EVENT_FINGER_DOWN, 2, 0.1F, 0.1F);
   Push(SDL_EVENT_FINGER_MOTION, 2, 0.2F, 0.2F);
-  Settle(loop);
-  EXPECT_FLOAT_EQ(client.LastFrame().position.x, At(0.5F, 0.5F).x);
+  Settle(held.loop);
+  EXPECT_FLOAT_EQ(held.client.LastFrame().position.x, At(0.5F, 0.5F).x);
+}
 
+// Released where the finger lifted, then the mouse leaves: nothing stays hovered under a finger
+// that is gone.
+TEST_F(TouchInputTest, ReleasesTheMouseWhereTheFingerLiftedThenLetsItLeave) {
+  if (!Open(Options())) {
+    GTEST_SKIP() << skip_reason_;
+  }
+  Held held(*this);
   Push(SDL_EVENT_FINGER_MOTION, 1, 0.25F, 0.5F);
   Push(SDL_EVENT_FINGER_UP, 1, 0.25F, 0.5F);
-  const std::size_t before = client.Frames().size();
-  Settle(loop);
-  // Released where the finger lifted, then the mouse leaves: nothing stays hovered under a
-  // finger that is gone.
-  const TouchClient::Mouse* release = client.FirstRelease(before);
+  const std::size_t before = held.client.Frames().size();
+  Settle(held.loop);
+  const TouchClient::Mouse* release = held.client.FirstRelease(before);
   ASSERT_NE(release, nullptr);
   EXPECT_TRUE(release->valid);
   EXPECT_FLOAT_EQ(release->position.x, At(0.25F, 0.5F).x);
-  EXPECT_FALSE(client.LastFrame().valid);
+  EXPECT_FALSE(held.client.LastFrame().valid);
 }
 
 TEST_F(TouchInputTest, ACancelledTouchReleasesTheMouseOutsideTheWindow) {
