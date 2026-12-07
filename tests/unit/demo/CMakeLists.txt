@@ -17,6 +17,7 @@ dsb_add_test(demo_ui_tests
         radio_group_test.cpp
         select_test.cpp
         slider_test.cpp
+        slider_value_test.cpp
         status_badge_test.cpp
         switch_test.cpp
         tabs_test.cpp

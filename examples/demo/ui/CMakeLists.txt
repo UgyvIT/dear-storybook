@@ -32,6 +32,8 @@ add_library(demo_ui STATIC
     src/Schemes.h
     src/Select.cpp
     src/Slider.cpp
+    src/SliderValue.cpp
+    src/SliderValue.h
     src/StatusBadge.cpp
     src/Switch.cpp
     src/Tabs.cpp

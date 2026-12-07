@@ -2,13 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
 #include <string>
 
 #include <imgui.h>
 
 #include "Draw.h"
 #include "Field.h"
+#include "SliderValue.h"
 #include "demo/ui/Theme.h"
 
 namespace demo::ui {
@@ -37,34 +37,10 @@ float Fraction(float value, const SliderProps& props) {
   return span == 0.0F ? 0.0F : std::clamp((value - props.min) / span, 0.0F, 1.0F);
 }
 
-// As many decimals as the step has, so stepped values print exactly; continuous values print
-// whole numbers over wide ranges and two decimals over narrow ones.
-int DecimalsFor(const SliderProps& props) {
-  if (props.step <= 0.0F) {
-    return Highest(props) - Lowest(props) > 10.0F ? 0 : 2;
-  }
-  constexpr int kMostDecimals = 3;
-  float scaled = props.step;
-  for (int decimals = 0; decimals < kMostDecimals; ++decimals) {
-    if (std::abs(scaled - std::round(scaled)) < 1e-3F) {
-      return decimals;
-    }
-    scaled *= 10.0F;
-  }
-  return kMostDecimals;
-}
-
-std::string FormatValue(float value, const SliderProps& props) {
-  std::string text = std::format("{:.{}f}", value, DecimalsFor(props));
-  if (!props.unit.empty()) {
-    text.append(" ").append(props.unit);
-  }
-  return text;
-}
-
 // The line above the track: the label at the left, the value at the right.
 void LabelLine(const SliderProps& props, float value, float width) {
-  detail::FieldLabelLine(props.label, props.showValue ? FormatValue(value, props) : std::string(),
+  detail::FieldLabelLine(props.label,
+                         props.showValue ? detail::SliderValueText(value, props) : std::string(),
                          width, CurrentTheme().fonts.semibold);
 }
 
