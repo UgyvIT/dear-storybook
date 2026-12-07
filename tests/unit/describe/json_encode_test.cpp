@@ -8,11 +8,13 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
 
+using dsb::testing::FieldAt;
 using sample::BadgeProps;
 using sample::CardProps;
 using sample::TableProps;
@@ -61,7 +63,7 @@ TEST(ToJson, FallsBackToTheIntegerForEnumValuesWithoutAName) {
 TEST(FieldToJson, EncodesASingleField) {
   BadgeProps props;
   const FieldTree tree = Reflect(props);
-  EXPECT_EQ(FieldToJson(*tree.Find("/text")), Json("Received"));
+  EXPECT_EQ(FieldToJson(FieldAt(tree, "/text")), Json("Received"));
 }
 
 TEST(ToJsonDiff, IsEmptyForTheDefaults) {

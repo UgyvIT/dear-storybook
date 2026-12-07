@@ -9,11 +9,13 @@
 #include "dsb/describe/reflector.h"
 
 #include "controls_harness.h"
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::controls {
 namespace {
 
+using dsb::testing::FieldAt;
 using testing::ControlsHarness;
 
 class IsModifiedTest : public ::testing::Test {
@@ -25,28 +27,28 @@ class IsModifiedTest : public ::testing::Test {
   describe::FieldTree default_tree_ = describe::Reflect(defaults_);
 
   [[nodiscard]] bool Modified(const char* path) {
-    return IsModified(*tree_.Find(path), default_tree_.Find(path));
+    return IsModified(FieldAt(tree_, path), default_tree_.Find(path));
   }
 };
 
 TEST_F(IsModifiedTest, ComparesScalarsByValue) {
   EXPECT_FALSE(Modified("/weights/0"));
-  ASSERT_TRUE(ApplyValue(*tree_.Find("/weights/0"), describe::FieldValue(0.5), buffers_));
+  ASSERT_TRUE(ApplyValue(FieldAt(tree_, "/weights/0"), describe::FieldValue(0.5), buffers_));
   EXPECT_TRUE(Modified("/weights/0"));
 }
 
 TEST_F(IsModifiedTest, ComparesContainersByContent) {
   EXPECT_FALSE(Modified("/weights"));
-  ASSERT_TRUE(ApplyValue(*tree_.Find("/weights/1"), describe::FieldValue(0.5), buffers_));
+  ASSERT_TRUE(ApplyValue(FieldAt(tree_, "/weights/1"), describe::FieldValue(0.5), buffers_));
   EXPECT_TRUE(Modified("/weights"));
 }
 
 TEST_F(IsModifiedTest, IsFalseWithoutADefault) {
-  EXPECT_FALSE(IsModified(*tree_.Find("/rows/0"), nullptr));
+  EXPECT_FALSE(IsModified(FieldAt(tree_, "/rows/0"), nullptr));
 }
 
 TEST_F(IsModifiedTest, RefusesValuesOfTheWrongType) {
-  EXPECT_FALSE(ApplyValue(*tree_.Find("/weights/0"), describe::FieldValue(true), buffers_));
+  EXPECT_FALSE(ApplyValue(FieldAt(tree_, "/weights/0"), describe::FieldValue(true), buffers_));
   EXPECT_FLOAT_EQ(props_.weights[0], 0.25F);
 }
 
@@ -58,11 +60,11 @@ TEST(ApplyValue, RefusesNumbersJsonCannotHold) {
   const describe::FieldTree tree = describe::Reflect(props, buffers);
   const float nan = std::numeric_limits<float>::quiet_NaN();
   const float inf = std::numeric_limits<float>::infinity();
-  const describe::Field& accent = *tree.Find("/accent");
+  const describe::Field& accent = FieldAt(tree, "/accent");
   EXPECT_FALSE(ApplyValue(accent, describe::FieldValue(describe::Color4{.r = nan}), buffers));
   EXPECT_FALSE(ApplyValue(accent, describe::FieldValue(describe::Color4{.a = inf}), buffers));
-  EXPECT_FALSE(
-      ApplyValue(*tree.Find("/padding"), describe::FieldValue(describe::Vec2{.y = -inf}), buffers));
+  EXPECT_FALSE(ApplyValue(FieldAt(tree, "/padding"),
+                          describe::FieldValue(describe::Vec2{.y = -inf}), buffers));
   EXPECT_FLOAT_EQ(props.accent.x, 0.42F);
   EXPECT_FLOAT_EQ(props.accent.w, 1.0F);
   EXPECT_FLOAT_EQ(props.padding.y, 8.0F);

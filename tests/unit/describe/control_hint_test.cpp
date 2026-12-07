@@ -8,13 +8,16 @@
 #include "dsb/describe/field.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
 
+using dsb::testing::FieldAt;
+
 ControlHint ControlOf(const FieldTree& tree, std::string_view path) {
-  return ChooseControl(*tree.Find(path));
+  return ChooseControl(FieldAt(tree, path));
 }
 
 TEST(ChooseControl, PicksSlidersOnlyForFullRanges) {

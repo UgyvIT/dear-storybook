@@ -13,11 +13,13 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
 
+using dsb::testing::FieldAt;
 using sample::BadgeProps;
 
 Json Parse(std::string_view text) {
@@ -58,7 +60,7 @@ TEST(ApplyJson, RejectsReadOnlyFields) {
   BadgeProps props;
   ArgBuffers buffers;
   FieldTree tree = Reflect(props, buffers);
-  tree.Find("/note")->meta.read_only = true;
+  FieldAt(tree, "/note").meta.read_only = true;
   const Expected<void> result = ApplyJson(tree, Parse(R"({"note":"x"})"), buffers);
   ASSERT_FALSE(result);
   EXPECT_EQ(result.error().message, "'note' is read-only");
@@ -71,7 +73,7 @@ TEST(ApplyJson, TakesReadOnlyFieldsBackWithTheValuesTheyHave) {
   BadgeProps props;
   ArgBuffers buffers;
   FieldTree tree = Reflect(props, buffers);
-  tree.Find("/note")->meta.read_only = true;
+  FieldAt(tree, "/note").meta.read_only = true;
   Json args = ToJson(tree);
   args["count"] = 5;
   ASSERT_TRUE(ApplyJson(tree, args, buffers));
@@ -113,7 +115,7 @@ TEST(ApplyJson, TakesReadOnlyValuesBackInEveryFormTheyAreRead) {
   BadgeProps badge;
   ArgBuffers buffers;
   FieldTree tree = Reflect(badge, buffers);
-  tree.Find("/tone")->meta.read_only = true;
+  FieldAt(tree, "/tone").meta.read_only = true;
   EXPECT_TRUE(ApplyJson(tree, Parse(R"({"tone":1})"), buffers));  // Tone::Info
   EXPECT_EQ(Refusal<BadgeProps>(R"({"tone":2})"), "") << "only when read-only";
   const Expected<void> changed = ApplyJson(tree, Parse(R"({"tone":2})"), buffers);
@@ -123,7 +125,7 @@ TEST(ApplyJson, TakesReadOnlyValuesBackInEveryFormTheyAreRead) {
 
   sample::CardProps card;
   FieldTree card_tree = Reflect(card, buffers);
-  card_tree.Find("/accent")->meta.read_only = true;
+  FieldAt(card_tree, "/accent").meta.read_only = true;
   EXPECT_TRUE(ApplyJson(card_tree, Parse(R"({"accent":[0.42,0.55,1]})"), buffers));
   EXPECT_FALSE(ApplyJson(card_tree, Parse(R"({"accent":[0.42,0.55,1,0.5]})"), buffers));
 }
@@ -133,7 +135,7 @@ TEST(ApplyJson, SetsReadOnlyFieldsWhenTheValuesAreThePropsOwn) {
   BadgeProps props;
   ArgBuffers buffers;
   FieldTree tree = Reflect(props, buffers);
-  tree.Find("/note")->meta.read_only = true;
+  FieldAt(tree, "/note").meta.read_only = true;
   ASSERT_TRUE(ApplyJson(tree, Parse(R"({"note":"x"})"), buffers, ReadOnly::kSet));
   EXPECT_EQ(props.note, "x");
 }

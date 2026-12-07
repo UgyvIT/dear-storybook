@@ -9,11 +9,14 @@
 
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/golden.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
+
+using dsb::testing::FieldAt;
 
 template <class Props>
 Json SchemaOf(std::string_view title) {
@@ -66,7 +69,7 @@ TEST(BuildJsonSchema, UsesMultipleOfOnlyForIntegerSteps) {
 TEST(BuildJsonSchema, UsesMultipleOfOnlyForStepsCountedFromAMultipleOfThem) {
   sample::SettingsProps props;
   FieldTree tree = Reflect(props);
-  Field& columns = *tree.Find("/columns");
+  Field& columns = FieldAt(tree, "/columns");
   columns.meta.min = 3.0;
   const Json odd = BuildFieldSchema(columns);
   EXPECT_FALSE(odd.contains("multipleOf"));
@@ -83,7 +86,7 @@ TEST(BuildJsonSchema, BoundsUnsignedFieldsAtZero) {
 TEST(BuildJsonSchema, BoundsTypesNarrowerThanIntByTheirLimits) {
   sample::SettingsProps props;
   FieldTree tree = Reflect(props);
-  Field& opacity = *tree.Find("/opacity");
+  Field& opacity = FieldAt(tree, "/opacity");
   const Json schema = BuildFieldSchema(opacity);
   EXPECT_EQ(schema["type"], Json("integer"));
   EXPECT_EQ(schema["minimum"], Json(0));
@@ -109,7 +112,7 @@ TEST(BuildJsonSchema, RefersToARecursiveStructFromItsDefinition) {
   EXPECT_EQ(node["properties"]["label"]["default"], Json("node"));
   EXPECT_EQ(node["properties"]["children"]["items"], Json({{"$ref", "#/$defs/TreeNode"}}));
   EXPECT_EQ(schema["$defs"]["TreeNode"], node);
-  EXPECT_EQ(BuildFieldSchema(*tree.Find("/children"))["$defs"]["TreeNode"], node);
+  EXPECT_EQ(BuildFieldSchema(FieldAt(tree, "/children"))["$defs"]["TreeNode"], node);
   EXPECT_FALSE(SchemaOf<sample::TableProps>("Table").contains("$defs"));
 }
 
@@ -181,7 +184,7 @@ TEST(BuildJsonSchema, AcceptsColoursAsArraysOrHexText) {
 TEST(BuildFieldSchema, DescribesOneField) {
   sample::BadgeProps props;
   const FieldTree tree = Reflect(props);
-  const Json text = BuildFieldSchema(*tree.Find("/text"));
+  const Json text = BuildFieldSchema(FieldAt(tree, "/text"));
   EXPECT_EQ(text["type"], Json("string"));
   EXPECT_EQ(text["default"], Json("Received"));
   EXPECT_EQ(text["x-dsb-cppType"], Json("std::string_view"));

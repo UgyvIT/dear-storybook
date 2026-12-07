@@ -6,14 +6,17 @@
 
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::controls {
 namespace {
 
+using dsb::testing::FieldAt;
+
 class StructuralEditTest : public ::testing::Test {
  protected:
-  [[nodiscard]] const describe::Field& Find(const char* path) const { return *tree_.Find(path); }
+  [[nodiscard]] const describe::Field& Find(const char* path) const { return FieldAt(tree_, path); }
 
   sample::TableProps props_;
   describe::ArgBuffers buffers_;

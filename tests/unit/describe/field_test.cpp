@@ -40,6 +40,7 @@ TEST(FieldTree, FindsTopLevelAndNestedFieldsByJsonPointer) {
 
 TEST(FieldTree, DoesNotConfusePrefixesOfNames) {
   const FieldTree tree = SampleTree();
+  ASSERT_NE(tree.Find("/textSize"), nullptr);
   EXPECT_EQ(tree.Find("/textSize")->name, "textSize");
   EXPECT_EQ(tree.Find("/tex"), nullptr);
   EXPECT_EQ(tree.Find("/text/size"), nullptr);

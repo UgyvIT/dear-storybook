@@ -10,12 +10,14 @@
 #include "dsb/core/component.h"
 #include "dsb/describe/json_codec.h"
 
+#include "support/field_at.h"
 #include "support/found.h"
 #include "support/sample_components.h"
 
 namespace dsb {
 namespace {
 
+using dsb::testing::FieldAt;
 using sample::BadgeProps;
 using sample::Tone;
 
@@ -51,10 +53,10 @@ TEST_F(ComponentModelTest, ResetAppliesTheStoryArgsToDefaultProps) {
                                                  }}}};
   const std::unique_ptr<ArgsInstance> args = Story("badge--warning").make_args();
   const describe::FieldTree live = args->Reflect();
-  EXPECT_EQ(describe::FieldToJson(*live.Find("/tone")), Json("Warning"));
-  EXPECT_EQ(describe::FieldToJson(*live.Find("/text")), Json("Waiting"));
-  EXPECT_EQ(describe::FieldToJson(*args->ReflectInitial().Find("/tone")), Json("Warning"));
-  EXPECT_EQ(describe::FieldToJson(*args->ReflectDefaults().Find("/tone")), Json("Info"));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(live, "/tone")), Json("Warning"));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(live, "/text")), Json("Waiting"));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(args->ReflectInitial(), "/tone")), Json("Warning"));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(args->ReflectDefaults(), "/tone")), Json("Info"));
 }
 
 TEST_F(ComponentModelTest, StoryRenderReplacesTheComponentRender) {
@@ -78,9 +80,9 @@ TEST_F(ComponentModelTest, RenderWritesBackToTheLiveProps) {
   const std::unique_ptr<ArgsInstance> args = Story("badge--default").make_args();
   Draw(*args);
   Draw(*args);
-  EXPECT_EQ(describe::FieldToJson(*args->Reflect().Find("/count")), Json(5));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(args->Reflect(), "/count")), Json(5));
   args->Reset();
-  EXPECT_EQ(describe::FieldToJson(*args->Reflect().Find("/count")), Json(3));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(args->Reflect(), "/count")), Json(3));
 }
 
 TEST_F(ComponentModelTest, JsonOverridesLiveInTheBuffersUntilReset) {
@@ -102,7 +104,7 @@ TEST_F(ComponentModelTest, CreatesIndependentInstances) {
   const std::unique_ptr<ArgsInstance> first = Story("badge--default").make_args();
   const std::unique_ptr<ArgsInstance> second = Story("badge--default").make_args();
   Draw(*first);
-  EXPECT_EQ(describe::FieldToJson(*second->Reflect().Find("/count")), Json(3));
+  EXPECT_EQ(describe::FieldToJson(FieldAt(second->Reflect(), "/count")), Json(3));
 }
 
 TEST_F(ComponentModelTest, CopiesStoryDocsModesAndPlay) {

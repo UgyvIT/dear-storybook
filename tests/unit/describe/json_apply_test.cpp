@@ -13,11 +13,13 @@
 #include "dsb/describe/json_codec.h"
 #include "dsb/describe/reflector.h"
 
+#include "support/field_at.h"
 #include "support/sample_components.h"
 
 namespace dsb::describe {
 namespace {
 
+using dsb::testing::FieldAt;
 using sample::BadgeProps;
 using sample::CardProps;
 using sample::TableProps;
@@ -113,7 +115,7 @@ TEST(ApplyJson, EngagesUpdatesAndResetsOptionals) {
 
   ASSERT_TRUE(ApplyJson(tree, Parse(R"({"footer":null})"), buffers));
   EXPECT_FALSE(props.footer.has_value());
-  EXPECT_TRUE(tree.Find("/footer")->children.empty());
+  EXPECT_TRUE(FieldAt(tree, "/footer").children.empty());
 }
 
 TEST(ApplyJson, AcceptsLenientInputForms) {

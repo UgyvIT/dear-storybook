@@ -13,12 +13,14 @@
 #include "dsb/core/component.h"
 #include "dsb/describe/json_codec.h"
 
+#include "support/field_at.h"
 #include "support/found.h"
 #include "support/sample_components.h"
 
 namespace dsb {
 namespace {
 
+using dsb::testing::FieldAt;
 using sample::BadgeProps;
 using sample::Tone;
 
@@ -79,7 +81,7 @@ class ExtraStoriesTest : public ::testing::Test {
   }
 
   static Json Arg(const StoryEntry& story, std::string_view pointer) {
-    return describe::FieldToJson(*story.make_args()->ReflectInitial().Find(pointer));
+    return describe::FieldToJson(FieldAt(story.make_args()->ReflectInitial(), pointer));
   }
 
   Registry registry_;
