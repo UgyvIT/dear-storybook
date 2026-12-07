@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 
 #include <imgui.h>
 
@@ -42,6 +43,7 @@ class ImGuiFixture {
   render::SoftwareRenderer renderer_;
   int width_;
   int height_;
+  std::string clipboard_;  ///< The context's clipboard, in place of the system's.
 };
 
 }  // namespace dsb::testing

@@ -1,5 +1,7 @@
 #include "imgui_context_scope.h"
 
+#include <cstddef>
+#include <cstring>
 #include <string>
 
 #include <imgui_internal.h>
@@ -29,6 +31,21 @@ void Configure(ImGuiIO& io) {
   io.ConfigErrorRecoveryEnableDebugLog = false;
 }
 
+// The context's own clipboard. Without a platform backend Dear ImGui keeps one everywhere but
+// on Windows, where its default is the system's: a story would paste what another story, or
+// another program, left there, and overwrite it from a test run. ImGuiPlatformIO's callback
+// types fix the non-const context.
+const char* OwnClipboardText(ImGuiContext* context) {  // NOLINT(misc-const-correctness)
+  const ImVector<char>& text = context->ClipboardHandlerData;
+  return text.empty() ? nullptr : text.begin();
+}
+
+void SetOwnClipboardText(ImGuiContext* context, const char* text) {
+  const std::size_t length = std::strlen(text);
+  context->ClipboardHandlerData.resize(static_cast<int>(length) + 1);
+  std::memcpy(context->ClipboardHandlerData.Data, text, length + 1);  // with the terminator
+}
+
 // A new context with its own font atlas, configured; the current context is left unchanged
 // (ImGui::CreateContext would make the new one current if there was none).
 ImGuiContext* CreateConfiguredContext(LogCapture& logs) {
@@ -36,6 +53,8 @@ ImGuiContext* CreateConfiguredContext(LogCapture& logs) {
   ImGuiContext* const context = ImGui::CreateContext();
   ImGui::SetCurrentContext(context);
   Configure(ImGui::GetIO());
+  ImGui::GetPlatformIO().Platform_GetClipboardTextFn = &OwnClipboardText;
+  ImGui::GetPlatformIO().Platform_SetClipboardTextFn = &SetOwnClipboardText;
   context->ErrorCallback = &ReportRecoverableError;
   context->ErrorCallbackUserData = &logs;
   ImGui::SetCurrentContext(previous);

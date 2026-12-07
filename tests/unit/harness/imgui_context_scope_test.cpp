@@ -87,6 +87,22 @@ TEST_F(ImGuiContextScopeTest, GivesEveryContextItsOwnFontAtlas) {
   EXPECT_NE(ImGui::GetIO().Fonts, first_atlas);
 }
 
+// Dear ImGui's default on Windows is the system's clipboard, through which a story would paste
+// what another story, or another program, left there.
+TEST_F(ImGuiContextScopeTest, GivesEveryContextItsOwnClipboard) {
+  const ImGuiContextScope first(logs_);
+  const ImGuiContextScope second(logs_);
+  {
+    const CurrentContextGuard active = first.Activate();
+    ImGui::SetClipboardText("a longer text");
+    ImGui::SetClipboardText("ab");  // replaces it whole
+    EXPECT_STREQ(ImGui::GetClipboardText(), "ab");
+  }
+  const CurrentContextGuard active = second.Activate();
+  const char* const text = ImGui::GetClipboardText();
+  EXPECT_TRUE(text == nullptr || *text == '\0') << text;
+}
+
 TEST_F(ImGuiContextScopeTest, ReportsRecoverableUsageErrorsAsWarnings) {
   const ImGuiContextScope scope(logs_);
   const CurrentContextGuard active = scope.Activate();

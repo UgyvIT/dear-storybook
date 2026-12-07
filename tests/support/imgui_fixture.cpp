@@ -19,6 +19,17 @@ ImGuiFixture::ImGuiFixture(int width, int height)
   // No test starts a program: a click on a link would run ImGui's default handler (xdg-open).
   // Tests of links install their own.
   ImGui::GetPlatformIO().Platform_OpenInShellFn = nullptr;
+  // Nor touches the system's clipboard, which is Dear ImGui's default on Windows: copy and paste
+  // stay in the test.
+  ImGui::GetPlatformIO().Platform_ClipboardUserData = &clipboard_;
+  ImGui::GetPlatformIO().Platform_GetClipboardTextFn = [](ImGuiContext* /*context*/) {
+    return static_cast<const std::string*>(ImGui::GetPlatformIO().Platform_ClipboardUserData)
+        ->c_str();
+  };
+  ImGui::GetPlatformIO().Platform_SetClipboardTextFn = [](ImGuiContext* /*context*/,
+                                                          const char* text) {
+    *static_cast<std::string*>(ImGui::GetPlatformIO().Platform_ClipboardUserData) = text;
+  };
   renderer_.SetupBackend(io, ImGui::GetPlatformIO());
 }
 
