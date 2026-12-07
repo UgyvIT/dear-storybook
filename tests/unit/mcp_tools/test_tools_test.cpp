@@ -122,8 +122,12 @@ TEST_F(TestToolsTest, ShowsAChangedSnapshotAsATriptych) {
 }
 
 TEST_F(TestToolsTest, AttachesAtMostTheImagesAskedFor) {
+  // No baselines yet: every snapshot case fails with an image, more of them than one.
   const Json arguments = {{"filter", "layout-*"}, {"kinds", {"snapshot"}}};
-  EXPECT_EQ(ImagesOf(CallTool("run_tests", {{"filter", "layout-*"}, {"maxImages", 1}})).size(), 1U);
+  ASSERT_GT(ImagesOf(CallTool("run_tests", arguments)).size(), 1U);
+  Json one = arguments;
+  one["maxImages"] = 1;
+  EXPECT_EQ(ImagesOf(CallTool("run_tests", one)).size(), 1U);
   Json none = arguments;
   none["maxImages"] = 0;
   EXPECT_TRUE(ImagesOf(CallTool("run_tests", none)).empty());
