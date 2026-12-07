@@ -124,7 +124,12 @@ docker run --rm \
     export EM_CACHE="$DSB_EM_CACHE"
     if [[ ! -e "$EM_CACHE/sysroot" ]]; then
       echo "build-web: seeding the Emscripten cache (once per image)"
-      cp -R /emsdk/upstream/emscripten/cache/. "$EM_CACHE/"
+      # Copied beside it and moved into place whole: a copy cut short (Ctrl-C, the memory
+      # limit) would otherwise leave a sysroot that passes the check above, and stays broken.
+      rm -rf "$EM_CACHE.partial"
+      cp -R /emsdk/upstream/emscripten/cache "$EM_CACHE.partial"
+      rm -rf "$EM_CACHE"
+      mv "$EM_CACHE.partial" "$EM_CACHE"
     fi
     cmake --preset emscripten
     cmake --build --preset emscripten --parallel "$1"
