@@ -1,5 +1,6 @@
 #include "imgui_assert_trap.h"
 
+#include <exception>
 #include <format>
 #include <utility>
 
@@ -54,7 +55,7 @@ bool ImGuiAssertTrap::Available() noexcept {
 
 #endif
 
-Expected<void> RunTrappingAsserts(LogCapture& logs, const std::function<void()>& body) {
+Expected<void> RunTrapped(LogCapture& logs, const std::function<void()>& body) {
   const ImGuiAssertTrap trap;
   try {
     body();
@@ -62,6 +63,11 @@ Expected<void> RunTrappingAsserts(LogCapture& logs, const std::function<void()>&
     Error error = failure.ToError();
     logs.Add(LogLevel::kError, LogSource::kImGuiAssert,
              std::format("{} at {}", error.message, error.context));
+    return Unexpected(std::move(error));
+  } catch (const std::exception& failure) {
+    Error error{.code = ErrorCode::kInternal,
+                .message = std::format("The frame failed outside the story: {}", failure.what())};
+    logs.Add(LogLevel::kError, LogSource::kHarness, error.message);
     return Unexpected(std::move(error));
   }
   return {};

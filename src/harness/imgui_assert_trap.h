@@ -51,9 +51,10 @@ class ImGuiAssertTrap {
 };
 
 /// Runs `body` under an ImGuiAssertTrap. A failed IM_ASSERT is logged to `logs` (an error from
-/// imgui-assert) and returned as an Error. The ImGui context it happened in is then in an
+/// imgui-assert) and returned as an Error, and so is an exception from code around the story
+/// (an error from the harness), such as a host adapter that cannot load its fonts; a story's
+/// own exceptions are caught closer to it. The ImGui context it happened in is then in an
 /// undefined state: the caller must destroy it.
-[[nodiscard]] Expected<void> RunTrappingAsserts(LogCapture& logs,
-                                                const std::function<void()>& body);
+[[nodiscard]] Expected<void> RunTrapped(LogCapture& logs, const std::function<void()>& body);
 
 }  // namespace dsb::harness

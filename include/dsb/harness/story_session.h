@@ -29,9 +29,11 @@ namespace dsb::harness {
 /// to its content and the capture is cropped to it (and to any popup or tooltip) plus the
 /// padding; with a fixed viewport the canvas is the viewport and the capture is all of it.
 ///
-/// A failed IM_ASSERT or an exception thrown by the story ends only the frame: the frame
-/// returns an Error naming it, and the next frame starts a fresh context. Recoverable ImGui
-/// usage errors are logged as warnings.
+/// A failed IM_ASSERT, an exception thrown by the story, or one from the host adapter's code ends
+/// only the frame: the frame returns an Error naming it. After an assertion or a host exception
+/// the next frame starts a fresh context; after the story's own exception the context goes on,
+/// the stacks the story left open repaired. Recoverable ImGui usage errors are logged as
+/// warnings.
 ///
 /// Sessions belong to the thread that creates them: ImGui and the assertion hook are not
 /// thread-safe.

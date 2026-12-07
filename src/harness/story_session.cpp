@@ -154,7 +154,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
   logs_.SetFrame(state_.frame);
   const std::size_t warnings_before = logs_.CountAtLeast(LogLevel::kWarn);
   Expected<FrameMetrics> metrics = FrameMetrics{};
-  const Expected<void> trapped = RunTrappingAsserts(logs_, [&] {
+  const Expected<void> trapped = RunTrapped(logs_, [&] {
     if (!context_) {
       context_ = std::make_unique<StoryContext>(logs_, *adapter_, config_.mode);
     }
@@ -173,7 +173,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
     CheckTextureIds(*ImGui::GetDrawData());  // the capture would meet them outside the trap
   });
   if (!trapped) {
-    context_.reset();  // the assert left it in an undefined state
+    context_.reset();  // an assertion or a host exception left it in an undefined state
     forced_.Reset();
     ForgetCapture();
     return Unexpected(trapped.error());

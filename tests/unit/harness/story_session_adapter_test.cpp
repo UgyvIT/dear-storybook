@@ -3,6 +3,7 @@
 // frame on another session's leftovers.
 
 #include <memory>
+#include <stdexcept>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -79,6 +80,27 @@ TEST_F(StorySessionAdapterTest, TwoSessionsTakingTurnsEachDrawInTheirOwnContext)
     ASSERT_TRUE(second->Frame());
   }
   EXPECT_EQ(adapter_.Mismatches(), 0);
+}
+
+// Fails to load its fonts, as a host whose font file is missing.
+class MissingFontAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override { throw std::runtime_error("no Inter.ttf"); }
+};
+
+// The host's code runs around the story, which has its own catch: what it throws fails the
+// frame, as a failed assertion does, instead of ending the program.
+TEST(StorySessionAdapter, ReportsAnExceptionFromTheHost) {
+  const testing::TestStories stories;
+  MissingFontAdapter adapter;
+  SessionConfig config;
+  config.adapter = &adapter;
+  const std::unique_ptr<StorySession> session = stories.Session("test-label--default", config);
+  const Expected<FrameMetrics> frame = session->Frame();
+  ASSERT_FALSE(frame);
+  EXPECT_EQ(frame.error().message, "The frame failed outside the story: no Inter.ttf");
+  EXPECT_EQ(session->Logs().Entries().back().source, LogSource::kHarness);
 }
 
 }  // namespace

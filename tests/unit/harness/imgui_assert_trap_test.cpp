@@ -22,7 +22,7 @@ class ImGuiAssertTrapTest : public ::testing::Test {
   Expected<void> FailInNewFrame() {
     const ImGuiContextScope scope(logs_);
     const CurrentContextGuard active = scope.Activate();
-    return RunTrappingAsserts(logs_, [] {
+    return RunTrapped(logs_, [] {
       ImGuiIO& io = ImGui::GetIO();
       io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;  // NOLINT(bugprone-signed-bitwise)
       io.DisplaySize = ImVec2(-1, 100);  // NewFrame asserts on a negative display size
@@ -57,7 +57,7 @@ TEST_F(ImGuiAssertTrapTest, LogsTheFailedAssertAndTheProcessSurvives) {
 TEST_F(ImGuiAssertTrapTest, SurvivesAnAssertInTheMiddleOfAWindow) {
   const ImGuiContextScope scope(logs_);
   const CurrentContextGuard active = scope.Activate();
-  const Expected<void> result = RunTrappingAsserts(logs_, [] {
+  const Expected<void> result = RunTrapped(logs_, [] {
     ImGuiIO& io = ImGui::GetIO();
     io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;  // NOLINT(bugprone-signed-bitwise)
     io.DisplaySize = ImVec2(100, 100);
@@ -74,7 +74,7 @@ TEST_F(ImGuiAssertTrapTest, SurvivesAnAssertInTheMiddleOfAWindow) {
 TEST_F(ImGuiAssertTrapTest, PassesThroughWhenNothingFails) {
   const ImGuiContextScope scope(logs_);
   const CurrentContextGuard active = scope.Activate();
-  EXPECT_TRUE(RunTrappingAsserts(logs_, [] { ImGui::GetStyle().Alpha = 1.0F; }));
+  EXPECT_TRUE(RunTrapped(logs_, [] { ImGui::GetStyle().Alpha = 1.0F; }));
   EXPECT_TRUE(logs_.Entries().empty());
 }
 

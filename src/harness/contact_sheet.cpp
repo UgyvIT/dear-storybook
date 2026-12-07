@@ -181,7 +181,7 @@ class SheetDrawing {
     for (const ContactSheetCell& cell : cells_) {
       sizes.push_back(HasImage(cell) ? cell.image->Bounds() : Rect{});
     }
-    const Expected<void> drawn = RunTrappingAsserts(logs_, [&] { DrawInContext(sizes); });
+    const Expected<void> drawn = RunTrapped(logs_, [&] { DrawInContext(sizes); });
     if (!drawn) {
       return Unexpected(drawn.error());
     }
