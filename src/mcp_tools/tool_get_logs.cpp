@@ -1,6 +1,7 @@
 // get_logs: what the workbench logged recently.
 
 #include <array>
+#include <format>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -30,7 +31,7 @@ Expected<services::LogsQuery> ReadQuery(const Json& arguments) {
   }
   if (*limit < 1 || *limit > kMaxLogLimit) {
     return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
-                            .message = "'limit' must be 1 to 1000",
+                            .message = std::format("'limit' must be 1 to {}", kMaxLogLimit),
                             .context = reader->PointerTo("limit")});
   }
   const Expected<std::string> level_name = reader->String("minLevel", "trace");

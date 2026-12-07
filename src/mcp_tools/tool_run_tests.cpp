@@ -65,7 +65,7 @@ Expected<std::size_t> ReadMaxImages(const JsonObjectReader& reader) {
   }
   if (*count < 0 || *count > kMaxTestImages) {
     return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
-                            .message = "'maxImages' must be 0 to 16",
+                            .message = std::format("'maxImages' must be 0 to {}", kMaxTestImages),
                             .context = reader.PointerTo("maxImages")});
   }
   return static_cast<std::size_t>(*count);

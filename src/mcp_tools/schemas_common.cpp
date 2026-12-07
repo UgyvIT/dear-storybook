@@ -5,6 +5,7 @@
 
 #include "schema_builder.h"
 #include "schemas.h"
+#include "test_arguments.h"
 
 namespace dsb::mcp_tools::schemas {
 
@@ -79,10 +80,9 @@ Json Metrics() {
 }
 
 Json LogEntry() {
-  constexpr std::array<std::string_view, 5> kLevels{"trace", "debug", "info", "warn", "error"};
   constexpr std::array<std::string_view, 4> kSources{"imgui-error", "imgui-assert", "story",
                                                      "harness"};
-  return schema::Object({{"level", schema::Enum(kLevels)},
+  return schema::Object({{"level", schema::Enum(kLogLevels)},
                          {"source", schema::Enum(kSources)},
                          {"message", schema::String()},
                          {"frame", schema::Integer()}});
