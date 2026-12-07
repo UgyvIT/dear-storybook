@@ -110,6 +110,24 @@ TEST(BuildPropRows, ReadsListsOptionalsAndStringLimits) {
   EXPECT_EQ(rows[7].default_value, "\"a very long default value that the table canno…");
 }
 
+// A struct that holds a list of itself refers to its own definition inside its schema.
+TEST(BuildPropRows, StopsAtAReferenceToADefinition) {
+  const Json schema = Json::parse(R"({
+    "type": "object",
+    "properties": {
+      "children": {"type": "array", "items": {"type": "object", "properties": {
+        "label": {"type": "string"},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/TreeNode"}}}}}
+    }
+  })");
+  std::vector<std::string> names;
+  for (const PropRow& row : BuildPropRows(schema)) {
+    names.push_back(row.name);
+  }
+  EXPECT_EQ(names,
+            (std::vector<std::string>{"children", "children[].label", "children[].children"}));
+}
+
 TEST(BuildPropRows, GivesNoRowsForAnythingButAnObjectSchema) {
   EXPECT_TRUE(BuildPropRows(Json()).empty());
   EXPECT_TRUE(BuildPropRows(Json::parse(R"({"type": "object"})")).empty());

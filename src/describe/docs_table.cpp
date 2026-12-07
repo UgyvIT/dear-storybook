@@ -1,5 +1,6 @@
 #include "dsb/describe/docs_table.h"
 
+#include <algorithm>
 #include <format>
 #include <string>
 #include <vector>
@@ -80,47 +81,68 @@ DocsRow MakeRow(const Field& field, const std::string& path, int depth) {
   return row;
 }
 
-// `base` is prepended to field paths; it is non-empty inside prototypes, whose paths start
-// at their own root.
-void AddRows(std::vector<DocsRow>& rows, const Field& field, const std::string& base, int depth) {
-  rows.push_back(MakeRow(field, base + field.path, depth));
-  const auto add_members = [&](const Field& group, const std::string& group_base) {
-    for (const Field& member : group.children) {
-      AddRows(rows, member, group_base, depth + 1);
-    }
-  };
-  switch (field.kind) {
-    case FieldKind::kGroup:
-      add_members(field, base);
-      break;
-    case FieldKind::kOptional:
-      if (!field.children.empty() && field.children.front().kind == FieldKind::kGroup) {
-        add_members(field.children.front(), base);
-      } else if (field.children.empty()) {
-        const Field prototype = ElementPrototypeOf(field);
-        if (prototype.kind == FieldKind::kGroup) {
-          add_members(prototype, base + field.path);
+// Adds the rows of fields and their members. A struct that holds a list of itself, as a tree
+// node does, would be listed without end: inside its own rows, the list gets no member rows.
+class RowWriter {
+ public:
+  explicit RowWriter(std::vector<DocsRow>& rows) noexcept : rows_(&rows) {}
+
+  // `base` is prepended to field paths; it is non-empty inside prototypes, whose paths start
+  // at their own root.
+  void AddRows(const Field& field, const std::string& base, int depth) {
+    rows_->push_back(MakeRow(field, base + field.path, depth));
+    switch (field.kind) {
+      case FieldKind::kGroup:
+        AddMembers(field, base, depth);
+        break;
+      case FieldKind::kOptional:
+        if (!field.children.empty() && field.children.front().kind == FieldKind::kGroup) {
+          AddMembers(field.children.front(), base, depth);
+        } else if (field.children.empty()) {
+          AddElementMembers(field, base + field.path, depth);
         }
-      }
-      break;
-    case FieldKind::kList: {
-      const Field prototype = ElementPrototypeOf(field);
-      if (prototype.kind == FieldKind::kGroup) {
-        add_members(prototype, base + field.path + "/-");
-      }
-      break;
+        break;
+      case FieldKind::kList:
+        AddElementMembers(field, base + field.path + "/-", depth);
+        break;
+      default:
+        break;
     }
-    default:
-      break;
   }
-}
+
+ private:
+  using Prototype = const Field& (*)();
+
+  void AddMembers(const Field& group, const std::string& base, int depth) {
+    for (const Field& member : group.children) {
+      AddRows(member, base, depth + 1);
+    }
+  }
+
+  // The members of a container's element struct, with the values a new element gets.
+  void AddElementMembers(const Field& container, const std::string& base, int depth) {
+    const Field prototype = ElementPrototypeOf(container);
+    const Prototype type = container.ops->element_prototype;
+    if (prototype.kind != FieldKind::kGroup
+        || std::ranges::find(expanding_, type) != expanding_.end()) {
+      return;
+    }
+    expanding_.push_back(type);
+    AddMembers(prototype, base, depth);
+    expanding_.pop_back();
+  }
+
+  std::vector<DocsRow>* rows_;
+  std::vector<Prototype> expanding_{};  // the element structs whose rows are being added
+};
 
 }  // namespace
 
 std::vector<DocsRow> BuildDocsRows(const FieldTree& defaults) {
   std::vector<DocsRow> rows;
+  RowWriter writer(rows);
   for (const Field& field : defaults.fields) {
-    AddRows(rows, field, "", 0);
+    writer.AddRows(field, "", 0);
   }
   return rows;
 }

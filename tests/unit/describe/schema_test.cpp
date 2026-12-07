@@ -95,6 +95,21 @@ TEST(BuildJsonSchema, BoundsTypesNarrowerThanIntByTheirLimits) {
   EXPECT_EQ(BuildFieldSchema(opacity)["maximum"], Json(100));
 }
 
+// A struct that holds a list of itself used to be expanded without end, until the stack ran out:
+// its schema is written out once and then refers to its definition.
+TEST(BuildJsonSchema, RefersToARecursiveStructFromItsDefinition) {
+  sample::TreeNode root;
+  root.children.push_back({.label = "leaf", .children = {}});
+  const FieldTree tree = Reflect(root);
+  const Json schema = BuildJsonSchema(tree, "Tree", "");
+  const Json& node = schema["properties"]["children"]["items"];
+  EXPECT_EQ(node["properties"]["label"]["default"], Json("node"));
+  EXPECT_EQ(node["properties"]["children"]["items"], Json({{"$ref", "#/$defs/TreeNode"}}));
+  EXPECT_EQ(schema["$defs"]["TreeNode"], node);
+  EXPECT_EQ(BuildFieldSchema(*tree.Find("/children"))["$defs"]["TreeNode"], node);
+  EXPECT_FALSE(SchemaOf<sample::TableProps>("Table").contains("$defs"));
+}
+
 TEST(BuildJsonSchema, CarriesPresentationMetadata) {
   const Json settings = SchemaOf<sample::SettingsProps>("Settings")["properties"];
   EXPECT_EQ(settings["columns"]["title"], Json("Columns"));

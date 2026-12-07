@@ -20,10 +20,14 @@ inline constexpr std::string_view kJsonSchemaDialect =
 /// granularity, which binary floating point cannot check reliably, and the controls step from
 /// the minimum), examples (suggested string options), items, properties, readOnly. Extensions:
 /// x-dsb-cppType, x-dsb-control, x-dsb-unit, x-dsb-step, x-dsb-hidden, x-dsb-multiline.
+///
+/// A struct that holds a list of itself, such as a tree node, is written out where it is met
+/// first; inside, its own list's items are {"$ref": "#/$defs/<name>"}, and the document's $defs
+/// keep that schema under the struct's C++ name.
 [[nodiscard]] Json BuildJsonSchema(const FieldTree& defaults, std::string_view title,
                                    std::string_view description);
 
-/// The schema of one field, with its annotations.
+/// The schema of one field, with its annotations, and the $defs its references point at.
 [[nodiscard]] Json BuildFieldSchema(const Field& field);
 
 }  // namespace dsb::describe

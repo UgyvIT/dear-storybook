@@ -50,6 +50,16 @@ TEST(BuildDocsRows, DescribesConstraintsInWords) {
   EXPECT_EQ(RowAt(RowsOf<sample::SettingsProps>(), "/opacity").constraints, "range 0–255");
 }
 
+// The members of a struct that holds a list of itself used to be listed without end.
+TEST(BuildDocsRows, ListsTheMembersOfARecursiveStructOnce) {
+  std::vector<std::string> paths;
+  for (const DocsRow& row : RowsOf<sample::TreeNode>()) {
+    paths.push_back(row.path);
+  }
+  EXPECT_EQ(paths, (std::vector<std::string>{"/label", "/children", "/children/-/label",
+                                             "/children/-/children"}));
+}
+
 TEST(BuildDocsRows, ShowsLabelsAndPresentationFlags) {
   const std::vector<DocsRow> rows = RowsOf<sample::SettingsProps>();
   EXPECT_EQ(RowAt(rows, "/columns").name, "Columns");

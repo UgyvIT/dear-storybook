@@ -1,10 +1,16 @@
 #include "dsb/describe/schema.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -86,17 +92,6 @@ Json Vec2Schema(const Field& field) {
   return Json{{"type", "array"}, {"items", std::move(component)}, {"minItems", 2}, {"maxItems", 2}};
 }
 
-Json ValueSchema(const Field& field);
-
-Json ObjectSchema(std::span<const Field> members) {
-  Json properties = Json::object();
-  for (const Field& member : members) {
-    properties[member.name] = BuildFieldSchema(member);
-  }
-  return Json{
-      {"type", "object"}, {"properties", std::move(properties)}, {"additionalProperties", false}};
-}
-
 // Adds null to a value schema: {"type": ["number", "null"]} where that is exact, otherwise
 // {"anyOf": [value, {"type": "null"}]}.
 Json Nullable(Json value) {
@@ -105,33 +100,6 @@ Json Nullable(Json value) {
     return value;
   }
   return Json{{"anyOf", Json::array({std::move(value), Json{{"type", "null"}}})}};
-}
-
-// The type-specific keywords of a field, without annotations.
-Json ValueSchema(const Field& field) {
-  switch (field.kind) {
-    case FieldKind::kBool:
-      return Json{{"type", "boolean"}};
-    case FieldKind::kInt:
-    case FieldKind::kUInt:
-    case FieldKind::kFloat:
-      return NumberSchema(field);
-    case FieldKind::kEnum:
-      return EnumSchema(field);
-    case FieldKind::kString:
-      return StringSchema(field);
-    case FieldKind::kColor:
-      return ColorSchema();
-    case FieldKind::kVec2:
-      return Vec2Schema(field);
-    case FieldKind::kGroup:
-      return ObjectSchema(field.children);
-    case FieldKind::kOptional:
-      return Nullable(ValueSchema(ElementPrototypeOf(field)));
-    case FieldKind::kList:
-      return Json{{"type", "array"}, {"items", ValueSchema(ElementPrototypeOf(field))}};
-  }
-  return Json::object();
 }
 
 void AddExtensions(Json& schema, const Field& field) {
@@ -151,9 +119,29 @@ void AddExtensions(Json& schema, const Field& field) {
   }
 }
 
-}  // namespace
+// Writes the schemas of fields. A struct that holds a list of itself, as a tree node does,
+// would be expanded without end: inside its own schema, the list's items refer to it with
+// $ref, and its schema is kept under the $defs of the document.
+class SchemaWriter {
+ public:
+  Json FieldSchema(const Field& field);
+  Json ObjectSchema(std::span<const Field> members);
+  // Adds the definitions that $ref points at to `root`, the document's root schema.
+  void AddDefinitions(Json& root) const;
 
-Json BuildFieldSchema(const Field& field) {
+ private:
+  using Prototype = const Field& (*)();
+
+  Json ValueSchema(const Field& field);
+  Json ElementSchema(const Field& container);
+  std::string DefinitionName(Prototype prototype, std::string_view cpp_type);
+
+  std::vector<Prototype> expanding_{};  // the element structs whose schema is being written
+  std::vector<std::pair<Prototype, std::string>> names_{};  // those referred to, by name
+  Json definitions_ = Json::object();
+};
+
+Json SchemaWriter::FieldSchema(const Field& field) {
   Json schema = Json::object();
   if (!field.meta.label.empty()) {
     schema["title"] = field.meta.label;
@@ -170,14 +158,113 @@ Json BuildFieldSchema(const Field& field) {
   return schema;
 }
 
+Json SchemaWriter::ObjectSchema(std::span<const Field> members) {
+  Json properties = Json::object();
+  for (const Field& member : members) {
+    properties[member.name] = FieldSchema(member);
+  }
+  return Json{
+      {"type", "object"}, {"properties", std::move(properties)}, {"additionalProperties", false}};
+}
+
+void SchemaWriter::AddDefinitions(Json& root) const {
+  if (!definitions_.empty()) {
+    root["$defs"] = definitions_;
+  }
+}
+
+// The type-specific keywords of a field, without annotations.
+Json SchemaWriter::ValueSchema(const Field& field) {
+  switch (field.kind) {
+    case FieldKind::kBool:
+      return Json{{"type", "boolean"}};
+    case FieldKind::kInt:
+    case FieldKind::kUInt:
+    case FieldKind::kFloat:
+      return NumberSchema(field);
+    case FieldKind::kEnum:
+      return EnumSchema(field);
+    case FieldKind::kString:
+      return StringSchema(field);
+    case FieldKind::kColor:
+      return ColorSchema();
+    case FieldKind::kVec2:
+      return Vec2Schema(field);
+    case FieldKind::kGroup:
+      return ObjectSchema(field.children);
+    case FieldKind::kOptional:
+      return Nullable(ElementSchema(field));
+    case FieldKind::kList:
+      return Json{{"type", "array"}, {"items", ElementSchema(field)}};
+  }
+  return Json::object();
+}
+
+// A struct met again inside its own schema refers to its definition, which is the schema
+// written where it was met first.
+Json SchemaWriter::ElementSchema(const Field& container) {
+  const Field element = ElementPrototypeOf(container);
+  const Prototype prototype = container.ops->element_prototype;
+  if (element.kind != FieldKind::kGroup) {
+    return ValueSchema(element);
+  }
+  if (std::ranges::find(expanding_, prototype) != expanding_.end()) {
+    return Json{{"$ref", "#/$defs/" + DefinitionName(prototype, element.cpp_type)}};
+  }
+  expanding_.push_back(prototype);
+  Json schema = ValueSchema(element);
+  expanding_.pop_back();
+  for (const auto& [referred, name] : names_) {
+    if (referred == prototype) {
+      definitions_[name] = schema;
+    }
+  }
+  return schema;
+}
+
+// The key of a struct under $defs: its C++ name with anything but letters, digits and '_'
+// replaced, which a JSON pointer in a URI fragment would have to escape, and numbered where two
+// structs share it.
+std::string SchemaWriter::DefinitionName(Prototype prototype, std::string_view cpp_type) {
+  for (const auto& [referred, name] : names_) {
+    if (referred == prototype) {
+      return name;
+    }
+  }
+  std::string base(cpp_type);
+  std::ranges::replace_if(
+      base, [](char c) { return !std::isalnum(static_cast<unsigned char>(c)) && c != '_'; }, '_');
+  std::string name = base;
+  const auto taken = [this](const std::string& candidate) {
+    return std::ranges::any_of(names_,
+                               [&](const auto& entry) { return entry.second == candidate; });
+  };
+  for (int number = 2; taken(name); ++number) {
+    name = std::format("{}_{}", base, number);
+  }
+  names_.emplace_back(prototype, name);
+  return name;
+}
+
+}  // namespace
+
+Json BuildFieldSchema(const Field& field) {
+  SchemaWriter writer;
+  Json schema = writer.FieldSchema(field);
+  writer.AddDefinitions(schema);
+  return schema;
+}
+
 Json BuildJsonSchema(const FieldTree& defaults, std::string_view title,
                      std::string_view description) {
   Json schema{{"$schema", kJsonSchemaDialect}, {"title", title}};
   if (!description.empty()) {
     schema["description"] = description;
   }
-  schema.update(ObjectSchema(defaults.fields));
+  SchemaWriter writer;
+  schema.update(writer.ObjectSchema(defaults.fields));
   schema["x-dsb-cppType"] = std::string(defaults.type_name);
+  writer.AddDefinitions(schema);
   return schema;
 }
 

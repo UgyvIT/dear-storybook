@@ -120,7 +120,9 @@ Each property has `type`, `default`, `description` (the field's `.doc`), `enum`,
 `x-dsb-control` (`checkbox`, `slider`, `drag`, `combo`, `text`, `multiline`, `suggest`, `color`,
 `vec2`, `group`, `optional`, `list`), `x-dsb-unit`, `x-dsb-step`, `x-dsb-multiline` and
 `x-dsb-hidden`. Read-only fields have `readOnly: true`. The root has
-`"additionalProperties": false` and the props type as `x-dsb-cppType`.
+`"additionalProperties": false` and the props type as `x-dsb-cppType`. A struct that holds a list
+of itself, such as a tree node, is written out where it is met first; inside, its own list refers
+to it with `{"$ref": "#/$defs/TreeNode"}`, and the root keeps it under `$defs`.
 
 ## docs
 

@@ -141,5 +141,17 @@ void Describe(SettingsProps& p, V& v) {
   v.field("history", p.history);
 }
 
+/// A struct that holds a list of itself, as the nodes of a tree do.
+struct TreeNode {
+  std::string label = "node";
+  std::vector<TreeNode> children;
+};
+
+template <class V>
+void Describe(TreeNode& n, V& v) {
+  v.field("label", n.label);
+  v.field("children", n.children);
+}
+
 }  // namespace sample
 // NOLINTEND(readability-identifier-naming,misc-non-private-member-variables-in-classes)
