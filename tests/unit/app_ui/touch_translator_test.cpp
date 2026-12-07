@@ -189,6 +189,43 @@ TEST_F(TouchTranslatorTest, APinchEndsWhenAFingerLifts) {
   EXPECT_FALSE(translator_.Pinch().has_value());
 }
 
+// Of three fingers the first lifts: the other two pinch on from where they are, without a jump
+// from the old pair's centre to theirs.
+TEST_F(TouchTranslatorTest, AnotherPairPinchesOnWithoutAJump) {
+  Frames(2);
+  Touch(Phase::kDown, ImVec2(100.0F, 100.0F), 1);
+  Touch(Phase::kDown, ImVec2(200.0F, 100.0F), 2);
+  Touch(Phase::kDown, ImVec2(200.0F, 200.0F), 3);
+  Frames(1);
+  Touch(Phase::kUp, ImVec2(100.0F, 100.0F), 1);
+  Frames(1);
+  EXPECT_FALSE(translator_.Pinch().has_value());   // the pair of 2 and 3 begins
+  Touch(Phase::kMove, ImVec2(200.0F, 250.0F), 3);  // 100 px apart, now 150
+  Frames(1);
+  const PinchStep step = translator_.Pinch().value_or(PinchStep{});
+  EXPECT_FLOAT_EQ(step.scale, 1.5F);
+  EXPECT_FLOAT_EQ(step.from.y, 150.0F);
+  EXPECT_FLOAT_EQ(step.to.y, 175.0F);
+}
+
+// A second finger while the first scrolls: a pinch, and the content is no longer hovered.
+TEST_F(TouchTranslatorTest, ASecondFingerTurnsAScrollIntoAPinch) {
+  Frames(2);
+  PressAndMove(button_, ImVec2(0.0F, 30.0F));
+  ASSERT_TRUE(translator_.Scrolling());
+  ASSERT_TRUE(ImGui::IsMousePosValid());
+  const ImVec2 second(button_.x + 100.0F, button_.y + 100.0F);
+  Touch(Phase::kDown, second, 2);
+  Frames();
+  EXPECT_TRUE(translator_.TwoFingers());
+  EXPECT_FALSE(translator_.Scrolling());
+  EXPECT_FALSE(ImGui::IsMousePosValid());
+  Touch(Phase::kUp, ImVec2(button_.x, button_.y + 30.0F), 1);
+  Touch(Phase::kUp, second, 2);
+  Frames();
+  EXPECT_EQ(clicks_, 0);
+}
+
 TEST_F(TouchTranslatorTest, ACancelledTouchClicksNothing) {
   Frames(2);
   Touch(Phase::kDown, button_);
