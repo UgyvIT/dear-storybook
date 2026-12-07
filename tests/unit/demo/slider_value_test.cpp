@@ -18,6 +18,13 @@ TEST(SliderValueText, PrintsTheDecimalsOfAStepBelowAThousandth) {
   EXPECT_EQ(SliderValueText(0.002F, {.min = 0.0F, .max = 0.01F, .step = 0.001F}), "0.002");
 }
 
+// A fraction of a large step is no rounding error of a float: 1000.25 is not 1000.
+TEST(SliderValueText, PrintsTheFractionOfALargeStep) {
+  EXPECT_EQ(SliderValueText(1000.25F, {.min = 0.0F, .max = 10000.0F, .step = 1000.25F}),
+            "1000.25");
+  EXPECT_EQ(SliderValueText(4.001F, {.min = 0.0F, .max = 10.0F, .step = 2.0005F}), "4.0010");
+}
+
 TEST(SliderValueText, PrintsContinuousValuesByTheWidthOfTheRange) {
   EXPECT_EQ(SliderValueText(42.4F, {.min = 0.0F, .max = 100.0F}), "42");
   EXPECT_EQ(SliderValueText(0.426F, {.min = 0.0F, .max = 1.0F}), "0.43");
