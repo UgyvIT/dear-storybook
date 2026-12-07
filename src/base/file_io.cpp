@@ -29,6 +29,13 @@ Unexpected<Error> IoError(std::string_view action, const std::filesystem::path& 
   return MakeError(ErrorCode::kIo, std::move(message), PathContext(path));
 }
 
+// Why a file stream failed, as errno has it right after: the standard does not promise errno,
+// but the C library every standard library's file streams go through sets it ("Permission
+// denied", "No space left on device"). Empty when it says nothing.
+std::error_code StreamFailure(int reason) {
+  return reason != 0 ? std::error_code(reason, std::generic_category()) : std::error_code();
+}
+
 // A sibling name unique within this process and unlikely to collide across processes.
 std::filesystem::path TemporarySibling(const std::filesystem::path& path) {
   static std::atomic<std::uint64_t> counter{0};
@@ -78,9 +85,7 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
   errno = 0;
   std::ifstream stream(path, std::ios::binary);
   if (!stream) {
-    // Why, as the failed open left it: the standard does not promise errno, but the C library
-    // every standard library opens files through sets it ("Permission denied").
-    const int reason = errno;
+    const std::error_code reason = StreamFailure(errno);
     // Missing only when the lookup says so: one that fails (a loop of links, a directory that
     // cannot be searched) does not tell.
     const bool exists = std::filesystem::exists(path, error);
@@ -90,9 +95,7 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
     if (!exists) {
       return MakeError(ErrorCode::kNotFound, "File does not exist", PathContext(path));
     }
-    return IoError(
-        "open", path,
-        reason != 0 ? std::error_code(reason, std::generic_category()) : std::error_code());
+    return IoError("open", path, reason);
   }
   try {
     Container data{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
@@ -157,19 +160,22 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     }
   }
 
+  // Failures name `path`, which the caller knows, rather than the temporary file beside it.
   const std::filesystem::path temporary = TemporarySibling(target);
   {
+    errno = 0;
     std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
     if (!stream) {
-      return IoError("create", temporary);
+      return IoError("write", path, StreamFailure(errno));
     }
     stream.write(reinterpret_cast<const char*>(bytes.data()),
                  static_cast<std::streamsize>(bytes.size()));
     stream.flush();
     if (!stream) {
+      const std::error_code reason = StreamFailure(errno);
       std::error_code ignored;
       std::filesystem::remove(temporary, ignored);
-      return IoError("write", temporary);
+      return IoError("write", path, reason);
     }
   }
 

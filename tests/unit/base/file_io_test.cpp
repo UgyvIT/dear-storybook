@@ -192,6 +192,26 @@ TEST(FileIo, SaysThatADirectoryCannotBeWritten) {
   EXPECT_TRUE(std::filesystem::is_empty(dir.Path()));
 }
 
+// A directory this user may not write in: the message says why, about the file asked for rather
+// than the temporary one beside it that the write begins with.
+TEST(FileIo, SaysWhyAFileCannotBeWritten) {
+  namespace fs = std::filesystem;
+  const TempDir dir;
+  const fs::path locked = dir.Path() / "locked";
+  fs::create_directory(locked);
+  fs::permissions(locked, fs::perms::owner_read | fs::perms::owner_exec);
+  const fs::path file = locked / "settings.json";
+  const Expected<void> written = WriteFileAtomic(file, std::string_view("{}"));
+  fs::permissions(locked, fs::perms::owner_all);
+  if (written) {
+    GTEST_SKIP() << "permissions do not restrict this user";
+  }
+  EXPECT_EQ(written.error().code, ErrorCode::kIo);
+  EXPECT_EQ(written.error().message,
+            "Cannot write file: " + std::make_error_code(std::errc::permission_denied).message());
+  EXPECT_EQ(written.error().context, file.generic_string());
+}
+
 TEST(FileIo, TellsWhetherAFileOrADirectoryIsWritable) {
   namespace fs = std::filesystem;
   const TempDir dir;
