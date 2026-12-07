@@ -34,6 +34,8 @@ TEST(FormatMode, UsesExplicitAxesForAmbiguousNames) {
   Mode mode;
   mode.accent = "light";
   EXPECT_EQ(FormatMode(mode, space), "dark,normal,100,accent=light");
+  space.accents = {"default", "800x600"};
+  EXPECT_EQ(FormatMode(Make("800x600"), space), "dark,normal,100,viewport=800x600");
 }
 
 TEST(FormatMode, RoundTripsThroughParseMode) {

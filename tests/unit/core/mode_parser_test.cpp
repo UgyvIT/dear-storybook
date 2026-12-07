@@ -161,6 +161,16 @@ TEST(ParseMode, AsksToDisambiguateAViewportPresetNamedLikeAScale) {
   EXPECT_EQ(Parse("viewport=720", space).viewport.preset, "720");
 }
 
+TEST(ParseMode, AsksToDisambiguateASizeThatIsAlsoAName) {
+  ModeSpace space;
+  space.accents = {"default", "800x600"};
+  EXPECT_EQ(ErrorOf("800x600", space),
+            "'800x600' could be the viewport or the accent; write viewport=800x600 or "
+            "accent=800x600");
+  EXPECT_EQ(Parse("viewport=800x600", space).viewport.width, 800);
+  EXPECT_EQ(Parse("accent=800x600", space).accent, "800x600");
+}
+
 TEST(ParseMode, RejectsAnAxisGivenTwice) {
   EXPECT_EQ(ErrorOf("dark,light"),
             "'light' sets the theme again (after 'dark'); one mode string "
