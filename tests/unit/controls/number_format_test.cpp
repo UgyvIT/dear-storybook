@@ -47,6 +47,9 @@ TEST(NumberFormat, ShowsTheDecimalsOfTheMinimumToo) {
 // Six decimals would show every value of so fine a step as the same.
 TEST(NumberFormat, PrintsAStepFinerThanItsDecimalsAsShortAsPossible) {
   EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.step = 2.5e-7})), "%g");
+  // Six decimals would not show 2.5e-6 or 1e-7 either.
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.step = 2.5e-6})), "%g");
+  EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.min = 1e-7, .step = 0.1})), "%g");
   EXPECT_EQ(NumberFormat(Number(FieldKind::kFloat, {.step = 1e-6})), "%.6f");
 }
 
@@ -101,6 +104,13 @@ TEST(SnapToStep, KeepsTheDecimalsOfTheMinimum) {
 TEST(SnapToStep, MovesByAStepFinerThanItsDecimals) {
   EXPECT_DOUBLE_EQ(SnapToStep(2.4e-7, {.step = 2.5e-7}), 2.5e-7);
   EXPECT_DOUBLE_EQ(SnapToStep(5.1e-7, {.step = 2.5e-7}), 5e-7);
+}
+
+// Rounded to the six decimals counted, the steps of 2.5e-6 came 3, 2 and 3 millionths apart, and
+// a minimum of 1e-7 became 0, below itself.
+TEST(SnapToStep, KeepsAGridThatRunsPastSixDecimalsExact) {
+  EXPECT_DOUBLE_EQ(SnapToStep(7.4e-6, {.step = 2.5e-6}), 7.5e-6);
+  EXPECT_DOUBLE_EQ(SnapToStep(-5.0, {.min = 1e-7, .max = 1.0, .step = 0.1}), 1e-7);
 }
 
 TEST(SnapToStep, StaysInTheRange) {

@@ -59,8 +59,15 @@ std::optional<int> GridDecimals(const describe::FieldMeta& meta) {
     return std::nullopt;
   }
   const int decimals = std::max(StepDecimals(*meta.step), meta.min ? StepDecimals(*meta.min) : 0);
-  constexpr double kSlack = 1e-9;  // 1e-6 * 1e6 need not come to exactly 1
-  if (std::abs(*meta.step) * std::pow(10.0, decimals) < 1.0 - kSlack) {
+  const double scale = std::pow(10.0, decimals);
+  // A whole number of the last decimal: 1e-6 * 1e6 need not come to exactly 1. StepDecimals
+  // counts no more than six, so 2.5e-6 and a minimum of 1e-7 are not.
+  const auto whole = [scale](double value) {
+    constexpr double kSlack = 1e-9;
+    const double scaled = std::abs(value) * scale;
+    return std::abs(scaled - std::round(scaled)) < kSlack * std::max(1.0, scaled);
+  };
+  if (*meta.step == 0.0 || !whole(*meta.step) || (meta.min && !whole(*meta.min))) {
     return std::nullopt;
   }
   return decimals;

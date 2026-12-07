@@ -13,8 +13,9 @@ namespace dsb::controls {
 [[nodiscard]] int StepDecimals(double step) noexcept;
 
 /// The decimals of the values on the grid of a step counted from the minimum: the step's or the
-/// minimum's, whichever are more (0.05 + 0.1 is 0.15). Nullopt without a step, and for a step
-/// finer than the most decimals kept, whose neighbouring values those decimals would make one.
+/// minimum's, whichever are more (0.05 + 0.1 is 0.15). Nullopt without a step, and when the
+/// step or the minimum has more decimals than the six kept (2.5e-7, 2.5e-6): rounded to six,
+/// the values would fall onto one another or off the grid.
 [[nodiscard]] std::optional<int> GridDecimals(const describe::FieldMeta& meta);
 
 /// The printf format a number control shows `field` with: "%lld" for signed and "%llu" for
