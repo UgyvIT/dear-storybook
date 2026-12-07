@@ -23,11 +23,18 @@ foreach(case IN LISTS cases)
             "-DGOLDEN_DIR=${PROJECT_SOURCE_DIR}/tests/golden/cli/demo"
             "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/work/${case}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/RunCli.cmake")
-    # The offscreen driver keeps the gui cases from ever opening a window on the desktop, and
-    # their own XDG_CONFIG_HOME from saving workbench settings into the developer's home.
-    set(environment
-        "SDL_VIDEO_DRIVER=offscreen"
-        "XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/work/${case}/config")
+    # The offscreen driver keeps the gui cases from ever opening a window on the desktop, and a
+    # settings directory of their own from saving workbench settings into the developer's: the
+    # variable each system finds it by (src/app_ui/settings_directory.cpp).
+    set(config "${CMAKE_CURRENT_BINARY_DIR}/work/${case}/config")
+    set(environment "SDL_VIDEO_DRIVER=offscreen")
+    if(WIN32)
+        list(APPEND environment "APPDATA=${config}")
+    elseif(APPLE)
+        list(APPEND environment "HOME=${config}")
+    else()
+        list(APPEND environment "XDG_CONFIG_HOME=${config}")
+    endif()
     set_tests_properties(Cli.${case} PROPERTIES
         LABELS cli
         ENVIRONMENT "${environment}")
