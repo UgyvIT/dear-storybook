@@ -151,8 +151,8 @@ struct Supervisor::Impl {
   // ---- the worker's reader thread
 
   void OnWorkerLine(std::uint64_t id, std::string_view line) {
-    // A carriage return inside a line, such as a story's progress output, cannot go out as one
-    // line; written, the refusal would end every later write to the client.
+    // A carriage return inside a line, from a worker that prints beside its protocol lines,
+    // cannot go out as one line; written, the refusal would end every later write to the client.
     if (!CheckOutboundLine(line)) {
       LogWarn(kLogCategory, "Dropped a line of the worker's output with a line break inside it");
       return;

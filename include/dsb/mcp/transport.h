@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -54,17 +55,27 @@ class Transport {
   [[nodiscard]] virtual Expected<void> Write(std::string_view line) = 0;
 };
 
+class ProtocolStdout;
+
 /// Lines over standard streams: by default the process's stdin and stdout, which then carry
 /// protocol lines only (logs go to stderr). Other streams can be passed for tests and pipes.
 class StdioTransport final : public Transport {
  public:
-  /// Reads std::cin and writes std::cout, both switched to binary mode where the platform
-  /// distinguishes it, so that line terminators pass unchanged.
+  /// Reads std::cin and writes the process's standard output, both in binary mode where the
+  /// platform distinguishes it, so that line terminators pass unchanged. While the transport
+  /// lives, standard output is its own: whatever else the process prints there (printf or
+  /// std::cout in a story) goes to standard error instead.
   StdioTransport();
 
   /// Reads `in` and writes `out`; both must outlive the transport.
   StdioTransport(std::istream& in, std::ostream& out,
                  std::size_t max_line_bytes = kDefaultMaxLineBytes);
+
+  StdioTransport(const StdioTransport&) = delete;
+  StdioTransport& operator=(const StdioTransport&) = delete;
+  StdioTransport(StdioTransport&&) = delete;
+  StdioTransport& operator=(StdioTransport&&) = delete;
+  ~StdioTransport() override;
 
   [[nodiscard]] ReadResult Read() override;
   [[nodiscard]] Expected<void> Write(std::string_view line) override;
@@ -73,6 +84,7 @@ class StdioTransport final : public Transport {
   std::istream* in_;   // never null
   std::ostream* out_;  // never null
   std::size_t max_line_bytes_;
+  std::unique_ptr<ProtocolStdout> stdout_;  // set by the default constructor
 };
 
 /// Lines in memory, for in-process servers and tests: input is queued up front (or between

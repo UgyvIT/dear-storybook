@@ -13,6 +13,7 @@
 #include "dsb/mcp/transport.h"
 
 #include "line_framing.h"
+#include "protocol_stdout.h"
 
 namespace dsb::mcp {
 namespace {
@@ -30,10 +31,16 @@ void UseBinaryStdio() {
 
 StdioTransport::StdioTransport() : StdioTransport(std::cin, std::cout) {
   UseBinaryStdio();
+  stdout_ = ProtocolStdout::TakeOver();
+  if (stdout_) {
+    out_ = &stdout_->Stream();
+  }
 }
 
 StdioTransport::StdioTransport(std::istream& in, std::ostream& out, std::size_t max_line_bytes)
     : in_(&in), out_(&out), max_line_bytes_(max_line_bytes) {}
+
+StdioTransport::~StdioTransport() = default;
 
 ReadResult StdioTransport::Read() {
   // Byte-wise reads through the stream buffer: the buffer does the batching, and no read ever

@@ -37,6 +37,8 @@ dsb_add_library(dsb_mcp
         prompt.cpp
         prompts_handler.cpp
         prompts_handler.h
+        protocol_stdout.cpp
+        protocol_stdout.h
         resource.cpp
         resources_handler.cpp
         resources_handler.h
