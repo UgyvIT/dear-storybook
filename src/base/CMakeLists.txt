@@ -51,5 +51,6 @@ if(EMSCRIPTEN)
 elseif(WIN32)
     target_sources(dsb_base PRIVATE process_win32.cpp)
 else()
-    target_sources(dsb_base PRIVATE posix_pipe.cpp posix_pipe.h process_posix.cpp)
+    target_sources(dsb_base PRIVATE
+        current_executable_posix.cpp posix_pipe.cpp posix_pipe.h process_posix.cpp)
 endif()
