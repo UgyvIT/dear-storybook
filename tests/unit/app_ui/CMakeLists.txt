@@ -7,6 +7,7 @@ dsb_add_test(dsb_app_ui_tests
         canvas_panel_fixture.h
         canvas_panel_test.cpp
         canvas_rulers_test.cpp
+        canvas_toolbar_test.cpp
         canvas_texture_test.cpp
         canvas_view_test.cpp
         code_block_test.cpp

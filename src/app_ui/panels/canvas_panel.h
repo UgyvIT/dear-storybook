@@ -58,6 +58,8 @@ class CanvasPanel final : public Panel {
   struct ToolbarRoom {
     bool zoom_buttons = true;  ///< Zoom in and out; the keys, the palette and pinching still zoom.
     bool actual_size = true;
+    bool zoom_label = true;  ///< "Fit · 100%".
+    int toggles = 3;         ///< How many of rulers, grid and frame, from the left.
   };
 
   void DrawToolbar(const AppContext& app);
@@ -65,7 +67,7 @@ class CanvasPanel final : public Panel {
   void Pan(CanvasOptions& options, ImVec2 by) const;
   [[nodiscard]] static ToolbarRoom RoomFor(const Tokens& tokens, float width);
   void DrawZoomControls(const AppContext& app, ToolbarRoom room) const;
-  static void DrawViewToggles(const AppContext& app);
+  static void DrawViewToggles(const AppContext& app, int count);
   /// The background and forced-state pills, when they fit before the screen x `right`.
   static void DrawStoryControls(const AppContext& app, float right);
   void DrawBody(AppContext& app);

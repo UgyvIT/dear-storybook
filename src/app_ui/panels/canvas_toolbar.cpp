@@ -2,9 +2,12 @@
 // story controls and, at the right end, restart.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <format>
 #include <string>
+#include <string_view>
 
 #include <imgui.h>
 
@@ -71,9 +74,12 @@ void CanvasPanel::DrawToolbar(const AppContext& app) {
   PaintToolbarBackground(tokens, min, max);
   const float inset = (height - ImGui::GetFrameHeight()) * 0.5F;
   ImGui::SetCursorScreenPos(ImVec2(min.x + tokens.Px(kToolbarInset), min.y + inset));
-  DrawZoomControls(app, RoomFor(tokens, max.x - min.x));
-  Gap(tokens, kGroupGap);
-  DrawViewToggles(app);
+  const ToolbarRoom room = RoomFor(tokens, max.x - min.x);
+  DrawZoomControls(app, room);
+  if (room.toggles > 0) {
+    Gap(tokens, kGroupGap);
+    DrawViewToggles(app, room.toggles);
+  }
   Gap(tokens, kGroupGap);
   const float button = ImGui::GetFrameHeight();
   DrawStoryControls(app, max.x - tokens.Px(kToolbarInset + kGroupGap) - button);
@@ -88,19 +94,29 @@ void CanvasPanel::DrawToolbar(const AppContext& app) {
   ImGui::SetCursorScreenPos(ImVec2(min.x, max.y));
 }
 
-// What fits from the left inset to the restart button: the zoom label, fit, the toggles and the
-// gaps always; then the actual-size button, then the zoom buttons. The story's pills check
-// their own room.
+// What fits between the insets beside fit and restart, which are always there: the toggles from
+// the left, then the zoom label, the actual-size button and the zoom buttons, each only when
+// everything before it fits. A phone at twice the size has room for a toggle at most, and its
+// restart button sat on the others. The story's pills check their own room.
 CanvasPanel::ToolbarRoom CanvasPanel::RoomFor(const Tokens& tokens, float width) {
   const float button = ImGui::GetFrameHeight();
   const float gap = tokens.Px(kButtonGap);
-  const float always = tokens.Px((2.0F * kToolbarInset) + kZoomLabelWidth + kFitGap) + button
-                       + tokens.Px(2.0F * kGroupGap) + (kToggles * button) + ((kToggles - 1) * gap)
-                       + button;
-  const float actual_size = gap + button;
-  const float zoom_buttons = 2.0F * (button + gap);
-  return {.zoom_buttons = always + actual_size + zoom_buttons <= width,
-          .actual_size = always + actual_size <= width};
+  float used = tokens.Px((2.0F * kToolbarInset) + kGroupGap) + (2.0F * button);
+  const auto take = [&used, width](float more) {
+    used += more;
+    return used <= width;
+  };
+  ToolbarRoom room{.zoom_buttons = false, .actual_size = false, .zoom_label = false, .toggles = 0};
+  for (int toggle = 0; toggle < kToggles; ++toggle) {
+    if (!take(button + (toggle == 0 ? tokens.Px(kGroupGap) : gap))) {
+      return room;
+    }
+    room.toggles = toggle + 1;
+  }
+  room.zoom_label = take(tokens.Px(kZoomLabelWidth + kFitGap));
+  room.actual_size = room.zoom_label && take(gap + button);
+  room.zoom_buttons = room.actual_size && take(2.0F * (button + gap));
+  return room;
 }
 
 void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) const {
@@ -113,8 +129,10 @@ void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) cons
     }
     Gap(tokens);
   }
-  LabelSlot(tokens, ZoomLabel(state.canvas.fit, shown_zoom_), tokens.Px(kZoomLabelWidth),
-            room.zoom_buttons);
+  if (room.zoom_label) {
+    LabelSlot(tokens, ZoomLabel(state.canvas.fit, shown_zoom_), tokens.Px(kZoomLabelWidth),
+              room.zoom_buttons);
+  }
   if (room.zoom_buttons) {
     Gap(tokens);
     if (IconButton(tokens, "##zoom-in", icons::kZoomIn,
@@ -122,7 +140,9 @@ void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) cons
       ZoomIn(state);
     }
   }
-  Gap(tokens, kFitGap);
+  if (room.zoom_label) {
+    Gap(tokens, kFitGap);
+  }
   if (IconButton(tokens, "##fit", icons::kMaximize,
                  {.selected = state.canvas.fit,
                   .tooltip = "Fit to canvas",
@@ -138,26 +158,30 @@ void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) cons
   }
 }
 
-void CanvasPanel::DrawViewToggles(const AppContext& app) {
+void CanvasPanel::DrawViewToggles(const AppContext& app, int count) {
   const Tokens& tokens = *app.tokens;
   CanvasOptions& canvas = app.state->canvas;
-  if (IconButton(tokens, "##rulers", icons::kRuler,
-                 {.selected = canvas.rulers,
-                  .tooltip = "Rulers",
-                  .keys = FormatChord(shortcut::kToggleRulers)})) {
-    canvas.rulers = !canvas.rulers;
-  }
-  Gap(tokens);
-  if (IconButton(tokens, "##grid", icons::kGrid3X3,
-                 {.selected = canvas.grid,
-                  .tooltip = "Grid",
-                  .keys = FormatChord(shortcut::kToggleGrid)})) {
-    canvas.grid = !canvas.grid;
-  }
-  Gap(tokens);
-  if (IconButton(tokens, "##frame", icons::kSquareDashed,
-                 {.selected = canvas.frame, .tooltip = "Frame"})) {
-    canvas.frame = !canvas.frame;
+  struct Toggle {
+    const char* id;
+    char32_t icon;
+    bool* on;
+    std::string_view tooltip;
+    std::string keys;
+  };
+  const std::array<Toggle, kToggles> toggles{{
+      {"##rulers", icons::kRuler, &canvas.rulers, "Rulers", FormatChord(shortcut::kToggleRulers)},
+      {"##grid", icons::kGrid3X3, &canvas.grid, "Grid", FormatChord(shortcut::kToggleGrid)},
+      {"##frame", icons::kSquareDashed, &canvas.frame, "Frame", ""},
+  }};
+  for (int index = 0; index < count; ++index) {
+    const Toggle& toggle = toggles.at(static_cast<std::size_t>(index));
+    if (index > 0) {
+      Gap(tokens);
+    }
+    if (IconButton(tokens, toggle.id, toggle.icon,
+                   {.selected = *toggle.on, .tooltip = toggle.tooltip, .keys = toggle.keys})) {
+      *toggle.on = !*toggle.on;
+    }
   }
 }
 
