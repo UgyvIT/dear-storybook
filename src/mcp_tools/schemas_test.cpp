@@ -3,6 +3,7 @@
 #include "schemas.h"
 
 #include <array>
+#include <format>
 #include <string_view>
 
 #include "schema_builder.h"
@@ -74,7 +75,9 @@ Json RunTestsInput() {
         schema::Boolean("List passed, skipped and updated cases too; default: only problems"),
         kOptional},
        {"maxImages",
-        schema::IntegerBetween(0, kMaxTestImages, "Failure images to attach; default 4"),
+        schema::IntegerBetween(
+            0, kMaxTestImages,
+            std::format("Failure images to attach; default {}", kDefaultTestImages)),
         kOptional}});
 }
 
@@ -114,7 +117,10 @@ Json DiffOutput() {
 
 Json LogsInput() {
   return schema::Object(
-      {{"limit", schema::IntegerBetween(1, kMaxLogLimit, "The most recent this many; default 50"),
+      {{"limit",
+        schema::IntegerBetween(
+            1, kMaxLogLimit,
+            std::format("The most recent this many; default {}", kDefaultLogLimit)),
         kOptional},
        {"minLevel", schema::Enum(kLogLevels, "Only messages at this level or above"), kOptional}});
 }
