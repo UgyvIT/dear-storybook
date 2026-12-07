@@ -67,14 +67,16 @@ class QueueTransport final : public Transport {
     return {};
   }
 
-  /// The reply to request `id`, waiting for it up to 20 s; null if none came.
+  /// The reply to request `id`, waiting for it up to 20 s; null if none came. A reply has a
+  /// result or an error: a notification, which has no id, is not the reply to a null id.
   [[nodiscard]] Json ReplyTo(const Json& id) {
     std::unique_lock lock(mutex_);
     Json found;
     changed_.wait_for(lock, std::chrono::seconds(20), [&] {
       for (const std::string& line : written_) {
         Json message = Json::parse(line, nullptr, /*allow_exceptions=*/false);
-        if (message.is_object() && message.value("id", Json()) == id) {
+        if (message.is_object() && (message.contains("result") || message.contains("error"))
+            && message.value("id", Json()) == id) {
           found = std::move(message);
           return true;
         }
