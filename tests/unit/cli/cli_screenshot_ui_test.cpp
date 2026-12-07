@@ -27,8 +27,12 @@ class CliScreenshotUiTest : public ::testing::Test {
   testing::CliHarness cli_;
 };
 
-// The toolbar's background, at the top-left corner of the workbench.
+// The toolbar's background, at the top-left corner of the workbench; a failure without one.
 int Brightness(const Image& image) {
+  if (!image.Bounds().Contains(4, 4)) {
+    ADD_FAILURE() << "no pixel (4, 4) in an image of " << image.Width() << "x" << image.Height();
+    return -1;
+  }
   const Rgba8& pixel = image.At(4, 4);
   return (pixel.r + pixel.g + pixel.b) / 3;
 }
