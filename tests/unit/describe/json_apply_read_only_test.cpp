@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -68,6 +69,35 @@ struct ColumnsProps {
 template <class V>
 void Describe(ColumnsProps& p, V& v) {
   v.field("columns", p.columns);
+}
+
+struct Meta {
+  int id = 0;
+  std::string note;
+};
+
+template <class V>
+void Describe(Meta& m, V& v) {
+  v.field("id", m.id).readonly();
+  v.field("note", m.note);
+}
+
+struct Entry {
+  std::optional<Meta> meta;
+};
+
+template <class V>
+void Describe(Entry& e, V& v) {
+  v.field("meta", e.meta);
+}
+
+struct EntriesProps {
+  std::vector<Entry> entries{{.meta = Meta{.id = 7, .note = "a"}}};
+};
+
+template <class V>
+void Describe(EntriesProps& p, V& v) {
+  v.field("entries", p.entries);
 }
 
 // The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
@@ -144,6 +174,21 @@ TEST(ApplyJson, KeepsReadOnlyNaNs) {
   EXPECT_EQ(props.columns[0].title, "Size");
   EXPECT_TRUE(std::isnan(props.columns[0].width));
   EXPECT_TRUE(ApplyJson(tree, ToJson(tree), buffers));
+}
+
+// The optional of a rebuilt element is engaged anew: its read-only members, too, keep the values
+// they had at that index. One left out used to fall back to its default.
+TEST(ApplyJson, KeepsReadOnlyMembersOfOptionalsInListElements) {
+  EntriesProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"entries":[{"meta":{"note":"b"}}]})"), buffers));
+  ASSERT_EQ(props.entries.size(), 1U);
+  ASSERT_TRUE(props.entries[0].meta.has_value());
+  const Meta meta = props.entries[0].meta.value_or(Meta{});
+  EXPECT_EQ(meta.id, 7);
+  EXPECT_EQ(meta.note, "b");
+  EXPECT_EQ(Refusal<EntriesProps>(R"({"entries":[{"meta":{"id":8}}]})"), "'id' is read-only");
 }
 
 // A read-only value may come back in any form its field reads, such as an enum's number or a

@@ -116,11 +116,22 @@ class Applier {
 
   Expected<void> ApplyOptional(Field& field, const Json& value, const Json* before) {
     const bool engage = !value.is_null();
-    if (engage != field.ops->is_engaged(field) || field.children.empty() == engage) {
+    const bool engaged = field.ops->is_engaged(field);
+    if (engage != engaged || field.children.empty() == engage) {
       field.ops->set_engaged(field, engage);
       field.ops->refresh_children(field, buffers_);
     }
-    return engage ? ApplyField(field.children.front(), value, before) : Expected<void>{};
+    if (!engage) {
+      return {};
+    }
+    // Engaged anew where it held a value, as in a rebuilt list element: its read-only members
+    // get theirs back, as the element's own do.
+    if (!engaged && before != nullptr && !before->is_null()) {
+      if (auto restored = RestoreReadOnly(field.children.front(), before); !restored) {
+        return restored;
+      }
+    }
+    return ApplyField(field.children.front(), value, before);
   }
 
   Expected<void> ApplyList(Field& field, const Json& value, const Json* before) {
