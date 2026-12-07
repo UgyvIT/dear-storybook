@@ -34,6 +34,8 @@ dsb_add_library(dsb_mcp
         method_table.h
         params.cpp
         params.h
+        pending_requests.cpp
+        pending_requests.h
         prompt.cpp
         prompts_handler.cpp
         prompts_handler.h

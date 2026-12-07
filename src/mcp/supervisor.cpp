@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <format>
 #include <functional>
-#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -19,6 +18,7 @@
 #include "dsb/mcp/line_peek.h"
 
 #include "line_framing.h"
+#include "pending_requests.h"
 #include "rpc_errors.h"
 #include "supervisor_replies.h"
 #include "worker_link.h"
@@ -31,12 +31,6 @@ constexpr std::string_view kLogCategory = "mcp";
 }  // namespace
 
 struct Supervisor::Impl {
-  struct Pending {
-    Json id;
-    std::string what;
-    std::uint64_t generation = 0;
-  };
-
   Impl(ServerInfo info, SupervisorOptions settings)
       : local(std::move(info)), options(std::move(settings)) {}
 
@@ -80,11 +74,11 @@ struct Supervisor::Impl {
   // not tell the two replies apart. Only Run's thread adds requests, so the id stays free.
   bool RefusedForItsId(const LinePeek& peek) {
     std::unique_lock lock(mutex);
-    const auto pending = in_flight.find(peek.id.dump());
-    if (pending == in_flight.end()) {
+    const PendingRequests::Request* pending = in_flight.Find(peek.id);
+    if (pending == nullptr) {
       return false;
     }
-    const std::string reply = IdInUseReply(peek.id, pending->second.what);
+    const std::string reply = IdInUseReply(peek.id, pending->what);
     lock.unlock();
     WriteClient(reply);
     return true;
@@ -101,8 +95,7 @@ struct Supervisor::Impl {
       return;
     }
     if (request) {
-      in_flight[peek.id.dump()] = {
-          .id = peek.id, .what = DescribeRequest(peek), .generation = generation};
+      in_flight.Add({.id = peek.id, .what = DescribeRequest(peek), .generation = generation});
     }
     worker->Send(line);  // queued: a worker that reads no more does not hold the client up
   }
@@ -185,18 +178,16 @@ struct Supervisor::Impl {
     const LinePeek peek = PeekLine(line);
     if (peek.kind == LinePeek::Kind::kResponse) {
       const std::scoped_lock lock(mutex);
-      const auto pending = in_flight.find(peek.id.dump());
-      if (pending == in_flight.end() || pending->second.generation != id) {
+      if (!in_flight.Answer(peek.id, id)) {
         LogDebug(kLogCategory, "Dropped the worker's reply to {}", peek.id.dump());
         return;
       }
-      in_flight.erase(pending);
     }
     WriteClient(line);
   }
 
   void OnWorkerExit(std::uint64_t id, const WorkerExit& exit) {
-    std::vector<Pending> orphans;
+    std::vector<PendingRequests::Request> orphans;
     bool asked = false;
     {
       const std::scoped_lock lock(mutex);
@@ -204,14 +195,7 @@ struct Supervisor::Impl {
       if (id == generation) {
         alive = false;
       }
-      for (auto it = in_flight.begin(); it != in_flight.end();) {
-        if (it->second.generation == id) {
-          orphans.push_back(std::move(it->second));
-          it = in_flight.erase(it);
-        } else {
-          ++it;
-        }
-      }
+      orphans = in_flight.TakeAll(id);
     }
     const std::string code = exit.exit_code ? std::to_string(*exit.exit_code) : "unknown";
     if (asked) {
@@ -222,7 +206,7 @@ struct Supervisor::Impl {
                id, code,
                orphans.empty() ? "" : std::format(" while serving {}", orphans.front().what));
     }
-    for (const Pending& orphan : orphans) {
+    for (const PendingRequests::Request& orphan : orphans) {
       WriteClient(OrphanReply(orphan.id, orphan.what, exit, asked));
     }
   }
@@ -239,7 +223,7 @@ struct Supervisor::Impl {
   std::uint64_t generation = 0;
   std::uint64_t stopping = 0;  // the generation stopped on purpose
   bool alive = false;
-  std::map<std::string, Pending> in_flight;  // by the id's JSON text
+  PendingRequests in_flight;
   std::optional<std::string> replay_initialize;
   bool replay_initialized = false;
   std::unique_ptr<WorkerLink> worker;  // last: its reader calls into the members above
