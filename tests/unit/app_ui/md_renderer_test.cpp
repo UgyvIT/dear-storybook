@@ -168,6 +168,16 @@ TEST(ParseMarkdown, DecodesCharacterReferences) {
   EXPECT_EQ(spans.back().href, "a?b&c");
 }
 
+// A NUL byte stands for U+FFFD, in the text and in a link's target alike.
+TEST(ParseMarkdown, ReplacesNulCharacters) {
+  constexpr std::string_view kReplacement = "\xEF\xBF\xBD";
+  const MdDocument document = ParseMarkdown(std::string_view("a\0b [x](<c\0d>)", 14));
+  ASSERT_EQ(document.blocks.size(), 1U);
+  const std::vector<MdSpan>& spans = document.blocks[0].spans;
+  EXPECT_EQ(Plain(spans), "a" + std::string(kReplacement) + "b x");
+  EXPECT_EQ(spans.back().href, "c" + std::string(kReplacement) + "d");
+}
+
 TEST(ParseMarkdown, GivesAnEmptyDocumentForBlankText) {
   EXPECT_TRUE(ParseMarkdown("").blocks.empty());
   EXPECT_TRUE(ParseMarkdown("  \n\n").blocks.empty());
