@@ -58,7 +58,7 @@ void MarkdownView::Draw(const Tokens& tokens, float width) const {
     }
     const float bottom = ImGui::GetItemRectMax().y;
     if (block.quote_depth > 0) {
-      DrawQuoteBars(tokens, block, previous, left, y, top, bottom);
+      DrawQuoteBars(tokens, block, left, y, top, bottom);
     }
     y = bottom;
     previous = &block;

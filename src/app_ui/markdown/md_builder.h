@@ -47,6 +47,8 @@ class MdBuilder {
   MdDocument document_;
   std::vector<List> lists_;
   int quotes_ = 0;
+  /// Of the quotes open now, how many (outermost first) the last block opened is in too.
+  int shared_quotes_ = 0;
   std::optional<std::size_t> open_;  ///< The block receiving text.
   bool item_waits_ = false;          ///< An item whose first paragraph has not started yet.
   bool in_table_head_ = false;

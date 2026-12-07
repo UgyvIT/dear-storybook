@@ -1,5 +1,6 @@
 #include "markdown/md_builder.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -43,6 +44,8 @@ MdBlock& MdBuilder::Open(MdBlockKind kind) {
   block.kind = kind;
   block.list_depth = static_cast<int>(lists_.size());
   block.quote_depth = quotes_;
+  block.shared_quotes = shared_quotes_;
+  shared_quotes_ = quotes_;
   open_ = document_.blocks.size() - 1;
   return block;
 }
@@ -137,6 +140,7 @@ void MdBuilder::LeaveBlock(MD_BLOCKTYPE type) {
   switch (type) {
     case MD_BLOCK_QUOTE:
       --quotes_;
+      shared_quotes_ = std::min(shared_quotes_, quotes_);
       Close();
       break;
     case MD_BLOCK_UL:

@@ -51,7 +51,10 @@ struct MdBlock {
   /// The lists around the block: 1 for an item of a top-level list and for the paragraphs and
   /// code that continue it, 2 inside a nested list. The block is indented by it.
   int list_depth = 0;
-  int quote_depth = 0;             ///< The block quotes around the block.
+  int quote_depth = 0;  ///< The block quotes around the block.
+  /// How many of those quotes, outermost first, hold the previous block too: their bars run on
+  /// from its bars. A quote that a blank line ended and a ">" began again is another quote.
+  int shared_quotes = 0;
   std::optional<unsigned> number;  ///< Items of ordered lists: the item's number.
   std::string code{};              ///< Code blocks: the lines, without the final line end.
   std::string language{};          ///< Code blocks: "cpp" for a ```cpp fence; may be empty.

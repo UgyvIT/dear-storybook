@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -152,6 +153,16 @@ TEST(ParseMarkdown, NestsQuotesAndHeadingsInsideThem) {
   ASSERT_EQ(Kinds(document), (std::vector{Kind::kHeading, Kind::kParagraph}));
   EXPECT_EQ(document.blocks[0].quote_depth, 1);
   EXPECT_EQ(document.blocks[1].quote_depth, 2);
+}
+
+// A blank line ends a quote: the next ">" starts another, whose bar does not join the last one's.
+TEST(ParseMarkdown, TellsTwoQuotesFromOneQuoteOfTwoParagraphs) {
+  const MdDocument document = ParseMarkdown("> a\n>\n> b\n\n> c\n>\n> > d\n\ne\n\n> f\n");
+  ASSERT_EQ(document.blocks.size(), 6U);
+  std::vector<int> shared(document.blocks.size());
+  std::ranges::transform(document.blocks, shared.begin(),
+                         [](const MdBlock& block) { return block.shared_quotes; });
+  EXPECT_EQ(shared, (std::vector{0, 1, 0, 1, 0, 0}));
 }
 
 TEST(ParseMarkdown, ShowsRawHtmlAndImagesAsText) {

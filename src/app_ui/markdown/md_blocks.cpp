@@ -207,11 +207,11 @@ void DrawBlock(const Tokens& tokens, const MdBlock& block, std::span<const Token
   }
 }
 
-void DrawQuoteBars(const Tokens& tokens, const MdBlock& block, const MdBlock* previous, float left,
-                   float joined_top, float top, float bottom) {
+void DrawQuoteBars(const Tokens& tokens, const MdBlock& block, float left, float joined_top,
+                   float top, float bottom) {
   ImDrawList& list = *ImGui::GetWindowDrawList();
   for (int depth = 0; depth < block.quote_depth; ++depth) {
-    const bool joined = previous != nullptr && previous->quote_depth > depth;
+    const bool joined = depth < block.shared_quotes;
     const float x = std::round(left + tokens.Px(static_cast<float>(depth) * kQuoteIndent));
     list.AddRectFilled(ImVec2(x, joined ? joined_top : top),
                        ImVec2(x + tokens.Px(kQuoteBar), bottom),

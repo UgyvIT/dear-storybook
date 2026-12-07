@@ -28,9 +28,9 @@ void DrawBlock(const Tokens& tokens, const MdBlock& block, std::span<const Token
                float width);
 
 /// Draws the bars of `block`'s quotes beside it, `left` being the document's left edge. Each
-/// bar runs from `top` to `bottom`, or from `joined_top` where the previous block shares the
-/// quote, so a quote of several blocks has one unbroken bar.
-void DrawQuoteBars(const Tokens& tokens, const MdBlock& block, const MdBlock* previous, float left,
-                   float joined_top, float top, float bottom);
+/// bar runs from `top` to `bottom`, or from `joined_top` (the previous block's bottom) for the
+/// quotes the previous block shares, so a quote of several blocks has one unbroken bar.
+void DrawQuoteBars(const Tokens& tokens, const MdBlock& block, float left, float joined_top,
+                   float top, float bottom);
 
 }  // namespace dsb::app_ui
