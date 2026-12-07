@@ -50,7 +50,8 @@ LinePeek PeekLine(std::string_view line) {
   if (method != message.end() && method->is_string()) {
     peek.method = method->get<std::string>();
     peek.kind = has_id ? LinePeek::Kind::kRequest : LinePeek::Kind::kNotification;
-  } else if (has_id && (message.contains("result") || message.contains("error"))) {
+  } else if (method == message.end() && has_id
+             && (message.contains("result") || message.contains("error"))) {
     peek.kind = LinePeek::Kind::kResponse;
   } else {
     return {};

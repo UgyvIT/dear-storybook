@@ -55,7 +55,10 @@ TEST(PeekLine, CallsAnythingElseInvalid) {
   for (const char* line :
        {"", "not json", "[]", R"([{"jsonrpc":"2.0","id":1,"method":"ping"}])", "42",
         R"({"jsonrpc":"2.0","id":1})", R"({"jsonrpc":"2.0","id":null,"error":{"code":1}})",
-        R"({"jsonrpc":"2.0","id":1,"method":7})", R"({"jsonrpc":"2.0","id":1,"method":"x")"}) {
+        R"({"jsonrpc":"2.0","id":1,"method":7})", R"({"jsonrpc":"2.0","id":1,"method":"x")",
+        // The server reads a message with a method as a call, whatever else it holds: this one
+        // it refuses as a request, not as a response.
+        R"({"jsonrpc":"2.0","id":1,"method":5,"result":{}})"}) {
     EXPECT_EQ(PeekLine(line).kind, Kind::kInvalid) << line;
   }
 }
