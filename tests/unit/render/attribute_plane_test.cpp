@@ -44,6 +44,9 @@ TEST(AttributePlane, IsIndependentOfTheWinding) {
   const AttributePlane backward = MakeAttributePlane(reversed, LinearAt(reversed));
   EXPECT_EQ(forward.step_x, backward.step_x);
   EXPECT_EQ(forward.step_y, backward.step_y);
+  for (const auto [x, y] : {std::array<std::int64_t, 2>{0, 0}, {128, 640}, {5000, -300}}) {
+    EXPECT_EQ(backward.At(x, y), forward.At(x, y)) << x << ", " << y;  // anchor and origin too
+  }
 }
 
 TEST(AttributePlane, HasNoSlopeForConstantValues) {
