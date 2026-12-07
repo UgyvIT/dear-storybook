@@ -70,8 +70,10 @@ set_tests_properties(DsbStorybook.RequiresStories PROPERTIES
 add_test(NAME DsbStorybook.RejectsUnknownArguments
     COMMAND "${CMAKE_COMMAND}" "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake"
             "-DARGS=broken|SOURCES|a.stories.cpp" -P "${call}")
+# The ';' escaped: CTest would split the expression on it, and pass on "a.stories.cpp" alone.
 set_tests_properties(DsbStorybook.RejectsUnknownArguments PROPERTIES
-    PASS_REGULAR_EXPRESSION "dsb_add_storybook\\(broken\\): unknown arguments: SOURCES;a.stories.cpp")
+    PASS_REGULAR_EXPRESSION
+        "dsb_add_storybook\\(broken\\): unknown arguments: SOURCES\;a\\.stories\\.cpp")
 
 set_tests_properties(
     DsbStorybook.BakesTheName
