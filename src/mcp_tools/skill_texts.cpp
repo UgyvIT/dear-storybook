@@ -24,6 +24,17 @@ std::string Quoted(const std::vector<std::string>& words) {
   return Join(quoted, ", ");
 }
 
+// The names of a named axis: those the host lists, or for one it lists none on, the value every
+// mode holds there.
+std::string NamesOf(const std::vector<std::string>& listed, const std::string& unvaried) {
+  return listed.empty() ? std::format("`{}`", unvaried) : Quoted(listed);
+}
+
+// `listed` first, when there are any, then what any mode may hold beyond them.
+std::string ListedThen(const std::string& listed, std::string_view beyond) {
+  return listed.empty() ? std::string(beyond) : std::format("{}; {}", listed, beyond);
+}
+
 std::string ViewportWords(const ModeSpace& modes) {
   std::vector<std::string> words;
   words.reserve(modes.viewports.size());
@@ -31,6 +42,13 @@ std::string ViewportWords(const ModeSpace& modes) {
     words.push_back(std::format("`{}` ({}x{})", viewport.preset, viewport.width, viewport.height));
   }
   return Join(words, ", ");
+}
+
+std::string BackgroundSentence(const ModeSpace& modes) {
+  if (modes.backgrounds.empty()) {
+    return "This host offers no backgrounds: leave render's `background` argument out.";
+  }
+  return std::format("render's `background` argument takes {}.", Quoted(modes.backgrounds));
 }
 
 // The tools only some servers offer.
@@ -174,20 +192,23 @@ A mode is what a story is drawn in: theme, accent, density, locale, scale, viewp
 | accent | {5} | the name, or `accent=<name>` |
 | density | {6} | the name, or `density=<name>` |
 | locale | {7} | the name, or `locale=<name>` |
-| scale | {8}; any percent from {9} to {10} | `150` or `150%` |
-| viewport | {11}; any size; `auto` fits the content | the preset, `800x600` or `auto` |
+| scale | {8} | `150` or `150%` |
+| viewport | {9} | the preset, `800x600` or `auto` |
 | reduced motion | off unless asked for | `reduced-motion` or `motion` |
 
-A bare name is looked up among the themes, densities, accents and locales; when two axes share it, name the axis. render's `background` argument takes {12}.
+A bare name is looked up among the themes, densities, accents and locales; when two axes share it, name the axis. {10}
 
 ## Matrices
 
-render_matrix and run_tests take mode matrix expressions. Within one expression, tokens of the same axis are alternatives and different axes combine, so `dark,light,100,150` is four modes and `light,compact,125` is one. Expressions given as separate entries, or separated by `;`, are united. render_matrix's `themes`, `scales` and other list arguments add their values to every expression, or to the default mode when `modes` is left out. One matrix holds at most {13} modes.
+render_matrix and run_tests take mode matrix expressions. Within one expression, tokens of the same axis are alternatives and different axes combine, so `dark,light,100,150` is four modes and `light,compact,125` is one. Expressions given as separate entries, or separated by `;`, are united. render_matrix's `themes`, `scales` and other list arguments add their values to every expression, or to the default mode when `modes` is left out. One matrix holds at most {11} modes.
 )",
-      defaults.theme, defaults.density, defaults.scale_percent, facts.program, Quoted(modes.themes),
-      Quoted(modes.accents), Quoted(modes.densities), Quoted(modes.locales),
-      Quoted(ScaleWords(modes)), kMinScalePercent, kMaxScalePercent, ViewportWords(modes),
-      Quoted(modes.backgrounds), kMaxModeMatrixSize);
+      defaults.theme, defaults.density, defaults.scale_percent, facts.program,
+      NamesOf(modes.themes, defaults.theme), NamesOf(modes.accents, defaults.accent),
+      NamesOf(modes.densities, defaults.density), NamesOf(modes.locales, defaults.locale),
+      ListedThen(Quoted(ScaleWords(modes)),
+                 std::format("any percent from {} to {}", kMinScalePercent, kMaxScalePercent)),
+      ListedThen(ViewportWords(modes), "any size; `auto` fits the content"),
+      BackgroundSentence(modes), kMaxModeMatrixSize);
 }
 
 }  // namespace dsb::mcp_tools

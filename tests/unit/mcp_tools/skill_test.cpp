@@ -109,6 +109,25 @@ TEST(SkillTexts, GiveTheDefaultsOfTheHostsOwnModes) {
   EXPECT_NE(modes.find("default to `day`, `cozy` and `100`"), std::string::npos) << modes;
 }
 
+// An axis the host lists nothing on holds Mode{}'s value, which the table names; a host may offer
+// no scales, viewport presets or backgrounds at all.
+TEST(SkillTexts, NameWhatAnAxisWithoutValuesHolds) {
+  ModeSpace space;
+  space.themes.clear();
+  space.scales.clear();
+  space.viewports.clear();
+  space.backgrounds.clear();
+  const std::string modes = ModesReference({.program = "app", .modes = space});
+  EXPECT_NE(modes.find("| theme | `dark` |"), std::string::npos) << modes;
+  EXPECT_NE(modes.find("| scale | any percent from 25 to 400 |"), std::string::npos) << modes;
+  EXPECT_NE(modes.find("| viewport | any size; `auto` fits the content |"), std::string::npos)
+      << modes;
+  EXPECT_NE(modes.find("This host offers no backgrounds: leave render's `background` argument "
+                       "out."),
+            std::string::npos)
+      << modes;
+}
+
 TEST_F(SkillTest, MatchesTheReviewedTexts) {
   for (const std::string& path : ListedPaths(Server())) {
     EXPECT_TRUE(dsb::testing::MatchesGolden("mcp_tools/skill/" + path, ReadFile(Server(), path)));
