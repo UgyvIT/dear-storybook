@@ -79,7 +79,11 @@ std::vector<std::string_view> WrapLines(std::string_view text, float width) {
   while (cursor < end) {
     const char* line_end = font->CalcWordWrapPosition(size, cursor, end, std::max(width, 1.0F));
     if (line_end == cursor && *cursor != '\n') {
-      ++line_end;  // a character wider than the line still takes one
+      // A character wider than the line still takes one, all of its UTF-8 bytes. (Dear ImGui
+      // takes it itself these days; this is for a version that does not.)
+      do {
+        ++line_end;
+      } while (line_end < end && (static_cast<unsigned char>(*line_end) & 0xC0U) == 0x80U);
     }
     std::string_view line(cursor, static_cast<std::size_t>(line_end - cursor));
     while (!line.empty() && line.back() == ' ') {
