@@ -82,6 +82,13 @@ TEST(SnapToStep, StaysInTheRange) {
   EXPECT_DOUBLE_EQ(SnapToStep(-4.0, {.min = 0.0, .max = 10.0, .step = 3.0}), 0.0);
 }
 
+// 0.3 / 0.1 is 2.9999999999999996 in doubles, and 3 * 0.1 is 0.30000000000000004.
+TEST(SnapToStep, ReachesAMaximumOnTheGrid) {
+  EXPECT_DOUBLE_EQ(SnapToStep(0.3, {.min = 0.0, .max = 0.3, .step = 0.1}), 0.3);
+  EXPECT_DOUBLE_EQ(SnapToStep(0.34, {.min = 0.0, .max = 0.3, .step = 0.1}), 0.3);
+  EXPECT_DOUBLE_EQ(SnapToStep(0.7, {.min = 0.0, .max = 0.7, .step = 0.1}), 0.7);
+}
+
 TEST(SnapToStep, LeavesValuesWithoutAStepAlone) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.123, {.min = 0.0, .max = 1.0}), 0.123);
 }

@@ -85,15 +85,22 @@ double SnapToStep(double value, const describe::FieldMeta& meta) noexcept {
   }
   const double step = *meta.step;
   const double base = meta.min.value_or(0.0);
+  const double scale = std::pow(10.0, StepDecimals(step));
+  // The value `steps` steps from the base, rounded: 0.35, not 0.35000000000000003.
+  const auto at = [&](double steps) { return std::round((base + (steps * step)) * scale) / scale; };
   double steps = std::round((value - base) / step);
-  if (meta.max && base + (steps * step) > *meta.max) {
-    steps = std::floor((*meta.max - base) / step);  // the last step inside the range
+  if (meta.max && at(steps) > *meta.max) {
+    // The last step inside the range, which the division can leave one short of: 0.3 / 0.1 is
+    // 2.9999999999999996.
+    steps = std::floor((*meta.max - base) / step);
+    if (at(steps + 1.0) <= *meta.max) {
+      steps += 1.0;
+    }
   }
   if (meta.min && steps < 0.0) {
     steps = 0.0;  // the minimum is the first step
   }
-  const double scale = std::pow(10.0, StepDecimals(step));
-  return std::round((base + (steps * step)) * scale) / scale;  // 0.35, not 0.35000000000000003
+  return at(steps);
 }
 
 }  // namespace dsb::controls
