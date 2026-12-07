@@ -78,10 +78,8 @@ class Comparison {
     result_.diff_ratio = result_.total_pixels == 0
                              ? 0.0
                              : static_cast<double>(result_.diff_pixels) / result_.total_pixels;
-    const double allowed_by_ratio = std::floor(options_->max_diff_ratio * result_.total_pixels);
-    const double allowed =
-        std::max(static_cast<double>(options_->max_diff_pixels), allowed_by_ratio);
-    result_.passed = !result_.size_mismatch && result_.diff_pixels <= allowed;
+    result_.passed = !result_.size_mismatch
+                     && result_.diff_pixels <= AllowedDiffPixels(*options_, result_.total_pixels);
   }
 
   // Never null: set from references by the constructor; the objects outlive the comparison.
@@ -94,6 +92,17 @@ class Comparison {
 };
 
 }  // namespace
+
+long long AllowedDiffPixels(const DiffOptions& options, int total_pixels) noexcept {
+  const double ratio =
+      std::isnan(options.max_diff_ratio) ? 0.0 : std::clamp(options.max_diff_ratio, 0.0, 1.0);
+  // The product falls a few units in the last place short of the whole number a decimal share
+  // stands for; a nudge far below one pixel keeps it from rounding down past it.
+  constexpr double kNudge = 1.0 + 1e-12;
+  const auto by_ratio = static_cast<long long>(
+      std::floor(ratio * static_cast<double>(std::max(total_pixels, 0)) * kNudge));
+  return std::max({static_cast<long long>(options.max_diff_pixels), by_ratio, 0LL});
+}
 
 DiffResult Compare(const Image& baseline, const Image& actual, const DiffOptions& options) {
   if (baseline == actual) {

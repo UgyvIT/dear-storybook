@@ -1,7 +1,5 @@
 #include "snapshot_check.h"
 
-#include <algorithm>
-#include <cmath>
 #include <format>
 #include <string>
 #include <utility>
@@ -12,12 +10,6 @@
 
 namespace dsb::snapshot {
 namespace {
-
-// Compare's allowance: at most max(max_diff_pixels, floor(max_diff_ratio * pixels)) may differ.
-long long AllowedPixels(const DiffResult& diff, const DiffOptions& options) {
-  const double by_ratio = std::floor(options.max_diff_ratio * diff.total_pixels);
-  return std::llround(std::max(static_cast<double>(options.max_diff_pixels), by_ratio));
-}
 
 void AppendNote(std::string& message, std::string_view note) {
   if (!message.empty()) {
@@ -34,10 +26,10 @@ std::string DescribeDiff(const DiffResult& diff, const DiffOptions& options, con
     return std::format("The size changed from {}x{} to {}x{}", baseline.Width(), baseline.Height(),
                        actual.Width(), actual.Height());
   }
-  std::string text =
-      std::format("{} {} ({:.2f}% of {}); {} allowed", diff.diff_pixels,
-                  diff.diff_pixels == 1 ? "pixel differs" : "pixels differ",
-                  diff.diff_ratio * 100.0, diff.total_pixels, AllowedPixels(diff, options));
+  std::string text = std::format("{} {} ({:.2f}% of {}); {} allowed", diff.diff_pixels,
+                                 diff.diff_pixels == 1 ? "pixel differs" : "pixels differ",
+                                 diff.diff_ratio * 100.0, diff.total_pixels,
+                                 AllowedDiffPixels(options, diff.total_pixels));
   if (diff.antialiased_pixels > 0) {
     text += std::format("; {} anti-aliased ignored", diff.antialiased_pixels);
   }

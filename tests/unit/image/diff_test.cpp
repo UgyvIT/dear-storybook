@@ -1,5 +1,7 @@
 #include "dsb/image/diff.h"
 
+#include <limits>
+
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -171,6 +173,30 @@ TEST(Compare, AllowsAShareOfPixels) {
   Fill(actual, {0, 0, 5, 1}, kBlack);  // 5 of 100 pixels
   EXPECT_TRUE(Compare(Image(10, 10, kWhite), actual, {.max_diff_ratio = 0.05}).passed);
   EXPECT_FALSE(Compare(Image(10, 10, kWhite), actual, {.max_diff_ratio = 0.04}).passed);
+}
+
+// 0.29 * 100 is 28.999999999999996 in doubles: rounded down, it would allow only 28 pixels.
+TEST(Compare, AllowsEveryPixelTheShareNames) {
+  Image actual(10, 10, kWhite);
+  Fill(actual, {0, 0, 10, 2}, kBlack);
+  Fill(actual, {0, 2, 9, 1}, kBlack);  // 29 of 100 pixels
+  EXPECT_TRUE(Compare(Image(10, 10, kWhite), actual, {.max_diff_ratio = 0.29}).passed);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = 0.29}, 100), 29);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = 0.57}, 10000), 5700);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = 0.289}, 100), 28);
+}
+
+// A story's own tolerance is not range-checked as the project's is.
+TEST(Compare, TakesAnAllowanceOutsideItsRangeAtItsNearestEnd) {
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_pixels = -1}, 100), 0);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = -0.5}, 100), 0);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = 1e300}, 100), 100);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = std::numeric_limits<double>::infinity()}, 100),
+            100);
+  EXPECT_EQ(AllowedDiffPixels({.max_diff_ratio = std::numeric_limits<double>::quiet_NaN()}, 100),
+            0);
+  // Only anti-aliasing changed: no pixel counts, so no allowance can be too small.
+  EXPECT_TRUE(Compare(Edge(), WithPixel(Edge(), 2, 2, kGrey), {.max_diff_pixels = -1}).passed);
 }
 
 TEST(Compare, UsesTheLargerAllowance) {
