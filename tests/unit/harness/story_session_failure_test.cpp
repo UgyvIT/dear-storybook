@@ -7,6 +7,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/describe/json_codec.h"
 #include "dsb/harness/story_session.h"
 
 #include "imgui_assert_trap.h"
@@ -69,6 +70,18 @@ TEST_F(StorySessionAssertTest, ReportsATextureImGuiDoesNotKnow) {
   ASSERT_FALSE(settled);
   EXPECT_TRUE(Contains(settled.error().message, "ImTextureData")) << settled.error().message;
   EXPECT_TRUE(session->Capture().Empty());
+}
+
+// A refused change leaves the args as they were: members are applied in turn, and "lines", which
+// comes before the bad "text", used to stay applied.
+TEST_F(StorySessionFailureTest, LeavesTheArgsAsTheyWereWhenAChangeIsRefused) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--default");
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"text", "Hi"}}));
+  const Json before = describe::ToJson(session->Args().Reflect());
+  const Expected<void> refused = session->ApplyArgsJson(Json{{"lines", 3}, {"text", 5}});
+  ASSERT_FALSE(refused);
+  EXPECT_EQ(refused.error().context, "/text");
+  EXPECT_EQ(describe::ToJson(session->Args().Reflect()), before);
 }
 
 TEST_F(StorySessionFailureTest, FinishesTheFrameWhenTheStoryThrows) {

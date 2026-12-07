@@ -49,7 +49,7 @@ class ArgBuffers;
 /// value other than the one they had before the call (in a list rebuilt from new elements, the
 /// one at the same index; for an element past the old end, a new element's); the error context
 /// is the JSON pointer of the offending member. A failed call may have applied earlier members,
-/// so callers restore the instance (ArgsInstance resets it).
+/// so callers restore the instance, as ArgsInstance::ApplyJson does.
 enum class ReadOnly : std::uint8_t {
   kRefuse,  ///< Args from a user, a link or a client: changing a read-only field is an error.
   kSet,     ///< The props' own values coming back, as a structural edit of the controls has them.

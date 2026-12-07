@@ -23,6 +23,7 @@ dsb_add_library(dsb_core
         "${inc}/snapshot_options.h"
         "${inc}/story.h"
     SOURCES
+        args_instance.cpp
         decorators.cpp
         extra_stories.cpp
         forced_state.cpp

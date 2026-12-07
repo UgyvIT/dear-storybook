@@ -27,9 +27,7 @@ Expected<std::unique_ptr<ArgsInstance>> StoryArgsWith(const StoryEntry& story,
   if (!args || !describe::HasOverrides(overrides)) {
     return args;
   }
-  describe::FieldTree tree = (*args)->Reflect();
-  if (Expected<void> applied = describe::ApplyJson(tree, overrides, (*args)->Buffers(), read_only);
-      !applied) {
+  if (Expected<void> applied = (*args)->ApplyJson(overrides, read_only); !applied) {
     return Unexpected(std::move(applied).error());
   }
   return args;

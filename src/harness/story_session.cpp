@@ -46,8 +46,7 @@ class StorySession::Impl {
   [[nodiscard]] ArgsInstance& Args() noexcept { return *args_; }
 
   [[nodiscard]] Expected<void> ApplyArgsJson(const Json& partial, describe::ReadOnly read_only) {
-    describe::FieldTree tree = args_->Reflect();
-    return describe::ApplyJson(tree, partial, args_->Buffers(), read_only);
+    return args_->ApplyJson(partial, read_only);
   }
 
   void Restart() {

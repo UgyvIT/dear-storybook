@@ -51,7 +51,8 @@ class StorySession {
   /// The live props.
   [[nodiscard]] ArgsInstance& Args();
   /// Overrides some of the live props from JSON ({"label": "Save"}). Read-only fields are
-  /// refused unless `read_only` is kSet: the props' own values coming back.
+  /// refused unless `read_only` is kSet: the props' own values coming back. A refused change
+  /// leaves the props as they were.
   [[nodiscard]] Expected<void> ApplyArgsJson(
       const Json& partial, describe::ReadOnly read_only = describe::ReadOnly::kRefuse);
   /// Back to the story's initial args.
