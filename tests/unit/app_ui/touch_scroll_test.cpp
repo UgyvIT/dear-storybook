@@ -45,6 +45,7 @@ TEST_F(TouchScrollTest, ATouchStopsAFlingAndDoesNotTap) {
   Touch(Phase::kUp, end, time_);
   Frames(3);
   ASSERT_TRUE(translator_.Flinging());
+  const int presses = presses_;
   Touch(Phase::kDown, list_, time_ + 0.1);
   Frames(1);
   EXPECT_FALSE(translator_.Flinging());
@@ -52,6 +53,28 @@ TEST_F(TouchScrollTest, ATouchStopsAFlingAndDoesNotTap) {
   Touch(Phase::kUp, list_, time_ + 0.2);
   Frames();
   EXPECT_FLOAT_EQ(list_scroll_, caught);
+  EXPECT_EQ(clicks_, 0);
+  EXPECT_EQ(presses_, presses);  // not even pressed
+}
+
+// The finger that caught a fling scrolls on when it moves, as one that pressed the list does.
+TEST_F(TouchScrollTest, AFingerThatCaughtAFlingScrollsOn) {
+  Frames(2);
+  const ImVec2 end = Drag(list_, ImVec2(0.0F, -150.0F), 5, 0.01);
+  Touch(Phase::kUp, end, time_);
+  Frames(3);
+  ASSERT_TRUE(translator_.Flinging());
+  Touch(Phase::kDown, list_, time_ + 0.1);
+  Frames(1);
+  const float caught = list_scroll_;
+  for (int step = 1; step <= 10; ++step) {
+    Touch(Phase::kMove, ImVec2(list_.x, list_.y - (10.0F * static_cast<float>(step))),
+          time_ + 0.1 + (0.1 * step));
+    Frames(1);
+  }
+  Touch(Phase::kUp, ImVec2(list_.x, list_.y - 100.0F), time_ + 2.0);
+  Frames();
+  EXPECT_FLOAT_EQ(list_scroll_, caught + 100.0F);
   EXPECT_EQ(clicks_, 0);
 }
 

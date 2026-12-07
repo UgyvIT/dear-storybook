@@ -56,6 +56,9 @@ class TouchScrollTest : public ::testing::Test {
       if (ImGui::Button(std::format("Row {}", row).c_str(), ImVec2(280.0F, 96.0F))) {
         ++clicks_;
       }
+      if (ImGui::IsItemActivated()) {
+        ++presses_;  // what a tab or a slider already acts on
+      }
     }
     list_scroll_ = ImGui::GetScrollY();
     ImGui::EndChild();
@@ -101,6 +104,7 @@ class TouchScrollTest : public ::testing::Test {
   double time_ = 0.0;
   bool modal_ = false;
   int clicks_ = 0;
+  int presses_ = 0;
   ImVec2 list_;
   ImVec2 short_;
   ImVec2 wide_;

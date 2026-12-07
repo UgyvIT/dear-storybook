@@ -107,7 +107,11 @@ void TouchTranslator::Down(const TouchPoint& point, ImGuiIO& io) {
     caught_ = scroll_.Catches();
     scroll_.Stop();
     MouseAt(io, origin_);
-    Button(io, true);
+    // A touch that catches a fling only stops it: it presses nothing, which an item that acts
+    // on the press (a tab, a slider) would take as a choice.
+    if (!caught_) {
+      Button(io, true);
+    }
     return;
   }
   // Another finger: a pinch, and whatever the first one pressed must not click.
@@ -186,7 +190,12 @@ void TouchTranslator::Decide(ImGuiIO& io) {
   // landed on is active by now.
   const bool seen =
       io.MouseDown[ImGuiMouseButton_Left] && io.MouseDownDuration[ImGuiMouseButton_Left] > 0.0F;
-  if (gesture_ != Gesture::kPress || !past_slop_ || !seen) {
+  if (gesture_ != Gesture::kPress || !past_slop_ || (!seen && !caught_)) {
+    return;
+  }
+  if (caught_) {  // nothing was pressed: the finger scrolls on what it stopped
+    MouseAt(io, last_);
+    StartScroll();
     return;
   }
   if (ActiveItemKeepsTheDrag()) {
