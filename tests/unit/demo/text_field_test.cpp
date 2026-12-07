@@ -63,6 +63,22 @@ TEST_F(TextFieldTest, StopsAtMaxLengthInCharacters) {
   EXPECT_EQ(value_, "\xC3\xA9t\xC3\xA9 ");
 }
 
+// A value given longer than the limit is shown whole, as an HTML input shows it: Backspace
+// deletes one character, and typing adds none.
+TEST_F(TextFieldTest, KeepsAValueOverMaxLengthToTheKeysPressed) {
+  props_.maxLength = 4;
+  value_ = "Northwind";
+  harness_.Input().Frames(2);
+  harness_.Input().Click(harness_.LastItem().Centre());
+  harness_.Input().Press(ImGuiKey_End);
+  harness_.Input().Press(ImGuiKey_Backspace);
+  harness_.Input().Frames(1);
+  EXPECT_EQ(value_, "Northwin");
+  harness_.Input().Type("s");
+  harness_.Input().Frames(1);
+  EXPECT_EQ(value_, "Northwin");
+}
+
 TEST_F(TextFieldTest, IgnoresTypingWhenDisabled) {
   props_.disabled = true;
   TypeIntoField("Northwind");

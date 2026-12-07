@@ -35,16 +35,23 @@ int CountCharacters(std::string_view text) {
       std::ranges::count_if(text, [](char b) { return !IsContinuationByte(b); }));
 }
 
-// Enforces maxLength by deleting the newest characters, just before the cursor, so a paste
+// The most characters an edit may leave: maxLength, or the length before the edit when a value
+// given longer already had more, which an edit may shorten but not lengthen (as in HTML).
+struct LengthLimit {
+  int maxLength = 0;
+  int before = 0;
+};
+
+// Enforces the limit by deleting the newest characters, just before the cursor, so a paste
 // that does not fit is cut rather than refused.
 int LimitLength(ImGuiInputTextCallbackData* data) {
   if (data->EventFlag != ImGuiInputTextFlags_CallbackEdit) {
     return 0;
   }
-  const int limit = *static_cast<const int*>(data->UserData);
+  const auto& limit = *static_cast<const LengthLimit*>(data->UserData);
   int excess =
       CountCharacters(std::string_view(data->Buf, static_cast<std::size_t>(data->BufTextLen)))
-      - limit;
+      - std::max(limit.maxLength, limit.before);
   int start = data->CursorPos;
   while (excess > 0 && start > 0) {
     --start;
@@ -97,7 +104,7 @@ EditOutcome EditBox(std::string& buffer, const TextFieldProps& props, float widt
       ImGui::PushStyleColor(frame, 0U);
     }
     const std::string hint(props.placeholder);  // Dear ImGui wants it NUL-terminated
-    int limit = props.maxLength;
+    LengthLimit limit{.maxLength = props.maxLength, .before = CountCharacters(buffer)};
     ImGui::SetNextItemWidth(width);
     outcome.changed = ImGui::InputTextWithHint("##input", hint.c_str(), &buffer, FlagsFor(props),
                                                LimitLength, &limit);
