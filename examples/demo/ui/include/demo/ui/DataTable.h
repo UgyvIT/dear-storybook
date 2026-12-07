@@ -76,7 +76,8 @@ struct DataTableResult {
 DataTableResult DataTable(const char* id, const DataTableProps& props = {});
 
 /// The order sortable columns use: case-insensitive, with runs of digits (and the thousands
-/// separators between them) compared by value.
+/// separators between them) compared by value, and characters beyond ASCII by their UTF-8 bytes,
+/// after the ASCII ones.
 [[nodiscard]] bool NaturalLess(std::string_view a, std::string_view b) noexcept;
 
 template <class V>

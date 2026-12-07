@@ -19,8 +19,11 @@ bool IsDigit(char c) noexcept {
   return c >= '0' && c <= '9';
 }
 
-char Lower(char c) noexcept {
-  return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+// The byte as unsigned, as std::string compares, with ASCII letters in lower case: where char
+// is signed, a UTF-8 byte would otherwise sort before every digit and letter.
+unsigned char Lower(char c) noexcept {
+  const auto byte = static_cast<unsigned char>(c);
+  return byte >= 'A' && byte <= 'Z' ? static_cast<unsigned char>(byte - 'A' + 'a') : byte;
 }
 
 // A number in a text: digits, with the thousands separators between them.

@@ -36,6 +36,14 @@ TEST(DataTableNaturalOrder, IgnoresCaseAndPutsPrefixesFirst) {
   EXPECT_FALSE(NaturalLess("team", "Team"));
 }
 
+// Bytes compare as unsigned, as std::string does: a letter beyond ASCII sorts after 'z' on
+// every platform, not before the digits where char is signed and after them where it is not.
+TEST(DataTableNaturalOrder, PutsLettersBeyondAsciiAfterTheAsciiOnes) {
+  EXPECT_TRUE(NaturalLess("zebra", "\xC3\x89mile"));  // "Émile"
+  EXPECT_FALSE(NaturalLess("\xC3\x89mile", "zebra"));
+  EXPECT_TRUE(NaturalLess("42", "\xC3\x89mile"));
+}
+
 constexpr std::array<std::string_view, 2> kFirst{"Contoso Labs", "$980"};
 constexpr std::array<std::string_view, 2> kSecond{"Alpine Toys", "$1,240"};
 constexpr std::array<DataRow, 2> kRows{{{.cells = kFirst}, {.cells = kSecond}}};
