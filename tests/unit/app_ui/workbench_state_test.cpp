@@ -80,17 +80,33 @@ class NoBackgroundsAdapter final : public HostAdapter {
   }
 };
 
-TEST(WorkbenchUiHost, OpensStoriesForAHostWithoutBackgrounds) {
-  testing::UiHarness ui(ChromeTheme::kDark, 1280, 800);
-  const dsb::testing::FixtureStorybook stories;
-  const services::WorkbenchService service(stories.Get(), std::make_unique<NoBackgroundsAdapter>(),
-                                           services::ProjectConfig{});
-  WorkbenchUi workbench(service, {.deterministic = true});
-  workbench.Setup(1.0F);
-  dsb::testing::ScriptedInput input(ui.Fixture(), [&workbench] { workbench.Frame(); });
-  input.Frames(3);
-  EXPECT_NE(workbench.Story().Session(), nullptr)
-      << workbench.Story().Failure().value_or(Error{}).message;
+class NoBackgroundsTest : public ::testing::Test {
+ protected:
+  NoBackgroundsTest() { workbench_.Setup(1.0F); }
+
+  testing::UiHarness ui_{ChromeTheme::kDark, 1280, 800};
+  dsb::testing::FixtureStorybook stories_;
+  services::WorkbenchService service_{stories_.Get(), std::make_unique<NoBackgroundsAdapter>(),
+                                      services::ProjectConfig{}};
+  WorkbenchUi workbench_{service_, {.deterministic = true}};
+  dsb::testing::ScriptedInput input_{ui_.Fixture(), [this] { workbench_.Frame(); }};
+};
+
+TEST_F(NoBackgroundsTest, OpensTheStories) {
+  input_.Frames(3);
+  EXPECT_EQ(workbench_.State().canvas.background, "");
+  EXPECT_NE(workbench_.Story().Session(), nullptr)
+      << workbench_.Story().Failure().value_or(Error{}).message;
+}
+
+// With nothing to pick, the canvas toolbar offers no background: the State pill takes the place
+// of the Background pill (see workbench_dark.png), and its popup lists Hover first.
+TEST_F(NoBackgroundsTest, TheCanvasToolbarOffersOnlyTheStates) {
+  input_.Frames(3);
+  input_.Click(ImVec2(600.0F, 80.0F));
+  input_.Click(ImVec2(585.0F, 106.0F));
+  input_.Frames(2);
+  EXPECT_TRUE(workbench_.State().forced.hover);
 }
 
 // A window too short for the story list, which scrolls.

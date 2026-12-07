@@ -77,19 +77,9 @@ void DrawStateRows(const Tokens& tokens, ForcedState& forced) {
   }
 }
 
-}  // namespace
-
-void CanvasPanel::DrawStoryControls(const AppContext& app, float right) {
-  const Tokens& tokens = *app.tokens;
-  const std::vector<std::string>& backgrounds = app.service->Modes().backgrounds;
-  std::string& background = app.state->canvas.background;
-  const std::string states = StatesLabel(app.state->forced);
-  // Both pills or neither: a narrow canvas drops them rather than overlap the restart button.
-  const float width = PillButtonWidth(tokens, "Background", background) + tokens.Px(kPillGap)
-                      + PillButtonWidth(tokens, "State", states);
-  if (ImGui::GetCursorScreenPos().x + width > right) {
-    return;
-  }
+// The pill that picks the background the story is drawn on.
+void BackgroundPill(const Tokens& tokens, const std::vector<std::string>& backgrounds,
+                    std::string& background) {
   int selected = 0;
   for (std::size_t index = 0; index < backgrounds.size(); ++index) {
     if (backgrounds[index] == background) {
@@ -99,7 +89,33 @@ void CanvasPanel::DrawStoryControls(const AppContext& app, float right) {
   if (PillDropdown(tokens, "##background", "Background", backgrounds, selected)) {
     background = backgrounds.at(static_cast<std::size_t>(selected));
   }
-  ImGui::SameLine(0.0F, tokens.Px(kPillGap));
+}
+
+}  // namespace
+
+void CanvasPanel::DrawStoryControls(const AppContext& app, float right) {
+  const Tokens& tokens = *app.tokens;
+  const std::vector<std::string>& backgrounds = app.service->Modes().backgrounds;
+  std::string& background = app.state->canvas.background;
+  const std::string states = StatesLabel(app.state->forced);
+  // A host that offers no backgrounds leaves nothing to pick: only the states show.
+  const bool pick_background = !backgrounds.empty();
+  const float gap = tokens.Px(kPillGap);
+  // Measured from the left: the font atlas packs glyphs in the order they are first asked for,
+  // and the images the tests compare were drawn from that packing.
+  float width = 0.0F;
+  if (pick_background) {
+    width += PillButtonWidth(tokens, "Background", background) + gap;
+  }
+  width += PillButtonWidth(tokens, "State", states);
+  // All pills or none: a narrow canvas drops them rather than overlap the restart button.
+  if (ImGui::GetCursorScreenPos().x + width > right) {
+    return;
+  }
+  if (pick_background) {
+    BackgroundPill(tokens, backgrounds, background);
+    ImGui::SameLine(0.0F, gap);
+  }
   const IdScope scope("states");
   const bool open = ImGui::IsPopupOpen(kStatesPopup);
   if (PillButton(tokens, "pill", "State", states, open)) {
