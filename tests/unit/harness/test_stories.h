@@ -20,6 +20,7 @@ namespace dsb::testing {
 ///   a "count" action.
 /// - test-label--asserting: fails an IM_ASSERT when `lines` exceeds 9.
 /// - test-label--unknown-texture: an image of a texture never registered with ImGui.
+/// - test-label--card-list: a list 150 px tall of `lines` cards 60 px tall, the third cut off.
 /// - test-label--throwing: throws std::runtime_error("bad text") when `text` is "throw".
 /// - test-label--unbalanced: leaves an ID pushed.
 /// - test-label--tooltip: opens a tooltip at canvas position (300, 200).

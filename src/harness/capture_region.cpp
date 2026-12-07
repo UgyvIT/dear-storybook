@@ -26,9 +26,10 @@ Rect CaptureRegion(const CanvasLayout& layout) {
   ImVec2 max(-FLT_MAX, -FLT_MAX);
   for (const ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
     if (window->Active && !window->Hidden) {
-      min = ImVec2(std::min(min.x, window->Pos.x), std::min(min.y, window->Pos.y));
-      max = ImVec2(std::max(max.x, window->Pos.x + window->Size.x),
-                   std::max(max.y, window->Pos.y + window->Size.y));
+      // As far as it shows: a child window cut off by its parent is clipped to it.
+      const ImRect& shown = window->OuterRectClipped;
+      min = ImVec2(std::min(min.x, shown.Min.x), std::min(min.y, shown.Min.y));
+      max = ImVec2(std::max(max.x, shown.Max.x), std::max(max.y, shown.Max.y));
     }
   }
   if (min.x > max.x || min.y > max.y) {

@@ -141,6 +141,16 @@ TEST_F(StorySessionTest, SettlesInTwoFramesAtLeast) {
   EXPECT_FALSE(session->Capture().Empty());
 }
 
+// A child window cut off by its parent counts only as far as it shows: the rest would add a
+// blank band below the story, as long as the part cut off.
+TEST_F(StorySessionTest, CapturesAChildWindowOnlyAsFarAsItShows) {
+  const std::unique_ptr<StorySession> session = Settled("test-label--card-list");
+  const Rect one_card = session->ContentRect();
+  ASSERT_TRUE(session->ApplyArgsJson(Json{{"lines", 3}}));
+  ASSERT_TRUE(session->Settle());
+  EXPECT_EQ(session->ContentRect(), one_card);
+}
+
 TEST_F(StorySessionTest, IncludesPopupsInTheCapture) {
   const std::unique_ptr<StorySession> session = Settled("test-label--tooltip");
   const Rect content = session->ContentRect();

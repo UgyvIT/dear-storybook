@@ -50,6 +50,19 @@ void UnknownTexture(const LabelProps& /*props*/, Ctx& /*ctx*/) {
   ImGui::Image(texture.GetTexRef(), ImVec2(8.0F, 8.0F));
 }
 
+// A list 150 px tall of `lines` cards 60 px tall: the third is cut off by the list's bottom.
+void CardList(const LabelProps& props, Ctx& /*ctx*/) {
+  ImGui::BeginChild("list", ImVec2(200.0F, 150.0F));
+  for (int card = 0; card < props.lines; ++card) {
+    ImGui::PushID(card);
+    ImGui::BeginChild("card", ImVec2(0.0F, 60.0F), ImGuiChildFlags_Borders);
+    ImGui::TextUnformatted(props.text.c_str());
+    ImGui::EndChild();
+    ImGui::PopID();
+  }
+  ImGui::EndChild();
+}
+
 void Throwing(const LabelProps& props, Ctx& /*ctx*/) {
   if (props.text == "throw") {
     throw std::runtime_error("bad text");
@@ -121,6 +134,7 @@ void RegisterStories() {
           {.name = "Counter", .render = Counter},
           {.name = "Asserting", .render = Asserting},
           {.name = "Unknown texture", .render = UnknownTexture},
+          {.name = "Card list", .render = CardList},
           {.name = "Throwing", .render = Throwing},
           {.name = "Unbalanced",
            .render =
