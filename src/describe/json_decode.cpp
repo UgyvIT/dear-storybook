@@ -14,6 +14,7 @@
 #include "dsb/base/suggest.h"
 #include "dsb/describe/color_text.h"
 #include "dsb/describe/detail/float_format.h"
+#include "dsb/describe/detail/scalar_ops.h"
 #include "dsb/describe/enum_traits.h"
 
 namespace dsb::describe::detail {
@@ -26,18 +27,11 @@ bool IsIntegral(double value) {
   return std::isfinite(value) && std::trunc(value) == value;
 }
 
-Unexpected<Error> OutOfRange(const Field& field, const Json& value) {
-  return MakeError(
-      ErrorCode::kInvalidArgument,
-      std::format("{} is out of range for '{}' ({})", DumpJson(value), field.name, field.cpp_type),
-      field.path);
-}
-
 Expected<FieldValue> DecodeInt(const Field& field, const Json& value) {
   if (value.is_number_unsigned()) {
     const auto unsigned_value = value.get<std::uint64_t>();
     if (unsigned_value > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-      return OutOfRange(field, value);
+      return OutOfRange(field, DumpJson(value));
     }
     return static_cast<std::int64_t>(unsigned_value);
   }
@@ -52,7 +46,7 @@ Expected<FieldValue> DecodeInt(const Field& field, const Json& value) {
     // -2^63 itself is refused: INT64_MIN parses as an integer, and a double that rounded to
     // -2^63 was written below it.
     if (number <= -kTwoPow63 || number >= kTwoPow63) {
-      return OutOfRange(field, value);
+      return OutOfRange(field, DumpJson(value));
     }
     return static_cast<std::int64_t>(number);
   }
@@ -64,7 +58,7 @@ Expected<FieldValue> DecodeUInt(const Field& field, const Json& value) {
     return value.get<std::uint64_t>();
   }
   if (value.is_number_integer()) {  // signed means negative here
-    return OutOfRange(field, value);
+    return OutOfRange(field, DumpJson(value));
   }
   if (value.is_number_float()) {
     const auto number = value.get<double>();
@@ -72,7 +66,7 @@ Expected<FieldValue> DecodeUInt(const Field& field, const Json& value) {
       return JsonTypeMismatch(field, "a non-negative integer", value);
     }
     if (number < 0.0 || number >= kTwoPow64) {
-      return OutOfRange(field, value);
+      return OutOfRange(field, DumpJson(value));
     }
     return static_cast<std::uint64_t>(number);
   }

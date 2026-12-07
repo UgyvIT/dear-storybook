@@ -203,9 +203,25 @@ TEST(ApplyJson, RejectsValuesThatDoNotFit) {
   EXPECT_FALSE(ApplyJson(tree, Parse(R"([1])"), buffers));
 }
 
+enum class Size : std::uint8_t { kSmall, kLarge };
+
+struct SizeProps {
+  Size size = Size::kSmall;
+};
+
+template <class V>
+void Describe(SizeProps& p, V& v) {
+  v.field("size", p.size);
+}
+
+// One wording whether the number is past int64 or only past the field's own type, which for an
+// enum is the enum rather than its underlying type.
 TEST(ApplyJson, SaysWhichIntegersAreOutOfRangeOrNotIntegers) {
   EXPECT_EQ(Refusal<BadgeProps>(R"({"count":18446744073709551615})"),
             "18446744073709551615 is out of range for 'count' (int)");
+  EXPECT_EQ(Refusal<BadgeProps>(R"({"count":99999999999})"),
+            "99999999999 is out of range for 'count' (int)");
+  EXPECT_EQ(Refusal<SizeProps>(R"({"size":300})"), "300 is out of range for 'size' (Size)");
   EXPECT_EQ(Refusal<BadgeProps>(R"({"count":1e19})"), "1e+19 is out of range for 'count' (int)");
   EXPECT_EQ(Refusal<BadgeProps>(R"({"limit":-3.0})"),
             "-3.0 is out of range for 'limit' (unsigned int)");

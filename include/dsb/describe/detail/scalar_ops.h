@@ -6,6 +6,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -31,12 +32,11 @@ template <class T>
       field.path);
 }
 
-/// The error for `value`, which a `Target` member cannot hold.
-template <class Target, class Source>
-[[nodiscard]] Unexpected<Error> DoesNotFit(const Field& field, Source value) {
+/// The error for a value, as `written`, that the field's C++ type cannot hold.
+[[nodiscard]] inline Unexpected<Error> OutOfRange(const Field& field, std::string_view written) {
   return MakeError(
       ErrorCode::kInvalidArgument,
-      std::format("{} does not fit in {} '{}'", value, CppTypeName<Target>(), field.name),
+      std::format("{} is out of range for '{}' ({})", written, field.name, field.cpp_type),
       field.path);
 }
 
@@ -50,7 +50,7 @@ using EnumInteger = std::conditional_t<std::is_signed_v<std::underlying_type_t<E
 template <class Target, class Source>
 [[nodiscard]] Expected<void> AssignInteger(const Field& field, Target& target, Source value) {
   if (!std::in_range<Target>(value)) {
-    return DoesNotFit<Target>(field, value);
+    return OutOfRange(field, std::format("{}", value));
   }
   target = static_cast<Target>(value);
   return {};
@@ -61,7 +61,7 @@ template <class Target>
   if constexpr (std::same_as<Target, float>) {
     const std::optional<float> narrowed = NarrowToFloat(value);
     if (!narrowed) {
-      return DoesNotFit<Target>(field, value);
+      return OutOfRange(field, std::format("{}", value));
     }
     target = *narrowed;
   } else {

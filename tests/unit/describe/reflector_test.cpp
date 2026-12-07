@@ -136,7 +136,7 @@ TEST(FieldSet, RejectsIntegersThatDoNotFit) {
   const FieldTree tree = Reflect(props);
   const Expected<void> result = tree.Find("/count")->Set(std::int64_t{1'099'511'627'776}, buffers);
   ASSERT_FALSE(result);
-  EXPECT_NE(result.error().message.find("does not fit in int"), std::string::npos);
+  EXPECT_EQ(result.error().message, "1099511627776 is out of range for 'count' (int)");
   EXPECT_EQ(props.count, 3);
 }
 
