@@ -118,6 +118,11 @@ struct Supervisor::Impl {
     }
   }
 
+  bool WriteFailed() {
+    const std::scoped_lock lock(write_mutex);
+    return write_failure.has_value();
+  }
+
   // ---- the worker, under `mutex`
 
   Expected<void> EnsureWorker(std::unique_lock<std::mutex>& lock) {
@@ -271,14 +276,15 @@ Expected<void> Supervisor::Run(Transport& client) {
     // with the first message.
     static_cast<void>(impl_->EnsureWorker(lock));
   }
-  for (ReadResult read = client.Read(); read.status != ReadStatus::kEnd; read = client.Read()) {
+  for (ReadResult read = client.Read(); read.status != ReadStatus::kEnd && !impl_->WriteFailed();
+       read = client.Read()) {
     if (read.status == ReadStatus::kOversized) {
       impl_->WriteClient(OversizedLineReply(read.limit));
     } else {
       impl_->HandleClientLine(read.line);
     }
   }
-  LogInfo(kLogCategory, "The input ended; stopping the worker");
+  LogInfo(kLogCategory, "Done serving the client; stopping the worker");
   {
     std::unique_lock lock(impl_->mutex);
     impl_->StopWorker(lock);

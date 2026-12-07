@@ -57,9 +57,10 @@ class Supervisor {
   /// Fails when the new worker cannot be started; the next message tries again.
   [[nodiscard]] Expected<void> RestartWorker();
 
-  /// Serves `client` until its input ends, then stops the worker as RestartWorker does. The
-  /// client is read on this thread and written from the worker's reader thread too, one line
-  /// at a time; StdioTransport allows that. Fails only when the client cannot be written to.
+  /// Serves `client` until its input ends or a reply cannot be written to it, then stops the
+  /// worker as RestartWorker does. The client is read on this thread and written from the
+  /// worker's reader thread too, one line at a time; StdioTransport allows that. Fails only
+  /// when the client cannot be written to.
   [[nodiscard]] Expected<void> Run(Transport& client);
 
  private:
