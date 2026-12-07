@@ -134,6 +134,16 @@ TEST_F(PromptsTest, RefusesNamesThatMakeNoTypeName) {
   }
 }
 
+// Each level of the category names one: "Display/" would make the title "Display//Meter".
+TEST_F(PromptsTest, RefusesACategoryWithAnEmptyLevel) {
+  for (const char* const category : {"Display/", "/Display", "Inputs// Numeric", "Inputs/ /x"}) {
+    Json arguments = NewMeter();
+    arguments["category"] = category;
+    EXPECT_TRUE(Contains(Refusal("new_component", arguments), "'category' has an empty level"))
+        << category;
+  }
+}
+
 TEST_F(PromptsTest, AsksForAReviewWithTheComponentsDocs) {
   const std::string text = Text("review_component", {{"component", "Layout/Card"}});
   EXPECT_TRUE(text.starts_with("Review the component Layout/Card (layout-card)")) << text;

@@ -62,6 +62,17 @@ Expected<void> CheckTypeName(std::string_view name) {
   return {};
 }
 
+// Every level of the category names one: "Display/" would make the title "Display//Name".
+Expected<void> CheckCategoryLevels(std::string_view category) {
+  for (const std::string_view level : Split(category, '/')) {
+    if (Trim(level).empty()) {
+      return Unexpected(InvalidArgument(std::format(
+          "'category' has an empty level in '{}': name each, as in Inputs/Numeric", category)));
+    }
+  }
+  return {};
+}
+
 Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& arguments,
                                                 const services::WorkbenchService& service,
                                                 const WorkbenchToolOptions& options) {
@@ -78,6 +89,9 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
     return Unexpected(checked.error());
   }
   if (Expected<void> checked = CheckTypeName(*name); !checked) {
+    return Unexpected(checked.error());
+  }
+  if (Expected<void> checked = CheckCategoryLevels(*category); !checked) {
     return Unexpected(checked.error());
   }
   NewComponentFacts facts{.title = std::format("{}/{}", *category, *name),
