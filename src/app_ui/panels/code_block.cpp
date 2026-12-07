@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "theme/color.h"
@@ -47,22 +50,34 @@ float TextWidth(std::string_view text) {
   return ImGui::CalcTextSize(text.data(), text.data() + text.size()).x;
 }
 
-// Draws the spans of `text` from `origin` on, starting a new line at every line end.
+// The width of `text` in the current font, unrounded: TextWidth rounds up to a whole pixel,
+// and added up token by token that would carry a line past the width measured for it.
+float Advance(std::string_view text) {
+  return ImGui::GetFont()
+      ->CalcTextSizeA(ImGui::GetFontSize(), std::numeric_limits<float>::max(), 0.0F, text.data(),
+                      text.data() + text.size())
+      .x;
+}
+
+// Draws the spans of `text` from `origin` on, starting a new line at every line end. Each
+// token starts where the line's text before it ends, as if the line were drawn whole.
 void DrawSpans(ImDrawList& list, const Palette& p, std::string_view text,
                std::span<const Token> spans, ImVec2 origin, float line_height) {
-  ImVec2 pen = origin;
+  float advance = 0.0F;  // along the current line
+  float y = origin.y;
   for (const Token& token : spans) {
     const ImU32 color = ToU32(TokenColor(p, token.kind));
     std::string_view rest = text.substr(token.begin, token.length);
     while (!rest.empty()) {
       const std::size_t end = rest.find('\n');
       const std::string_view piece = rest.substr(0, end);
-      list.AddText(pen, color, piece.data(), piece.data() + piece.size());
-      pen.x += TextWidth(piece);
+      list.AddText(ImVec2(origin.x + advance, y), color, piece.data(), piece.data() + piece.size());
+      advance += Advance(piece);
       if (end == std::string_view::npos) {
         break;
       }
-      pen = ImVec2(origin.x, pen.y + line_height);
+      advance = 0.0F;
+      y += line_height;
       rest.remove_prefix(end + 1);
     }
   }

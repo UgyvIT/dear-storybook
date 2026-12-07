@@ -9,6 +9,7 @@ dsb_add_test(dsb_app_ui_tests
         canvas_rulers_test.cpp
         canvas_texture_test.cpp
         canvas_view_test.cpp
+        code_block_test.cpp
         code_panel_test.cpp
         command_palette_test.cpp
         commands_test.cpp
