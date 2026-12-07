@@ -44,7 +44,8 @@ struct FittedText {
 };
 
 /// `text` as it fits `max_width` in the current font: whole, or cut at a character boundary
-/// and followed by an ellipsis. Trailing spaces before the ellipsis are dropped.
+/// and followed by an ellipsis, or nothing where not even the ellipsis fits. Trailing spaces
+/// before the ellipsis are dropped.
 [[nodiscard]] FittedText FitText(std::string_view text, float max_width);
 
 /// The lines `text` wraps into at `width` in the current font, broken after spaces where it

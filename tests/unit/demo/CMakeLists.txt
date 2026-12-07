@@ -11,6 +11,7 @@ dsb_add_test(demo_ui_tests
         checkbox_test.cpp
         component_harness.h
         data_table_test.cpp
+        draw_test.cpp
         empty_state_test.cpp
         progress_bar_test.cpp
         radio_group_test.cpp
@@ -26,5 +27,5 @@ dsb_add_test(demo_ui_tests
     LIBRARIES
         demo_ui
         dsb_test_render_support)
-# The calendar's date arithmetic is tested through its private header.
+# The calendar's date arithmetic and the text fitting are tested through their private headers.
 target_include_directories(demo_ui_tests PRIVATE "${PROJECT_SOURCE_DIR}/examples/demo/ui/src")

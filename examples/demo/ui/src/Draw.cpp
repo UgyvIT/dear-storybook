@@ -51,11 +51,14 @@ FittedText FitText(std::string_view text, float max_width) {
     return {.shown = text, .truncated = false, .width = width};
   }
   const float ellipsis_width = TextWidth(kEllipsis);
+  if (ellipsis_width > max_width) {
+    return {};  // not even the ellipsis fits
+  }
   const char* const begin = text.data();
   const char* remaining = begin;
   ImFont* font = ImGui::GetFont();
   // Stops before the first character that would cross the width, on a character boundary.
-  font->CalcTextSizeA(ImGui::GetFontSize(), std::max(0.0F, max_width - ellipsis_width), 0.0F, begin,
+  font->CalcTextSizeA(ImGui::GetFontSize(), max_width - ellipsis_width, 0.0F, begin,
                       begin + text.size(), &remaining);
   std::string_view shown(begin, static_cast<std::size_t>(remaining - begin));
   while (!shown.empty() && shown.back() == ' ') {
