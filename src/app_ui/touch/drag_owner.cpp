@@ -36,6 +36,12 @@ ImGuiWindow* WindowAt(ImVec2 position) {
   ImGuiWindow* window = nullptr;
   ImGuiWindow* under_moving_window = nullptr;
   ImGui::FindHoveredWindowEx(position, false, &window, &under_moving_window);
+  // A modal popup blocks what lies outside it, as Dear ImGui blocks the hovered window.
+  ImGuiWindow* modal = ImGui::GetTopMostPopupModal();
+  if (window != nullptr && modal != nullptr
+      && !ImGui::IsWindowWithinBeginStackOf(window->RootWindow, modal)) {
+    return nullptr;
+  }
   return window;
 }
 

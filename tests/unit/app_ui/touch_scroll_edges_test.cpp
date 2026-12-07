@@ -23,5 +23,16 @@ TEST_F(TouchScrollTest, AFlingMovesOnlyAlongWhatScrolls) {
   EXPECT_EQ(clicks_, 1);
 }
 
+// A modal popup blocks the windows below it from a finger, as it does from the mouse.
+TEST_F(TouchScrollTest, ADragBesideAModalScrollsNothingBelowIt) {
+  modal_ = true;
+  Frames(2);
+  const ImVec2 end = Drag(list_, ImVec2(0.0F, -100.0F), 5, 0.1);
+  Touch(Phase::kUp, end, time_ + 0.5);
+  Frames();
+  EXPECT_FLOAT_EQ(list_scroll_, 0.0F);
+  EXPECT_FLOAT_EQ(scene_scroll_, 0.0F);
+}
+
 }  // namespace
 }  // namespace dsb::app_ui

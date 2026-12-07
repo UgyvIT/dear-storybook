@@ -18,8 +18,8 @@ namespace dsb::app_ui {
 /// the finger scrolls. Between frames, with the context current.
 [[nodiscard]] bool ActiveItemKeepsTheDrag();
 
-/// The window under `position`, a child window when one is there; null when there is none.
-/// From the windows' last frame, whether or not the mouse has been there.
+/// The window under `position`, a child window when one is there; null when there is none or a
+/// modal popup blocks it. From the windows' last frame, whether or not the mouse has been there.
 [[nodiscard]] ImGuiWindow* WindowAt(ImVec2 position);
 
 /// The window a finger dragging over `window` scrolls along `axis`: `window`, or the first

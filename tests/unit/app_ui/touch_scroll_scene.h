@@ -79,6 +79,15 @@ class TouchScrollTest : public ::testing::Test {
     wide_ = Centre();
     scene_scroll_ = ImGui::GetScrollY();
     ImGui::End();
+    if (modal_) {
+      // A dialog in the corner, which blocks everything else as a modal popup does.
+      ImGui::OpenPopup("dialog");
+      ImGui::SetNextWindowPos(ImVec2(350.0F, 250.0F));
+      ImGui::SetNextWindowSize(ImVec2(40.0F, 40.0F));
+      if (ImGui::BeginPopupModal("dialog", nullptr, ImGuiWindowFlags_NoDecoration)) {
+        ImGui::EndPopup();
+      }
+    }
   }
 
   static ImVec2 Centre() {
@@ -90,6 +99,7 @@ class TouchScrollTest : public ::testing::Test {
   dsb::testing::ImGuiFixture fixture_{400, 300};
   TouchTranslator translator_;
   double time_ = 0.0;
+  bool modal_ = false;
   int clicks_ = 0;
   ImVec2 list_;
   ImVec2 short_;
