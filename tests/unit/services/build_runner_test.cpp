@@ -88,6 +88,13 @@ TEST(RunBuild, KeepsOnlyTheEndOfALongOutput) {
   EXPECT_EQ(two_lines.output_tail, "the end\n");  // starts at the line in the kept part
 }
 
+TEST(RunBuild, KeepsALineThatBeginsWhereTheTailDoes) {
+  const std::string first = "error: the first line\n";
+  const std::string kept = first + std::string(kBuildOutputTailBytes - first.size() - 1, 'y');
+  const BuildResult result = Built(Cmake({"-E", "echo", std::string(100, 'x') + "\n" + kept}));
+  EXPECT_EQ(result.output_tail, kept + "\n");
+}
+
 TEST(RunBuild, NeedsACommand) {
   const Expected<BuildResult> result = RunBuild(BuildConfig{});
   ASSERT_FALSE(result);

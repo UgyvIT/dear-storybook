@@ -20,7 +20,11 @@ std::string Tail(std::string_view text, std::size_t limit) {
   if (text.size() <= limit) {
     return std::string(text);
   }
-  std::string_view tail = text.substr(text.size() - limit);
+  const std::size_t cut = text.size() - limit;
+  std::string_view tail = text.substr(cut);
+  if (text[cut - 1] == '\n') {
+    return std::string(tail);  // already at a line
+  }
   const std::size_t line_end = tail.find('\n');
   if (line_end != std::string_view::npos && line_end + 1 < tail.size()) {
     tail.remove_prefix(line_end + 1);
