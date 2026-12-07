@@ -1,5 +1,7 @@
 #include "control_row.h"
 
+#include <limits>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -46,6 +48,25 @@ TEST_F(IsModifiedTest, IsFalseWithoutADefault) {
 TEST_F(IsModifiedTest, RefusesValuesOfTheWrongType) {
   EXPECT_FALSE(ApplyValue(*tree_.Find("/weights/0"), describe::FieldValue(true), buffers_));
   EXPECT_FLOAT_EQ(props_.weights[0], 0.25F);
+}
+
+// Whatever the control, NaN and infinities stay out of the args: JSON holds neither. A colour's
+// picker takes typed floats too, once its options ask for them.
+TEST(ApplyValue, RefusesNumbersJsonCannotHold) {
+  sample::CardProps props;
+  describe::ArgBuffers buffers;
+  const describe::FieldTree tree = describe::Reflect(props, buffers);
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  const float inf = std::numeric_limits<float>::infinity();
+  const describe::Field& accent = *tree.Find("/accent");
+  EXPECT_FALSE(ApplyValue(accent, describe::FieldValue(describe::Color4{.r = nan}), buffers));
+  EXPECT_FALSE(ApplyValue(accent, describe::FieldValue(describe::Color4{.a = inf}), buffers));
+  EXPECT_FALSE(
+      ApplyValue(*tree.Find("/padding"), describe::FieldValue(describe::Vec2{.y = -inf}), buffers));
+  EXPECT_FLOAT_EQ(props.accent.x, 0.42F);
+  EXPECT_FLOAT_EQ(props.accent.w, 1.0F);
+  EXPECT_FLOAT_EQ(props.padding.y, 8.0F);
+  EXPECT_TRUE(ApplyValue(accent, describe::FieldValue(describe::Color4{.r = 1.0F}), buffers));
 }
 
 struct DocumentedProps {

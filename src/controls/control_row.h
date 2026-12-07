@@ -15,8 +15,10 @@ inline constexpr const char* kValueId = "##value";
 /// describe::SameFieldValue compares them. False without a default of the same kind.
 [[nodiscard]] bool IsModified(const describe::Field& field, const describe::Field* default_field);
 
-/// Writes `value` into the field; true when it was accepted. A value the C++ type cannot hold
-/// (300 for a uint8_t) is refused, and the field keeps its value.
+/// Writes a `value` the user edited into the field; true when it was accepted. A value the C++
+/// type cannot hold (300 for a uint8_t) is refused, and the field keeps its value. So is NaN or
+/// an infinity (typed as "nan" or "inf"): args travel as JSON, to saved stories, links and
+/// agents, and JSON holds neither.
 bool ApplyValue(const describe::Field& field, const describe::FieldValue& value,
                 describe::ArgBuffers& buffers);
 

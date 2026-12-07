@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
 #include <string_view>
+#include <variant>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -80,12 +82,29 @@ bool DrawHeaderText(const describe::Field& field, float right) {
 void Reset(const describe::Field& field, const describe::Field& default_field,
            const DrawContext& ctx) {
   if (describe::IsScalarKind(field.kind)) {
-    if (ApplyValue(field, default_field.Get(), *ctx.buffers)) {
+    // The story's own default, which ApplyValue would refuse if it were NaN.
+    if (field.Set(default_field.Get(), *ctx.buffers).has_value()) {
       ctx.result->changed = true;
     }
     return;
   }
   ctx.Edit(WithValueAt(*ctx.tree, field.path, describe::FieldToJson(default_field)));
+}
+
+// Whether every number in `value` is finite. ImGui reads a typed number with sscanf, which
+// takes "nan" and "inf", and no range clamps NaN.
+bool IsFinite(const describe::FieldValue& value) {
+  if (const auto* number = std::get_if<double>(&value)) {
+    return std::isfinite(*number);
+  }
+  if (const auto* vector = std::get_if<describe::Vec2>(&value)) {
+    return std::isfinite(vector->x) && std::isfinite(vector->y);
+  }
+  if (const auto* colour = std::get_if<describe::Color4>(&value)) {
+    return std::isfinite(colour->r) && std::isfinite(colour->g) && std::isfinite(colour->b)
+           && std::isfinite(colour->a);
+  }
+  return true;
 }
 
 }  // namespace
@@ -99,7 +118,7 @@ bool IsModified(const describe::Field& field, const describe::Field* default_fie
 
 bool ApplyValue(const describe::Field& field, const describe::FieldValue& value,
                 describe::ArgBuffers& buffers) {
-  return field.Set(value, buffers).has_value();
+  return IsFinite(value) && field.Set(value, buffers).has_value();
 }
 
 void BeginRow(const describe::Field& field) {

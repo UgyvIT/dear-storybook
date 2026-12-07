@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdint>
 #include <limits>
 
@@ -74,6 +75,14 @@ TEST_F(ScalarControlsTest, ClampsTypedNumbersToWhatTheTypeHolds) {
   TypeInto(kLimit, "99999999999");  // more than an unsigned int holds
   EXPECT_EQ(panel_.Value().limit, std::numeric_limits<unsigned int>::max());
   EXPECT_EQ(panel_.ChangedFrames(), 1);
+}
+
+// Args travel as JSON, which holds no NaN: typed, it is refused as text that is not a number
+// is, though a range clamps it no more than it does the field's value.
+TEST_F(ScalarControlsTest, RefusesATypedNaN) {
+  TypeInto(kMaxWidth, "nan");
+  EXPECT_FLOAT_EQ(panel_.Value().maxWidth, 0.0F);
+  EXPECT_EQ(panel_.ChangedFrames(), 0);
 }
 
 TEST_F(ScalarControlsTest, PicksAnEnumeratorFromTheCombo) {
@@ -197,6 +206,51 @@ TEST(WideRangeControls, DragsAtTheTypesOwnSpeed) {
   EXPECT_DOUBLE_EQ(panel.Value().size, 14.0);  // 0.1 per pixel
   panel.Input().Drag(id, ImVec2(id.x + 40.0F, id.y));
   EXPECT_EQ(panel.Value().id, 47U);  // 1 per pixel
+}
+
+// Numbers without a range, which nothing clamps, and a default JSON cannot hold.
+struct OpenProps {
+  double scale = 1.0;
+  sample::Size2 offset{};
+  double gap = std::numeric_limits<double>::quiet_NaN();  // "none", as a story may mean it
+};
+
+template <class V>
+void Describe(OpenProps& p, V& v) {
+  v.field("scale", p.scale);
+  v.field("offset", p.offset);
+  v.field("gap", p.gap);
+}
+
+// Tabs to the next drag box (which opens it as text), replaces the text and confirms.
+void TypeIntoNext(dsb::testing::ScriptedInput& input, const char* text) {
+  input.Tab();
+  input.Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  input.Type(text);
+  input.Press(ImGuiKey_Enter);
+}
+
+TEST(UnboundedNumberControls, RefuseInfinityAndNaN) {
+  ControlsHarness<OpenProps> panel;
+  panel.Input().Frames(2);
+  TypeIntoNext(panel.Input(), "inf");
+  EXPECT_EQ(panel.Value().scale, 1.0);
+  TypeIntoNext(panel.Input(), "nan");  // the offset's x
+  EXPECT_EQ(panel.Value().offset.x, 0.0F);
+  EXPECT_EQ(panel.ChangedFrames(), 0);
+}
+
+// What the controls refuse from the user, they still reset to when the story's default holds it.
+TEST(UnboundedNumberControls, ResetToADefaultJsonCannotHold) {
+  ControlsHarness<OpenProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab(3);  // scale, the offset's x and y
+  TypeIntoNext(panel.Input(), "3");
+  ASSERT_EQ(panel.Value().gap, 3.0);
+  panel.Input().Press(dsb::testing::WithShift(ImGuiKey_Tab));  // back to the row's reset button
+  panel.Input().Press(ImGuiKey_Space);
+  EXPECT_TRUE(std::isnan(panel.Value().gap));
+  EXPECT_EQ(panel.ChangedFrames(), 2);
 }
 
 TEST(ControlsVisibility, SkipsHiddenFieldsUnlessAsked) {
