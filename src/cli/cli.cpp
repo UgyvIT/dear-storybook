@@ -87,10 +87,19 @@ int Dispatch(const Command& command, const CommandContext& context) {
   return std::visit(CommandRunner{.context = &context}, command);
 }
 
-}  // namespace
+// The exit code of the command, or a runtime error when its results could not be written: a
+// full disk or a closed pipe must not pass for success.
+int CheckResultsWritten(int code, std::ostream& out, std::ostream& err) {
+  out.flush();
+  if (out) {
+    return code;
+  }
+  err << "error: Could not write the results to standard output\n";
+  return code == 0 ? ToInt(ExitCode::kRuntimeError) : code;
+}
 
-int RunCli(std::span<const std::string> args, const Registry& registry, const StorybookInfo& info,
-           const CliEnvironment& environment) {
+int Run(std::span<const std::string> args, const Registry& registry, const StorybookInfo& info,
+        const CliEnvironment& environment) {
   std::ostream& out = *environment.out;
   std::ostream& err = *environment.err;
   const ParseOutcome parsed = ParseCommandLine(args, info.name);
@@ -121,6 +130,14 @@ int RunCli(std::span<const std::string> args, const Registry& registry, const St
   context.service = std::make_shared<services::WorkbenchService>(
       registry, environment.adapters->Create(), std::move(config).value());
   return Dispatch(line.command, context);
+}
+
+}  // namespace
+
+int RunCli(std::span<const std::string> args, const Registry& registry, const StorybookInfo& info,
+           const CliEnvironment& environment) {
+  return CheckResultsWritten(Run(args, registry, info, environment), *environment.out,
+                             *environment.err);
 }
 
 }  // namespace dsb::cli

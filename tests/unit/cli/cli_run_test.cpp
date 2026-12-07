@@ -124,6 +124,18 @@ TEST(CliRegistration, RefusesToRunOnConflictingRegistrations) {
   EXPECT_EQ(out.str(), "");
 }
 
+// "list > /dev/full" used to leave nothing behind and still report success.
+TEST(CliOutput, FailsWhenTheResultsCannotBeWritten) {
+  Registry registry;
+  std::ostringstream out;
+  out.setstate(std::ios::badbit);
+  std::ostringstream err;
+  const int code =
+      RunCli(std::vector<std::string>{"list"}, registry, {}, {.out = &out, .err = &err});
+  EXPECT_EQ(code, ToInt(ExitCode::kRuntimeError));
+  EXPECT_NE(err.str().find("standard output"), std::string::npos) << err.str();
+}
+
 // Which of two adapters registers first depends on the link order, so the look of every story
 // would too.
 TEST(CliRegistration, RefusesToRunWithTwoHostAdapters) {
