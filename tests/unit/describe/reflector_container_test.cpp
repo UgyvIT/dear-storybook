@@ -1,4 +1,7 @@
+#include <array>
+#include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <variant>
 
@@ -126,6 +129,33 @@ TEST(ReflectList, ResizesSpansThroughOwnedStorage) {
   ASSERT_EQ(props.tags.size(), 3U);
   EXPECT_EQ(props.tags[0], "urgent");
   EXPECT_EQ(props.tags[2], "");
+}
+
+// A span of mutable elements views the story's own array just as a span of const ones does: an
+// edit used to write into that array, so "reset" could not undo it and every later session of
+// the story saw it.
+struct Levels {
+  std::span<int> values;
+};
+
+template <class V>
+void Describe(Levels& p, V& v) {
+  v.field("values", p.values);
+}
+
+TEST(ReflectList, CopiesASpanOfMutableElementsBeforeEditingIt) {
+  std::array<int, 2> story_array{3, 4};
+  Levels props{.values = story_array};
+  ArgBuffers buffers;
+  const FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(tree.Find("/values/0")->Set(std::int64_t{9}, buffers));
+  EXPECT_EQ(props.values[0], 9);
+  EXPECT_EQ(story_array[0], 3);
+
+  Levels viewed{.values = story_array};
+  const FieldTree read_only = Reflect(viewed);
+  EXPECT_TRUE(read_only.Find("/values/0")->meta.read_only);
+  EXPECT_EQ(viewed.values.data(), story_array.data());
 }
 
 TEST(ElementPrototype, DescribesTheElementTypeOfEmptyContainers) {

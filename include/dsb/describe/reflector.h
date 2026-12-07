@@ -85,7 +85,9 @@ template <class T>
 void Reflector::ReflectElements(Field& field, T& list, ArgBuffers* buffers) {
   using Element = typename detail::ListTraits<T>::Element;
   bool writable = true;
-  if constexpr (detail::ListTraits<T>::kHasConstElements) {
+  // A span views an array of the story's, const or not: its elements are copied into owned
+  // storage before they are written, and are read-only where there is none.
+  if constexpr (detail::ListTraits<T>::kIsSpan) {
     if (buffers != nullptr) {
       detail::MaterializeSpan(list, *buffers);  // elements now live in owned, mutable storage
     } else {
