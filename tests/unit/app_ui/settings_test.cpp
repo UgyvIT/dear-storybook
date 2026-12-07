@@ -188,6 +188,17 @@ TEST(ApplySettings, KeepsTheBackgroundWhenTheSpaceLacksTheSavedOne) {
   EXPECT_EQ(warnings.size(), 1U);
 }
 
+// Nothing saved, on a first start or in a file without a canvas: the background the workbench
+// chose stays, and no saved one is warned about, though the host offers no "surface".
+TEST(ApplySettings, KeepsTheBackgroundWhenNoneWasSaved) {
+  AppState state;
+  state.canvas.background = "light";
+  Warnings warnings;
+  ApplySettings(Settings{}, ModeSpace{.backgrounds = {"light", "dark"}}, state, &warnings);
+  EXPECT_EQ(state.canvas.background, "light");
+  EXPECT_TRUE(warnings.empty()) << warnings.front();
+}
+
 // A host may offer no backgrounds at all: then no saved one is wrong, and none is warned about.
 TEST(ApplySettings, TakesAnyBackgroundWhenTheSpaceHasNone) {
   Settings settings;

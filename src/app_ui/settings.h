@@ -28,7 +28,8 @@ struct Settings {
   std::string mode{};
   ChromeTheme chrome_theme = ChromeTheme::kDark;
   int ui_scale_percent = kDefaultUiScale;  ///< One of kUiScaleSteps.
-  CanvasOptions canvas{};
+  /// An empty background is none saved: the workbench keeps the one it chose for the host.
+  CanvasOptions canvas{.background = {}};
   std::vector<std::string> favourites{};
   std::vector<std::string> recents{};
   int window_width = 0;   ///< 0 lets the shell pick its default size.
