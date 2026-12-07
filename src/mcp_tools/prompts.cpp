@@ -9,6 +9,7 @@
 
 #include "dsb/base/slug.h"
 #include "dsb/base/strings.h"
+#include "dsb/describe/cpp_initializer.h"
 
 #include "prompt_texts.h"
 
@@ -47,6 +48,20 @@ Expected<void> CheckTitlePart(std::string_view value, std::string_view name,
   return {};
 }
 
+// The name becomes the C++ type name, made of its ASCII letters and digits only: one written
+// otherwise, or starting with a digit, would make none, or a mangled one.
+Expected<void> CheckTypeName(std::string_view name) {
+  const std::string type = describe::PascalCaseName(name);
+  const bool ascii =
+      std::ranges::all_of(name, [](char c) { return static_cast<unsigned char>(c) < 0x80U; });
+  if (!ascii || type.empty() || (type.front() >= '0' && type.front() <= '9')) {
+    return Unexpected(InvalidArgument(
+        "'name' becomes the C++ type name (StatusBadge for Status badge): write it in ASCII, "
+        "starting with a letter"));
+  }
+  return {};
+}
+
 Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& arguments,
                                                 const services::WorkbenchService& service,
                                                 const WorkbenchToolOptions& options) {
@@ -60,6 +75,9 @@ Expected<NewComponentFacts> NewComponentFactsOf(const mcp::PromptArguments& argu
     return Unexpected(checked.error());
   }
   if (Expected<void> checked = CheckTitlePart(*category, "category", ","); !checked) {
+    return Unexpected(checked.error());
+  }
+  if (Expected<void> checked = CheckTypeName(*name); !checked) {
     return Unexpected(checked.error());
   }
   NewComponentFacts facts{.title = std::format("{}/{}", *category, *name),

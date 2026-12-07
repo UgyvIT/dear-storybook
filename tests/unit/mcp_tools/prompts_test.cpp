@@ -123,6 +123,17 @@ TEST_F(PromptsTest, RefusesNamesThatBreakTheTitle) {
   EXPECT_EQ(Refusal("new_component", blank), "'description' must not be empty");
 }
 
+// The name becomes the C++ type name, which keeps only ASCII letters and digits: "!!!" would
+// give none, "3D view" one starting with a digit, and "Jelölőnégyzet" "JelLNgyzet".
+TEST_F(PromptsTest, RefusesNamesThatMakeNoTypeName) {
+  for (const char* const name : {"!!!", "3D view", "Jel\xC3\xB6l\xC5\x91n\xC3\xA9gyzet"}) {
+    Json arguments = NewMeter();
+    arguments["name"] = name;
+    EXPECT_TRUE(Contains(Refusal("new_component", arguments), "'name' becomes the C++ type name"))
+        << name;
+  }
+}
+
 TEST_F(PromptsTest, AsksForAReviewWithTheComponentsDocs) {
   const std::string text = Text("review_component", {{"component", "Layout/Card"}});
   EXPECT_TRUE(text.starts_with("Review the component Layout/Card (layout-card)")) << text;
