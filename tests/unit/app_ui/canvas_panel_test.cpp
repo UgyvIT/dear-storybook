@@ -1,5 +1,6 @@
 #include "panels/canvas_panel.h"
 
+#include <cstdint>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -90,6 +91,34 @@ TEST_F(CanvasPanelTest, ZoomsFromWhatIsShown) {
   EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.25F);
   CanvasPanel::Fit(state_);
   EXPECT_TRUE(state_.canvas.fit);
+}
+
+// The toolbar's buttons, where canvas_dark.png shows them.
+TEST_F(CanvasPanelTest, TheToolbarButtonsChangeTheView) {
+  Open({.story = "display-status-badge--warning"});
+  const ImVec2 zoom_in(120.0F, 16.0F);
+  input_.Click(zoom_in);  // from the fitted 100%
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.25F);
+  input_.Click(zoom_in);  // still there, though the label went from "Fit · 100%" to "125%"
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.5F);
+  input_.Click(ImVec2(20.0F, 16.0F));  // zoom out
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.25F);
+  input_.Click(ImVec2(152.0F, 16.0F));  // fit
+  EXPECT_TRUE(state_.canvas.fit);
+  input_.Click(ImVec2(178.0F, 16.0F));  // actual size
+  EXPECT_FALSE(state_.canvas.fit);
+  EXPECT_FLOAT_EQ(state_.canvas.zoom, 1.0F);
+  const CanvasOptions before = state_.canvas;
+  input_.Click(ImVec2(214.0F, 16.0F));  // rulers
+  input_.Click(ImVec2(240.0F, 16.0F));  // grid
+  input_.Click(ImVec2(266.0F, 16.0F));  // frame
+  EXPECT_NE(state_.canvas.rulers, before.rulers);
+  EXPECT_NE(state_.canvas.grid, before.grid);
+  EXPECT_NE(state_.canvas.frame, before.frame);
+  const std::uint64_t generation = host_.Generation();
+  input_.Click(ImVec2(460.0F, 16.0F));  // restart
+  EXPECT_GT(host_.Generation(), generation);
 }
 
 TEST_F(CanvasPanelTest, TwoFingersZoomAroundTheirCentreAndCarryTheStory) {

@@ -25,8 +25,8 @@ constexpr float kButtonGap = 2.0F;
 constexpr float kFitGap = 8.0F;  // between the zoom and the fit buttons
 constexpr float kGroupGap = 12.0F;
 constexpr int kToggles = 3;
-// Room kept for the zoom label ("Fit · 100%"): a fixed width, so that zooming does not make
-// buttons come and go.
+// The zoom label's slot ("Fit · 100%"): a fixed width, so that zooming neither makes buttons come
+// and go nor moves them.
 constexpr float kZoomLabelWidth = 72.0F;
 
 void PaintToolbarBackground(const Tokens& tokens, ImVec2 min, ImVec2 max) {
@@ -38,6 +38,19 @@ void PaintToolbarBackground(const Tokens& tokens, ImVec2 min, ImVec2 max) {
 
 void Gap(const Tokens& tokens, float pixels = kButtonGap) {
   ImGui::SameLine(0.0F, tokens.Px(pixels));
+}
+
+// `label` in a slot `width` wide, centred in it or at its start. The items after it keep their
+// place whatever it says: when "Fit · 100%" became "125%", Zoom in and every button after it
+// moved under the pointer, and a second click on Zoom in landed on Fit.
+void LabelSlot(const Tokens& tokens, const std::string& label, float width, bool centred) {
+  const float text = ImGui::CalcTextSize(label.c_str()).x;
+  const float before = centred ? std::max((width - text) * 0.5F, 0.0F) : 0.0F;
+  ImGui::SetCursorPosX(ImGui::GetCursorPosX() + before);
+  ImGui::AlignTextToFramePadding();
+  Text(tokens, label, TextTone::kSecondary);
+  ImGui::SameLine(0.0F, 0.0F);
+  ImGui::Dummy(ImVec2(std::max(width - before - text, 0.0F), 0.0F));
 }
 
 }  // namespace
@@ -99,8 +112,8 @@ void CanvasPanel::DrawZoomControls(const AppContext& app, ToolbarRoom room) cons
     }
     Gap(tokens);
   }
-  ImGui::AlignTextToFramePadding();
-  Text(tokens, ZoomLabel(state.canvas.fit, shown_zoom_), TextTone::kSecondary);
+  LabelSlot(tokens, ZoomLabel(state.canvas.fit, shown_zoom_), tokens.Px(kZoomLabelWidth),
+            room.zoom_buttons);
   if (room.zoom_buttons) {
     Gap(tokens);
     if (IconButton(tokens, "##zoom-in", icons::kZoomIn,
