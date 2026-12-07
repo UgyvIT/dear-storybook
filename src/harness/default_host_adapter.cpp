@@ -1,6 +1,5 @@
 #include "dsb/harness/default_host_adapter.h"
 
-#include <algorithm>
 #include <span>
 #include <string>
 #include <string_view>
@@ -10,6 +9,7 @@
 
 #include "dsb/harness/default_fonts.h"
 
+#include "canvas_layout.h"
 #include "default_palette.h"
 #include "default_theme.h"
 
@@ -27,8 +27,7 @@ void DefaultHostAdapter::ApplyMode(const Mode& mode) {
   ImGuiStyle style;
   ApplyMetrics(DensityFactor(mode.density), style);
   ApplyPalette(ResolvePalette(mode.theme, mode.accent), style);
-  const int percent = std::clamp(mode.scale_percent, kMinScalePercent, kMaxScalePercent);
-  const float scale = static_cast<float>(percent) / 100.0F;
+  const float scale = ModeScale(mode);
   style.ScaleAllSizes(scale);
   style.FontSizeBase = kDefaultFontSize;
   style.FontScaleMain = scale;
