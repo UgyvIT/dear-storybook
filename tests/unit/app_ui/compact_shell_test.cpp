@@ -204,7 +204,7 @@ class CompactShellGolden : public CompactShellTest {
   void ExpectBaseline(std::string_view shot) {
     const std::string name = "app_ui/compact_" + std::string(shot) + "_"
                              + std::string(ChromeThemeName(GetParam())) + ".png";
-    EXPECT_TRUE(dsb::testing::MatchesGoldenImage(name, ui_.Render())) << name;
+    EXPECT_TRUE(dsb::testing::MatchesGoldenImage(name, Rendered())) << name;
   }
 };
 

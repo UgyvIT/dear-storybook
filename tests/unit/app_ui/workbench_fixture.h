@@ -8,6 +8,7 @@
 
 #include "dsb/core/component.h"
 #include "dsb/core/registry.h"
+#include "dsb/image/image.h"
 #include "dsb/services/workbench_service.h"
 
 #include "support/fixture_storybook.h"
@@ -46,6 +47,10 @@ class WorkbenchUiTest : public ::testing::TestWithParam<ChromeTheme> {
           ImGui::InputTextMultiline("##note", text.data(), text.size(), ImVec2(240.0F, 120.0F));
         }};
   }
+
+  /// The last frame over the app background of the workbench's own theme, which a test may have
+  /// changed from the harness's dark one.
+  [[nodiscard]] Image Rendered() { return ui_.Render(workbench_.State().chrome_theme); }
 
   testing::UiHarness ui_;
   dsb::testing::FixtureStorybook stories_;

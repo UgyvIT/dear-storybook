@@ -273,7 +273,7 @@ TEST_P(WorkbenchUiGolden, MatchesTheBaseline) {
   workbench_.State().selected_story_id = "display-status-badge--warning";
   input_.Frames(4);
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage(
-      "app_ui/workbench_" + std::string(ChromeThemeName(GetParam())) + ".png", ui_.Render()));
+      "app_ui/workbench_" + std::string(ChromeThemeName(GetParam())) + ".png", Rendered()));
 }
 
 std::string ThemeTestName(const ::testing::TestParamInfo<ChromeTheme>& theme) {

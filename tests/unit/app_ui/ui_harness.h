@@ -26,8 +26,10 @@ class UiHarness {
   /// Runs `frames` frames of `body` in the panel.
   void Frames(const std::function<void()>& body, int frames = 3);
 
-  /// The last frame over the app background.
-  [[nodiscard]] Image Render();
+  /// The last frame over the app background of `theme`, as the workbench's screenshots draw it.
+  [[nodiscard]] Image Render(ChromeTheme theme);
+  /// The last frame over the app background of the harness's own theme.
+  [[nodiscard]] Image Render() { return Render(tokens_.theme); }
 
  private:
   dsb::testing::ImGuiFixture fixture_;

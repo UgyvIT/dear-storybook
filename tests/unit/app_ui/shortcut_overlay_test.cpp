@@ -59,7 +59,7 @@ TEST_P(ShortcutOverlayGolden, MatchesTheBaseline) {
   workbench_.State().chrome_theme = GetParam();
   OpenSheet();
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage(
-      "app_ui/shortcut_sheet_" + std::string(ChromeThemeName(GetParam())) + ".png", ui_.Render()));
+      "app_ui/shortcut_sheet_" + std::string(ChromeThemeName(GetParam())) + ".png", Rendered()));
 }
 
 std::string ThemeTestName(const ::testing::TestParamInfo<ChromeTheme>& theme) {

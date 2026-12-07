@@ -62,8 +62,7 @@ float DockTop() {
 TEST_F(RegistrationBannerTest, ShowsUnderTheToolbar) {
   input_.Frames(3);
   EXPECT_FLOAT_EQ(DockTop(), 40.0F + RegistrationBannerHeight(*workbench_.App().tokens));
-  EXPECT_TRUE(
-      dsb::testing::MatchesGoldenImage("app_ui/registration_banner_dark.png", ui_.Render()));
+  EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/registration_banner_dark.png", Rendered()));
 }
 
 TEST_F(RegistrationBannerTest, GivesItsPlaceBackWhenDismissed) {

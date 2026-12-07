@@ -42,8 +42,8 @@ void UiHarness::Frames(const std::function<void()>& body, int frames) {
   fixture_.Frames(InPanel(body), frames);
 }
 
-Image UiHarness::Render() {
-  const ImVec4& app = tokens_.colors->bg_app;
+Image UiHarness::Render(ChromeTheme theme) {
+  const ImVec4& app = PaletteOf(theme).bg_app;
   return fixture_.Render(
       Rgba8{.r = ToByte(app.x), .g = ToByte(app.y), .b = ToByte(app.z), .a = 255});
 }

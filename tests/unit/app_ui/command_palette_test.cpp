@@ -117,7 +117,7 @@ TEST_P(CommandPaletteGolden, MatchesTheBaseline) {
   input_.Type("st");
   input_.Frames(2);
   EXPECT_TRUE(dsb::testing::MatchesGoldenImage(
-      "app_ui/command_palette_" + std::string(ChromeThemeName(GetParam())) + ".png", ui_.Render()));
+      "app_ui/command_palette_" + std::string(ChromeThemeName(GetParam())) + ".png", Rendered()));
 }
 
 std::string ThemeTestName(const ::testing::TestParamInfo<ChromeTheme>& theme) {

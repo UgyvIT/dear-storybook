@@ -41,7 +41,7 @@ TEST_F(WorkbenchUiTest, DrawsTheWholeInterfaceLargerAt125Percent) {
   workbench_.State().selected_story_id = "display-status-badge--warning";
   workbench_.State().ui_scale_percent = 125;
   input_.Frames(4);
-  EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/workbench_dark_125.png", ui_.Render()));
+  EXPECT_TRUE(dsb::testing::MatchesGoldenImage("app_ui/workbench_dark_125.png", Rendered()));
 }
 
 }  // namespace
