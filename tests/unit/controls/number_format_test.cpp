@@ -125,6 +125,11 @@ TEST(SnapToStep, ReachesAMaximumOnTheGrid) {
   EXPECT_DOUBLE_EQ(SnapToStep(0.3, {.min = 0.0, .max = 0.3, .step = 0.1}), 0.3);
   EXPECT_DOUBLE_EQ(SnapToStep(0.34, {.min = 0.0, .max = 0.3, .step = 0.1}), 0.3);
   EXPECT_DOUBLE_EQ(SnapToStep(0.7, {.min = 0.0, .max = 0.7, .step = 0.1}), 0.7);
+  // Rounded to a step past the maximum, the last step inside is counted by a division: its
+  // floor alone gave 0.2.
+  EXPECT_DOUBLE_EQ(SnapToStep(0.36, {.min = 0.0, .max = 0.3, .step = 0.1}), 0.3);
+  // As at a bottom that the type's lowest value sets.
+  EXPECT_DOUBLE_EQ(SnapToStep(-0.36, {.step = 0.1}, -0.3, 0.3), -0.3);
 }
 
 // An int8_t holds -128 to 127, which -130 and 130, the nearest steps of 5, are not in.
