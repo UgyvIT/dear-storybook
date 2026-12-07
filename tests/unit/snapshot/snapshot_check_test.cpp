@@ -1,6 +1,7 @@
 #include "snapshot_check.h"
 
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -89,6 +90,12 @@ TEST_F(SnapshotCheckerTest, KeepsWhatChangedWhenTheBaselineCannotBeUpdated) {
   const std::filesystem::path story = temp_.Path() / "baselines" / "snap-label--default";
   std::filesystem::permissions(story, std::filesystem::perms::owner_write,
                                std::filesystem::perm_options::remove);
+  // Root, and Windows, which keeps a read-only directory open to new files, write all the same.
+  if (std::ofstream(story / "probe").is_open()) {
+    std::filesystem::permissions(story, std::filesystem::perms::owner_write,
+                                 std::filesystem::perm_options::add);
+    GTEST_SKIP() << "permissions do not restrict this user";
+  }
   const TestCaseResult result = Check("snap-label--default", true, 2);
   std::filesystem::permissions(story, std::filesystem::perms::owner_write,
                                std::filesystem::perm_options::add);
