@@ -215,7 +215,9 @@ TEST_F(WorkbenchSaveStoryTest, ReportsThatItCanApply) {
 
 TEST(WorkbenchSaveStory, ReportsWhyItCannotApply) {
   const dsb::testing::FixtureStorybook stories;  // declared in the test sources
-  const std::string recorded = stories.Get().FindComponent("layout-card")->source_file;
+  const ComponentEntry* const card = stories.Get().FindComponent("layout-card");
+  ASSERT_NE(card, nullptr);
+  const std::string recorded = card->source_file;
   const WorkbenchService disabled(stories.Get(), nullptr, ProjectConfig{});
   const Expected<SaveStoryResult> result =
       disabled.SaveStory({.story = "layout-card--default", .name = "Wide"});

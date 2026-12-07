@@ -106,16 +106,17 @@ TEST_F(WorkbenchRenderTest, TakesOnlyAViewportAsTheViewport) {
 
 TEST_F(WorkbenchRenderTest, ForcesStatesOntoTheTarget) {
   const RenderParams plain{.story = "layout-card--default"};
-  RenderParams hovered = plain;
-  hovered.setup.state = "disabled";
-  EXPECT_NE(Render(plain).image, Render(hovered).image);
-  hovered.setup.state = "hovr";
-  EXPECT_EQ(Refusal(hovered).code, ErrorCode::kInvalidArgument);
+  RenderParams forced = plain;
+  forced.setup.state = "disabled";
+  EXPECT_NE(Render(plain).image, Render(forced).image);
+  forced.setup.state = "hovr";  // hover, misspelt
+  EXPECT_EQ(Refusal(forced).code, ErrorCode::kInvalidArgument);
 }
 
 TEST_F(WorkbenchRenderTest, DrawsOnTheChosenBackground) {
   const RenderResult result =
       Render({.story = "layout-card--default", .setup = {.background = "transparent"}});
+  ASSERT_FALSE(result.image.Empty());
   EXPECT_EQ(result.image.At(0, 0).a, 0);
 }
 
@@ -123,6 +124,7 @@ TEST_F(WorkbenchRenderTest, DrawsOnTheChosenBackground) {
 TEST_F(WorkbenchRenderTest, DrawsOnABackgroundSpelledInAnotherCase) {
   const RenderResult result =
       Render({.story = "layout-card--default", .setup = {.background = "Transparent"}});
+  ASSERT_FALSE(result.image.Empty());
   EXPECT_EQ(result.image.At(0, 0).a, 0);
 }
 
