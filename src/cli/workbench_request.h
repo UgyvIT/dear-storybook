@@ -18,7 +18,8 @@ struct WorkbenchRequest {
 };
 
 /// The workbench options for `request`: the story must exist, the mode must parse against the
-/// storybook's modes and the props must be JSON. The settings directory is the program's.
+/// storybook's modes, and props must be JSON the story takes, given with a story. The settings
+/// directory is the program's.
 [[nodiscard]] Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(
     const WorkbenchRequest& request, const CommandContext& context);
 

@@ -73,7 +73,7 @@ void AddScreenshotUiCommand(CLI::App& root, CommandLine& line) {
       ->type_name("STORY");
   shot->add_option("--mode", command->mode, "The story's mode, such as 'light,compact'")
       ->type_name("MODE");
-  shot->add_option("--args", command->args, "Props for the story: JSON, or @file")
+  shot->add_option("--args", command->args, "Props for the story of --story: JSON, or @file")
       ->type_name("JSON");
   shot->add_option("--size", command->size, "Window size")->type_name("WxH")->capture_default_str();
   shot->add_option("--theme", command->theme, "The workbench's theme")

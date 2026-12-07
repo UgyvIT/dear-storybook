@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/core/mode_parser.h"
+#include "dsb/describe/json_codec.h"
 
 #include "common_options.h"
 #include "page_address.h"
@@ -31,6 +32,23 @@ Expected<app_ui::WorkbenchOptions> ResolveWorkbenchOptions(const WorkbenchReques
   Expected<Json> args = ReadArgsOption(request.args, context);
   if (!args) {
     return Unexpected(std::move(args).error());
+  }
+  if (describe::HasOverrides(*args)) {
+    if (request.story.empty()) {
+      return MakeError(ErrorCode::kInvalidArgument,
+                       "--args needs --story: without one, the workbench opens the story it "
+                       "showed last, which the props may not fit",
+                       "--args");
+    }
+    // The window could only show a mistake in the props inside it, so they are tried here
+    // first, in a session like the one it opens.
+    const ModeSpace space = context.service->Modes();
+    if (auto session = context.service->OpenSession({.story = std::string(request.story),
+                                                     .mode = mode.value_or(DefaultMode(space)),
+                                                     .args = *args});
+        !session) {
+      return Unexpected(std::move(session).error());
+    }
   }
   return app_ui::WorkbenchOptions{
       .program = std::string(context.program),

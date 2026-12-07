@@ -276,7 +276,7 @@ prints `error: This storybook was built without the GUI; configure it with -DDSB
 | --- | --- |
 | `--story STORY` | The story to open first. Default: the first story. |
 | `--mode MODE` | The mode to open it in, such as `light,compact,phone`. |
-| `--args JSON` | Props for the story: JSON, or `@file`. |
+| `--args JSON` | Props for the story of `--story`, which they need: JSON, or `@file`. Props the story does not take exit with code 3. |
 
 ```sh
 build/dev/examples/demo/storybook/demo_storybook gui --story inputs-checkbox--checked --mode light

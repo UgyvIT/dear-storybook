@@ -68,6 +68,22 @@ TEST_F(CliScreenshotUiTest, RejectsAModeOrArgsItCannotUse) {
   EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "h.png"));
 }
 
+// Props that do not fit the story used to reach the window, which showed them as an error
+// inside it (and screenshot-ui drew that error and succeeded); they fail the command instead.
+TEST_F(CliScreenshotUiTest, RejectsArgsTheStoryDoesNotTake) {
+  const testing::CliRun unknown =
+      cli_.Run({"screenshot-ui", "--story", "display-status-badge--warning", "--args",
+                R"({"txet":"Shipped"})", "-o", "i.png"});
+  EXPECT_EQ(unknown.exit_code, ToInt(ExitCode::kRuntimeError));
+  EXPECT_NE(unknown.err.find("'txet'"), std::string::npos) << unknown.err;
+  const testing::CliRun without_story =
+      cli_.Run({"screenshot-ui", "--args", R"({"text":"Shipped"})", "-o", "j.png"});
+  EXPECT_EQ(without_story.exit_code, ToInt(ExitCode::kRuntimeError));
+  EXPECT_NE(without_story.err.find("--story"), std::string::npos) << without_story.err;
+  EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "i.png"));
+  EXPECT_FALSE(std::filesystem::exists(cli_.WorkingDir() / "j.png"));
+}
+
 TEST_F(CliScreenshotUiTest, RejectsASizeThatIsNotWxH) {
   const testing::CliRun run = cli_.Run({"screenshot-ui", "--size", "wide", "-o", "c.png"});
   EXPECT_NE(run.exit_code, 0);

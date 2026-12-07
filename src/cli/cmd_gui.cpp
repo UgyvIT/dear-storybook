@@ -19,7 +19,7 @@ void AddGuiCommand(CLI::App& root, CommandLine& line) {
       ->type_name("STORY");
   gui->add_option("--mode", command->mode, "Mode, such as 'light,compact,phone'")
       ->type_name("MODE");
-  gui->add_option("--args", command->args, "Props for the story: JSON, or @file")
+  gui->add_option("--args", command->args, "Props for the story of --story: JSON, or @file")
       ->type_name("JSON");
   // For smoke tests: close the window by itself after N frames.
   gui->add_option("--quit-after-frames", command->quit_after_frames)->group("");
