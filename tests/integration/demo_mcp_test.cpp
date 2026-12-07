@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -23,6 +24,7 @@
 #include "dsb/services/project_config.h"
 #include "dsb/services/workbench_service.h"
 
+#include "support/expected_access.h"
 #include "support/mcp_client.h"
 #include "support/temp_dir.h"
 
@@ -32,11 +34,9 @@ using dsb::Json;
 
 // The repository's own config, with test artifacts in `output` and saving stories turned off.
 dsb::services::ProjectConfig DemoProject(const std::filesystem::path& output) {
-  dsb::Expected<dsb::services::ProjectConfig> config =
-      dsb::services::LoadProjectConfig({.explicit_path = DEMO_CONFIG_FILE});
-  EXPECT_TRUE(config) << (config ? "" : config.error().ToString());
+  // Throws, which ends the test, where the tests would otherwise run against a default config.
   dsb::services::ProjectConfig project =
-      config ? std::move(config).value() : dsb::services::ProjectConfig{};
+      dsb::testing::ValueOf(dsb::services::LoadProjectConfig({.explicit_path = DEMO_CONFIG_FILE}));
   project.output_dir = output;
   project.stories_dir.clear();
   return project;
@@ -49,7 +49,9 @@ class DemoMcpTest : public ::testing::Test {
         server_(dsb::mcp::testing::TestServerInfo()) {
     const dsb::Expected<void> registered =
         dsb::mcp_tools::RegisterWorkbench(server_, service_, {.program = "demo_storybook"});
-    EXPECT_TRUE(registered) << (registered ? "" : registered.error().ToString());
+    if (!registered) {
+      throw std::runtime_error("registering the tools failed: " + registered.error().ToString());
+    }
   }
 
   [[nodiscard]] Json CallTool(std::string_view name, Json arguments = Json::object()) {
