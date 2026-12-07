@@ -5,7 +5,9 @@
 namespace dsb::render {
 namespace {
 
-// Far outside any image, and small enough that differences of clamped values stay exact.
+// Far outside any image, and small enough that a difference of clamped values fits in an int,
+// outside which converting it would be undefined. Such a difference is rounded once a value is
+// clamped, but only for edges this far out, whose rows Intersect cuts away anyway.
 constexpr float kLimit = 16777216.0F;  // 2^24
 
 float ClampCoordinate(float value) {
