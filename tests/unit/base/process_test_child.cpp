@@ -86,7 +86,11 @@ int Run(std::span<char*> args) {
     return 0;
   }
   if (command == "terminate") {
+    // An ignored SIGTERM outlives exec (under nohup, say), and raise would return.
+    std::signal(SIGTERM, SIG_DFL);
     std::raise(SIGTERM);
+    std::cerr << "SIGTERM did not end the child\n";
+    return 3;
   }
   std::cerr << "unknown command '" << command << "'\n";
   return 2;
