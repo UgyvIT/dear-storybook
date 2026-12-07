@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <format>
+#include <string_view>
 #include <utility>
 
 #include <imgui.h>
@@ -16,6 +17,14 @@ namespace {
 [[noreturn]] void ThrowAssertError(const char* expression, const char* file, int line) {
   throw ImGuiAssertError(expression != nullptr ? expression : "", file != nullptr ? file : "",
                          line);
+}
+
+// A frame failed by the host's code (its adapter) or the harness: logged, and returned.
+Unexpected<Error> HostFailure(LogCapture& logs, std::string_view what) {
+  Error error{.code = ErrorCode::kInternal,
+              .message = std::format("The frame failed outside the story: {}", what)};
+  logs.Add(LogLevel::kError, LogSource::kHarness, error.message);
+  return Unexpected(std::move(error));
 }
 
 }  // namespace
@@ -65,10 +74,9 @@ Expected<void> RunTrapped(LogCapture& logs, const std::function<void()>& body) {
              std::format("{} at {}", error.message, error.context));
     return Unexpected(std::move(error));
   } catch (const std::exception& failure) {
-    Error error{.code = ErrorCode::kInternal,
-                .message = std::format("The frame failed outside the story: {}", failure.what())};
-    logs.Add(LogLevel::kError, LogSource::kHarness, error.message);
-    return Unexpected(std::move(error));
+    return HostFailure(logs, failure.what());
+  } catch (...) {
+    return HostFailure(logs, "an exception not derived from std::exception");
   }
   return {};
 }

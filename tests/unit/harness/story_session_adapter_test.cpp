@@ -120,5 +120,27 @@ TEST(StorySessionAdapter, ReportsAnExceptionFromTheHost) {
   EXPECT_EQ(session->Logs().Entries().back().source, LogSource::kHarness);
 }
 
+// Throws what is not a std::exception, as code built on another error type may.
+class ForeignExceptionAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  void BeginFrame(float /*dt*/) override {
+    throw 42;  // NOLINT(bugprone-std-exception-baseclass)
+  }
+};
+
+TEST(StorySessionAdapter, ReportsAnExceptionOfAnyTypeFromTheHost) {
+  const testing::TestStories stories;
+  ForeignExceptionAdapter adapter;
+  SessionConfig config;
+  config.adapter = &adapter;
+  const std::unique_ptr<StorySession> session = stories.Session("test-label--default", config);
+  const Expected<FrameMetrics> frame = session->Frame();
+  ASSERT_FALSE(frame);
+  EXPECT_EQ(frame.error().message,
+            "The frame failed outside the story: an exception not derived from std::exception");
+}
+
 }  // namespace
 }  // namespace dsb::harness
