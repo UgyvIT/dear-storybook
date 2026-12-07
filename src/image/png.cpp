@@ -9,13 +9,14 @@
 #include <string_view>
 #include <utility>
 
-#include <stb_image.h>
-#include <stb_image_write.h>
-
 #include "dsb/base/error.h"
 #include "dsb/base/file_io.h"
 
 #include "stb_config.h"
+
+// After stb_config.h, which declares them as stb_impl.cpp compiles them.
+#include <stb_image.h>
+#include <stb_image_write.h>
 
 namespace dsb {
 namespace {
