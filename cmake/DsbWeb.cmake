@@ -28,12 +28,21 @@ endfunction()
 
 function(dsb_web_storybook name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "CONFIG" "")
-    if(NOT CMAKE_CXX_FLAGS MATCHES "-f(wasm-)?exceptions")
+    # Wherever the flag is given: in the flags of every build or of this configuration, or with
+    # add_compile_options or target_compile_options.
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" config)
+    get_property(directory_options DIRECTORY PROPERTY COMPILE_OPTIONS)
+    get_target_property(target_options ${name} COMPILE_OPTIONS)
+    set(given "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${config}} ${directory_options}")
+    if(target_options)
+        string(APPEND given " ${target_options}")
+    endif()
+    if(NOT given MATCHES "-f(wasm-)?exceptions")
         message(WARNING
-            "dsb_web_storybook(${name}): CMAKE_CXX_FLAGS has neither -fwasm-exceptions nor "
-            "-fexceptions, so Emscripten aborts the page where DearStorybook would report a "
-            "failing story. Use cmake/toolchains/emscripten.cmake or add -fwasm-exceptions to "
-            "the compile and link flags.")
+            "dsb_web_storybook(${name}): neither CMAKE_CXX_FLAGS nor the compile options have "
+            "-fwasm-exceptions or -fexceptions, so Emscripten aborts the page where "
+            "DearStorybook would report a failing story. Use cmake/toolchains/emscripten.cmake "
+            "or add -fwasm-exceptions to the compile and link flags.")
     endif()
 
     get_property(shell GLOBAL PROPERTY DSB_WEB_SHELL)
