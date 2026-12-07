@@ -98,5 +98,21 @@ TEST(JsonObjectReader, RequireObjectRejectsOtherTypes) {
   EXPECT_EQ(result.error().context, "/args");
 }
 
+TEST(JsonObjectReader, StrictReadsOnlyAnObjectOfKnownMembers) {
+  constexpr std::array<std::string_view, 2> kKnown{"story", "mode"};
+  const Json known = {{"story", "x"}};
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(known, kKnown, "/params");
+  ASSERT_TRUE(reader);
+  EXPECT_EQ(reader->PointerTo("story"), "/params/story");
+  const Json misspelt = {{"stroy", "x"}};
+  const Expected<JsonObjectReader> unknown = JsonObjectReader::Strict(misspelt, kKnown, "/params");
+  ASSERT_FALSE(unknown);
+  EXPECT_EQ(unknown.error().context, "/params/stroy");
+  const Json array = Json::array();
+  const Expected<JsonObjectReader> other = JsonObjectReader::Strict(array, kKnown);
+  ASSERT_FALSE(other);
+  EXPECT_EQ(other.error().message, "Expected an object, got array");
+}
+
 }  // namespace
 }  // namespace dsb

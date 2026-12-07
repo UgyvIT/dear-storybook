@@ -70,8 +70,6 @@ dsb_add_library(dsb_services
         story_info_service.h
         story_name.cpp
         story_name.h
-        strict_object.cpp
-        strict_object.h
         test_service.cpp
         test_service.h
         workbench_service.cpp

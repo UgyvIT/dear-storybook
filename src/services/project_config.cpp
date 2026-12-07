@@ -10,7 +10,6 @@
 
 #include "config_locator.h"
 #include "config_sections.h"
-#include "strict_object.h"
 
 namespace dsb::services {
 namespace {
@@ -84,7 +83,7 @@ std::vector<std::string> DefaultTestModes() {
 
 Expected<ProjectConfig> ParseProjectConfig(const Json& document, const std::filesystem::path& root,
                                            const std::filesystem::path& default_snapshot_dir) {
-  const Expected<JsonObjectReader> reader = ObjectAt(document, "", kRootKeys);
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(document, kRootKeys);
   if (!reader) {
     return Unexpected(reader.error());
   }

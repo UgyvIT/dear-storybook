@@ -11,7 +11,6 @@
 #include "dsb/services/build_runner.h"
 
 #include "schemas.h"
-#include "tool_arguments.h"
 #include "tools.h"
 
 namespace dsb::mcp_tools {
@@ -53,7 +52,7 @@ Json BuildJson(const services::BuildResult& build, bool restarted) {
 mcp::ToolResult Reload(const services::WorkbenchService& service, const WorkerRestart& restart,
                        const Json& arguments) {
   if (const Expected<JsonObjectReader> reader =
-          ReadArguments(arguments, std::span<const std::string_view>{});
+          JsonObjectReader::Strict(arguments, std::span<const std::string_view>{});
       !reader) {
     return mcp::ToolResult::Failure(reader.error());
   }

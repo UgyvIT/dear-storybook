@@ -39,7 +39,7 @@ Expected<int> ReadColumns(const JsonObjectReader& reader) {
 
 Expected<services::MatrixParams> ReadParams(const Json& arguments,
                                             const services::WorkbenchService& service) {
-  const Expected<JsonObjectReader> reader = ReadArguments(arguments, kArguments);
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(arguments, kArguments);
   if (!reader) {
     return Unexpected(reader.error());
   }

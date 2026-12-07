@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <format>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -11,6 +12,19 @@ namespace dsb {
 
 JsonObjectReader::JsonObjectReader(const Json& object, std::string pointer)
     : object_(&object), pointer_(std::move(pointer)) {}
+
+Expected<JsonObjectReader> JsonObjectReader::Strict(const Json& object,
+                                                    std::span<const std::string_view> known,
+                                                    std::string pointer) {
+  JsonObjectReader reader(object, std::move(pointer));
+  if (Expected<void> valid = reader.RequireObject(); !valid) {
+    return Unexpected(std::move(valid).error());
+  }
+  if (Expected<void> valid = reader.RejectUnknownKeys(known); !valid) {
+    return Unexpected(std::move(valid).error());
+  }
+  return reader;
+}
 
 Expected<void> JsonObjectReader::RequireObject() const {
   if (!object_->is_object()) {

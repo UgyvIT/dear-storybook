@@ -25,7 +25,8 @@ mcp::Tool GetStoryTool(const services::WorkbenchService& service) {
           .input_schema = schemas::StoryInput(),
           .output_schema = schemas::StoryInfoOutput(),
           .handler = [&service](const Json& arguments) {
-            const Expected<JsonObjectReader> reader = ReadArguments(arguments, kArguments);
+            const Expected<JsonObjectReader> reader =
+                JsonObjectReader::Strict(arguments, kArguments);
             if (!reader) {
               return mcp::ToolResult::Failure(reader.error());
             }

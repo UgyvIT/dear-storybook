@@ -51,6 +51,13 @@ class JsonObjectReader {
   /// `object` must outlive the reader. `pointer` locates the object inside its document.
   explicit JsonObjectReader(const Json& object, std::string pointer = "");
 
+  /// The reader of `object` once it is checked to be a JSON object with no members outside
+  /// `known`. Config files, requests and tool arguments are read through it, so a misspelt
+  /// member is refused (with the closest name) instead of silently ignored.
+  [[nodiscard]] static Expected<JsonObjectReader> Strict(const Json& object,
+                                                         std::span<const std::string_view> known,
+                                                         std::string pointer = "");
+
   /// Fails unless the value is a JSON object.
   [[nodiscard]] Expected<void> RequireObject() const;
 

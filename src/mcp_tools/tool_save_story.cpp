@@ -17,7 +17,7 @@ namespace {
 constexpr std::array<std::string_view, 4> kArguments{"story", "name", "args", "apply"};
 
 Expected<services::SaveStoryParams> ReadParams(const Json& arguments) {
-  const Expected<JsonObjectReader> reader = ReadArguments(arguments, kArguments);
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(arguments, kArguments);
   if (!reader) {
     return Unexpected(reader.error());
   }

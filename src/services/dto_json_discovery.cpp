@@ -9,8 +9,6 @@
 
 #include "dsb/services/dto_json.h"
 
-#include "strict_object.h"
-
 namespace dsb::services {
 namespace {
 
@@ -59,7 +57,7 @@ Expected<ListFilter> ListFilterFromJson(const Json& json) {
   if (json.is_null()) {
     return ListFilter{};
   }
-  const Expected<JsonObjectReader> reader = ObjectAt(json, "", kListFilterKeys);
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(json, kListFilterKeys);
   if (!reader) {
     return Unexpected(reader.error());
   }

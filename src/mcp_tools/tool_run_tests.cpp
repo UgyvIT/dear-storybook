@@ -15,7 +15,6 @@
 #include "schemas.h"
 #include "test_arguments.h"
 #include "test_images.h"
-#include "tool_arguments.h"
 #include "tools.h"
 
 namespace dsb::mcp_tools {
@@ -73,7 +72,7 @@ Expected<std::size_t> ReadMaxImages(const JsonObjectReader& reader) {
 }
 
 Expected<RunTestsRequest> ReadRequest(const Json& arguments) {
-  const Expected<JsonObjectReader> reader = ReadArguments(arguments, kArguments);
+  const Expected<JsonObjectReader> reader = JsonObjectReader::Strict(arguments, kArguments);
   if (!reader) {
     return Unexpected(reader.error());
   }

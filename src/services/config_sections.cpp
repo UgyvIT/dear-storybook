@@ -8,8 +8,6 @@
 
 #include <nlohmann/json.hpp>
 
-#include "strict_object.h"
-
 namespace dsb::services {
 namespace {
 
@@ -73,7 +71,8 @@ Expected<void> WithSection(const Json& root, std::string_view key,
   if (found == root.end()) {
     return {};
   }
-  const Expected<JsonObjectReader> reader = ObjectAt(*found, JsonPointerAppend("", key), known);
+  const Expected<JsonObjectReader> reader =
+      JsonObjectReader::Strict(*found, known, JsonPointerAppend("", key));
   if (!reader) {
     return Unexpected(reader.error());
   }
