@@ -385,6 +385,19 @@
   }
   keyboard.addEventListener("input", (event) => forwardTyping(event.isComposing));
   keyboard.addEventListener("compositionend", () => forwardTyping(false));
+  // The input is one line: the browser would paste a line break as a space, right for a
+  // one-line field, as ImGui does there, but not for a field of several lines. For one of the
+  // workbench's, the text goes on as it is; ImGui drops the CR of a CRLF, as it does natively.
+  keyboard.addEventListener("paste", (event) => {
+    const text = event.clipboardData?.getData("text/plain");
+    if (!text || !Module._dsb_web_text_multiline?.()) {
+      return;
+    }
+    event.preventDefault();
+    for (const character of Array.from(text)) {
+      Module._dsb_web_type?.(character.codePointAt(0));
+    }
+  });
   // Ctrl+V, Cmd+V on a Mac: the letter V of the keyboard layout, or the key in V's place where
   // the layout has no Latin letters, as the browser's own shortcut reads it.
   function isPasteKey(event) {

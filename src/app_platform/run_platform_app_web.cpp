@@ -9,6 +9,7 @@
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <SDL3/SDL_clipboard.h>
 #include <nlohmann/json.hpp>
@@ -146,6 +147,19 @@ extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_keyboard_wanted() {
 extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_text_wanted() {
   using dsb::app_platform::RunningApp;
   return RunningApp() != nullptr && ImGui::GetIO().WantTextInput ? 1 : 0;
+}
+
+// Whether the workbench's own text field that has the keyboard takes several lines: pasted
+// there, text keeps its line breaks. The page leaves any other paste to the browser, which
+// turns them into spaces in its one-line input, as ImGui does in a one-line field.
+extern "C" EMSCRIPTEN_KEEPALIVE int dsb_web_text_multiline() {
+  using dsb::app_platform::RunningApp;
+  if (RunningApp() == nullptr) {
+    return 0;
+  }
+  const ImGuiInputTextState* field = ImGui::GetInputTextState(ImGui::GetActiveID());
+  const auto multiline = static_cast<unsigned>(ImGuiInputTextFlags_Multiline);
+  return field != nullptr && (static_cast<unsigned>(field->Flags) & multiline) != 0U ? 1 : 0;
 }
 
 // Lets go of Ctrl and Cmd before a paste types its text: ImGui drops typed characters while
