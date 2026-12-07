@@ -9,9 +9,14 @@
 
 namespace CLI {  // NOLINT(readability-identifier-naming): CLI11's namespace
 class App;
+class Validator;
 }  // namespace CLI
 
 namespace dsb::cli {
+
+/// For options that name a file or directory: refuses an empty value, which would read as the
+/// option not given, such as --config "$CFG" with CFG unset.
+[[nodiscard]] CLI::Validator NonEmptyPath();
 
 /// Options shared by the commands that draw a story (shot, later gui and test).
 struct StorySetupOptions {

@@ -21,6 +21,7 @@
 
 #include "cli_output.h"
 #include "command_set.h"
+#include "common_options.h"
 #include "test_output.h"
 
 namespace dsb::cli {
@@ -115,11 +116,15 @@ void AddTestCommand(CLI::App& root, CommandLine& line) {
   test->add_flag("--update-baselines", command->update_baselines,
                  "Write missing and changed baselines instead of failing");
   test->add_flag("--fail-fast", command->fail_fast, "Stop at the first problem");
-  test->add_option("--junit", command->junit, "Also write a JUnit XML report")->type_name("FILE");
+  test->add_option("--junit", command->junit, "Also write a JUnit XML report")
+      ->type_name("FILE")
+      ->check(NonEmptyPath());
   test->add_option("--html", command->html, "Also write an HTML report into this directory")
-      ->type_name("DIR");
+      ->type_name("DIR")
+      ->check(NonEmptyPath());
   test->add_option("--out", command->out, "Where failed cases leave their images")
-      ->type_name("DIR");
+      ->type_name("DIR")
+      ->check(NonEmptyPath());
   test->add_flag("--json", command->json, "Print the run as JSON");
   test->final_callback([&line, command] { line.command = *command; });
 }

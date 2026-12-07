@@ -10,6 +10,7 @@
 #include "dsb/version.h"
 
 #include "command_set.h"
+#include "common_options.h"
 #include "gui_launcher.h"
 
 namespace dsb::cli {
@@ -19,9 +20,11 @@ void AddGlobalOptions(CLI::App& app, GlobalOptions& global) {
   app.add_option("--config", global.config,
                  "Project config (default: the storybook's own, if it was built with one; "
                  "else dearstorybook.json, searched upwards from the working directory)")
-      ->type_name("FILE");
+      ->type_name("FILE")
+      ->check(NonEmptyPath());
   app.add_option("--snapshots", global.snapshots, "Baseline directory, overriding the config")
-      ->type_name("DIR");
+      ->type_name("DIR")
+      ->check(NonEmptyPath());
   app.add_option("--log-level", global.log_level, "Diagnostics on stderr from this level up")
       ->type_name("LEVEL")
       ->check(CLI::IsMember({"trace", "debug", "info", "warn", "error"}, CLI::ignore_case));

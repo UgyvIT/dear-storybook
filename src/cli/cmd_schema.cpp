@@ -9,6 +9,7 @@
 
 #include "cli_output.h"
 #include "command_set.h"
+#include "common_options.h"
 
 namespace dsb::cli {
 
@@ -19,7 +20,8 @@ void AddSchemaCommand(CLI::App& root, CommandLine& line) {
       ->required()
       ->type_name("ID");
   schema->add_option("-o,--output", command->output, "Write to a file instead of stdout")
-      ->type_name("FILE");
+      ->type_name("FILE")
+      ->check(NonEmptyPath());
   schema->final_callback([&line, command] { line.command = *command; });
 }
 

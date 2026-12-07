@@ -6,6 +6,7 @@
 
 #include "cli_output.h"
 #include "command_set.h"
+#include "common_options.h"
 
 namespace dsb::cli {
 
@@ -14,7 +15,8 @@ void AddDocsCommand(CLI::App& root, CommandLine& line) {
   CLI::App* docs = root.add_subcommand("docs", "Print a component's reference as Markdown");
   docs->add_option("id", command->id, "A component id or title")->required()->type_name("ID");
   docs->add_option("-o,--output", command->output, "Write to a file instead of stdout")
-      ->type_name("FILE");
+      ->type_name("FILE")
+      ->check(NonEmptyPath());
   docs->final_callback([&line, command] { line.command = *command; });
 }
 

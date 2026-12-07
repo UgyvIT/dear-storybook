@@ -81,7 +81,10 @@ void AddScreenshotUiCommand(CLI::App& root, CommandLine& line) {
       ->capture_default_str();
   shot->add_option("--scale", command->scale, "Content scale, such as 2 for a HiDPI screen")
       ->capture_default_str();
-  shot->add_option("-o,--output", command->output, "PNG file")->required()->type_name("FILE.png");
+  shot->add_option("-o,--output", command->output, "PNG file")
+      ->required()
+      ->type_name("FILE.png")
+      ->check(NonEmptyPath());
   shot->final_callback([&line, command] { line.command = *command; });
 }
 

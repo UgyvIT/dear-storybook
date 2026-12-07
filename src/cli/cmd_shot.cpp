@@ -39,9 +39,11 @@ void AddShotCommand(CLI::App& root, CommandLine& line) {
                                .viewport = &command->viewport,
                                .background = &command->background});
   shot->add_option("-o,--output", command->output, "PNG file (default: <story>.png)")
-      ->type_name("FILE.png");
+      ->type_name("FILE.png")
+      ->check(NonEmptyPath());
   shot->add_option("--metrics", command->metrics, "Also write metrics, logs and actions")
-      ->type_name("FILE.json");
+      ->type_name("FILE.json")
+      ->check(NonEmptyPath());
   shot->final_callback([&line, command] { line.command = *command; });
 }
 

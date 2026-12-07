@@ -231,7 +231,19 @@ INSTANTIATE_TEST_SUITE_P(
                       std::vector<std::string>{"test", "--modes"},  // missing expression
                       std::vector<std::string>{"screenshot-ui"},    // missing output
                       std::vector<std::string>{"screenshot-ui", "-o", "a.png", "--theme",
-                                               "sepia"}));  // bad theme
+                                               "sepia"},  // bad theme
+                      // An empty path used to pass for the option not given, such as
+                      // --config "$CFG" with CFG unset, which then took another project's.
+                      std::vector<std::string>{"list", "--config", ""},
+                      std::vector<std::string>{"list", "--snapshots="},
+                      std::vector<std::string>{"shot", "id", "-o", ""},
+                      std::vector<std::string>{"shot", "id", "--metrics", ""},
+                      std::vector<std::string>{"docs", "id", "-o", ""},
+                      std::vector<std::string>{"schema", "id", "-o", ""},
+                      std::vector<std::string>{"test", "--junit", ""},
+                      std::vector<std::string>{"test", "--html", ""},
+                      std::vector<std::string>{"test", "--out", ""},
+                      std::vector<std::string>{"screenshot-ui", "-o", ""}));
 
 }  // namespace
 }  // namespace dsb::cli

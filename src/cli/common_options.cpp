@@ -11,6 +11,11 @@
 
 namespace dsb::cli {
 
+CLI::Validator NonEmptyPath() {
+  // No description: the help keeps showing the option's own type name, such as FILE.
+  return {[](const std::string& value) { return value.empty() ? "must not be empty" : ""; }, ""};
+}
+
 void AddStorySetupOptions(CLI::App& command, const StorySetupOptions& options) {
   command.add_option("--mode", *options.mode, "Mode, e.g. 'light,compact,150' (default: dark)")
       ->type_name("MODE");
