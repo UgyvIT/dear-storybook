@@ -297,10 +297,13 @@ async function checkPhone(phone, url) {
       }
     }
     if (failures.length === 0) {
+      // Each step starts where the one before left off: after a failure, the rest would only
+      // fail for it, and bury it.
       for (const step of kSteps) {
         const failure = await step(page);
         if (failure !== null) {
           failures.push(failure);
+          break;
         }
       }
       await page.screenshot({ path: join(outputDirectory, `${phone.file}-after-steps.png`) });
@@ -314,6 +317,10 @@ async function checkPhone(phone, url) {
 }
 
 const pages = (await readdir(webDirectory)).filter((name) => name.endsWith(".html")).sort();
+if (pages.length === 0) {
+  console.log(`check-web-mobile: no .html page in ${webDirectory}`);
+  process.exit(1);
+}
 const server = await serve(webDirectory);
 const url = `http://127.0.0.1:${server.address().port}/${pages[0]}`;
 let failed = false;
