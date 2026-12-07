@@ -30,6 +30,13 @@ TEST(ScissorRect, TruncatesLikeTheGlBackend) {
   EXPECT_EQ(ScissorRect({10.7F, 5.5F, 30.2F, 9.4F}, 0, 0, 1, 1, kTarget), (Rect{10, 7, 19, 3}));
 }
 
+// Past the framebuffer's bottom, h - max_y is negative and GL's truncation rounds it up: for
+// y1 80.5 its y is (int)-0.5, 0, so the 70 rows run from 80 - 70, 10, not from ceil(80.5) - 70.
+TEST(ScissorRect, TruncatesLikeTheGlBackendPastTheBottom) {
+  EXPECT_EQ(ScissorRect({0, 10.5F, 50, 80.5F}, 0, 0, 1, 1, kTarget), (Rect{0, 10, 50, 70}));
+  EXPECT_EQ(ScissorRect({0, 10.5F, 50, 81.5F}, 0, 0, 1, 1, kTarget), (Rect{0, 10, 50, 70}));
+}
+
 TEST(ScissorRect, ClipsToTheTarget) {
   EXPECT_EQ(ScissorRect({-50, -50, 500, 500}, 0, 0, 1, 1, kTarget), kTarget);
   EXPECT_EQ(ScissorRect({90, 70, 120, 90}, 0, 0, 1, 1, kTarget), (Rect{90, 70, 10, 10}));
