@@ -50,6 +50,8 @@ class TouchScroll {
     ImVec2 finger;
   };
 
+  /// Scrolls the windows by what moved since the last call.
+  void Apply();
   [[nodiscard]] ImVec2 SpeedAt(double time);
   [[nodiscard]] bool Moves(ImGuiAxis axis) const;
 
@@ -58,10 +60,11 @@ class TouchScroll {
   /// Per axis, where the content should be, to the fraction of a pixel: the window keeps its
   /// scroll rounded, which would swallow the slow end of a fling and stop it short of an end.
   std::array<float, 2> positions_{};
-  ImVec2 finger_;               ///< Where the content was last moved to follow.
-  ImVec2 pending_;              ///< Moved since the last Update.
-  std::deque<Sample> samples_;  ///< The finger's recent positions.
-  ImVec2 velocity_;             ///< Of a fling, px/s.
+  std::array<int, 2> set_in_frame_{-1, -1};  ///< Per axis, the frame that last set its scroll.
+  ImVec2 finger_;                            ///< Where the content was last moved to follow.
+  ImVec2 pending_;                           ///< Moved since the last Update.
+  std::deque<Sample> samples_;               ///< The finger's recent positions.
+  ImVec2 velocity_;                          ///< Of a fling, px/s.
   bool flinging_ = false;
 };
 

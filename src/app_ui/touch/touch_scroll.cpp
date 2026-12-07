@@ -21,11 +21,18 @@ float Length(ImVec2 v) {
 }  // namespace
 
 void TouchScroll::Begin(ImGuiWindow* window, ImVec2 finger, double time) {
+  Apply();  // what the last scroll moved since the frame began is its windows'
   Stop();
   for (const ImGuiAxis axis : kAxes) {
     const ImGuiWindow* target = ScrollTarget(window, axis);
-    targets_[AxisIndex(axis)] = target != nullptr ? target->ID : 0;
-    positions_[AxisIndex(axis)] = target != nullptr ? target->Scroll[AxisIndex(axis)] : 0.0F;
+    const std::size_t index = AxisIndex(axis);
+    const ImGuiID id = target != nullptr ? target->ID : 0;
+    // The window the last scroll moved keeps where it put it: its scroll takes that only in the
+    // next frame.
+    if (id != targets_[index]) {
+      positions_[index] = target != nullptr ? target->Scroll[index] : 0.0F;
+    }
+    targets_[index] = id;
   }
   finger_ = finger;
   samples_.push_back({.time = time, .finger = finger});
@@ -74,6 +81,10 @@ void TouchScroll::Update(float dt) {
     }
     flinging_ = Length(velocity_) >= config_.stop_speed;
   }
+  Apply();
+}
+
+void TouchScroll::Apply() {
   for (const ImGuiAxis axis : kAxes) {
     ImGuiWindow* window = Target(axis);
     if (window == nullptr) {
@@ -81,7 +92,10 @@ void TouchScroll::Update(float dt) {
     }
     const std::size_t index = AxisIndex(axis);
     float& position = positions_[index];
-    if (std::abs(window->Scroll[index] - position) > kResync) {
+    // A scroll set in this frame shows in the window only in the next one: until then, the
+    // position set stands.
+    const int frame = ImGui::GetFrameCount();
+    if (set_in_frame_[index] != frame && std::abs(window->Scroll[index] - position) > kResync) {
       position = window->Scroll[index];  // something else scrolled it meanwhile
     }
     if (pending_[index] == 0.0F) {
@@ -94,6 +108,7 @@ void TouchScroll::Update(float dt) {
     } else {
       ImGui::SetScrollY(window, position);
     }
+    set_in_frame_[index] = frame;
   }
   pending_ = ImVec2();
 }
