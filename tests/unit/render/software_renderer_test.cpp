@@ -63,6 +63,8 @@ TEST(SoftwareRenderer, ShutdownClearsTheRendererHandlers) {
   imgui.Renderer().Shutdown(imgui.IO(), platform);
   EXPECT_EQ(platform.DrawCallback_ResetRenderState, nullptr);
   EXPECT_EQ(platform.DrawCallback_SetSamplerFromTex, nullptr);
+  EXPECT_EQ(platform.Renderer_TextureMaxWidth, 0);
+  EXPECT_EQ(platform.Renderer_TextureMaxHeight, 0);
   imgui.Renderer().SetupBackend(imgui.IO(), platform);  // the fixture shuts down again
 }
 

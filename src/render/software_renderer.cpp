@@ -187,10 +187,8 @@ void SoftwareRenderer::Shutdown(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
   io.BackendRendererName = nullptr;
   io.BackendFlags =
       static_cast<ImGuiBackendFlags>(static_cast<unsigned>(io.BackendFlags) & ~kBackendFlags);
-  platform_io.DrawCallback_ResetRenderState = nullptr;
-  platform_io.DrawCallback_SetSamplerLinear = nullptr;
-  platform_io.DrawCallback_SetSamplerNearest = nullptr;
-  platform_io.DrawCallback_SetSamplerFromTex = nullptr;
+  // The texture size limit and the draw callbacks, as SetupBackend set them.
+  platform_io.ClearRendererHandlers();
 }
 
 }  // namespace dsb::render
