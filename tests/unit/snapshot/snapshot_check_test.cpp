@@ -1,9 +1,17 @@
 #include "snapshot_check.h"
 
+#include <filesystem>
+#include <string>
+
 #include <gtest/gtest.h>
 
+#include "dsb/core/registry.h"
+#include "dsb/harness/render_story.h"
 #include "dsb/image/diff.h"
 #include "dsb/image/image.h"
+#include "dsb/snapshot/snapshot_store.h"
+
+#include "support/temp_dir.h"
 
 namespace dsb::snapshot {
 namespace {
@@ -31,6 +39,48 @@ TEST(DescribeDiffTest, ReportsASizeChange) {
   const DiffResult diff{.size_mismatch = true, .diff_pixels = 50, .total_pixels = 60};
   EXPECT_EQ(DescribeDiff(diff, {}, Image(5, 10), Image(6, 10)),
             "The size changed from 5x10 to 6x10");
+}
+
+class SnapshotCheckerTest : public ::testing::Test {
+ protected:
+  static constexpr std::string_view kMode = "dark-normal-100";
+
+  // Checks a 4x4 render, white but for the pixel at (`dot`, 0), as story `id`.
+  [[nodiscard]] TestCaseResult Check(std::string id, bool update, int dot = -1) const {
+    const SnapshotChecker checker(store_,
+                                  {.update_baselines = update, .output_dir = temp_.Path() / "out"});
+    harness::RenderOutput output;
+    output.image = White();
+    if (dot >= 0) {
+      output.image.At(dot, 0) = Rgba8{.r = 0, .g = 0, .b = 0, .a = 255};
+    }
+    TestCaseResult result{.story_id = std::move(id), .mode_id = std::string(kMode)};
+    checker.Check(StoryEntry{}, output, result);
+    return result;
+  }
+
+  [[nodiscard]] static Image White() {
+    Image image(4, 4);
+    for (int y = 0; y < 4; ++y) {
+      for (int x = 0; x < 4; ++x) {
+        image.At(x, y) = Rgba8{.r = 255, .g = 255, .b = 255, .a = 255};
+      }
+    }
+    return image;
+  }
+
+  dsb::testing::TempDir temp_;
+  SnapshotStore store_{temp_.Path() / "baselines"};
+};
+
+// Such an id names no baseline, so none can be read or written for it; it used to be reported as
+// a baseline that could not be read, with an image the report could not show.
+TEST_F(SnapshotCheckerTest, RefusesAStoryIdTooLongToNameASnapshot) {
+  const TestCaseResult result = Check(std::string(kMaxSnapshotIdLength + 1, 'a'), true);
+  EXPECT_EQ(result.status, TestStatus::kError);
+  EXPECT_TRUE(result.message.starts_with("Not compared: Invalid story id")) << result.message;
+  EXPECT_TRUE(result.actual_path.empty());
+  EXPECT_FALSE(std::filesystem::exists(temp_.Path() / "out"));
 }
 
 }  // namespace

@@ -25,6 +25,8 @@ struct SnapshotCheckOptions {
 ///
 /// - a story whose SnapshotOptions skip it: kSkipped with the reason;
 /// - a render that failed: kError, since there is nothing to compare;
+/// - a story or mode id that cannot name a baseline (ValidateSnapshotKey): kError, nothing
+///   written;
 /// - no baseline: kMissingBaseline, the actual image written to the output directory; or in
 ///   update mode the baseline written and kUpdated;
 /// - an unreadable baseline: kError;

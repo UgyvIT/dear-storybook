@@ -54,6 +54,12 @@ void SnapshotChecker::Check(const StoryEntry& story, const Expected<harness::Ren
     return;
   }
   result.metrics = render->metrics;
+  // An id no baseline can be named by: none could be read, written or shown in the report.
+  if (Expected<void> key = ValidateSnapshotKey(result.story_id, result.mode_id); !key) {
+    result.status = TestStatus::kError;
+    result.message = "Not compared: " + key.error().message;
+    return;
+  }
   result.baseline_path = store_->PathFor(result.story_id, result.mode_id);
   const Expected<Image> baseline = store_->Load(result.story_id, result.mode_id);
   if (baseline) {
