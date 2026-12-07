@@ -10,6 +10,7 @@ dsb_add_test(dsb_describe_tests
         field_builder_test.cpp
         field_test.cpp
         float_format_test.cpp
+        json_apply_read_only_test.cpp
         json_apply_test.cpp
         json_encode_test.cpp
         json_round_trip_test.cpp

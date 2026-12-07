@@ -45,11 +45,13 @@ class ArgBuffers;
 /// same `buffers`; its structure is kept in step with the props.
 ///
 /// Fails on unknown fields (with the closest name), wrong JSON types, values that do not fit
-/// the C++ type, unknown enumerators and, unless `read_only` is kSet, read-only fields; the
-/// error context is the JSON pointer of the offending member. A failed call may have applied
-/// earlier members, so callers restore the instance (ArgsInstance resets it).
+/// the C++ type, unknown enumerators and, unless `read_only` is kSet, read-only fields given a
+/// value other than the one they had before the call (in a list rebuilt from new elements, the
+/// one at the same index; for an element past the old end, a new element's); the error context
+/// is the JSON pointer of the offending member. A failed call may have applied earlier members,
+/// so callers restore the instance (ArgsInstance resets it).
 enum class ReadOnly : std::uint8_t {
-  kRefuse,  ///< Args from a user, a link or a client: setting a read-only field is an error.
+  kRefuse,  ///< Args from a user, a link or a client: changing a read-only field is an error.
   kSet,     ///< The props' own values coming back, as a structural edit of the controls has them.
 };
 [[nodiscard]] Expected<void> ApplyJson(FieldTree& tree, const Json& partial, ArgBuffers& buffers,

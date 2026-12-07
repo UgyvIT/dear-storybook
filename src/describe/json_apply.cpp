@@ -30,27 +30,45 @@ Unexpected<Error> UnknownMember(const std::vector<Field>& fields, std::string_vi
                    JsonPointerAppend(pointer, key));
 }
 
-/// Walks the partial JSON alongside the field tree and writes every member it names.
+// The JSON a member had before the call, inside the JSON of its group, list or optional as it
+// was; null where there was none, such as for an element past the old end of a list.
+const Json* Before(const Json* group, std::string_view key) {
+  if (group == nullptr || !group->is_object()) {
+    return nullptr;
+  }
+  const auto member = group->find(key);
+  return member == group->end() ? nullptr : &*member;
+}
+
+const Json* Before(const Json* list, std::size_t index) {
+  return list != nullptr && list->is_array() && index < list->size() ? &(*list)[index] : nullptr;
+}
+
+/// Walks the partial JSON alongside the field tree and writes every member it names. Each field
+/// comes with its JSON from before the call, which a read-only field may be given again.
 class Applier {
  public:
   Applier(ArgBuffers& buffers, ReadOnly read_only) : buffers_(&buffers), read_only_(read_only) {}
 
   Expected<void> ApplyMembers(std::vector<Field>& fields, const Json& object,
-                              const std::string& pointer) {
+                              const std::string& pointer, const Json* before) {
     for (const auto& [key, value] : object.items()) {
       const auto match = std::ranges::find(fields, key, &Field::name);
       if (match == fields.end()) {
         return UnknownMember(fields, key, pointer);
       }
-      if (auto applied = ApplyField(*match, value); !applied) {
+      if (auto applied = ApplyField(*match, value, Before(before, key)); !applied) {
         return applied;
       }
     }
     return {};
   }
 
-  Expected<void> ApplyField(Field& field, const Json& value) {
-    if (field.meta.read_only && read_only_ == ReadOnly::kRefuse) {
+ private:
+  // A group is not checked as a whole: its members are read-only with it.
+  Expected<void> ApplyField(Field& field, const Json& value, const Json* before) {
+    if (field.meta.read_only && read_only_ == ReadOnly::kRefuse && field.kind != FieldKind::kGroup
+        && !KeepsItsValue(field, value, before)) {
       return MakeError(ErrorCode::kInvalidArgument, std::format("'{}' is read-only", field.name),
                        field.path);
     }
@@ -59,17 +77,22 @@ class Applier {
         if (!value.is_object()) {
           return detail::JsonTypeMismatch(field, "an object", value);
         }
-        return ApplyMembers(field.children, value, field.path);
+        return ApplyMembers(field.children, value, field.path, before);
       case FieldKind::kOptional:
-        return ApplyOptional(field, value);
+        return ApplyOptional(field, value, before);
       case FieldKind::kList:
-        return ApplyList(field, value);
+        return ApplyList(field, value, before);
       default:
         return ApplyScalar(field, value);
     }
   }
 
- private:
+  // Whether `value` is what a read-only field held before the call, or, where it held nothing,
+  // as an element new to a list, what it holds now.
+  static bool KeepsItsValue(const Field& field, const Json& value, const Json* before) {
+    return before != nullptr ? value == *before : value == FieldToJson(field);
+  }
+
   Expected<void> ApplyScalar(const Field& field, const Json& value) {
     Expected<FieldValue> decoded = detail::DecodeScalar(field, value);
     if (!decoded) {
@@ -78,16 +101,16 @@ class Applier {
     return field.Set(*decoded, *buffers_);
   }
 
-  Expected<void> ApplyOptional(Field& field, const Json& value) {
+  Expected<void> ApplyOptional(Field& field, const Json& value, const Json* before) {
     const bool engage = !value.is_null();
     if (engage != field.ops->is_engaged(field) || field.children.empty() == engage) {
       field.ops->set_engaged(field, engage);
       field.ops->refresh_children(field, buffers_);
     }
-    return engage ? ApplyField(field.children.front(), value) : Expected<void>{};
+    return engage ? ApplyField(field.children.front(), value, before) : Expected<void>{};
   }
 
-  Expected<void> ApplyList(Field& field, const Json& value) {
+  Expected<void> ApplyList(Field& field, const Json& value, const Json* before) {
     if (!value.is_array()) {
       return detail::JsonTypeMismatch(field, "an array", value);
     }
@@ -97,7 +120,7 @@ class Applier {
     field.ops->resize(field, value.size(), *buffers_);
     field.ops->refresh_children(field, buffers_);
     for (std::size_t i = 0; i < value.size(); ++i) {
-      if (auto applied = ApplyField(field.children[i], value[i]); !applied) {
+      if (auto applied = ApplyField(field.children[i], value[i], Before(before, i)); !applied) {
         return applied;
       }
     }
@@ -120,7 +143,9 @@ Expected<void> ApplyJson(FieldTree& tree, const Json& partial, ArgBuffers& buffe
     return MakeError(ErrorCode::kInvalidArgument,
                      std::format("Args must be a JSON object, got {}", JsonTypeName(partial)), "");
   }
-  return Applier(buffers, read_only).ApplyMembers(tree.fields, partial, "");
+  // What read-only fields may be given again: their values before this call.
+  const Json before = read_only == ReadOnly::kRefuse ? ToJson(tree) : Json();
+  return Applier(buffers, read_only).ApplyMembers(tree.fields, partial, "", &before);
 }
 
 }  // namespace dsb::describe

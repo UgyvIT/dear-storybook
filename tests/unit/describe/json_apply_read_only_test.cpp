@@ -1,0 +1,109 @@
+// Read-only fields in JSON args: a client may not change them, but may send back the values they
+// have, as get_story's args hold every field.
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "dsb/describe/arg_buffers.h"
+#include "dsb/describe/json_codec.h"
+#include "dsb/describe/reflector.h"
+
+#include "support/sample_components.h"
+
+namespace dsb::describe {
+namespace {
+
+using sample::BadgeProps;
+
+Json Parse(std::string_view text) {
+  return ParseJson(text).value();
+}
+
+struct Row {
+  int id = 0;
+  std::string title;
+};
+
+template <class V>
+void Describe(Row& r, V& v) {
+  v.field("id", r.id).readonly();
+  v.field("title", r.title);
+}
+
+struct RowsProps {
+  std::vector<Row> rows{{.id = 7, .title = "a"}};
+};
+
+template <class V>
+void Describe(RowsProps& p, V& v) {
+  v.field("rows", p.rows);
+}
+
+// The message ApplyJson fails with for `json` on fresh props; empty when it succeeds.
+template <class Props>
+std::string Refusal(std::string_view json) {
+  Props props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  const Expected<void> result = ApplyJson(tree, Parse(json), buffers);
+  return result ? std::string() : result.error().message;
+}
+
+TEST(ApplyJson, RejectsReadOnlyFields) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  tree.Find("/note")->meta.read_only = true;
+  const Expected<void> result = ApplyJson(tree, Parse(R"({"note":"x"})"), buffers);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().message, "'note' is read-only");
+  EXPECT_EQ(result.error().context, "/note");
+}
+
+// The args of get_story hold every field, read-only ones too: sent back with one field changed,
+// they used to be refused for the read-only ones.
+TEST(ApplyJson, TakesReadOnlyFieldsBackWithTheValuesTheyHave) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  tree.Find("/note")->meta.read_only = true;
+  Json args = ToJson(tree);
+  args["count"] = 5;
+  ASSERT_TRUE(ApplyJson(tree, args, buffers));
+  EXPECT_EQ(props.count, 5);
+  EXPECT_EQ(props.note, "owned");
+}
+
+// A list is rebuilt from new elements: a read-only member keeps the value it had at that index,
+// and a new element's takes the value a new element has.
+TEST(ApplyJson, KeepsReadOnlyMembersOfListElementsThatComeBack) {
+  RowsProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  ASSERT_TRUE(
+      ApplyJson(tree, Parse(R"({"rows":[{"id":7,"title":"b"},{"id":0,"title":"c"}]})"), buffers));
+  ASSERT_EQ(props.rows.size(), 2U);
+  EXPECT_EQ(props.rows[0].id, 7);
+  EXPECT_EQ(props.rows[0].title, "b");
+  EXPECT_EQ(props.rows[1].title, "c");
+  EXPECT_EQ(Refusal<RowsProps>(R"({"rows":[{"id":8}]})"), "'id' is read-only");
+  EXPECT_EQ(Refusal<RowsProps>(R"({"rows":[{"id":7},{"id":1}]})"), "'id' is read-only");
+}
+
+// The props' own values coming back, as a structural edit of the controls sends them.
+TEST(ApplyJson, SetsReadOnlyFieldsWhenTheValuesAreThePropsOwn) {
+  BadgeProps props;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(props, buffers);
+  tree.Find("/note")->meta.read_only = true;
+  ASSERT_TRUE(ApplyJson(tree, Parse(R"({"note":"x"})"), buffers, ReadOnly::kSet));
+  EXPECT_EQ(props.note, "x");
+}
+
+}  // namespace
+}  // namespace dsb::describe

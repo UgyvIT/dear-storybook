@@ -97,7 +97,7 @@ uses designated initializers, which must follow that order.
 | `.unit(unit)` | A suffix in the control and the docs; `x-dsb-unit` in the schema. |
 | `.multiline()` | A multi-line text box. |
 | `.options({...})` | Suggested values for a string; `examples` in the schema. |
-| `.readonly()` | Shown but not editable; JSON args that set the field are rejected. |
+| `.readonly()` | Shown but not editable; JSON args that change the field are rejected, while its own value may come back (a list element's, the value it had at that index). |
 | `.hidden()` | Not shown in the controls panel; `x-dsb-hidden` in the schema. |
 
 Value constraints (`range`, `step`, `unit`, `options`, `multiline`, `readonly`) also apply to the
