@@ -32,4 +32,9 @@ bool Button(const Tokens& tokens, std::string_view label, ButtonKind kind = Butt
 [[nodiscard]] float ButtonWidth(const Tokens& tokens, std::string_view label,
                                 ButtonKind kind = ButtonKind::kSecondary, char32_t icon = 0);
 
+/// Lays out a row of buttons that wraps: called before each button with its ButtonWidth, it
+/// keeps the button on the line when it fits in `width` after the `line` pixels already used
+/// there, and starts a new line otherwise. `line` starts at 0 for the row's first button.
+void FlowButton(float button, float width, float& line);
+
 }  // namespace dsb::app_ui

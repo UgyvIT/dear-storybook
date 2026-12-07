@@ -36,18 +36,6 @@ float FieldWidth(const Tokens& tokens) {
   return std::clamp(room, 1.0F, tokens.Px(kCodeWidth));
 }
 
-// Keeps the next button of a row on the line when it fits in `width` after the `line` pixels
-// already used; starts a new line otherwise.
-void FlowButton(float button, float width, float& line) {
-  const float gap = ImGui::GetStyle().ItemSpacing.x;
-  if (line > 0.0F && line + gap + button <= width) {
-    ImGui::SameLine();
-    line += gap + button;
-  } else {
-    line = button;
-  }
-}
-
 }  // namespace
 
 void SaveStoryDialog::Open(std::string story_id, Json args) {

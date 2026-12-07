@@ -63,6 +63,16 @@ float ButtonWidth(const Tokens& tokens, std::string_view label, ButtonKind kind,
          + (2.0F * ImGui::GetStyle().FramePadding.x);
 }
 
+void FlowButton(float button, float width, float& line) {
+  const float gap = ImGui::GetStyle().ItemSpacing.x;
+  if (line > 0.0F && line + gap + button <= width) {
+    ImGui::SameLine();
+    line += gap + button;
+  } else {
+    line = button;
+  }
+}
+
 bool Button(const Tokens& tokens, std::string_view label, ButtonKind kind, char32_t icon) {
   const ButtonColors colors = ButtonColorsOf(*tokens.colors, kind);
   const ColorScope scope{{ImGuiCol_Button, colors.fill},
