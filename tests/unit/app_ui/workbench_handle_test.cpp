@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/app_ui/workbench.h"
+#include "dsb/base/file_io.h"
 #include "dsb/base/json.h"
 #include "dsb/services/workbench_service.h"
 
@@ -73,6 +74,17 @@ TEST_F(WorkbenchHandleTest, SavesTheSettingsAndTheWindowSize) {
   EXPECT_TRUE(std::filesystem::exists(settings_.Path() / kSettingsFileName));
   EXPECT_EQ(workbench.SavedWindowSize().width, 1280);
   EXPECT_EQ(workbench.SavedWindowSize().height, 800);
+  workbench.Shutdown();
+}
+
+// Settings edited by hand can hold half a size: the window then opens at its default size.
+TEST_F(WorkbenchHandleTest, KnowsNoWindowSizeWithoutBothExtents) {
+  ASSERT_TRUE(WriteFileAtomic(settings_.Path() / kSettingsFileName,
+                              R"({"window": {"width": 1400, "height": 0}})"));
+  Workbench workbench(service_, {.deterministic = true, .settings_dir = settings_.Path()});
+  workbench.Setup(1.0F);
+  EXPECT_EQ(workbench.SavedWindowSize().width, 0);
+  EXPECT_EQ(workbench.SavedWindowSize().height, 0);
   workbench.Shutdown();
 }
 

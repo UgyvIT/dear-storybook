@@ -58,6 +58,9 @@ class WorkbenchUi {
   /// See Workbench::StateJson.
   [[nodiscard]] std::string StateJson() const;
   [[nodiscard]] WindowSize SavedWindowSize() const noexcept {
+    if (saved_.window_width <= 0 || saved_.window_height <= 0) {
+      return {};  // half a size, as settings edited by hand can hold, is none
+    }
     return {.width = saved_.window_width, .height = saved_.window_height};
   }
 
