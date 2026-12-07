@@ -14,8 +14,9 @@ namespace dsb::app_platform {
 /// twice. Before SDL_Init.
 void ReportTouchesAsTouchesOnly();
 
-/// `event` as the client sees it when it is a finger event, in `window`'s coordinates (SDL's
-/// are fractions of the window's size); nullopt for every other event.
+/// `event` as the client sees it when it is a finger event on `window`, in its coordinates
+/// (SDL's are fractions of the window's size); nullopt for every other event, a finger on no
+/// window (a trackpad's) included.
 [[nodiscard]] std::optional<TouchEvent> ToTouchEvent(const SDL_Event& event, SDL_Window& window);
 
 }  // namespace dsb::app_platform

@@ -70,15 +70,20 @@ class TouchClient final : public PlatformClient {
 
 class TouchInputTest : public OffscreenShellTest {
  protected:
-  // A finger event at a fraction of the window's size, as SDL reports them.
+  // A finger event at a fraction of the window's size, as SDL reports them. SDL sends one for
+  // no window (0) from a device with no place on the screen, such as a macOS trackpad.
   void Push(SDL_EventType type, std::uint64_t finger, float x, float y) {
+    Push(type, finger, x, y, SDL_GetWindowID(&Window()));
+  }
+  static void Push(SDL_EventType type, std::uint64_t finger, float x, float y,
+                   SDL_WindowID window) {
     SDL_Event event{};
     event.tfinger.type = type;
     event.tfinger.touchID = 1;
     event.tfinger.fingerID = finger;
     event.tfinger.x = x;
     event.tfinger.y = y;
-    event.tfinger.windowID = SDL_GetWindowID(&Window());
+    event.tfinger.windowID = window;
     ASSERT_TRUE(SDL_PushEvent(&event));
   }
 
@@ -105,6 +110,20 @@ TEST_F(TouchInputTest, AsksSdlForNoMouseFromFingers) {
   }
   EXPECT_FALSE(SDL_GetHintBoolean(SDL_HINT_TOUCH_MOUSE_EVENTS, true));
   EXPECT_FALSE(SDL_GetHintBoolean(SDL_HINT_MOUSE_TOUCH_EVENTS, true));
+}
+
+// Fingers on a trackpad are where the pad is touched, not the window; the pointer they move
+// arrives as a mouse.
+TEST_F(TouchInputTest, TakesNoFingersOfNoWindow) {
+  if (!Open(Options())) {
+    GTEST_SKIP() << skip_reason_;
+  }
+  TouchClient client(/*takes_touches=*/false);
+  MainLoop loop = Loop(client);
+  Push(SDL_EVENT_FINGER_DOWN, 1, 0.5F, 0.5F, /*window=*/0);
+  Settle(loop);
+  EXPECT_TRUE(client.Touches().empty());
+  EXPECT_FALSE(client.LastFrame().down);
 }
 
 TEST_F(TouchInputTest, HandsFingersToTheClientInWindowCoordinates) {

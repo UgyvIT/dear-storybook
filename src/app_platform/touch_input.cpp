@@ -43,7 +43,9 @@ void ReportTouchesAsTouchesOnly() {
 
 std::optional<TouchEvent> ToTouchEvent(const SDL_Event& event, SDL_Window& window) {
   const std::optional<TouchEvent::Phase> phase = PhaseOf(event.type);
-  if (!phase) {
+  // A device with no place on the screen, such as a macOS trackpad, touches no window: its
+  // fingers are where the pad is touched, and the pointer they move arrives as a mouse.
+  if (!phase || event.tfinger.windowID != SDL_GetWindowID(&window)) {
     return std::nullopt;
   }
   int width = 0;
