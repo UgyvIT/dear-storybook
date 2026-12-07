@@ -137,6 +137,18 @@ TEST(ApplyJson, AcceptsLenientInputForms) {
             "'tone' expects an enumerator name or its value, got number 2.5");
 }
 
+// JSON built in C++ holds an int as a signed number, which parsed text never does for 5.
+TEST(ApplyJson, TakesASignedNonNegativeIntegerForAnUnsignedField) {
+  BadgeProps badge;
+  ArgBuffers buffers;
+  FieldTree tree = Reflect(badge, buffers);
+  ASSERT_TRUE(ApplyJson(tree, Json{{"limit", 5}}, buffers));
+  EXPECT_EQ(badge.limit, 5U);
+  const Expected<void> negative = ApplyJson(tree, Json{{"limit", -3}}, buffers);
+  ASSERT_FALSE(negative);
+  EXPECT_EQ(negative.error().message, "-3 is out of range for 'limit' (unsigned int)");
+}
+
 TEST(ApplyJson, SuggestsTheClosestNameForUnknownFields) {
   BadgeProps props;
   ArgBuffers buffers;

@@ -57,8 +57,14 @@ Expected<FieldValue> DecodeUInt(const Field& field, const Json& value) {
   if (value.is_number_unsigned()) {
     return value.get<std::uint64_t>();
   }
-  if (value.is_number_integer()) {  // signed means negative here
-    return OutOfRange(field, DumpJson(value));
+  // Parsed text holds a non-negative integer as unsigned, but JSON built in C++ holds an int
+  // as signed whatever its sign.
+  if (value.is_number_integer()) {
+    const auto number = value.get<std::int64_t>();
+    if (number < 0) {
+      return OutOfRange(field, DumpJson(value));
+    }
+    return static_cast<std::uint64_t>(number);
   }
   if (value.is_number_float()) {
     const auto number = value.get<double>();
