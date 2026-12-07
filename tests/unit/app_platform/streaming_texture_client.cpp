@@ -72,7 +72,8 @@ void StreamingTextureClient::ReleaseDestroyedTextures() {
     if (destroyed(retiring)) {
       retired_.push_back(RetiredTexture{
           .released_at_frame = frames_,
-          .gl_texture_deleted = readback_.has_value() && !readback_->IsTexture(retiring.gl_name),
+          .gl_texture_deleted = retiring.gl_name != 0 && readback_.has_value()
+                                && !readback_->IsTexture(retiring.gl_name),
       });
       ImGui::UnregisterUserTexture(retiring.texture.get());
     }

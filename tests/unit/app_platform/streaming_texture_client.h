@@ -26,7 +26,8 @@ struct TextureObservation {
 /// A texture the client retired and later saw destroyed.
 struct RetiredTexture {
   int released_at_frame = 0;
-  /// Whether its OpenGL name was gone (glIsTexture false) when its status became Destroyed.
+  /// Whether its OpenGL name was gone (glIsTexture false) when its status became Destroyed:
+  /// false for one retired before it had a name, which no deletion can be seen of.
   bool gl_texture_deleted = false;
 };
 
