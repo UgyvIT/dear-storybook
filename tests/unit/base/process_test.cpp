@@ -211,8 +211,11 @@ TEST(ChildProcess, SplitsCarriageReturnLinesAndKeepsAnUnfinishedLastLine) {
 TEST(ChildProcess, KeepsTheTailOfStderr) {
   constexpr std::size_t kBytes = 3U * ChildProcess::kErrorTailBytes;
   ChildProcess child = Spawn({"flood", std::to_string(kBytes)});
-  while (child.ReadLine(10s).status != Status::kClosed) {
+  LineRead read = child.ReadLine(10s);
+  while (read.status == Status::kLine) {
+    read = child.ReadLine(10s);
   }
+  ASSERT_EQ(read.status, Status::kClosed);  // not a timeout, which the loop would wait out forever
   ASSERT_EQ(child.Wait(10s), 0);
   EXPECT_EQ(child.ErrorTail(), std::string(ChildProcess::kErrorTailBytes, 'x'));
 }
