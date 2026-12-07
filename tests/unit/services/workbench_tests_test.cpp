@@ -154,10 +154,11 @@ TEST(WorkbenchTests, RefusesAStorybookWithoutStories) {
 }
 
 // Blank expressions, such as --modes "$MODES" with MODES unset, used to set each story's own
-// modes aside for the default mode alone.
+// modes aside for the default mode alone; so did one of commas only, which name no mode either.
 TEST_F(WorkbenchTestsTest, RefusesModeExpressionsThatAreAllBlank) {
   for (const std::vector<std::string>& modes :
-       {std::vector<std::string>{""}, std::vector<std::string>{" ", ";"}}) {
+       {std::vector<std::string>{""}, std::vector<std::string>{" ", ";"},
+        std::vector<std::string>{",", " , ; "}}) {
     const Expected<TestRunResult> result = service_.RunTests({.modes = modes});
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error().code, ErrorCode::kInvalidArgument);

@@ -113,6 +113,7 @@ TEST(ParseProjectConfig, RefusesValuesOutOfRange) {
 TEST(ParseProjectConfig, NeedsAtLeastOneDefaultMode) {
   EXPECT_EQ(Refusal(R"({"defaultModes": []})").context, "/defaultModes");
   EXPECT_EQ(Refusal(R"({"defaultModes": ["", " ; "]})").context, "/defaultModes");
+  EXPECT_EQ(Refusal(R"({"defaultModes": [",", " , ; "]})").context, "/defaultModes");
 }
 
 }  // namespace

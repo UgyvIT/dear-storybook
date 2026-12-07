@@ -9,8 +9,8 @@
 
 namespace dsb::services {
 
-/// Whether an entry of a mode expression list names no mode: it holds nothing but spaces and
-/// the ';' between expressions.
+/// Whether an entry of a mode expression list names no mode: it holds nothing but spaces, the
+/// ';' between expressions and the ',' between their tokens, all of which the parser skips.
 [[nodiscard]] bool IsBlankModeEntry(std::string_view entry);
 
 /// Whether a request names modes of its own, to use instead of a story's or the project's: a
