@@ -20,6 +20,7 @@ dsb_add_test(dsb_services_tests
         workbench_diff_test.cpp
         workbench_discovery_test.cpp
         workbench_matrix_test.cpp
+        workbench_no_args_test.cpp
         workbench_render_test.cpp
         workbench_save_story_apply_test.cpp
         workbench_save_story_test.cpp
