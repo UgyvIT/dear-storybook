@@ -1,7 +1,9 @@
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
@@ -12,6 +14,8 @@ namespace {
 
 class ShortcutOverlayTest : public WorkbenchUiTest {
  protected:
+  using WorkbenchUiTest::WorkbenchUiTest;
+
   void OpenSheet() {
     input_.Frames(3);
     input_.Press(ImGuiKey_F1);
@@ -25,7 +29,39 @@ class ShortcutOverlayTest : public WorkbenchUiTest {
     input_.Frames(1);
     return workbench_.State().canvas.grid != before;
   }
+
+  // How many columns the open sheet lists the groups in; 0 when it shows no table.
+  static int SheetColumns() {
+    ImGuiContext& context = *ImGui::GetCurrentContext();  // ImPool reads only through non-const
+    for (int i = 0; i < context.Tables.GetMapSize(); ++i) {
+      const ImGuiTable* table = context.Tables.TryGetMapData(i);
+      if (table != nullptr && table->LastFrameActive == context.FrameCount
+          && std::string_view(table->OuterWindow->Name).find("shortcut-sheet")
+                 != std::string_view::npos) {
+        return table->ColumnsCount;
+      }
+    }
+    return 0;
+  }
 };
+
+// A phone's sheet is too narrow for two columns: the keys of a line sat on its action.
+class ShortcutOverlayOnAPhone : public ShortcutOverlayTest {
+ protected:
+  ShortcutOverlayOnAPhone() : ShortcutOverlayTest({.deterministic = true}, 390, 844) {}
+};
+
+TEST_F(ShortcutOverlayTest, ListsTheGroupsInTwoColumnsWhenTheyFit) {
+  OpenSheet();
+  EXPECT_EQ(SheetColumns(), 2);
+}
+
+TEST_F(ShortcutOverlayOnAPhone, ListsTheGroupsInOneColumn) {
+  input_.Frames(3);
+  ASSERT_TRUE(workbench_.App().commands->Run("workbench.shortcuts"));
+  input_.Frames(2);
+  EXPECT_EQ(SheetColumns(), 1);
+}
 
 TEST_F(ShortcutOverlayTest, HoldsTheKeyboardWhileOpen) {
   OpenSheet();

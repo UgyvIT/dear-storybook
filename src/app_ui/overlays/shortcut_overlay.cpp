@@ -1,5 +1,6 @@
 #include "overlays/shortcut_overlay.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <span>
 #include <string>
@@ -25,6 +26,7 @@ constexpr float kTop = 0.1F;
 constexpr float kPadding = 20.0F;
 constexpr float kColumnGap = 40.0F;
 constexpr float kKeyGap = 4.0F;
+constexpr float kLineGap = 12.0F;  // at least, between a line's action and its keys
 constexpr float kGroupGap = 18.0F;
 
 // The title and the close button; returns whether the button was clicked.
@@ -45,15 +47,31 @@ bool DrawHeader(const Tokens& tokens) {
   return close;
 }
 
-// The keys of a line as key caps, ending at the column's right edge.
-void DrawKeys(const Tokens& tokens, const ShortcutLine& line, float right) {
+// The width of a line's key caps, side by side.
+float KeysWidth(const Tokens& tokens, const ShortcutLine& line) {
   float width = 0.0F;
   for (const std::string& keys : line.keys) {
     width += KeyHintSize(tokens, keys).x + tokens.Px(kKeyGap);
   }
+  return std::max(width - tokens.Px(kKeyGap), 0.0F);
+}
+
+// What the widest line needs: its action, the gap and its keys.
+float WidestLine(const Tokens& tokens, std::span<const ShortcutGroup> groups) {
+  float widest = 0.0F;
+  for (const ShortcutGroup& group : groups) {
+    for (const ShortcutLine& line : group.lines) {
+      const float action = ImGui::CalcTextSize(line.action.c_str()).x;
+      widest = std::max(widest, action + tokens.Px(kLineGap) + KeysWidth(tokens, line));
+    }
+  }
+  return widest;
+}
+
+// The keys of a line as key caps, ending at the column's right edge.
+void DrawKeys(const Tokens& tokens, const ShortcutLine& line, float right) {
   ImGui::SameLine();
-  ImGui::SetCursorScreenPos(
-      ImVec2(right - width + tokens.Px(kKeyGap), ImGui::GetCursorScreenPos().y));
+  ImGui::SetCursorScreenPos(ImVec2(right - KeysWidth(tokens, line), ImGui::GetCursorScreenPos().y));
   for (const std::string& keys : line.keys) {
     KeyHint(tokens, keys);
     ImGui::SameLine(0.0F, tokens.Px(kKeyGap));
@@ -69,15 +87,18 @@ void DrawGroup(const Tokens& tokens, const ShortcutGroup& group) {
   const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
   for (const ShortcutLine& line : group.lines) {
     ImGui::AlignTextToFramePadding();
-    Text(tokens, line.action, TextTone::kSecondary);
+    // Cut where a narrow sheet would put it under its keys.
+    const float room =
+        right - ImGui::GetCursorScreenPos().x - KeysWidth(tokens, line) - tokens.Px(kLineGap);
+    Text(tokens, FitToWidth(line.action, room), TextTone::kSecondary);
     DrawKeys(tokens, line, right);
   }
   ImGui::Dummy(ImVec2(0.0F, tokens.Px(kGroupGap)));
 }
 
+// Two columns when the widest line fits in either, else one: a phone's sheet is too narrow.
 void DrawColumns(const Tokens& tokens, std::span<const ShortcutGroup> groups) {
   const float padding = tokens.Px(kPadding);
-  const std::size_t split = SplitColumns(groups);
   ImGui::Dummy(ImVec2(0.0F, padding * 0.5F));
   ImGui::SetCursorPosX(padding);
   // Half the gap on each side of the inner border, none at the outer edges.
@@ -85,8 +106,10 @@ void DrawColumns(const Tokens& tokens, std::span<const ShortcutGroup> groups) {
                                 ImVec2(tokens.Px(kColumnGap) * 0.5F, 0.0F));
   const StyleScope spacing(ImGuiStyleVar_ItemSpacing, ImVec2(tokens.Px(8.0F), tokens.Px(2.0F)));
   const float width = ImGui::GetWindowWidth() - (2.0F * padding);
+  const bool two = (2.0F * WidestLine(tokens, groups)) + tokens.Px(kColumnGap) <= width;
+  const std::size_t split = two ? SplitColumns(groups) : groups.size();
   if (ImGui::BeginTable(
-          "columns", 2,
+          two ? "columns" : "column", two ? 2 : 1,
           CombineFlags(ImGuiTableFlags_SizingStretchSame, ImGuiTableFlags_NoPadOuterX),
           ImVec2(width, 0.0F))) {
     ImGui::TableNextColumn();
