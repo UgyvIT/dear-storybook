@@ -25,12 +25,26 @@ class FakeAdapter : public HostAdapter {
 
 class OtherAdapter : public FakeAdapter {};
 
+// Overrides only what it must, so that everything else is HostAdapter's own.
+class MinimalAdapter : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+};
+
 TEST(HostAdapter, HasHarmlessDefaults) {
-  FakeAdapter adapter;
+  MinimalAdapter adapter;
   adapter.BeginFrame(1.0F / 60.0F);
   EXPECT_FALSE(adapter.BackgroundColor("surface").has_value());
-  adapter.ApplyMode(Mode{});
-  EXPECT_EQ(adapter.last_theme, "dark");
+  const ModeSpace modes = adapter.Modes();
+  const ModeSpace defaults;
+  EXPECT_EQ(modes.themes, defaults.themes);
+  EXPECT_EQ(modes.accents, defaults.accents);
+  EXPECT_EQ(modes.densities, defaults.densities);
+  EXPECT_EQ(modes.locales, defaults.locales);
+  EXPECT_EQ(modes.scales, defaults.scales);
+  EXPECT_EQ(modes.backgrounds, defaults.backgrounds);
+  EXPECT_EQ(modes.viewports.size(), defaults.viewports.size());
 }
 
 TEST(HostAdapterSlot, IsEmptyUntilSomethingRegisters) {
