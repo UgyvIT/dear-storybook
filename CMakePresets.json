@@ -53,7 +53,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "DSB_BUILD_GUI": "OFF",
-        "DSB_ENABLE_SANITIZERS": "ON"
+        "DSB_ENABLE_SANITIZERS": "ON",
+        "DSB_INSTALL": "OFF"
       }
     },
     {
