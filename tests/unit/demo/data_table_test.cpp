@@ -77,6 +77,7 @@ class DataTableTest : public ::testing::Test {
     if (result.clickedRow >= 0) {
       clicked_ = result.clickedRow;
     }
+    hovered_ = result.hoveredRow;
     selected_ = result.selectedCount;
   }
 
@@ -95,6 +96,7 @@ class DataTableTest : public ::testing::Test {
   DataTableProps props_;
   ImVec2 origin_{};
   int clicked_ = -1;
+  int hovered_ = -1;
   int selected_ = 0;
   ComponentHarness harness_;
 };
@@ -113,6 +115,19 @@ TEST_F(DataTableTest, SortsByAClickedHeaderAscendingFirstThenFlips) {
   EXPECT_TRUE(props_.sortAscending);
   harness_.Input().Click(RowPoint(0));
   EXPECT_FALSE(props_.sortAscending);
+}
+
+// The checkbox lies on its row: the pointer on it is on the row still.
+TEST_F(DataTableTest, ReportsTheRowHoveredOnItsCheckbox) {
+  props_.selectable = true;
+  harness_.Input().Frames(2);
+  const Metrics& m = CurrentTheme().metrics;
+  harness_.Input().MoveMouse(RowPoint(1, 100.0F));
+  harness_.Input().Frames(2);
+  ASSERT_EQ(hovered_, 0);
+  harness_.Input().MoveMouse(RowPoint(1, m.spacing + (m.toggle.box * 0.5F)));
+  harness_.Input().Frames(2);
+  EXPECT_EQ(hovered_, 0);
 }
 
 TEST_F(DataTableTest, SelectsEveryRowFromTheHeader) {
