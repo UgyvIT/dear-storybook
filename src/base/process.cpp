@@ -43,14 +43,19 @@ struct ChildProcess::State {
   void AddOutput(std::string_view bytes) {
     {
       const std::scoped_lock lock(lines_mutex);
+      // Only the new bytes can end a line: a line many reads long (a tool result with images)
+      // is not searched again for each read, nor the rest moved for each line taken.
+      const std::size_t searched = partial.size();
       partial += bytes;
-      std::size_t end = 0;
-      while ((end = partial.find('\n')) != std::string::npos) {
-        std::string line = partial.substr(0, end);
-        partial.erase(0, end + 1);
+      std::size_t start = 0;
+      for (std::size_t end = partial.find('\n', searched); end != std::string::npos;
+           end = partial.find('\n', start)) {
+        std::string line = partial.substr(start, end - start);
+        start = end + 1;
         StripCarriageReturn(line);
         lines.push_back(std::move(line));
       }
+      partial.erase(0, start);
     }
     line_ready.notify_all();
   }

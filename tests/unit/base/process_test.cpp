@@ -166,6 +166,17 @@ TEST(ChildProcess, AnswersLineByLine) {
   EXPECT_FALSE(child.IsAlive());
 }
 
+// A line many reads long, as a tool result with images is: it arrives whole, with the lines
+// around it.
+TEST(ChildProcess, ReadsALineManyReadsLong) {
+  ChildProcess child = Spawn({"echo"});
+  std::string long_line(std::size_t{16} * 1024 * 1024, 'x');
+  long_line.back() = 'y';
+  EXPECT_EQ(EchoBack(child, "before"), "before");
+  EXPECT_EQ(EchoBack(child, long_line), long_line);
+  EXPECT_EQ(EchoBack(child, "after"), "after");
+}
+
 TEST(ChildProcess, TimesOutWhileNoLineIsComplete) {
   ChildProcess child = Spawn({"echo"});
   EXPECT_EQ(child.ReadLine(50ms).status, Status::kTimeout);
