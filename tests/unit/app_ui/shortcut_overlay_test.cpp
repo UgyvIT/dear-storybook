@@ -5,6 +5,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "dsb/image/image.h"
+
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -54,6 +56,35 @@ class ShortcutOverlayOnAPhone : public ShortcutOverlayTest {
 TEST_F(ShortcutOverlayTest, ListsTheGroupsInTwoColumnsWhenTheyFit) {
   OpenSheet();
   EXPECT_EQ(SheetColumns(), 2);
+}
+
+// Whether the strip just left of `button`, outside its focus outline, is blank: what runs into
+// the button crosses it.
+bool LeftOfItIsBlank(const Image& image, const dsb::testing::ItemRect& button) {
+  const float eighth = (button.max.x - button.min.x) / 8.0F;
+  const int left = static_cast<int>(button.min.x - (2.0F * eighth));
+  const int right = static_cast<int>(button.min.x - eighth);
+  const int top = static_cast<int>(button.min.y + eighth);
+  const int bottom = static_cast<int>(button.max.y - eighth);
+  const Rgba8 blank = image.At(left, top);
+  for (int y = top; y < bottom; ++y) {
+    for (int x = left; x < right; ++x) {
+      if (image.At(x, y) != blank) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// At twice the size the whole title is wider than the room beside the close button.
+TEST_F(ShortcutOverlayOnAPhone, CutsTheTitleBeforeTheCloseButton) {
+  workbench_.State().ui_scale_percent = 200;
+  input_.Frames(3);
+  ASSERT_TRUE(workbench_.App().commands->Run("workbench.shortcuts"));
+  input_.Frames(2);
+  input_.Tab();  // the close button, the sheet's only button
+  EXPECT_TRUE(LeftOfItIsBlank(Rendered(), input_.FocusedRect()));
 }
 
 TEST_F(ShortcutOverlayOnAPhone, ListsTheGroupsInOneColumn) {

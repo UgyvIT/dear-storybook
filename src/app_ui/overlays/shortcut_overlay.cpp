@@ -32,14 +32,17 @@ constexpr float kGroupGap = 18.0F;
 // The title and the close button; returns whether the button was clicked.
 bool DrawHeader(const Tokens& tokens) {
   const float padding = tokens.Px(kPadding);
+  const float close_x = ImGui::GetWindowWidth() - padding - ImGui::GetFrameHeight();
   ImGui::SetCursorPos(ImVec2(padding, padding * 0.75F));
   {
     const FontScope font(tokens.fonts.semibold, type_size::kHeading3);
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted("Keyboard shortcuts");
+    // Cut before the button: on a phone at twice the size the title would run under it.
+    const float room = close_x - padding - tokens.Px(kLineGap);
+    ImGui::TextUnformatted(FitToWidth("Keyboard shortcuts", room).c_str());
   }
   ImGui::SameLine();
-  ImGui::SetCursorPosX(ImGui::GetWindowWidth() - padding - ImGui::GetFrameHeight());
+  ImGui::SetCursorPosX(close_x);
   const bool close =
       IconButton(tokens, "##close", icons::kX,
                  {.tooltip = "Close", .keys = FormatChord(shortcut::kShortcutOverlay)});
