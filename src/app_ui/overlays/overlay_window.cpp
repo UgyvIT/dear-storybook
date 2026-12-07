@@ -1,7 +1,6 @@
 #include "overlays/overlay_window.h"
 
 #include <algorithm>
-#include <cfloat>
 #include <cmath>
 
 #include "theme/color.h"
@@ -13,13 +12,21 @@ constexpr float kMargin = 24.0F;  // kept free on each side of a narrow workbenc
 
 }  // namespace
 
+float OverlayBottom(const Tokens& tokens) {
+  const ImGuiViewport& viewport = *ImGui::GetMainViewport();
+  return viewport.WorkPos.y + viewport.WorkSize.y - tokens.Px(kMargin);
+}
+
 void PlaceOverlay(const Tokens& tokens, float width, float top) {
   const ImGuiViewport& viewport = *ImGui::GetMainViewport();
   const float shown = std::min(tokens.Px(width), viewport.WorkSize.x - (2.0F * tokens.Px(kMargin)));
+  const float y = std::round(viewport.WorkPos.y + (viewport.WorkSize.y * top));
   ImGui::SetNextWindowPos(
-      ImVec2(std::round(viewport.WorkPos.x + ((viewport.WorkSize.x - shown) * 0.5F)),
-             std::round(viewport.WorkPos.y + (viewport.WorkSize.y * top))));
-  ImGui::SetNextWindowSizeConstraints(ImVec2(shown, 0.0F), ImVec2(shown, FLT_MAX));
+      ImVec2(std::round(viewport.WorkPos.x + ((viewport.WorkSize.x - shown) * 0.5F)), y));
+  // ImGui keeps a popup as tall as the screen, not inside it: placed this far down, a phone's
+  // overlay at twice the size ran off the screen, the end of what it scrolls out of reach.
+  ImGui::SetNextWindowSizeConstraints(ImVec2(shown, 0.0F),
+                                      ImVec2(shown, std::max(OverlayBottom(tokens) - y, 0.0F)));
 }
 
 OverlayLook::OverlayLook(const Tokens& tokens)

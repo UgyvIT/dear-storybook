@@ -18,8 +18,12 @@ inline constexpr ImGuiWindowFlags kOverlayFlags =
     CombineFlags(ImGuiWindowFlags_NoTitleBar, ImGuiWindowFlags_NoResize, ImGuiWindowFlags_NoMove,
                  ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_AlwaysAutoResize);
 
+/// The lowest screen y an overlay reaches: the workbench's bottom edge less a margin.
+[[nodiscard]] float OverlayBottom(const Tokens& tokens);
+
 /// Places the next window `width` unscaled pixels wide (less on a narrow window), centred
-/// across the workbench and `top` (a fraction of its height) down from its top.
+/// across the workbench and `top` (a fraction of its height) down from its top, and ending no
+/// lower than OverlayBottom: a taller one scrolls.
 void PlaceOverlay(const Tokens& tokens, float width, float top);
 
 /// The overlay window's look while it lives: the raised surface, a strong border, the panel

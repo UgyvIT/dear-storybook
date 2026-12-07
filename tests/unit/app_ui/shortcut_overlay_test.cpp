@@ -7,6 +7,7 @@
 
 #include "dsb/image/image.h"
 
+#include "support/found.h"
 #include "support/golden_image.h"
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
@@ -85,6 +86,18 @@ TEST_F(ShortcutOverlayOnAPhone, CutsTheTitleBeforeTheCloseButton) {
   input_.Frames(2);
   input_.Tab();  // the close button, the sheet's only button
   EXPECT_TRUE(LeftOfItIsBlank(Rendered(), input_.FocusedRect()));
+}
+
+// At twice the size the sheet is taller than the screen: it scrolls, and ends on the screen, so
+// that its last lines can be scrolled into sight.
+TEST_F(ShortcutOverlayOnAPhone, EndsAboveTheScreensBottomEdgeAtTwiceTheSize) {
+  workbench_.State().ui_scale_percent = 200;
+  input_.Frames(3);
+  ASSERT_TRUE(workbench_.App().commands->Run("workbench.shortcuts"));
+  input_.Frames(2);
+  const ImGuiWindow& sheet =
+      dsb::testing::Found(ImGui::FindWindowByName("##shortcut-sheet"), "##shortcut-sheet window");
+  EXPECT_LE(sheet.Pos.y + sheet.Size.y, ImGui::GetMainViewport()->WorkSize.y);
 }
 
 TEST_F(ShortcutOverlayOnAPhone, ListsTheGroupsInOneColumn) {
