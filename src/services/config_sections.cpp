@@ -13,6 +13,7 @@
 #include <nlohmann/json.hpp>
 
 #include "dsb/base/strings.h"
+#include "dsb/image/image.h"
 
 namespace dsb::services {
 namespace {
@@ -20,7 +21,8 @@ namespace {
 constexpr long long kMinImageSide = 64;
 constexpr long long kMaxImageSide = 8192;
 constexpr long long kMaxTimeoutSec = 24LL * 60 * 60;
-constexpr long long kMaxDiffPixels = kMaxImageSide * kMaxImageSide;
+// Every pixel of the largest image a story is drawn into, as a story's own limit may allow.
+constexpr long long kMaxDiffPixels = static_cast<long long>(kMaxImageExtent) * kMaxImageExtent;
 
 constexpr std::array<std::string_view, 4> kDiffKeys{"threshold", "ignoreAntialiasing",
                                                     "maxDiffRatio", "maxDiffPixels"};

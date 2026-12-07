@@ -389,7 +389,7 @@ The repository's own config, used by the demo:
 | `threshold` | number, 0 to 1 | `0.1` | Per-pixel colour distance that counts as a difference. |
 | `ignoreAntialiasing` | bool | `true` | Do not count pixels detected as anti-aliasing. |
 | `maxDiffRatio` | number, 0 to 1 | `0` | Share of pixels allowed to differ. |
-| `maxDiffPixels` | integer, 0 to 67108864 | `0` | Number of pixels allowed to differ. |
+| `maxDiffPixels` | integer, 0 to 268435456 (16384²) | `0` | Number of pixels allowed to differ. |
 
 See [Visual testing](visual-testing.md#diffs-and-tolerances).
 

@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <format>
 #include <string>
 #include <vector>
 
@@ -6,6 +7,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/image/image.h"
 #include "dsb/services/project_config.h"
 
 namespace dsb::services {
@@ -118,6 +120,17 @@ TEST(ParseProjectConfig, RefusesValuesOutOfRange) {
   EXPECT_EQ(Refusal(R"({"diff": {"maxDiffPixels": -1}})").context, "/diff/maxDiffPixels");
   EXPECT_EQ(Refusal(R"({"build": {"timeoutSec": 0}})").context, "/build/timeoutSec");
   EXPECT_EQ(Refusal(R"({"mcp": {"imageMaxSide": 16}})").context, "/mcp/imageMaxSide");
+}
+
+// Up to every pixel of the largest image: the bound used to be the MCP image side squared.
+TEST(ParseProjectConfig, AllowsEveryPixelOfTheLargestImageToDiffer) {
+  const long long largest = static_cast<long long>(kMaxImageExtent) * kMaxImageExtent;
+  const std::string all = std::format(R"({{"diff": {{"maxDiffPixels": {}}}}})", largest);
+  const Expected<ProjectConfig> config = Parse(all.c_str());
+  ASSERT_TRUE(config) << config.error().ToString();
+  EXPECT_EQ(config->diff.max_diff_pixels, largest);
+  const std::string more = std::format(R"({{"diff": {{"maxDiffPixels": {}}}}})", largest + 1);
+  EXPECT_EQ(Refusal(more.c_str()).context, "/diff/maxDiffPixels");
 }
 
 TEST(ParseProjectConfig, NeedsAtLeastOneDefaultMode) {
