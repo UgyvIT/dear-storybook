@@ -27,21 +27,6 @@ std::string EscapedUnit(const std::string& unit) {
   return escaped;
 }
 
-// The decimals of the values on the grid of a step counted from the minimum: the step's or the
-// minimum's, whichever are more (0.05 + 0.1 is 0.15). Nullopt for a step finer than the most
-// decimals kept, whose neighbouring values those decimals would make one.
-std::optional<int> GridDecimals(const describe::FieldMeta& meta) {
-  if (!meta.step) {
-    return std::nullopt;
-  }
-  const int decimals = std::max(StepDecimals(*meta.step), meta.min ? StepDecimals(*meta.min) : 0);
-  constexpr double kSlack = 1e-9;  // 1e-6 * 1e6 need not come to exactly 1
-  if (std::abs(*meta.step) * std::pow(10.0, decimals) < 1.0 - kSlack) {
-    return std::nullopt;
-  }
-  return decimals;
-}
-
 std::string ValueFormat(const describe::Field& field) {
   switch (field.kind) {
     case describe::FieldKind::kInt:
@@ -67,6 +52,18 @@ int StepDecimals(double step) noexcept {
     scaled *= 10.0;
   }
   return kMaxDecimals;
+}
+
+std::optional<int> GridDecimals(const describe::FieldMeta& meta) {
+  if (!meta.step) {
+    return std::nullopt;
+  }
+  const int decimals = std::max(StepDecimals(*meta.step), meta.min ? StepDecimals(*meta.min) : 0);
+  constexpr double kSlack = 1e-9;  // 1e-6 * 1e6 need not come to exactly 1
+  if (std::abs(*meta.step) * std::pow(10.0, decimals) < 1.0 - kSlack) {
+    return std::nullopt;
+  }
+  return decimals;
 }
 
 std::string NumberFormat(const describe::Field& field) {

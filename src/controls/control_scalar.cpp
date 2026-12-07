@@ -92,11 +92,11 @@ Bounds<T> BoundsOf(const Field& field) {
 }
 
 // Clamped when asked. ImGui rounds a dragged floating-point value to what its format shows,
-// which is right for the decimals of a step but not for "%g" without one: that keeps only 6
-// significant digits.
+// which is right for the decimals of a step's grid but not for "%g", shown without a grid or
+// for one too fine: that keeps only 6 significant digits.
 ImGuiSliderFlags NumberFlags(const Field& field, bool clamp) {
   unsigned flags = clamp ? static_cast<unsigned>(ImGuiSliderFlags_AlwaysClamp) : 0U;
-  if (!field.meta.step) {
+  if (!GridDecimals(field.meta)) {
     flags |= static_cast<unsigned>(ImGuiSliderFlags_NoRoundToFormat);
   }
   return static_cast<ImGuiSliderFlags>(flags);

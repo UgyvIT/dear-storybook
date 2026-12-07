@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <string>
 
 #include "dsb/describe/field.h"
@@ -11,10 +12,14 @@ namespace dsb::controls {
 /// The decimal places of a step: 0.05 -> 2, 0.5 -> 1, 2 -> 0; at most 6.
 [[nodiscard]] int StepDecimals(double step) noexcept;
 
+/// The decimals of the values on the grid of a step counted from the minimum: the step's or the
+/// minimum's, whichever are more (0.05 + 0.1 is 0.15). Nullopt without a step, and for a step
+/// finer than the most decimals kept, whose neighbouring values those decimals would make one.
+[[nodiscard]] std::optional<int> GridDecimals(const describe::FieldMeta& meta);
+
 /// The printf format a number control shows `field` with: "%lld" for signed and "%llu" for
-/// unsigned integers; floats and vectors with as many decimals as the values their step takes
-/// from the minimum have, else (and for a step finer than 6 decimals) "%g" (the shortest form;
-/// the controls keep ImGui from rounding to it). The unit follows after a
+/// unsigned integers; floats and vectors with the decimals of their grid (GridDecimals), else
+/// "%g" (the shortest form; the controls keep ImGui from rounding to it). The unit follows after a
 /// space ("%g px"), with '%' escaped.
 [[nodiscard]] std::string NumberFormat(const describe::Field& field);
 

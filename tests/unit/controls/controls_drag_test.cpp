@@ -32,5 +32,26 @@ TEST(NumberControls, DragsWithoutRoundingToWhatTheBoxShows) {
   EXPECT_NEAR(panel.Value().distance, 1234571.0, 1e-3);
 }
 
+struct FineStepProps {
+  double ratio = 1.0;
+};
+
+template <class V>
+void Describe(FineStepProps& p, V& v) {
+  v.field("ratio", p.ratio).step(2.5e-7);
+}
+
+// A step finer than six decimals is shown with "%g" too, whose 6 significant digits make 1 of
+// 1.000004: the value stuck there, and then jumped by many steps at once.
+TEST(NumberControls, DragsByAStepFinerThanWhatTheBoxShows) {
+  ControlsHarness<FineStepProps> panel;
+  panel.Input().Frames(2);
+  panel.Input().Tab();
+  panel.Input().Press(ImGuiKey_Escape);  // Tab opened it as text; keep only the focus
+  const ImVec2 ratio = panel.Input().FocusedRect().Centre();
+  panel.Input().Drag(ratio, ImVec2(ratio.x + 16.0F, ratio.y));  // a step per pixel
+  EXPECT_NEAR(panel.Value().ratio, 1.000004, 1e-12);
+}
+
 }  // namespace
 }  // namespace dsb::controls
