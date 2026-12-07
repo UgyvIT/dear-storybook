@@ -58,6 +58,18 @@ TEST(BuildJsonSchema, UsesMultipleOfOnlyForIntegerSteps) {
   EXPECT_EQ(ratio["x-dsb-step"], Json(0.05));
 }
 
+// The controls step from the minimum: from 3 in steps of 2 they give 3, 5, 7, ..., none of which
+// a multipleOf of 2 takes, the default included.
+TEST(BuildJsonSchema, UsesMultipleOfOnlyForStepsCountedFromAMultipleOfThem) {
+  sample::SettingsProps props;
+  FieldTree tree = Reflect(props);
+  Field& columns = *tree.Find("/columns");
+  columns.meta.min = 3.0;
+  const Json odd = BuildFieldSchema(columns);
+  EXPECT_FALSE(odd.contains("multipleOf"));
+  EXPECT_EQ(odd["x-dsb-step"], Json(2.0));
+}
+
 TEST(BuildJsonSchema, BoundsUnsignedFieldsAtZero) {
   const Json opacity = SchemaOf<sample::SettingsProps>("Settings")["properties"]["opacity"];
   EXPECT_EQ(opacity["type"], Json("integer"));

@@ -45,8 +45,12 @@ Json NumberSchema(const Field& field) {
   if (field.kind == FieldKind::kUInt && (!field.meta.min || *field.meta.min < 0.0)) {
     schema["minimum"] = 0;
   }
+  // multipleOf counts from 0 and the controls from the minimum: it is exact only where the
+  // minimum is a multiple of the step. Other steps are published as x-dsb-step.
   const std::optional<double> step = field.meta.step;
-  if (integer && step && *step > 1.0 && std::trunc(*step) == *step) {
+  const std::optional<double> min = field.meta.min;
+  if (integer && step && *step > 1.0 && std::trunc(*step) == *step
+      && (!min || std::fmod(*min, *step) == 0.0)) {
     schema["multipleOf"] = Number(*step, true);
   }
   return schema;

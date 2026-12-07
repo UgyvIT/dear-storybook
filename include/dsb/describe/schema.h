@@ -16,8 +16,9 @@ inline constexpr std::string_view kJsonSchemaDialect =
 /// args are partial overrides; unknown members are rejected, as ApplyJson does.
 ///
 /// Standard keywords: type, enum (enumerator names), minimum, maximum, multipleOf (integer
-/// steps only: a decimal step is a slider granularity, and binary floating point cannot check
-/// it reliably), examples (suggested string options), items, properties, readOnly. Extensions:
+/// steps only, counted from a minimum that is a multiple of them: a decimal step is a slider
+/// granularity, which binary floating point cannot check reliably, and the controls step from
+/// the minimum), examples (suggested string options), items, properties, readOnly. Extensions:
 /// x-dsb-cppType, x-dsb-control, x-dsb-unit, x-dsb-step, x-dsb-hidden, x-dsb-multiline.
 [[nodiscard]] Json BuildJsonSchema(const FieldTree& defaults, std::string_view title,
                                    std::string_view description);
