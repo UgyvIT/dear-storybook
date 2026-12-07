@@ -160,6 +160,20 @@ TEST(FileIo, WriteOverADirectoryFailsAndLeavesNoTemporary) {
   EXPECT_EQ(entries, 1) << "the temporary file is removed";
 }
 
+// Also through a path that ends in a separator, which names the directory as well.
+TEST(FileIo, SaysThatADirectoryCannotBeWritten) {
+  const TempDir dir;
+  const std::string is_a_directory = std::make_error_code(std::errc::is_a_directory).message();
+  for (const std::filesystem::path& path : {dir.Path(), dir.Path() / ""}) {
+    const Expected<void> written = WriteFileAtomic(path, std::string_view("x"));
+    ASSERT_FALSE(written) << path;
+    EXPECT_NE(written.error().message.find(is_a_directory), std::string::npos)
+        << written.error().message;
+    EXPECT_EQ(written.error().context, path.generic_string());
+  }
+  EXPECT_TRUE(std::filesystem::is_empty(dir.Path()));
+}
+
 TEST(FileIo, TellsWhetherAFileOrADirectoryIsWritable) {
   namespace fs = std::filesystem;
   const TempDir dir;
