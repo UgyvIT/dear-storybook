@@ -35,8 +35,10 @@ const kTypes = {
 // A static file server for the web directory, on a free loopback port.
 function serve(directory) {
   const server = createServer(async (request, response) => {
-    const path = normalize(decodeURIComponent(new URL(request.url, "http://page").pathname));
     try {
+      // Decoded in here: a malformed escape (%E0) throws, and an error out of the handler would
+      // end the whole check.
+      const path = normalize(decodeURIComponent(new URL(request.url, "http://page").pathname));
       const body = await readFile(join(directory, path.replace(/^(\.\.[/\\])+/, "")));
       response.writeHead(200, { "Content-Type": kTypes[extname(path)] ?? "application/octet-stream" });
       response.end(body);
