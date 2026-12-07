@@ -1,12 +1,16 @@
 #pragma once
 
-// One worker process of the supervisor and the thread that reads its replies. The worker's
-// stderr is relayed into this process's log line by line.
+// One worker process of the supervisor, the thread that writes its input and the thread that
+// reads its replies. The worker's stderr is relayed into this process's log line by line.
 
 #include <chrono>
+#include <condition_variable>
+#include <deque>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -65,11 +69,14 @@ class WorkerLink {
 
   [[nodiscard]] int Id() const noexcept { return child_.Id(); }
 
-  /// Sends one line to the worker's stdin. Fails with kIo once it stopped reading.
-  [[nodiscard]] Expected<void> Send(std::string_view line) { return child_.WriteLine(line); }
+  /// Queues one line for the worker's stdin. A thread of the link writes the queue in order, so
+  /// the caller never waits for a worker that reads no more, busy or hung. Once the worker
+  /// cannot be written to (it exited), the rest is dropped: its exit answers their requests.
+  void Send(std::string line);
 
-  /// Asks the worker to finish: a line server exits once its input ends.
-  void CloseInput() noexcept { child_.CloseInput(); }
+  /// Asks the worker to finish once every queued line is written: a line server exits once its
+  /// input ends.
+  void CloseInput();
 
   /// Waits at most `timeout` for the worker to exit; its exit code.
   [[nodiscard]] std::optional<int> Wait(std::chrono::milliseconds timeout) {
@@ -77,8 +84,16 @@ class WorkerLink {
   }
 
  private:
+  void WriteQueued(const std::stop_token& stop);
+
   ChildProcess child_;
-  std::jthread reader_;  // last: it uses child_
+  std::mutex queue_mutex_;
+  std::condition_variable_any queue_changed_;
+  std::deque<std::string> queue_;  // lines not yet written, under queue_mutex_
+  bool closing_ = false;           // CloseInput was called; under queue_mutex_
+  bool unwritable_ = false;        // a write failed; under queue_mutex_
+  std::jthread writer_;            // the threads last: they use the members above
+  std::jthread reader_;
 };
 
 }  // namespace dsb::mcp

@@ -169,6 +169,27 @@ TEST(Supervisor, KillsAWorkerThatDoesNotFinishInTime) {
   EXPECT_NE(Pid(running.Call(4, "render")), first);
 }
 
+// A request larger than the pipe to a worker that reads no more used to block the supervisor
+// until the worker read it: never, so the restart that would end the hang was never read.
+TEST(Supervisor, RestartsAHungWorkerItStillHasLinesFor) {
+  Supervisor supervisor(Info(), Options(200ms));
+  ASSERT_TRUE(supervisor.AddTool(RestartTool(supervisor)));
+  RunningSupervisor running(supervisor);
+  const int first = Pid(running.Call(1, "render"));
+  running.Client().Send(
+      R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"hang"}})");
+  const Json large{{"text", std::string(std::size_t{4} << 20U, 'x')}};
+  running.Client().Send(Json{{"jsonrpc", "2.0"},
+                             {"id", 3},
+                             {"method", "tools/call"},
+                             {"params", {{"name", "render"}, {"arguments", large}}}}
+                            .dump());
+  EXPECT_EQ(running.Call(4, "restart")["result"]["structuredContent"]["restarted"], true);
+  EXPECT_EQ(running.Client().ReplyTo(2)["error"]["code"], kWorkerUnavailable);
+  EXPECT_EQ(running.Client().ReplyTo(3)["error"]["code"], kWorkerUnavailable);
+  EXPECT_NE(Pid(running.Call(5, "render")), first);
+}
+
 TEST(Supervisor, ReportsAWorkerThatCannotStart) {
   const dsb::testing::TempDir temp;
   SupervisorOptions options = Options();

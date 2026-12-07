@@ -5,6 +5,8 @@
 namespace dsb::mcp {
 namespace {
 
+constexpr std::string_view kLogCategory = "mcp";
+
 // How often the reader looks for a stop request while the worker is quiet.
 constexpr auto kReadPoll = std::chrono::milliseconds(200);
 // How long a worker that closed stdout gets to exit before it is reported as hanging.
@@ -50,6 +52,7 @@ Expected<std::unique_ptr<WorkerLink>> WorkerLink::Start(const ProcessSpec& spec,
   }
   auto link = std::make_unique<WorkerLink>(Key{}, std::move(child).value());
   WorkerLink* const self = link.get();
+  link->writer_ = std::jthread([self](const std::stop_token& stop) { self->WriteQueued(stop); });
   link->reader_ = std::jthread([self, on_line = std::move(on_line),
                                 on_exit = std::move(on_exit)](const std::stop_token& stop) {
     while (true) {
@@ -67,11 +70,60 @@ Expected<std::unique_ptr<WorkerLink>> WorkerLink::Start(const ProcessSpec& spec,
 }
 
 WorkerLink::~WorkerLink() {
-  child_.Kill();  // closes stdout, so the reader hands over the rest and reports the exit
-  reader_.request_stop();
-  if (reader_.joinable()) {
-    reader_.join();
+  // Fails a write in progress and closes stdout, so the reader hands over the rest and reports
+  // the exit.
+  child_.Kill();
+  for (std::jthread* thread : {&writer_, &reader_}) {
+    thread->request_stop();
+    if (thread->joinable()) {
+      thread->join();
+    }
   }
+}
+
+void WorkerLink::Send(std::string line) {
+  {
+    const std::scoped_lock lock(queue_mutex_);
+    if (closing_ || unwritable_) {
+      return;
+    }
+    queue_.push_back(std::move(line));
+  }
+  queue_changed_.notify_one();
+}
+
+void WorkerLink::CloseInput() {
+  {
+    const std::scoped_lock lock(queue_mutex_);
+    closing_ = true;
+  }
+  queue_changed_.notify_one();
+}
+
+// The writer thread: ChildProcess writes and closes the input from one thread only.
+void WorkerLink::WriteQueued(const std::stop_token& stop) {
+  while (true) {
+    std::string line;
+    {
+      std::unique_lock lock(queue_mutex_);
+      if (!queue_changed_.wait(lock, stop, [this] { return !queue_.empty() || closing_; })) {
+        return;  // the link is going away
+      }
+      if (queue_.empty()) {
+        break;  // closing, and everything was written
+      }
+      line = std::move(queue_.front());
+      queue_.pop_front();
+    }
+    if (Expected<void> sent = child_.WriteLine(line); !sent) {
+      LogDebug(kLogCategory, "The worker is gone: {}", sent.error().message);  // its exit answers
+      const std::scoped_lock lock(queue_mutex_);
+      unwritable_ = true;
+      queue_.clear();
+      break;
+    }
+  }
+  child_.CloseInput();
 }
 
 }  // namespace dsb::mcp

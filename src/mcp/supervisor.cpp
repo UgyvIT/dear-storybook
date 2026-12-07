@@ -63,25 +63,19 @@ struct Supervisor::Impl {
   }
 
   void Forward(const std::string& line, const LinePeek& peek) {
-    WorkerLink* link = nullptr;
-    {
-      std::unique_lock lock(mutex);
-      if (Expected<void> ready = EnsureWorker(lock); !ready) {
-        lock.unlock();
-        if (peek.kind == LinePeek::Kind::kRequest) {
-          WriteClient(UnstartedReply(peek.id, ready.error()));
-        }
-        return;
-      }
+    std::unique_lock lock(mutex);
+    if (Expected<void> ready = EnsureWorker(lock); !ready) {
+      lock.unlock();
       if (peek.kind == LinePeek::Kind::kRequest) {
-        in_flight[peek.id.dump()] = {
-            .id = peek.id, .what = DescribeRequest(peek), .generation = generation};
+        WriteClient(UnstartedReply(peek.id, ready.error()));
       }
-      link = worker.get();  // only this thread replaces the worker
+      return;
     }
-    if (Expected<void> sent = link->Send(line); !sent) {
-      LogDebug(kLogCategory, "The worker is gone: {}", sent.error().message);  // its exit answers
+    if (peek.kind == LinePeek::Kind::kRequest) {
+      in_flight[peek.id.dump()] = {
+          .id = peek.id, .what = DescribeRequest(peek), .generation = generation};
     }
+    worker->Send(line);  // queued: a worker that reads no more does not hold the client up
   }
 
   void WriteClient(std::string_view line) {
@@ -118,12 +112,9 @@ struct Supervisor::Impl {
     alive = true;
     LogInfo(kLogCategory, "Started worker {} (pid {})", id, worker->Id());
     if (replay_initialize) {
-      Expected<void> sent = worker->Send(*replay_initialize);
-      if (sent && replay_initialized) {
-        sent = worker->Send(kInitializedLine);
-      }
-      if (!sent) {
-        LogDebug(kLogCategory, "The new worker is gone: {}", sent.error().message);
+      worker->Send(*replay_initialize);
+      if (replay_initialized) {
+        worker->Send(std::string(kInitializedLine));
       }
     }
     return {};
