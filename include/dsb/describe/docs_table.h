@@ -26,8 +26,9 @@ struct DocsRow {
 };
 
 /// The rows for a tree reflected from the default instance, depth-first in declaration order.
-/// Members of nested structs follow their struct. Lists and optionals of structs are followed
-/// by the element's members with the values a newly added element gets.
+/// Members of nested structs follow their struct. An engaged optional struct is followed by its
+/// members with their values; an empty one, and a list of structs, by the element's members
+/// with the values a newly added element gets.
 [[nodiscard]] std::vector<DocsRow> BuildDocsRows(const FieldTree& defaults);
 
 }  // namespace dsb::describe

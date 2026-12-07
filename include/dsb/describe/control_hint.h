@@ -26,7 +26,8 @@ enum class ControlHint {
 /// Whether a slider can show the range [min, max] of a number of `kind`. ImGui's slider takes
 /// at most half of what its type holds (it asserts otherwise): within +-2^62 for signed
 /// integers, below 2^63 for unsigned ones, within +-DBL_MAX / 2 for floats, which it edits as
-/// doubles. A NaN bound fails.
+/// doubles. A NaN bound fails, but for an unsigned integer only the maximum counts: its minimum
+/// is held at 0 or above anyway.
 [[nodiscard]] bool SliderCanShow(FieldKind kind, double min, double max) noexcept;
 
 /// Chooses the control for a field from its kind and metadata.
