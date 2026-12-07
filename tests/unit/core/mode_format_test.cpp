@@ -61,6 +61,16 @@ TEST(FormatMode, WritesAViewportPresetWithItsAxisWhenItsNameReadsAsAnotherValue)
   }
 }
 
+// A mode made in code can name a preset the space sizes otherwise, or lacks: its size is what
+// it renders at.
+TEST(FormatMode, WritesTheSizeOfAViewportTheSpaceHasNoSuchPresetFor) {
+  Mode mode;
+  mode.viewport = {.width = 391, .height = 845, .preset = "phone"};
+  EXPECT_EQ(FormatMode(mode, {}), "dark,normal,100,391x845");
+  mode.viewport.preset = "watch";
+  EXPECT_EQ(FormatMode(mode, {}), "dark,normal,100,391x845");
+}
+
 TEST(FormatMode, LeavesOutWhatTheHostsDefaultModeHas) {
   ModeSpace space;
   space.themes = {"day", "night"};

@@ -27,11 +27,14 @@ std::string NameToken(ModeAxis axis, const std::string& name, const ModeSpace& s
 
 std::string ViewportToken(const Viewport& viewport, const ModeSpace& space) {
   const Viewport* preset = viewport.preset.empty() ? nullptr : space.FindViewport(viewport.preset);
-  const bool is_preset =
-      preset != nullptr && preset->width == viewport.width && preset->height == viewport.height;
-  return Written({.axis = ModeAxis::kViewport, .viewport = viewport},
-                 is_preset ? preset->preset : std::format("{}x{}", viewport.width, viewport.height),
-                 space);
+  if (preset != nullptr && preset->width == viewport.width && preset->height == viewport.height) {
+    return Written({.axis = ModeAxis::kViewport, .viewport = viewport}, preset->preset, space);
+  }
+  // A preset the space sizes otherwise, or lacks, would read back at another size, or not at
+  // all: the size is what the mode renders at.
+  const Viewport size{.width = viewport.width, .height = viewport.height};
+  return Written({.axis = ModeAxis::kViewport, .viewport = size},
+                 std::format("{}x{}", size.width, size.height), space);
 }
 
 }  // namespace
