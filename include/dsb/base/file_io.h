@@ -20,8 +20,9 @@ namespace dsb {
 /// Writes a file so that readers never observe partial content: the data goes to a temporary
 /// sibling which then replaces the target by rename, taking over the permissions of the file
 /// it replaces. A symbolic link is written through: the file it leads to is replaced, and the
-/// link stays. Missing parent directories are created. Errors carry the file being written as
-/// context, never the temporary one.
+/// link stays. Missing parent directories are created, and one that cannot be is the context of
+/// its error; every other error carries `path` as given, never the temporary file or the file a
+/// link leads to.
 [[nodiscard]] Expected<void> WriteFileAtomic(const std::filesystem::path& path,
                                              std::span<const std::uint8_t> bytes);
 [[nodiscard]] Expected<void> WriteFileAtomic(const std::filesystem::path& path,

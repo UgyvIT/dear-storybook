@@ -57,21 +57,18 @@ std::filesystem::path WriteTarget(const std::filesystem::path& path) {
   return error ? path : target;
 }
 
-// Gives `temporary` the permissions of the file at `path` it is to replace, if there is one:
+// Gives `temporary` the permissions of the file at `target` it is to replace, if there is one:
 // it was created with the defaults, which would widen a private file or narrow a shared one.
-Expected<void> KeepPermissions(const std::filesystem::path& path,
-                               const std::filesystem::path& temporary) {
+std::error_code KeepPermissions(const std::filesystem::path& target,
+                                const std::filesystem::path& temporary) {
   std::error_code error;
-  const std::filesystem::file_status target = std::filesystem::status(path, error);
-  if (error || !std::filesystem::is_regular_file(target)) {
+  const std::filesystem::file_status replaced = std::filesystem::status(target, error);
+  if (error || !std::filesystem::is_regular_file(replaced)) {
     return {};  // nothing there yet, or nothing a rename could replace
   }
-  std::filesystem::permissions(temporary, target.permissions(),
+  std::filesystem::permissions(temporary, replaced.permissions(),
                                std::filesystem::perm_options::replace, error);
-  if (error) {
-    return IoError("keep the permissions of", path, error);
-  }
-  return {};
+  return error;
 }
 
 template <class Container>
@@ -162,8 +159,14 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     }
   }
 
-  // Failures name `path`, which the caller knows, rather than the temporary file beside it.
+  // Failures name `path`, which the caller knows, rather than the temporary file beside it or
+  // the file a link leads to.
   const std::filesystem::path temporary = TemporarySibling(target);
+  const auto discard = [&path, &temporary](std::string_view action, const std::error_code& reason) {
+    std::error_code ignored;
+    std::filesystem::remove(temporary, ignored);
+    return IoError(action, path, reason);
+  };
   {
     errno = 0;
     std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
@@ -177,24 +180,17 @@ Expected<void> WriteFileAtomic(const std::filesystem::path& path,
     // it must not replace the one there.
     stream.close();
     if (!stream) {
-      const std::error_code reason = StreamFailure(errno);
-      std::error_code ignored;
-      std::filesystem::remove(temporary, ignored);
-      return IoError("write", path, reason);
+      return discard("write", StreamFailure(errno));
     }
   }
 
-  if (Expected<void> kept = KeepPermissions(target, temporary); !kept) {
-    std::error_code ignored;
-    std::filesystem::remove(temporary, ignored);
-    return kept;
+  if (const std::error_code failure = KeepPermissions(target, temporary); failure) {
+    return discard("keep the permissions of", failure);
   }
   std::error_code error;
   std::filesystem::rename(temporary, target, error);
   if (error) {
-    std::error_code ignored;
-    std::filesystem::remove(temporary, ignored);
-    return IoError("replace", target, error);
+    return discard("replace", error);
   }
   return {};
 }
