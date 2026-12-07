@@ -7,6 +7,11 @@
 namespace dsb::app_ui {
 
 void StoryHost::Open(const services::SessionParams& params) {
+  ++args_generation_;
+  Replace(params);
+}
+
+void StoryHost::Replace(const services::SessionParams& params) {
   if (params.story != params_.story) {
     texture_.Retire();  // under another story's failure, or its first frame, it does not belong
     picture_size_ = {};
@@ -33,7 +38,7 @@ void StoryHost::Reconfigure(const Mode& mode, const ForcedState& forced,
     params.args = describe::ToJson(session_->Args().Reflect());
     params.read_only = describe::ReadOnly::kSet;  // the props' own values, read-only ones too
   }
-  Open(params);
+  Replace(params);
 }
 
 void StoryHost::Close() {
@@ -72,6 +77,7 @@ void StoryHost::Restart() {
 void StoryHost::ResetArgs() {
   if (session_) {
     session_->ResetArgs();
+    ++args_generation_;
   }
 }
 

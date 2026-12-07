@@ -62,6 +62,7 @@ dsb_add_test(dsb_app_ui_tests
         ui_harness.h
         workbench_fixture.h
         workbench_canvas_test.cpp
+        workbench_controls_test.cpp
         workbench_handle_test.cpp
         ui_scale_test.cpp
         workbench_screenshot_test.cpp

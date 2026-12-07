@@ -3,6 +3,7 @@
 #include <string_view>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include "dsb/assets/icons_lucide.h"
 #include "dsb/base/expected.h"
@@ -37,11 +38,34 @@ void DrawEditor(StoryHost& story) {
   }
 }
 
+// Takes the keyboard from the field of this window that has it, if one does, and drops its
+// text: a text field let go of writes what it was editing, a frame later, to the field that
+// then has its id.
+void ReleaseActiveField() {
+  ImGuiContext& g = *ImGui::GetCurrentContext();
+  if (g.ActiveIdWindow == nullptr
+      || !ImGui::IsWindowChildOf(g.ActiveIdWindow, ImGui::GetCurrentWindow(), false, false)) {
+    return;
+  }
+  const ImGuiID field = g.ActiveId;
+  ImGui::ClearActiveID();
+  if (g.InputTextDeactivatedState.ID == field) {
+    g.InputTextDeactivatedState.ID = 0;
+  }
+}
+
 }  // namespace
 
 void ControlsPanel::Draw(AppContext& app) {
   const Tokens& tokens = *app.tokens;
   StoryHost& story = *app.story;
+  // A field that has the keyboard edits its own copy of the text. When the args were replaced
+  // meanwhile (another story opened, Reset all props: both have shortcuts that work while
+  // typing), its next key would write the old text over the new args.
+  if (story.ArgsGeneration() != args_generation_) {
+    args_generation_ = story.ArgsGeneration();
+    ReleaseActiveField();
+  }
   harness::StorySession* session = story.Session();
   if (session == nullptr) {
     DrawNoSession(app, icons::kSlidersHorizontal, "edit its props");

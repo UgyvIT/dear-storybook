@@ -100,6 +100,29 @@ TEST_F(ControlsPanelTest, EditsTheLiveArgs) {
   EXPECT_EQ(Arg("text"), "\"Delivered\"");
 }
 
+// Another story opened while a field has the keyboard (Alt+Down does that) has fields of its
+// own: what was typed for the story before never reaches it.
+TEST_F(ControlsPanelTest, AStoryOpenedWhileTypingKeepsItsArgs) {
+  input_.Tab();  // the first control: text
+  input_.Type("ly");
+  host_.Open({.story = "display-status-badge--default"});
+  input_.Frames(2);
+  input_.Type("!");
+  input_.Press(ImGuiKey_Enter);
+  EXPECT_EQ(Arg("text"), "\"Received\"");
+}
+
+// So with Reset all props (Ctrl+R) while typing: the next key does not bring the text back.
+TEST_F(ControlsPanelTest, ResettingTheArgsWhileTypingKeepsThemReset) {
+  input_.Tab();
+  input_.Type("ly");
+  host_.ResetArgs();
+  input_.Frames(2);
+  input_.Type("!");
+  input_.Press(ImGuiKey_Enter);
+  EXPECT_EQ(Arg("text"), "\"Waiting for truck\"");
+}
+
 TEST_F(ControlsPanelTest, OpensTheSaveDialogWithACodePreview) {
   // Tab past the controls to "Save as story", the last item of the panel.
   input_.Press(dsb::testing::WithShift(ImGuiKey_Tab));

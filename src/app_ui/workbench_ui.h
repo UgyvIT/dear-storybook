@@ -62,6 +62,7 @@ class WorkbenchUi {
   }
 
   [[nodiscard]] AppState& State() noexcept { return state_; }
+  [[nodiscard]] StoryHost& Story() noexcept { return story_; }
   [[nodiscard]] const StoryHost& Story() const noexcept { return story_; }
   [[nodiscard]] const AppContext& App() const noexcept { return app_; }
 

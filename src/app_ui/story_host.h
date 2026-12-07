@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -47,6 +48,9 @@ class StoryHost {
 
   [[nodiscard]] harness::StorySession* Session() noexcept { return session_.get(); }
   [[nodiscard]] const harness::StorySession* Session() const noexcept { return session_.get(); }
+  /// Grows each time the args are replaced from outside the controls: by Open (another story,
+  /// or the same one afresh) and by ResetArgs. Reconfigure and Restart keep them.
+  [[nodiscard]] std::uint64_t ArgsGeneration() const noexcept { return args_generation_; }
   /// What was last opened (or reconfigured), also when opening failed.
   [[nodiscard]] const services::SessionParams& Params() const noexcept { return params_; }
   [[nodiscard]] const CanvasTexture& Texture() const noexcept { return texture_; }
@@ -63,6 +67,8 @@ class StoryHost {
   void Release() { texture_.Release(); }
 
  private:
+  void Replace(const services::SessionParams& params);
+
   const services::WorkbenchService* service_;
   services::SessionParams params_;
   std::unique_ptr<harness::StorySession> session_;
@@ -70,6 +76,7 @@ class StoryHost {
   ImVec2 picture_size_{};
   std::optional<Error> failure_;
   harness::FrameMetrics metrics_;
+  std::uint64_t args_generation_ = 0;
 };
 
 }  // namespace dsb::app_ui

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "dsb/assets/icons_lucide.h"
 
 #include "panel.h"
@@ -19,6 +21,7 @@ class ControlsPanel final : public Panel {
 
  private:
   SaveStoryDialog save_dialog_;
+  std::uint64_t args_generation_ = 0;  ///< The story's, when the panel last drew.
 };
 
 }  // namespace dsb::app_ui
