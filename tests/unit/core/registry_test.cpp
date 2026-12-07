@@ -81,6 +81,15 @@ TEST_F(RegistryTest, DerivesTheSpecsAccentFreeIds) {
   EXPECT_NE(registry_.FindStory("kijelzok-allapotcimke--hosszu-szoveg-levagva"), nullptr);
 }
 
+TEST_F(RegistryTest, TrimsTheCategoryAndTheNameOfATitle) {
+  Register(" Display / Status badge ");
+  ASSERT_EQ(registry_.Components().size(), 1U);
+  const ComponentEntry& badge = *registry_.Components()[0];
+  EXPECT_EQ(badge.title, "Display / Status badge");
+  EXPECT_EQ(badge.category, "Display");
+  EXPECT_EQ(badge.name, "Status badge");
+}
+
 TEST_F(RegistryTest, SortsComponentsById) {
   Register("Inputs/Text field");
   Register("Display/Status badge");
