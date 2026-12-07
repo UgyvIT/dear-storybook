@@ -85,8 +85,14 @@ docker run --rm --init --ipc=host \
     set -euo pipefail
     if [[ ! -e /playwright/node_modules/playwright-core/package.json ]]; then
       echo "check-web-mobile: installing playwright-core $1 (once per release)"
-      npm install --prefix /playwright --no-save --no-audit --no-fund --loglevel=error \
+      # Installed beside it and moved into place whole: an install cut short (Ctrl-C, the
+      # memory limit) would otherwise leave a package.json that passes the check above, without
+      # the rest.
+      rm -rf /playwright/partial /playwright/node_modules
+      npm install --prefix /playwright/partial --no-save --no-audit --no-fund --loglevel=error \
         "playwright-core@$1"
+      mv /playwright/partial/node_modules /playwright/node_modules
+      rm -rf /playwright/partial
     fi
     node /check/mobile_check.mjs /srv /out /playwright/node_modules/playwright-core/index.mjs
   ' check-web-mobile "$PLAYWRIGHT_VERSION"
