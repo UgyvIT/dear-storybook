@@ -57,6 +57,20 @@ TEST(ParseDiagnostics, ReadsClangThroughItsColoursAndFatalErrors) {
             (Diagnostics{Error("/src/Card.cpp", 7, 10, "'ui/Crad.h' file not found")}));
 }
 
+// GCC with -fdiagnostics-urls=always links the option's name to its docs, closing the link
+// with ESC backslash, or with BEL when GCC_URLS=bel.
+TEST(ParseDiagnostics, ReadsGccThroughTheLinksAroundItsOptions) {
+  const std::string link = "\x1b]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html";
+  const std::string output = "/src/Card.cpp:3:5: warning: unused variable 'x' [" + link
+                             + "\x1b\\-Wunused-variable"
+                             + "\x1b]8;;\x1b\\]\n/src/Card.cpp:4:5: error: unused variable 'y' ["
+                             + link + "\x07-Werror\x1b]8;;\x07]\n";
+  Diagnostic warning = Error("/src/Card.cpp", 3, 5, "unused variable 'x' [-Wunused-variable]");
+  warning.severity = "warning";
+  EXPECT_EQ(ParseDiagnostics(output),
+            (Diagnostics{warning, Error("/src/Card.cpp", 4, 5, "unused variable 'y' [-Werror]")}));
+}
+
 TEST(ParseDiagnostics, ReadsWindowsPathsInGccFormat) {
   EXPECT_EQ(ParseDiagnostics("C:\\src\\Card.cpp:7:10: error: expected ';'\r\n"),
             (Diagnostics{Error("C:\\src\\Card.cpp", 7, 10, "expected ';'")}));
