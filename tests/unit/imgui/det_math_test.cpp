@@ -101,8 +101,8 @@ TEST(DetMath, FloatPowStaysWithinOneUnitOfPowf) {
 }
 
 TEST(DetMath, FloatOverloadsRoundTheDoubleResult) {
-  EXPECT_EQ(Sin(0.7F), static_cast<float>(Sin(0.7)));
-  EXPECT_EQ(Cos(0.7F), static_cast<float>(Cos(0.7)));
+  EXPECT_EQ(Sin(0.7F), static_cast<float>(Sin(static_cast<double>(0.7F))));
+  EXPECT_EQ(Cos(0.7F), static_cast<float>(Cos(static_cast<double>(0.7F))));
   EXPECT_EQ(Acos(0.7F), static_cast<float>(Acos(static_cast<double>(0.7F))));
   EXPECT_EQ(Log(0.7F), static_cast<float>(Log(static_cast<double>(0.7F))));
 }
