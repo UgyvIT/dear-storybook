@@ -34,7 +34,7 @@ std::string JsonList(const std::vector<std::string>& words) {
   std::vector<std::string> quoted;
   quoted.reserve(words.size());
   for (const std::string& word : words) {
-    quoted.push_back(std::format("\"{}\"", word));
+    quoted.push_back(Json(word).dump());  // escaped: a host's theme name may hold a quote
   }
   return std::format("[{}]", Join(quoted, ", "));
 }

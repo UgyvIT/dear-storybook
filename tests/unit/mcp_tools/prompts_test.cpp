@@ -151,6 +151,13 @@ TEST(PromptTexts, NameTheThemesAndScalesTheStorybookHas) {
   }
 }
 
+// The list is passed on as JSON, so a host's theme name with a quote in it must not end it.
+TEST(PromptTexts, EscapesWhatTheyListAsJson) {
+  const std::string list = JsonList({"high\"contrast", "back\\slash"});
+  EXPECT_EQ(list, R"(["high\"contrast", "back\\slash"])");
+  EXPECT_EQ(Json::parse(list), Json({"high\"contrast", "back\\slash"}));
+}
+
 // As new_component and describe_visual_change take theirs: a client may pad what it was given.
 TEST_F(PromptsTest, ReviewsAComponentNamedWithSpacesAround) {
   EXPECT_TRUE(Text("review_component", {{"component", " layout-card\n"}})
