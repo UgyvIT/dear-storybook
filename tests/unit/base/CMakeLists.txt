@@ -1,6 +1,7 @@
 dsb_add_test(dsb_base_tests
     SOURCES
         base64_test.cpp
+        current_executable_test.cpp
         error_test.cpp
         expected_test.cpp
         file_io_test.cpp
