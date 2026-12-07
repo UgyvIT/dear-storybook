@@ -2,6 +2,7 @@
 
 #include "supervisor_replies.h"
 
+#include <optional>
 #include <string>
 
 #include <gtest/gtest.h>

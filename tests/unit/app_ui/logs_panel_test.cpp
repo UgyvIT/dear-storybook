@@ -1,6 +1,7 @@
 #include "panels/logs_panel.h"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

@@ -1,6 +1,8 @@
 #include "palette_model.h"
 
+#include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>

@@ -1,5 +1,6 @@
 #include "panels/code_block.h"
 
+#include <cstddef>
 #include <string_view>
 #include <vector>
 

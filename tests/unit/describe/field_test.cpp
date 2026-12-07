@@ -1,5 +1,8 @@
 #include "dsb/describe/field.h"
 
+#include <string>
+#include <utility>
+
 #include <gtest/gtest.h>
 
 namespace dsb::describe {

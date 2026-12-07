@@ -1,6 +1,8 @@
 #include "streaming_texture_client.h"
 
 #include <cstddef>
+#include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 

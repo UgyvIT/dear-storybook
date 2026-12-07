@@ -11,6 +11,7 @@
 //   touch <path>    creates the file <path>
 //   terminate       ends itself with SIGTERM, which leaves no core dump
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <csignal>

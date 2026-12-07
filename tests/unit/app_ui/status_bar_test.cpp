@@ -1,5 +1,7 @@
 #include "status_bar.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include "dsb/services/workbench_service.h"

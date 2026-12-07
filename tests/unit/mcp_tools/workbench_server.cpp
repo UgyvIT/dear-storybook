@@ -1,7 +1,11 @@
 #include "workbench_server.h"
 
+#include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "dsb/base/base64.h"
 #include "dsb/base/file_io.h"

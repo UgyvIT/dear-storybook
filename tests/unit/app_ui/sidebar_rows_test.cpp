@@ -1,5 +1,6 @@
 #include "panels/sidebar_rows.h"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 

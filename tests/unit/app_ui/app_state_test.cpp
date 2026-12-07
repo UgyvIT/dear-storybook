@@ -1,7 +1,9 @@
 #include "app_state.h"
 
 #include <cmath>
+#include <cstddef>
 #include <limits>
+#include <span>
 #include <string>
 #include <vector>
 

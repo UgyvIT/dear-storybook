@@ -1,5 +1,7 @@
 #include "dsb/core/mode.h"
 
+#include <vector>
+
 #include <gtest/gtest.h>
 
 namespace dsb {

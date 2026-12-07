@@ -1,7 +1,9 @@
 // Tool registration rules and the small value types tools are built from.
 
+#include <cstdint>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
 

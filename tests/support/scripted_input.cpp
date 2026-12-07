@@ -1,7 +1,9 @@
 #include "support/scripted_input.h"
 
 #include <array>
+#include <functional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include <gtest/gtest.h>

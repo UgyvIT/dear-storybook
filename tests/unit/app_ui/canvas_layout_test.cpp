@@ -1,5 +1,7 @@
 #include "canvas_layout.h"
 
+#include <optional>
+
 #include <gtest/gtest.h>
 
 #include "dsb/harness/frame_input.h"

@@ -1,6 +1,7 @@
 #include "panels/actions_panel.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <string>
 #include <vector>
 

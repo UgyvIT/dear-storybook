@@ -1,6 +1,8 @@
 // ParseDiagnostics over output as GCC, Clang, MSVC, the linkers and CMake print it.
 
+#include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

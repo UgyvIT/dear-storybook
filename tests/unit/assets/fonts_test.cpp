@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <cstdint>
+#include <ios>
 #include <memory>
 #include <span>
 #include <string>

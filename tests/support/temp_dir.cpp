@@ -1,8 +1,10 @@
 #include "support/temp_dir.h"
 
+#include <filesystem>
 #include <format>
 #include <random>
 #include <system_error>
+#include <utility>
 
 namespace dsb::testing {
 

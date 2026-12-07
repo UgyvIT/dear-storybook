@@ -1,5 +1,7 @@
 #include "dsb/image/ops.h"
 
+#include <cstdint>
+
 #include <gtest/gtest.h>
 
 #include "dsb/image/image.h"

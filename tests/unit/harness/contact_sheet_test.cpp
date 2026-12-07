@@ -1,6 +1,7 @@
 #include "dsb/harness/contact_sheet.h"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

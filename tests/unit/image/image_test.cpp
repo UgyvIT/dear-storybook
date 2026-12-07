@@ -1,6 +1,8 @@
 #include "dsb/image/image.h"
 
 #include <cstdint>
+#include <span>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

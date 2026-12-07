@@ -1,5 +1,6 @@
 #include "dsb/harness/action_log.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 

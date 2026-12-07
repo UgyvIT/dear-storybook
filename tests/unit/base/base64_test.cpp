@@ -1,6 +1,7 @@
 #include "dsb/base/base64.h"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>

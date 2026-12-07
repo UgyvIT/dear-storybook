@@ -1,5 +1,7 @@
 #include "dsb/core/ctx.h"
 
+#include <string_view>
+
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 

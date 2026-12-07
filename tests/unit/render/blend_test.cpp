@@ -1,5 +1,7 @@
 #include "blend.h"
 
+#include <cstdint>
+
 #include <gtest/gtest.h>
 
 #include "dsb/image/ops.h"

@@ -1,6 +1,8 @@
 #include "dsb/assets/icons.h"
 
 #include <algorithm>
+#include <optional>
+#include <span>
 #include <string>
 
 #include <gtest/gtest.h>

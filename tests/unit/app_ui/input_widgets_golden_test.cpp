@@ -1,6 +1,7 @@
 // The search box, an empty state with a snippet and a splitter, in both chrome themes.
 
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 #include <imgui.h>

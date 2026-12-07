@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 
 #include "dsb/base/expected.h"
 #include "dsb/image/diff.h"

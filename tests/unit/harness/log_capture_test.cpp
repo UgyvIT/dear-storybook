@@ -1,5 +1,6 @@
 #include "dsb/harness/log_capture.h"
 
+#include <cstddef>
 #include <string>
 
 #include <gtest/gtest.h>

@@ -1,6 +1,8 @@
 #include "gl_readback.h"
 
 #include <cstddef>
+#include <optional>
+#include <vector>
 
 #include <SDL3/SDL_video.h>
 

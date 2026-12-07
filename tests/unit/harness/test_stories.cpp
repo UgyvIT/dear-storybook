@@ -1,6 +1,7 @@
 #include "test_stories.h"
 
 #include <format>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>

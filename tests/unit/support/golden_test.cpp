@@ -1,5 +1,6 @@
 #include "support/golden.h"
 
+#include <filesystem>
 #include <string>
 
 #include <gtest/gtest.h>

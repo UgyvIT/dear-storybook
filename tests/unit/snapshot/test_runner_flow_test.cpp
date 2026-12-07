@@ -1,5 +1,6 @@
 // How a run proceeds: case order, progress callbacks, fail-fast and the selected kinds.
 
+#include <cstddef>
 #include <filesystem>
 #include <string>
 #include <vector>

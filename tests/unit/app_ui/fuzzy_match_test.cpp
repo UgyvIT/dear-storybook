@@ -1,6 +1,8 @@
 #include "fuzzy_match.h"
 
+#include <cstddef>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 #include <gtest/gtest.h>

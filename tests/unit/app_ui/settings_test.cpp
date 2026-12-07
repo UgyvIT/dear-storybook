@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include <filesystem>
 #include <string>
 #include <vector>
 

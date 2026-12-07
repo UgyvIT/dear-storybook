@@ -1,5 +1,7 @@
 #include "story_metrics.h"
 
+#include <cstdint>
+#include <initializer_list>
 #include <vector>
 
 #include <gtest/gtest.h>

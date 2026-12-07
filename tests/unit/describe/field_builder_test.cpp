@@ -1,5 +1,7 @@
 #include "dsb/describe/field_builder.h"
 
+#include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

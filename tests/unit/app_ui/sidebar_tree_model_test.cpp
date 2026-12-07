@@ -1,6 +1,9 @@
 #include "panels/sidebar_tree_model.h"
 
+#include <cstddef>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

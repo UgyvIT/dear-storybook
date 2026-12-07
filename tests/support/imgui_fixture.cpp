@@ -1,5 +1,6 @@
 #include "support/imgui_fixture.h"
 
+#include <functional>
 #include <stdexcept>
 
 namespace dsb::testing {

@@ -1,7 +1,9 @@
 // How the server answers lines that are not ordinary requests, and its transport loop.
 
+#include <ios>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

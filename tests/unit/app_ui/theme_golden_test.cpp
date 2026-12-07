@@ -1,6 +1,8 @@
 // How the workbench theme looks on stock ImGui widgets, in both chrome themes: the picture to
 // review when a token changes.
 
+#include <array>
+#include <cmath>
 #include <cstdint>
 #include <string>
 

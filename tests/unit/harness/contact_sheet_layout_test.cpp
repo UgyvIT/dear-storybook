@@ -1,5 +1,7 @@
 #include "contact_sheet_layout.h"
 
+#include <cstddef>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>

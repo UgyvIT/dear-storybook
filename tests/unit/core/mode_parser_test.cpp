@@ -1,6 +1,7 @@
 #include "dsb/core/mode_parser.h"
 
 #include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 
