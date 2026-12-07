@@ -24,7 +24,7 @@ struct TestRunOptions {
   /// Comma-separated globs over story ids and paths ("Display/*,*--empty"); see
   /// Registry::MatchStories. Empty or "*" selects every story.
   std::string filter = "*";
-  /// The modes for stories that name none of their own. Empty: Mode{} alone.
+  /// The modes for stories that name none of their own. Empty: the host's DefaultMode alone.
   std::vector<Mode> modes{};
   /// Tests every story in `modes`, also those with their own modes (StoryEntry::modes): for
   /// modes the user asked for explicitly.
@@ -83,8 +83,9 @@ class TestRunner {
 
 /// The modes `story` is tested in: its own mode expressions expanded against `space`
 /// (ExpandModeMatrix), unless it has none or `options` ignores them, in which case
-/// `options.modes`, or Mode{} when that is empty. Modes with the same ModeId (which would share
-/// a baseline) are kept once, the first wins. Fails when the story's expressions do not parse.
+/// `options.modes`, or DefaultMode(space) when that is empty. Modes with the same ModeId (which
+/// would share a baseline) are kept once, the first wins. Fails when the story's expressions do not
+/// parse.
 [[nodiscard]] Expected<std::vector<Mode>> TestModesFor(const StoryEntry& story,
                                                        const TestRunOptions& options,
                                                        const ModeSpace& space);

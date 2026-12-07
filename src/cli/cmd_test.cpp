@@ -1,5 +1,5 @@
 // `test`: runs the smoke and snapshot tests, prints each case and a summary, writes the
-// reports, and exits 0 only when every case passed.
+// reports, and exits 0 only when no case failed, missed its baseline or had an error.
 
 #include <algorithm>
 #include <array>
