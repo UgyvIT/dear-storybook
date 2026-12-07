@@ -91,8 +91,12 @@ void CanvasPanel::DrawBody(AppContext& app) {
   const ImVec2 avail = ImGui::GetContentRegionAvail();
   const CanvasArea area{.min = min, .max = ImVec2(min.x + avail.x, min.y + avail.y)};
   PaintSurround(*ImGui::GetWindowDrawList(), *app.tokens, area);
-  if (app.story->Session() == nullptr) {
+  // A story that failed, or did not open, steps no more and takes no keys: the workbench's
+  // shortcuts, Restart story among them, work again.
+  if (app.story->Session() == nullptr || app.story->Failure()) {
     app.state->canvas_has_input = false;
+  }
+  if (app.story->Session() == nullptr) {
     if (app.story->Failure()) {
       DrawFailure(app, area);  // the story did not open
     } else {
@@ -168,7 +172,7 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   bool& focused = app.state->canvas_has_input;
   const bool hovered = ImGui::IsItemHovered();
   if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-    focused = layout.Contains(io.MousePos);
+    focused = layout.Contains(io.MousePos) && !app.story->Failure();
   }
   if (focused && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || !ImGui::IsWindowFocused())) {
     focused = false;

@@ -1,4 +1,5 @@
 #include <optional>
+#include <stdexcept>
 #include <utility>
 
 #include <gtest/gtest.h>
@@ -8,6 +9,7 @@
 #include "dsb/core/forced_state.h"
 #include "dsb/core/registry.h"
 
+#include "shortcuts.h"
 #include "support/scripted_input.h"
 #include "workbench_fixture.h"
 
@@ -99,6 +101,13 @@ void DrawHint(MenuProps& /*props*/, Ctx& /*ctx*/) {
   ImGui::SetItemTooltip("A tooltip far wider than the button");
 }
 
+// A button that breaks the story when pressed.
+void DrawFragile(MenuProps& /*props*/, Ctx& /*ctx*/) {
+  if (ImGui::Button("Break", ImVec2(48.0F, 48.0F))) {
+    throw std::runtime_error("pressed");
+  }
+}
+
 // The story pixel under the pointer, as the status bar shows it; (-1, -1) off the story.
 std::pair<int, int> Pointed(const AppState& state) {
   return state.probe ? std::pair(state.probe->x, state.probe->y) : std::pair(-1, -1);
@@ -111,6 +120,7 @@ class WorkbenchCanvasTest : public WorkbenchUiTest {
     const Component<MenuProps> menu{.title = "Inputs/Menu", .render = DrawMenu};
     const Component<MenuProps> hint{.title = "Inputs/Hint", .render = DrawHint};
     const Component<MenuProps> pair{.title = "Inputs/Pair", .render = DrawPair};
+    const Component<MenuProps> fragile{.title = "Inputs/Fragile", .render = DrawFragile};
   }
 };
 
@@ -164,6 +174,20 @@ TEST_F(WorkbenchCanvasTest, LeavesTheToolbarAloneWhileTheStoryHasTheKeys) {
   EXPECT_GT(workbench_.Story().PictureSize().y, 300.0F) << "the story's list opened";
   EXPECT_TRUE(workbench_.State().canvas == before) << "the toolbar was pressed";
   EXPECT_TRUE(workbench_.State().canvas_has_input);
+}
+
+// A story that fails steps no more, and gives the keys back: the workbench's shortcuts, Restart
+// story among them, work again.
+TEST_F(WorkbenchCanvasTest, AStoryThatFailsGivesTheKeysBack) {
+  workbench_.State().selected_story_id = "inputs-fragile--default";
+  input_.Frames(3);
+  input_.Click(kStory);  // on the button, which breaks the story
+  input_.Frames(2);
+  ASSERT_TRUE(workbench_.Story().Failure().has_value());
+  EXPECT_FALSE(workbench_.State().canvas_has_input);
+  input_.Press(shortcut::kRestartStory);
+  input_.Frames(2);
+  EXPECT_FALSE(workbench_.Story().Failure().has_value());
 }
 
 // What the workbench opens under a pointer at rest is its own picture, placed whole.
