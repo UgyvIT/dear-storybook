@@ -9,8 +9,16 @@ add_test(NAME WebShell.PreparesTouchScreensAndNamesMissingFeatures
 add_test(NAME WebShell.CheckReportsADesktopOnlyPage
     COMMAND "${CMAKE_COMMAND}"
         "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/desktop_only_shell.html" -P "${check}")
+# A ';' unescaped would split the expression in two, and the semicolon would never be required.
 set_tests_properties(WebShell.CheckReportsADesktopOnlyPage PROPERTIES
-    PASS_REGULAR_EXPRESSION "lacks:.*user-scalable=no.*touch-action: none;")
+    PASS_REGULAR_EXPRESSION "lacks:.*user-scalable=no.*touch-action: none\;")
+
+add_test(NAME WebShell.CheckTakesNoLookalikeForADeclaration
+    COMMAND "${CMAKE_COMMAND}"
+        "-DSHELL=${CMAKE_CURRENT_SOURCE_DIR}/data/lookalike_shell.html" -P "${check}")
+set_tests_properties(WebShell.CheckTakesNoLookalikeForADeclaration PROPERTIES
+    PASS_REGULAR_EXPRESSION "lacks:.*user-select: none\;.*height: 100dvh\;"
+    FAIL_REGULAR_EXPRESSION "touch-action|user-scalable")
 
 add_test(NAME WebShell.CheckReportsAPageUnderTheNotch
     COMMAND "${CMAKE_COMMAND}"
@@ -21,5 +29,6 @@ set_tests_properties(WebShell.CheckReportsAPageUnderTheNotch PROPERTIES
 set_tests_properties(
     WebShell.PreparesTouchScreensAndNamesMissingFeatures
     WebShell.CheckReportsADesktopOnlyPage
+    WebShell.CheckTakesNoLookalikeForADeclaration
     WebShell.CheckReportsAPageUnderTheNotch
     PROPERTIES LABELS unit)

@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Test data: a page with every line CheckShell.cmake asks for but two CSS declarations, each in
+     a lookalike that must not count: -webkit-user-select for user-select, min-height for height. -->
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
+<style>
+  html, body {
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  #canvas { min-height: 100dvh; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+  const missing = !WebAssembly.validate(kTryCatchAll) ? "exceptions"
+      : !document.createElement("canvas").getContext("webgl2") ? "WebGL 2" : null;
+  var Module = { noInitialRun: missing !== null };
+  Module.dsbState = () => ({});
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

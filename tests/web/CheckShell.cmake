@@ -20,26 +20,36 @@ set(required
     "user-scalable=no"
     "maximum-scale=1"
     "interactive-widget=resizes-content"
-    # Touches belong to the workbench.
-    "overscroll-behavior: none;"
-    "touch-action: none;"
-    "user-select: none;"
-    "-webkit-tap-highlight-color: transparent;"
-    "-webkit-touch-callout: none;"
-    # The canvas fills what is visible, without the collapsing address bar.
-    "height: 100dvh;"
     # Missing browser features are named before the storybook loads.
     "WebAssembly.validate(kTryCatchAll)"
     "getContext(\"webgl2\")"
     "noInitialRun: missing !== null"
     # What tools/check-web-mobile.sh reads.
     "Module.dsbState = ")
+# CSS declarations, each found whole: user-select: none is not the end of
+# -webkit-user-select: none, nor height: 100dvh the end of min-height: 100dvh. Written without
+# their semicolons, which would split the list.
+set(declarations
+    # Touches belong to the workbench.
+    "overscroll-behavior: none"
+    "touch-action: none"
+    "user-select: none"
+    "-webkit-tap-highlight-color: transparent"
+    "-webkit-touch-callout: none"
+    # The canvas fills what is visible, without the collapsing address bar.
+    "height: 100dvh")
 
 set(missing "")
 foreach(fragment IN LISTS required)
     string(FIND "${page}" "${fragment}" at)
     if(at EQUAL -1)
         string(APPEND missing "\n  ${fragment}")
+    endif()
+endforeach()
+foreach(declaration IN LISTS declarations)
+    # Not the end of a longer property's name, and ended by its semicolon.
+    if(NOT page MATCHES "(^|[^-a-z])${declaration}[ \t]*\;")
+        string(APPEND missing "\n  ${declaration};")
     endif()
 endforeach()
 if(missing)
