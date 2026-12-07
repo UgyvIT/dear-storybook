@@ -1,6 +1,7 @@
 #include "scissor.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace dsb::render {
 namespace {
@@ -24,10 +25,13 @@ Rect ScissorRect(const ClipRect& clip, float display_x, float display_y, float s
     return {};
   }
   const float x0 = ClampCoordinate(min_x);
-  const float y0 = ClampCoordinate(min_y);
-  const Rect scissor{static_cast<int>(x0), static_cast<int>(y0),
-                     static_cast<int>(ClampCoordinate(max_x) - x0),
-                     static_cast<int>(ClampCoordinate(max_y) - y0)};
+  const float y1 = ClampCoordinate(max_y);
+  const int height = static_cast<int>(y1 - ClampCoordinate(min_y));
+  // glScissor counts rows from the bottom and truncates the framebuffer's height less max_y,
+  // which for a whole height is that height less ceil(max_y): from the top, the first row is
+  // ceil(max_y) less the height.
+  const Rect scissor{static_cast<int>(x0), static_cast<int>(std::ceil(y1)) - height,
+                     static_cast<int>(ClampCoordinate(max_x) - x0), height};
   return Intersect(scissor, target);
 }
 

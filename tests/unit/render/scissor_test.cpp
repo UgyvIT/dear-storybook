@@ -24,8 +24,10 @@ TEST(ScissorRect, AppliesTheFramebufferScale) {
 }
 
 TEST(ScissorRect, TruncatesLikeTheGlBackend) {
-  // x = (int)10.7, width = (int)(30.2 - 10.7): the size is truncated after subtracting.
-  EXPECT_EQ(ScissorRect({10.7F, 5.5F, 30.2F, 9.4F}, 0, 0, 1, 1, kTarget), (Rect{10, 5, 19, 3}));
+  // x = (int)10.7, width = (int)(30.2 - 10.7): the size is truncated after subtracting. GL counts
+  // rows from the bottom of a framebuffer h high: its y is (int)(h - 9.4), h - 10, so the rows
+  // from the top start at 10 - (int)(9.4 - 5.5), 7.
+  EXPECT_EQ(ScissorRect({10.7F, 5.5F, 30.2F, 9.4F}, 0, 0, 1, 1, kTarget), (Rect{10, 7, 19, 3}));
 }
 
 TEST(ScissorRect, ClipsToTheTarget) {
