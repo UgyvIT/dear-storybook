@@ -128,6 +128,24 @@ TEST(FileIo, RefusesToReadADirectory) {
   EXPECT_FALSE(ReadBinaryFile(dir.Path()));
 }
 
+// A file there that this user may not read: the message says why, as the system puts it.
+TEST(FileIo, SaysWhyAFileCannotBeOpened) {
+  namespace fs = std::filesystem;
+  const TempDir dir;
+  const fs::path file = dir.Path() / "story.cpp";
+  ASSERT_TRUE(WriteFileAtomic(file, std::string_view("x")));
+  fs::permissions(file, fs::perms::none);
+  const Expected<std::string> text = ReadTextFile(file);
+  fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write);
+  if (text) {
+    GTEST_SKIP() << "permissions do not restrict this user";
+  }
+  EXPECT_EQ(text.error().code, ErrorCode::kIo);
+  EXPECT_EQ(text.error().message,
+            "Cannot open file: " + std::make_error_code(std::errc::permission_denied).message());
+  EXPECT_EQ(text.error().context, file.generic_string());
+}
+
 TEST(FileIo, EnsureDirectoryIsIdempotentAndFailsOnFiles) {
   const TempDir dir;
   const auto sub = dir.Path() / "a" / "b";

@@ -1,6 +1,7 @@
 #include "dsb/base/file_io.h"
 
 #include <atomic>
+#include <cerrno>
 #include <format>
 #include <fstream>
 #include <ios>
@@ -74,8 +75,12 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
   if (std::filesystem::is_directory(path, error)) {
     return IoError("read", path, std::make_error_code(std::errc::is_a_directory));
   }
+  errno = 0;
   std::ifstream stream(path, std::ios::binary);
   if (!stream) {
+    // Why, as the failed open left it: the standard does not promise errno, but the C library
+    // every standard library opens files through sets it ("Permission denied").
+    const int reason = errno;
     // Missing only when the lookup says so: one that fails (a loop of links, a directory that
     // cannot be searched) does not tell.
     const bool exists = std::filesystem::exists(path, error);
@@ -85,7 +90,9 @@ Expected<Container> ReadFile(const std::filesystem::path& path) {
     if (!exists) {
       return MakeError(ErrorCode::kNotFound, "File does not exist", PathContext(path));
     }
-    return IoError("open", path);
+    return IoError(
+        "open", path,
+        reason != 0 ? std::error_code(reason, std::generic_category()) : std::error_code());
   }
   try {
     Container data{std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
