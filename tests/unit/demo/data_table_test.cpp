@@ -20,6 +20,15 @@ TEST(DataTableNaturalOrder, ComparesNumbersByValue) {
   EXPECT_TRUE(NaturalLess("007", "8"));
 }
 
+// Longer than any integer type, and past where a std::string would still keep them in place.
+TEST(DataTableNaturalOrder, ComparesLongRunsOfDigitsDigitByDigit) {
+  EXPECT_TRUE(NaturalLess("12345678901234567890", "12,345,678,901,234,567,891"));
+  EXPECT_FALSE(NaturalLess("1,000,000,000,000,000,000", "999,999,999,999,999,999"));
+  EXPECT_FALSE(NaturalLess("000012345678901234567890", "12345678901234567890"));
+  EXPECT_FALSE(NaturalLess("12345678901234567890", "000012345678901234567890"));
+  EXPECT_TRUE(NaturalLess("0", "00001"));
+}
+
 TEST(DataTableNaturalOrder, IgnoresCaseAndPutsPrefixesFirst) {
   EXPECT_TRUE(NaturalLess("alpine", "Contoso"));
   EXPECT_TRUE(NaturalLess("Team", "Teams"));

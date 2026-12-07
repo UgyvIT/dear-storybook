@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -16,46 +15,70 @@
 namespace demo::ui {
 namespace {
 
-bool IsDigit(char c) {
+bool IsDigit(char c) noexcept {
   return c >= '0' && c <= '9';
 }
 
-char Lower(char c) {
+char Lower(char c) noexcept {
   return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
 }
 
-// The digits of the number at `pos`, without its thousands separators, and the position after.
-std::string_view::size_type ReadNumber(std::string_view text, std::string_view::size_type pos,
-                                       std::string& digits) {
-  digits.clear();
-  while (pos < text.size()) {
-    if (IsDigit(text[pos])) {
-      digits.push_back(text[pos]);
-    } else if (text[pos] != ',' || pos + 1 >= text.size() || !IsDigit(text[pos + 1])) {
+// A number in a text: digits, with the thousands separators between them.
+struct NumberSpan {
+  std::string_view::size_type significant = 0;  ///< Its first digit other than a leading 0.
+  std::string_view::size_type end = 0;
+  std::size_t digits = 0;  ///< How many digits from `significant` on: the larger, the more.
+};
+
+// The number at `pos`, read in place: a sort compares many, and must not allocate for them.
+NumberSpan ReadNumber(std::string_view text, std::string_view::size_type pos) noexcept {
+  NumberSpan number;
+  bool leading = true;
+  for (; pos < text.size(); ++pos) {
+    const char c = text[pos];
+    if (IsDigit(c)) {
+      if (leading && c != '0') {
+        leading = false;
+        number.significant = pos;
+      }
+      number.digits += leading ? 0 : 1;
+    } else if (c != ',' || pos + 1 >= text.size() || !IsDigit(text[pos + 1])) {
       break;
     }
-    ++pos;
   }
-  const auto first = digits.find_first_not_of('0');
-  digits.erase(0, first == std::string::npos ? digits.size() : first);
-  return pos;
+  number.end = pos;
+  if (leading) {
+    number.significant = pos;  // all zeros: no significant digit
+  }
+  return number;
 }
 
 // -1, 0 or 1 as the numbers starting at `i` in `a` and `j` in `b` compare; moves both past them.
 int CompareNumbers(std::string_view a, std::string_view::size_type& i, std::string_view b,
-                   std::string_view::size_type& j) {
-  std::string left;
-  std::string right;
-  i = ReadNumber(a, i, left);
-  j = ReadNumber(b, j, right);
-  if (left.size() != right.size()) {
-    return left.size() < right.size() ? -1 : 1;
+                   std::string_view::size_type& j) noexcept {
+  const NumberSpan left = ReadNumber(a, i);
+  const NumberSpan right = ReadNumber(b, j);
+  i = left.end;
+  j = right.end;
+  if (left.digits != right.digits) {
+    return left.digits < right.digits ? -1 : 1;
   }
-  const int order = left.compare(right);
-  if (order == 0) {
-    return 0;
+  // As many digits: the first that differs decides, the separators passed over.
+  std::string_view::size_type p = left.significant;
+  std::string_view::size_type q = right.significant;
+  while (p < left.end && q < right.end) {
+    if (!IsDigit(a[p])) {
+      ++p;
+    } else if (!IsDigit(b[q])) {
+      ++q;
+    } else if (a[p] != b[q]) {
+      return a[p] < b[q] ? -1 : 1;
+    } else {
+      ++p;
+      ++q;
+    }
   }
-  return order < 0 ? -1 : 1;
+  return 0;
 }
 
 }  // namespace
