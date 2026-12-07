@@ -30,7 +30,8 @@ class RunnerTest : public ::testing::Test {
   /// Runs `filter` with default options.
   [[nodiscard]] TestRunResult Run(std::string filter) const;
 
-  /// Records the baselines of the stories `filter` selects with an update run.
+  /// Records the baselines of the stories `filter` selects with an update run. These helpers
+  /// throw when they cannot do their part, which ends the test with the reason.
   void Record(std::string filter) const;
   /// Inverts the colours of `area` in a baseline, so the next comparison finds exactly its
   /// pixels different. Keep the area inside the padding (plain background), and both sides at
