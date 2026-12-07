@@ -19,6 +19,7 @@ namespace dsb::testing {
 /// - test-label--counter: counts its frames in ImGui's state storage and reports the count as
 ///   a "count" action.
 /// - test-label--asserting: fails an IM_ASSERT when `lines` exceeds 9.
+/// - test-label--unknown-texture: an image of a texture never registered with ImGui.
 /// - test-label--throwing: throws std::runtime_error("bad text") when `text` is "throw".
 /// - test-label--unbalanced: leaves an ID pushed.
 /// - test-label--tooltip: opens a tooltip at canvas position (300, 200).

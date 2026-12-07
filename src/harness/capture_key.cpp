@@ -63,6 +63,16 @@ void WriteCommand(Writer& out, const ImDrawCmd& command) {
 
 }  // namespace
 
+void CheckTextureIds(const ImDrawData& draw_data) {
+  for (const ImDrawList* list : draw_data.CmdLists) {
+    for (const ImDrawCmd& command : list->CmdBuffer) {
+      if (command.UserCallback == nullptr) {
+        static_cast<void>(command.GetTexID());
+      }
+    }
+  }
+}
+
 void CaptureKey::Assign(const ImDrawData& view, Rgba8 background, bool transparent,
                         std::uint64_t texture_generation) {
   bytes_.clear();

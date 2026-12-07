@@ -1,5 +1,6 @@
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -56,6 +57,17 @@ TEST_F(StorySessionAssertTest, StartsAFreshContextAfterAFailedAssert) {
   ASSERT_TRUE(session->ApplyArgsJson(Json{{"lines", 2}}));
   ASSERT_TRUE(session->Settle());
   EXPECT_FALSE(session->Capture().Empty());
+}
+
+// ImGui asserts on a texture without an id only when the frame is rasterized, which Capture
+// does after the frame. The frame reports it, as any failed assertion, so that the capture
+// cannot abort the process.
+TEST_F(StorySessionAssertTest, ReportsATextureImGuiDoesNotKnow) {
+  const std::unique_ptr<StorySession> session = stories_.Session("test-label--unknown-texture");
+  const Expected<std::vector<FrameMetrics>> settled = session->Settle();
+  ASSERT_FALSE(settled);
+  EXPECT_TRUE(Contains(settled.error().message, "ImTextureData")) << settled.error().message;
+  EXPECT_TRUE(session->Capture().Empty());
 }
 
 TEST_F(StorySessionFailureTest, FinishesTheFrameWhenTheStoryThrows) {

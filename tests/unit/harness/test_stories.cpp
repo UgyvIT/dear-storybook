@@ -40,6 +40,16 @@ void Asserting(const LabelProps& props, Ctx& /*ctx*/) {
   DrawLines(props);
 }
 
+// An image of a texture never registered with ImGui (RegisterUserTexture), which so never gets
+// an id.
+void UnknownTexture(const LabelProps& /*props*/, Ctx& /*ctx*/) {
+  static ImTextureData texture;  // outlives every frame that draws it
+  if (texture.Pixels == nullptr) {
+    texture.Create(ImTextureFormat_RGBA32, 2, 2);
+  }
+  ImGui::Image(texture.GetTexRef(), ImVec2(8.0F, 8.0F));
+}
+
 void Throwing(const LabelProps& props, Ctx& /*ctx*/) {
   if (props.text == "throw") {
     throw std::runtime_error("bad text");
@@ -110,6 +120,7 @@ void RegisterStories() {
                }},
           {.name = "Counter", .render = Counter},
           {.name = "Asserting", .render = Asserting},
+          {.name = "Unknown texture", .render = UnknownTexture},
           {.name = "Throwing", .render = Throwing},
           {.name = "Unbalanced",
            .render =

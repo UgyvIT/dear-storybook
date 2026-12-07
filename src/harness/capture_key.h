@@ -33,4 +33,10 @@ class CaptureKey {
   std::vector<std::byte> bytes_;  // reused from frame to frame
 };
 
+/// Asks every draw command of `draw_data` for its texture id, as a capture does. ImGui fails an
+/// IM_ASSERT for a texture it never gave one (an ImTextureData the story did not register): a
+/// frame calls this inside its assertion trap, after the renderer acknowledged the frame's
+/// texture requests, so that it fails there instead of the capture aborting after it.
+void CheckTextureIds(const ImDrawData& draw_data);
+
 }  // namespace dsb::harness

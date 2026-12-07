@@ -170,6 +170,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
                           .forced = &forced_});
     content_ = CaptureRegion(layout_);
     context_->Renderer().Render(*ImGui::GetDrawData(), no_target_);
+    CheckTextureIds(*ImGui::GetDrawData());  // the capture would meet them outside the trap
   });
   if (!trapped) {
     context_.reset();  // the assert left it in an undefined state
