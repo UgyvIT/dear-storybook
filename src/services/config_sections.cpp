@@ -12,6 +12,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/base/strings.h"
+
 namespace dsb::services {
 namespace {
 
@@ -130,6 +132,12 @@ Expected<void> ReadBuildSection(const Json& root, const std::filesystem::path& b
         Expected<std::vector<std::string>> command = reader.StringArray("command");
         if (!command) {
           return Unexpected(std::move(command).error());
+        }
+        // Blank, the program would be refused only by each reload, without naming the setting.
+        if (!command->empty() && Trim(command->front()).empty()) {
+          return Unexpected(Error{.code = ErrorCode::kInvalidArgument,
+                                  .message = "'/build/command/0' must name the program to run",
+                                  .context = "/build/command/0"});
         }
         BuildConfig read = build;
         read.command = std::move(command).value();

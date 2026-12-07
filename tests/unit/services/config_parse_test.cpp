@@ -86,6 +86,16 @@ TEST(ParseProjectConfig, RefusesAnEmptyBuildDirectory) {
   EXPECT_EQ(error.context, "/build/cwd");
 }
 
+// Blank, the program would be refused only by each reload, without naming the setting.
+TEST(ParseProjectConfig, RefusesABuildCommandWithoutAProgram) {
+  for (const char* const config :
+       {R"({"build": {"command": [""]}})", R"({"build": {"command": [" ", "--flag"]}})"}) {
+    const Error error = Refusal(config);
+    EXPECT_EQ(error.code, ErrorCode::kInvalidArgument) << config;
+    EXPECT_EQ(error.context, "/build/command/0") << config;
+  }
+}
+
 TEST(ParseProjectConfig, SuggestsTheClosestNameForAnUnknownMember) {
   const Error error = Refusal(R"({"snapshotsDir": "x"})");
   EXPECT_NE(error.message.find("snapshotDir"), std::string::npos) << error.message;
