@@ -43,6 +43,10 @@ std::string_view SampleDocs() {
          "StatusBadge(\"##id\", {.text = \"Waiting\", .tone = Tone::Warning});\n"
          "```\n"
          "\n"
+         "```sh\n"
+         "demo_storybook shot display-status-badge--warning\n"
+         "```\n"
+         "\n"
          "---\n"
          "\n"
          "| Tone | Use for |\n"
@@ -154,8 +158,9 @@ TEST(MarkdownView, GivesTheLinksOfEveryTableCellAnIdOfTheirOwn) {
 
 class MarkdownViewGolden : public ::testing::TestWithParam<ChromeTheme> {};
 
+// Tall enough for the whole sample, so that every block is in the picture.
 TEST_P(MarkdownViewGolden, DrawsASampleDocument) {
-  UiHarness ui(GetParam(), 600, 660);
+  UiHarness ui(GetParam(), 600, 1040);
   MarkdownView view;
   view.SetSource(SampleDocs());
   ui.Frames([&] { view.Draw(ui.Get(), ImGui::GetContentRegionAvail().x); });
