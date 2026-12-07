@@ -44,6 +44,13 @@ TEST(StdioTransport, DiscardsOversizedLinesWithoutLosingTheNext) {
   EXPECT_EQ(ReadAll(transport), (Lines{"<oversized 4>", "next", "yyyy"}));
 }
 
+TEST(StdioTransport, TakesALineAtTheLimitWhicheverItsEnd) {
+  std::istringstream in("12345678\r\n12345678\n12345678\r9\n12345678\r");
+  std::ostringstream out;
+  StdioTransport transport(in, out, 8);
+  EXPECT_EQ(ReadAll(transport), (Lines{"12345678", "12345678", "<oversized 8>", "12345678"}));
+}
+
 TEST(StdioTransport, HandlesAStreamWithoutBuffer) {
   std::istream in(nullptr);
   std::ostringstream out;
