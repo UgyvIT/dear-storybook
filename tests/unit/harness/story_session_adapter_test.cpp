@@ -2,8 +2,12 @@
 // keep their theme (with font pointers into the context's atlas): a session must never draw a
 // frame on another session's leftovers.
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 
 #include <gtest/gtest.h>
 #include <imgui.h>
@@ -140,6 +144,30 @@ TEST(StorySessionAdapter, ReportsAnExceptionOfAnyTypeFromTheHost) {
   ASSERT_FALSE(frame);
   EXPECT_EQ(frame.error().message,
             "The frame failed outside the story: an exception not derived from std::exception");
+}
+
+// Knows none of the background zones, as a host that throws for a name it does not expect.
+class UnknownZoneAdapter final : public HostAdapter {
+ public:
+  void ApplyMode(const Mode& /*mode*/) override {}
+  void LoadFonts(float /*scale*/) override {}
+  [[nodiscard]] std::optional<std::uint32_t> BackgroundColor(std::string_view zone) const override {
+    throw std::out_of_range("no zone " + std::string(zone));
+  }
+};
+
+// The background is the host's too: asked for while the frame was captured, outside the trap,
+// what it threw left Capture() and could end the program.
+TEST(StorySessionAdapter, ReportsAnExceptionFromTheBackgroundColour) {
+  const testing::TestStories stories;
+  UnknownZoneAdapter adapter;
+  SessionConfig config;
+  config.adapter = &adapter;
+  const std::unique_ptr<StorySession> session = stories.Session("test-label--default", config);
+  const Expected<FrameMetrics> frame = session->Frame();
+  ASSERT_FALSE(frame);
+  EXPECT_EQ(frame.error().message, "The frame failed outside the story: no zone surface");
+  EXPECT_TRUE(session->Capture().Empty());
 }
 
 }  // namespace

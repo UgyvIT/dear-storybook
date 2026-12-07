@@ -135,6 +135,7 @@ class StorySession::Impl {
   std::unique_ptr<StoryContext> context_;  // made by the next frame after a (re)start or failure
   bool has_frame_ = false;
   Rect content_{};
+  Rgba8 background_{};     // the frame's, under its picture
   bool captured_ = false;  // Capture() has looked at the current frame
   bool showing_ = false;   // and found a picture: capture_
   Image capture_;
@@ -165,6 +166,8 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
                           .input = &input,
                           .forced = &forced_});
     content_ = CaptureRegion(layout_);
+    // The host's, so asked for here, where what it throws fails the frame.
+    background_ = BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle());
     context_->Renderer().Render(*ImGui::GetDrawData(), no_target_);
     CheckTextureIds(*ImGui::GetDrawData());  // the capture would meet them outside the trap
   });
@@ -200,7 +203,7 @@ bool StorySession::Impl::Recapture() {
   view.DisplayPos = ImVec2(static_cast<float>(content_.x), static_cast<float>(content_.y));
   view.DisplaySize =
       ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
-  const Rgba8 background = BackgroundColour(layout_.background, *adapter_, ImGui::GetStyle());
+  const Rgba8 background = background_;
   const bool transparent = IsTransparentZone(layout_.background);
   next_key_.Assign(view, background, transparent, context_->Renderer().TextureGeneration());
   if (next_key_ == capture_key_) {
