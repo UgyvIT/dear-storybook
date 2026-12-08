@@ -52,7 +52,7 @@ std::string RegistrationDetails(std::span<const Error> errors) {
 }
 
 float RegistrationBannerHeight(const Tokens& tokens) {
-  return tokens.Px(kHeight);
+  return tokens.Hit(kHeight);
 }
 
 bool DrawRegistrationBanner(const Tokens& tokens, std::span<const Error> errors, float top) {

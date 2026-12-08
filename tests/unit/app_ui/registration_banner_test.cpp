@@ -105,6 +105,14 @@ TEST_F(RegistrationBannerOnAPhone, KeepsRoomForItsSummary) {
   EXPECT_GE(copy.min.x, Banner().Pos.x + (Banner().Size.x * 0.4F));
 }
 
+// Sized for a finger, the buttons were taller than the banner and reached past both its edges.
+TEST_F(RegistrationBannerOnAPhone, HoldsItsButtonsInsideIt) {
+  const dsb::testing::ItemRect copy = FocusCopyButton();
+  const ImGuiWindow& banner = Banner();
+  EXPECT_GE(copy.min.y, banner.Pos.y);
+  EXPECT_LE(copy.max.y, banner.Pos.y + banner.Size.y);
+}
+
 // The summary was cut where the copy button begins, mid-letter and against its icon. It ends in
 // an ellipsis a gap before the button: just left of the button only the banner's tint shows.
 TEST_F(RegistrationBannerOnAPhone, EndsItsSummaryAGapBeforeTheCopyButton) {

@@ -20,7 +20,7 @@ namespace dsb::app_ui {
 /// Every error on its own line, as "Copy details" copies them.
 [[nodiscard]] std::string RegistrationDetails(std::span<const Error> errors);
 
-/// The banner's height, at the current scale.
+/// The banner's height, at the current scale; with touch at least a tap target, as its buttons.
 [[nodiscard]] float RegistrationBannerHeight(const Tokens& tokens);
 
 /// Draws the banner across the workbench at `top`, below the toolbar. Returns whether it was
