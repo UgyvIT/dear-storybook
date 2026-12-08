@@ -225,5 +225,21 @@ TEST_F(HtmlReportTest, FailsWhenAnImageCannotBeCopied) {
   EXPECT_FALSE(fs::exists(ReportDir() / "index.html"));
 }
 
+// A folder where one image goes: that copy fails, and the error names the image and where it
+// was to go.
+TEST_F(HtmlReportTest, SaysWhichImageCouldNotBeCopied) {
+  const TestCaseResult& changed = run_.cases[4];
+  const fs::path target =
+      ReportDir() / "images" / changed.story_id / (changed.mode_id + ".actual.png");
+  fs::create_directories(target);
+  const Expected<void> written = WriteHtmlReport(run_, ReportDir());
+  ASSERT_FALSE(written);
+  EXPECT_EQ(written.error().code, ErrorCode::kIo);
+  EXPECT_TRUE(Contains(written.error().message, changed.actual_path.generic_string()))
+      << written.error().message;
+  EXPECT_EQ(written.error().context, target.generic_string());
+  EXPECT_FALSE(fs::exists(ReportDir() / "index.html"));
+}
+
 }  // namespace
 }  // namespace dsb::snapshot
