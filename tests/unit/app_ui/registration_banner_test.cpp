@@ -81,19 +81,48 @@ class RegistrationBannerOnAPhone : public RegistrationBannerTest {
     workbench_.State().ui_scale_percent = 200;
     workbench_.State().touch = true;
   }
+
+  static const ImGuiWindow& Banner() {
+    return dsb::testing::Found(ImGui::FindWindowByName("##registration-banner"),
+                               "the registration banner");
+  }
+
+  // Focuses the banner's first button, copy, and returns where it is.
+  dsb::testing::ItemRect FocusCopyButton() {
+    input_.Frames(3);
+    const ImGuiWindow& banner = Banner();
+    input_.Click(ImVec2(banner.Pos.x + 2.0F, banner.Pos.y + (banner.Size.y * 0.5F)));
+    input_.Tab();
+    return input_.FocusedRect();
+  }
 };
 
 // The labelled copy button took all the room the summary had: the banner said nothing but its
 // icon. There the button keeps only its icon, and the summary two fifths of the banner.
 TEST_F(RegistrationBannerOnAPhone, KeepsRoomForItsSummary) {
-  input_.Frames(3);
-  const ImGuiWindow& banner = dsb::testing::Found(ImGui::FindWindowByName("##registration-banner"),
-                                                  "the registration banner");
-  input_.Click(ImVec2(banner.Pos.x + 2.0F, banner.Pos.y + (banner.Size.y * 0.5F)));
-  input_.Tab();  // to the banner's first button: copy
-  const dsb::testing::ItemRect copy = input_.FocusedRect();
+  const dsb::testing::ItemRect copy = FocusCopyButton();
   EXPECT_FLOAT_EQ(copy.max.x - copy.min.x, copy.max.y - copy.min.y);
-  EXPECT_GE(copy.min.x, banner.Pos.x + (banner.Size.x * 0.4F));
+  EXPECT_GE(copy.min.x, Banner().Pos.x + (Banner().Size.x * 0.4F));
+}
+
+// The summary was cut where the copy button begins, mid-letter and against its icon. It ends in
+// an ellipsis a gap before the button: just left of the button only the banner's tint shows.
+TEST_F(RegistrationBannerOnAPhone, EndsItsSummaryAGapBeforeTheCopyButton) {
+  const dsb::testing::ItemRect copy = FocusCopyButton();
+  const ImGuiWindow& banner = Banner();
+  // The focus goes to the canvas: a focused button's outline would cover the strip.
+  input_.Click(
+      ImVec2(banner.Pos.x + (banner.Size.x * 0.5F), banner.Pos.y + (banner.Size.y * 4.0F)));
+  const Image image = Rendered();
+  const int middle = static_cast<int>(banner.Pos.y + (banner.Size.y * 0.5F));
+  const Rgba8 tint = image.At(static_cast<int>(banner.Pos.x) + 1, middle);
+  constexpr int kStrip = 12;  // within the gap
+  const int button = static_cast<int>(copy.min.x);
+  for (int y = middle - kStrip; y <= middle + kStrip; ++y) {
+    for (int x = button - kStrip; x < button; ++x) {
+      ASSERT_EQ(image.At(x, y), tint) << "at " << x << ", " << y;
+    }
+  }
 }
 
 TEST_F(WorkbenchUiTest, ShowsNoBannerWithoutErrors) {

@@ -76,17 +76,18 @@ bool DrawRegistrationBanner(const Tokens& tokens, std::span<const Error> errors,
     ImGui::AlignTextToFramePadding();
     Text(tokens, assets::IconUtf8(icons::kTriangleAlert), TextTone::kWarning);
     ImGui::SameLine();
-    // The summary stops before the buttons; the full list is one click away. The copy button
-    // keeps only its icon where its label would leave the summary too little room (a phone at
-    // one and a half times the size).
+    // The summary ends in an ellipsis a gap before the buttons; the full list is one click away.
+    // The copy button keeps only its icon where its label would leave the summary too little
+    // room (a phone at one and a half times the size).
     const ImVec2 text_min = ImGui::GetCursorScreenPos();
     const float gap = ImGui::GetStyle().ItemSpacing.x;
     const float dismiss = gap + ImGui::GetFrameHeight() + tokens.Px(kInset);
     const float labelled = ButtonWidth(tokens, kCopy, ButtonKind::kGhost, icons::kCopy);
     const bool label = max.x - dismiss - labelled - text_min.x >= tokens.Px(kMinSummary);
     const float buttons = (label ? labelled : ImGui::GetFrameHeight()) + dismiss;
-    ImGui::PushClipRect(text_min, ImVec2(max.x - buttons, max.y), true);
-    Text(tokens, RegistrationSummary(errors), TextTone::kPrimary);
+    const float right = max.x - buttons - gap;
+    ImGui::PushClipRect(text_min, ImVec2(right, max.y), true);
+    Text(tokens, FitToWidth(RegistrationSummary(errors), right - text_min.x), TextTone::kPrimary);
     ImGui::PopClipRect();
     ImGui::SameLine();
     ImGui::SetCursorScreenPos(ImVec2(max.x - buttons, text_min.y));
