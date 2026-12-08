@@ -8,7 +8,7 @@
 
 #include <imgui.h>
 
-#include "dsb/assets/icons.h"
+#include "dsb/assets/icons_lucide.h"
 #include "dsb/base/json.h"
 #include "dsb/core/mode_parser.h"
 #include "dsb/describe/cpp_snippet.h"
@@ -99,10 +99,8 @@ void CodePanel::Header(const Tokens& tokens, std::string_view caption, Part part
   }
   ImGui::SameLine();
   ImGui::SetCursorPosY(top + std::round((line - button) * 0.5F));
-  // Right-aligned: the width of what Button shows, the icon, a space and the word.
-  const std::string shown = assets::IconUtf8(icon) + " " + word;
-  const float width =
-      ImGui::CalcTextSize(shown.c_str()).x + (2.0F * ImGui::GetStyle().FramePadding.x);
+  // Right-aligned.
+  const float width = ButtonWidth(tokens, word, ButtonKind::kGhost, icon);
   ImGui::SetCursorPosX(ImGui::GetCursorPosX()
                        + std::max(0.0F, ImGui::GetContentRegionAvail().x - width));
   const IdScope id(static_cast<int>(part));
