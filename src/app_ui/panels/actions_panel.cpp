@@ -48,7 +48,7 @@ bool DrawToolbar(const Tokens& tokens, std::size_t count) {
   ImGui::AlignTextToFramePadding();
   Text(tokens, CountLabel(count), TextTone::kMuted);
   ImGui::SameLine();
-  const float button = ImGui::CalcTextSize("Clear").x + (2.0F * ImGui::GetStyle().FramePadding.x);
+  const float button = ButtonWidth(tokens, "Clear", ButtonKind::kGhost);
   ImGui::SetCursorPosX(ImGui::GetCursorPosX()
                        + std::max(0.0F, ImGui::GetContentRegionAvail().x - button));
   const DisabledScope disabled(count == 0);
