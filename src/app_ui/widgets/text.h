@@ -26,6 +26,8 @@ void WrappedText(const Tokens& tokens, std::string_view text, TextTone tone = Te
 bool ClickableText(const Tokens& tokens, std::string_view text, TextTone tone,
                    std::string_view tooltip = {});
 
+/// `text` in the monospaced face, wrapped at the window's edge: an id or a path wider than the
+/// line is cut where it reaches it.
 void MonoText(const Tokens& tokens, std::string_view text, TextTone tone = TextTone::kPrimary);
 
 /// The first line of `text`, cut to fit `width` in the current font and ending in "…" when

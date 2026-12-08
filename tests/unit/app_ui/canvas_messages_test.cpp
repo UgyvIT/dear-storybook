@@ -26,17 +26,31 @@ class FailureCardOnAPhone : public CompactShellTest {
     }
     return dsb::testing::Found(card, "the failure card");
   }
+
+  void Open(const char* story) {
+    workbench_.State().ui_scale_percent = 200;
+    workbench_.State().touch = true;
+    workbench_.State().selected_story_id = story;
+    input_.Frames(6);
+  }
+
+  // Whether the last frame's items, clipped or not, stayed inside the card.
+  static bool Inside() {
+    const ImGuiWindow& card = Card();
+    return card.DC.CursorMaxPos.x <= card.WorkRect.Max.x;
+  }
 };
 
 TEST_F(FailureCardOnAPhone, WrapsItsButtonsInsideIt) {
-  workbench_.State().ui_scale_percent = 200;
-  workbench_.State().touch = true;
-  workbench_.State().selected_story_id = "layout-card--default";
   workbench_.State().mode.scale_percent = 200;  // which the story fails at
-  input_.Frames(6);
-  const ImGuiWindow& card = Card();
-  // Where the last frame's items reached, clipped or not.
-  EXPECT_LE(card.DC.CursorMaxPos.x, card.WorkRect.Max.x);
+  Open("layout-card--default");
+  EXPECT_TRUE(Inside());
+}
+
+// The error's context, here the story's id, is one word wider than the card.
+TEST_F(FailureCardOnAPhone, WrapsTheErrorsContextInsideIt) {
+  Open("display-status-badge--missing");
+  EXPECT_TRUE(Inside());
 }
 
 }  // namespace

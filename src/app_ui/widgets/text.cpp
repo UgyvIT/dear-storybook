@@ -87,7 +87,7 @@ bool ClickableText(const Tokens& tokens, std::string_view text, TextTone tone,
 
 void MonoText(const Tokens& tokens, std::string_view text, TextTone tone) {
   const FontScope font(tokens.fonts.mono, type_size::kMono);
-  Text(tokens, text, tone);
+  WrappedText(tokens, text, tone);
 }
 
 void SectionLabel(const Tokens& tokens, std::string_view text) {
