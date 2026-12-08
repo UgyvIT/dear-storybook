@@ -3,6 +3,8 @@
 #include <imgui_internal.h>
 
 #include "layout_class.h"
+#include "support/found.h"
+#include "support/scripted_input.h"
 #include "workbench_fixture.h"
 
 namespace dsb::app_ui {
@@ -67,6 +69,27 @@ TEST_F(LongProgramToolbarTest, TheUnlabelledPillsLeaveTheButtonsFree) {
   input_.Click(RightButton(0));
   input_.Frames(1);
   EXPECT_EQ(workbench_.State().chrome_theme, ChromeTheme::kLight);
+}
+
+// A tablet: the desktop layout, sized for a finger.
+class TabletToolbarTest : public WorkbenchUiTest {
+ protected:
+  TabletToolbarTest() : WorkbenchUiTest({.deterministic = true}, 1024, 768) {
+    workbench_.State().touch = true;
+  }
+};
+
+// The pills, sized for a finger, were taller than the toolbar: it cut their tops and bottoms.
+TEST_F(TabletToolbarTest, HoldsItsPillsInsideIt) {
+  input_.Frames(3);
+  ASSERT_EQ(workbench_.State().layout, LayoutClass::kDesktop);
+  const ImGuiWindow& bar =
+      dsb::testing::Found(ImGui::FindWindowByName("##toolbar"), "##toolbar window");
+  input_.Click(ImVec2(bar.Pos.x + 2.0F, bar.Pos.y + (bar.Size.y * 0.5F)));
+  input_.Tab();  // to the first pill
+  const dsb::testing::ItemRect pill = input_.FocusedRect();
+  EXPECT_GE(pill.min.y, bar.Pos.y);
+  EXPECT_LE(pill.max.y, bar.Pos.y + bar.Size.y);
 }
 
 // The default 1280 x 800 workbench, whose toolbar has room for every pill with its label, the

@@ -16,10 +16,12 @@ struct Strip {
   ImVec2 size;
 };
 
+// With touch the toolbar holds tap targets, as the compact layout's always does: it is as tall.
 Strip ToolbarStrip(const Tokens& tokens, LayoutClass layout = LayoutClass::kDesktop) {
   const ImGuiViewport& viewport = *ImGui::GetMainViewport();
-  const float height =
-      layout == LayoutClass::kCompact ? metrics::kCompactToolbarHeight : metrics::kToolbarHeight;
+  const float height = layout == LayoutClass::kCompact || tokens.touch
+                           ? metrics::kCompactToolbarHeight
+                           : metrics::kToolbarHeight;
   return {.pos = viewport.WorkPos, .size = ImVec2(viewport.WorkSize.x, tokens.Px(height))};
 }
 
