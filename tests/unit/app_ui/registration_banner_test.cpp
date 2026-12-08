@@ -7,6 +7,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "support/found.h"
 #include "support/golden_image.h"
 #include "workbench_fixture.h"
 
@@ -45,7 +46,8 @@ TEST(RegistrationDetails, PutsEveryErrorOnItsOwnLine) {
 
 class RegistrationBannerTest : public WorkbenchUiTest {
  protected:
-  RegistrationBannerTest() {
+  explicit RegistrationBannerTest(int width = 1280, int height = 800)
+      : WorkbenchUiTest({.deterministic = true}, width, height) {
     stories_.Edit().RecordError(Duplicate());
     stories_.Edit().RecordError(Nameless());
   }
@@ -70,6 +72,28 @@ TEST_F(RegistrationBannerTest, GivesItsPlaceBackWhenDismissed) {
   input_.Click(kDismiss);
   input_.Frames(2);
   EXPECT_FLOAT_EQ(DockTop(), 40.0F);
+}
+
+// A phone at twice the size, sized for a finger.
+class RegistrationBannerOnAPhone : public RegistrationBannerTest {
+ protected:
+  RegistrationBannerOnAPhone() : RegistrationBannerTest(390, 844) {
+    workbench_.State().ui_scale_percent = 200;
+    workbench_.State().touch = true;
+  }
+};
+
+// The labelled copy button took all the room the summary had: the banner said nothing but its
+// icon. There the button keeps only its icon, and the summary two fifths of the banner.
+TEST_F(RegistrationBannerOnAPhone, KeepsRoomForItsSummary) {
+  input_.Frames(3);
+  const ImGuiWindow& banner = dsb::testing::Found(ImGui::FindWindowByName("##registration-banner"),
+                                                  "the registration banner");
+  input_.Click(ImVec2(banner.Pos.x + 2.0F, banner.Pos.y + (banner.Size.y * 0.5F)));
+  input_.Tab();  // to the banner's first button: copy
+  const dsb::testing::ItemRect copy = input_.FocusedRect();
+  EXPECT_FLOAT_EQ(copy.max.x - copy.min.x, copy.max.y - copy.min.y);
+  EXPECT_GE(copy.min.x, banner.Pos.x + (banner.Size.x * 0.4F));
 }
 
 TEST_F(WorkbenchUiTest, ShowsNoBannerWithoutErrors) {

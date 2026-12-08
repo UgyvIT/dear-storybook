@@ -22,6 +22,7 @@ namespace {
 constexpr float kHeight = 36.0F;
 constexpr float kInset = 12.0F;
 constexpr float kTintAlpha = 0.10F;
+constexpr float kMinSummary = 160.0F;  // the summary's room before the copy button drops its label
 constexpr std::string_view kCopy = "Copy details";
 constexpr ImGuiWindowFlags kFlags =
     CombineFlags(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoMove, ImGuiWindowFlags_NoDocking,
@@ -75,17 +76,22 @@ bool DrawRegistrationBanner(const Tokens& tokens, std::span<const Error> errors,
     ImGui::AlignTextToFramePadding();
     Text(tokens, assets::IconUtf8(icons::kTriangleAlert), TextTone::kWarning);
     ImGui::SameLine();
-    // The summary stops before the buttons; the full list is one click away.
-    const float gap = ImGui::GetStyle().ItemSpacing.x;
-    const float buttons = ButtonWidth(tokens, kCopy, ButtonKind::kGhost, icons::kCopy) + gap
-                          + ImGui::GetFrameHeight() + tokens.Px(kInset);
+    // The summary stops before the buttons; the full list is one click away. The copy button
+    // keeps only its icon where its label would leave the summary too little room (a phone at
+    // one and a half times the size).
     const ImVec2 text_min = ImGui::GetCursorScreenPos();
+    const float gap = ImGui::GetStyle().ItemSpacing.x;
+    const float dismiss = gap + ImGui::GetFrameHeight() + tokens.Px(kInset);
+    const float labelled = ButtonWidth(tokens, kCopy, ButtonKind::kGhost, icons::kCopy);
+    const bool label = max.x - dismiss - labelled - text_min.x >= tokens.Px(kMinSummary);
+    const float buttons = (label ? labelled : ImGui::GetFrameHeight()) + dismiss;
     ImGui::PushClipRect(text_min, ImVec2(max.x - buttons, max.y), true);
     Text(tokens, RegistrationSummary(errors), TextTone::kPrimary);
     ImGui::PopClipRect();
     ImGui::SameLine();
     ImGui::SetCursorScreenPos(ImVec2(max.x - buttons, text_min.y));
-    if (Button(tokens, kCopy, ButtonKind::kGhost, icons::kCopy)) {
+    if (label ? Button(tokens, kCopy, ButtonKind::kGhost, icons::kCopy)
+              : IconButton(tokens, "##copy", icons::kCopy, {.tooltip = kCopy})) {
       ImGui::SetClipboardText(RegistrationDetails(errors).c_str());
     }
     ImGui::SameLine();
