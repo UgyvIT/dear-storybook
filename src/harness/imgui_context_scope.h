@@ -42,11 +42,18 @@ class ImGuiContextScope {
   [[nodiscard]] CurrentContextGuard Activate() const noexcept {
     return CurrentContextGuard(context_);
   }
+  /// The text the story copied or cut in the frame just drawn, or null when it did neither in
+  /// that frame; copying the same text again counts as a copy. Valid until the next frame.
   [[nodiscard]] const char* CopiedText() const noexcept;
   [[nodiscard]] ImGuiContext* Get() const noexcept { return context_; }
 
+  /// What the clipboard handlers of the context share with the scope: its platform user data.
+  struct Clipboard {
+    int copied_frame = -1;  // the frame in which the story last copied or cut
+  };
+
  private:
-  int copied_frame_ = -1;
+  Clipboard clipboard_;  // before context_, which points to it
   ImGuiContext* context_;
 };
 
