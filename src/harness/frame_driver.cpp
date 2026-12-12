@@ -23,6 +23,22 @@
 namespace dsb::harness {
 namespace {
 
+// Keep the host scope inside the current context, including when a story assertion unwinds.
+class HostFrame final {
+ public:
+  HostFrame(HostAdapter& adapter, float delta_time) : adapter_(adapter) {
+    adapter_.BeginFrame(delta_time);
+  }
+  HostFrame(const HostFrame&) = delete;
+  HostFrame& operator=(const HostFrame&) = delete;
+  HostFrame(HostFrame&&) = delete;
+  HostFrame& operator=(HostFrame&&) = delete;
+  ~HostFrame() { adapter_.EndFrame(); }
+
+ private:
+  HostAdapter& adapter_;
+};
+
 // ImGui's Mac behaviour swaps Cmd and Ctrl as a backend hands them over. A KeyEvent already
 // names the key as ImGui reports it, so it goes in swapped, and the swap brings it back.
 ImGuiKey AsHandedOver(ImGuiKey key, const ImGuiIO& io) noexcept {
@@ -144,7 +160,7 @@ Expected<FrameMetrics> DriveFrame(const FrameJob& job) {
   FrameInput input = *job.input;
   job.forced->BeforeFrame(input, io);
   QueueInput(input, io);
-  job.adapter->BeginFrame(delta_time);
+  const HostFrame host_frame(*job.adapter, delta_time);
 
   ImGui::NewFrame();
   BeginStoryWindow(*job.layout);

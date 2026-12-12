@@ -20,6 +20,7 @@ dsb_add_test(dsb_harness_tests
         settle_plan_test.cpp
         story_session_adapter_test.cpp
         story_session_events_test.cpp
+        story_session_frame_hooks_test.cpp
         story_session_failure_test.cpp
         story_session_golden_test.cpp
         story_metrics_test.cpp

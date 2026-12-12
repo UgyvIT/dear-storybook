@@ -36,6 +36,10 @@ class HostAdapter {
   virtual void LoadFonts(float scale) = 0;
   /// Called at the start of every story frame, before the story renders.
   virtual void BeginFrame(float /*dt*/) {}
+  /// Releases per-frame host state once after each successful BeginFrame, even on failure.
+  /// Runs before rasterization and capture. Release only host state, without calling ImGui.
+  /// A throwing BeginFrame must undo its own changes.
+  virtual void EndFrame() noexcept {}
   /// The values the host supports on each axis.
   [[nodiscard]] virtual ModeSpace Modes() const { return {}; }
   /// The packed RGBA (0xAABBGGRR, ImGui's IM_COL32 layout) of a background zone named in

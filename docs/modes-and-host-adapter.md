@@ -158,8 +158,15 @@ it:
 | `LoadFonts(float scale)` | once per context, first | Add your fonts to the current context's atlas. |
 | `ApplyMode(const Mode& mode)` | when the context is made, and again before a frame whenever another story's context ran in between | Apply theme, accent, density, scale and locale to the current context. |
 | `BeginFrame(float dt)` | at the start of every story frame | Optional; per-frame work such as animation clocks. |
+| `EndFrame() noexcept` | once after each successful `BeginFrame`, even when the frame fails | Release per-frame state such as a translation scope. |
 | `Modes()` | when modes are parsed and pickers are filled; the workbench window keeps the answer it got at its start | Return the values you support on each axis (`ModeSpace`), the same every time. |
 | `BackgroundColor(std::string_view zone)` | when the canvas is cleared | Optional; the packed RGBA (`IM_COL32` layout) of a background zone, or `std::nullopt` for the default. |
+
+`EndFrame` runs with the same context current, before rasterization, background lookup and
+capture. Deferred callbacks must own any data they still need. Release host state without
+calling ImGui because a failed frame can leave the context unusable. If `BeginFrame` throws,
+it must roll back its own changes. Existing adapters inherit a no-op. Rebuild both the library
+and adapters together when adopting this virtual interface.
 
 `ApplyMode` runs again whenever another session drew in between, so state the adapter keeps in
 globals (such as a "current theme" of your UI library) always belongs to the context being drawn.
