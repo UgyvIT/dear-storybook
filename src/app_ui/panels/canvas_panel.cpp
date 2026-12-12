@@ -234,12 +234,30 @@ void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
   options.pan = ImVec2(options.pan.x + by.x, options.pan.y + by.y);
 }
 
+namespace {
+bool CopyShortcut() {
+  const ImGuiIO& io = ImGui::GetIO();
+  return (io.KeyCtrl
+          && (ImGui::IsKeyPressed(ImGuiKey_C, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)
+              || ImGui::IsKeyPressed(ImGuiKey_Insert, false)))
+         || (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Delete, false));
+}
+}  // namespace
+
 void CanvasPanel::ApplyStoryRequests(const AppContext& app) {
   const harness::StorySession* session = app.story->Session();
   if (app.state->over_story && session != nullptr && !app.story->Failure()) {
     ImGui::SetMouseCursor(session->RequestedCursor());
   }
-  if (app.state->canvas_has_input && session != nullptr && session->WantsTextInput()) {
+  if (!app.state->canvas_has_input || session == nullptr || app.story->Failure()) {
+    return;
+  }
+  if (CopyShortcut()) {
+    if (const char* text = session->CopiedText()) {
+      ImGui::SetClipboardText(text);
+    }
+  }
+  if (session->WantsTextInput()) {
     ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
   }
 }

@@ -108,6 +108,9 @@ class StorySession {
   /// own: SDL sends typed text only while asked to, and a phone shows its keyboard only then.
   [[nodiscard]] bool WantsTextInput() const;
 
+  /// Text copied this frame, or null. Valid until the next frame or restart.
+  [[nodiscard]] const char* CopiedText() const noexcept;
+
   /// Cursor requested by the last frame, independent of keyboard focus.
   [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept;
 

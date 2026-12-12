@@ -101,6 +101,9 @@ class StorySession::Impl {
   [[nodiscard]] const ActionLog& Actions() const noexcept { return actions_; }
   [[nodiscard]] const LogCapture& Logs() const noexcept { return logs_; }
   [[nodiscard]] const Mode& CurrentMode() const noexcept { return config_.mode; }
+  [[nodiscard]] const char* CopiedText() const noexcept {
+    return has_frame_ && context_ ? context_->CopiedText() : nullptr;
+  }
   [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept {
     return context_ ? context_->MouseCursor() : ImGuiMouseCursor_Arrow;
   }
@@ -279,6 +282,10 @@ const LogCapture& StorySession::Logs() const {
 const Mode& StorySession::CurrentMode() const {
   return impl_->CurrentMode();
 }
+const char* StorySession::CopiedText() const noexcept {
+  return impl_->CopiedText();
+}
+
 ImGuiMouseCursor StorySession::RequestedCursor() const noexcept {
   return impl_->RequestedCursor();
 }

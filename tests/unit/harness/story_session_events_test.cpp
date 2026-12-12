@@ -207,6 +207,24 @@ TEST_F(StorySessionInputTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
   EXPECT_FALSE(typing->WantsTextInput()) << "a new context, nothing drawn yet";
 }
 
+TEST_F(StorySessionInputTest, ReportsOnlyFreshCopiesEvenWhenTheTextIsUnchanged) {
+  const auto session = Session("test-field--default");
+  ASSERT_NE(session, nullptr);
+  EXPECT_EQ(session->CopiedText(), nullptr);
+  ASSERT_TRUE(session->Settle());
+  ASSERT_TRUE(session->Frame({.text = "12345,67"}));
+  ASSERT_TRUE(session->Frame({.keys = {{ImGuiMod_Ctrl, true}, {ImGuiKey_A, true}}}));
+  ASSERT_TRUE(session->Frame({.keys = {{ImGuiKey_A, false}}}));
+  for (int repeat = 0; repeat < 2; ++repeat) {
+    ASSERT_TRUE(session->Frame({.keys = {{ImGuiKey_C, true}}}));
+    EXPECT_STREQ(session->CopiedText(), "12345,67");
+    ASSERT_TRUE(session->Frame({.keys = {{ImGuiKey_C, false}}}));
+    EXPECT_EQ(session->CopiedText(), nullptr);
+  }
+  session->Restart();
+  EXPECT_EQ(session->CopiedText(), nullptr);
+}
+
 TEST_F(StorySessionInputTest, FeedsTypedTextToTheStory) {
   const std::unique_ptr<StorySession> session = Session("test-field--default");
   ASSERT_NE(session, nullptr);

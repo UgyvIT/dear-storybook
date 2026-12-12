@@ -1,5 +1,6 @@
 #include "panels/canvas_panel.h"
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -9,8 +10,11 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include "dsb/core/component.h"
+
 #include "canvas_panel_fixture.h"
 #include "support/golden_image.h"
+#include "support/sample_components.h"
 
 namespace dsb::app_ui {
 namespace {
@@ -25,6 +29,26 @@ TEST(CanvasCaption, NamesTheViewport) {
 TEST(ZoomLabel, SaysWhenTheImageIsFitted) {
   EXPECT_EQ(ZoomLabel(true, 0.5F), "Fit · 50%");
   EXPECT_EQ(ZoomLabel(false, 1.25F), "125%");
+}
+
+TEST_F(CanvasPanelTest, CopiesASelectedValueOutOfTheFocusedCanvas) {
+  {
+    const ScopedRegistrationTarget target(stories_.Edit());
+    const Component<sample::BadgeProps> field{
+        .title = "Test/Amount", .render = [](sample::BadgeProps&, Ctx&) {
+          auto value = std::to_array("12345,67");
+          ImGui::InputText("##amount", value.data(), value.size(), ImGuiInputTextFlags_ReadOnly);
+        }};
+  }
+  Open({.story = "test-amount--default"});
+  ImGui::SetClipboardText("before");
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
+  EXPECT_STREQ(ImGui::GetClipboardText(), "before");
+  input_.Click(ImVec2(240.0F, 176.0F));
+  ASSERT_TRUE(state_.canvas_has_input);
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
+  EXPECT_STREQ(ImGui::GetClipboardText(), "12345,67");
 }
 
 TEST_F(CanvasPanelTest, ForwardsTheCursorOnlyOverThePictureWithoutTakingKeys) {

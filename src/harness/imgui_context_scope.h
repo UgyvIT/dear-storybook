@@ -42,9 +42,11 @@ class ImGuiContextScope {
   [[nodiscard]] CurrentContextGuard Activate() const noexcept {
     return CurrentContextGuard(context_);
   }
+  [[nodiscard]] const char* CopiedText() const noexcept;
   [[nodiscard]] ImGuiContext* Get() const noexcept { return context_; }
 
  private:
+  int copied_frame_ = -1;
   ImGuiContext* context_;
 };
 

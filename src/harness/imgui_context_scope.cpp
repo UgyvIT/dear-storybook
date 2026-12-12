@@ -41,6 +41,7 @@ const char* OwnClipboardText(ImGuiContext* context) {  // NOLINT(misc-const-corr
 }
 
 void SetOwnClipboardText(ImGuiContext* context, const char* text) {
+  *static_cast<int*>(context->PlatformIO.Platform_ClipboardUserData) = context->FrameCount;
   const std::size_t length = std::strlen(text);
   context->ClipboardHandlerData.resize(static_cast<int>(length) + 1);
   std::memcpy(context->ClipboardHandlerData.Data, text, length + 1);  // with the terminator
@@ -48,11 +49,12 @@ void SetOwnClipboardText(ImGuiContext* context, const char* text) {
 
 // A new context with its own font atlas, configured; the current context is left unchanged
 // (ImGui::CreateContext would make the new one current if there was none).
-ImGuiContext* CreateConfiguredContext(LogCapture& logs) {
+ImGuiContext* CreateConfiguredContext(LogCapture& logs, int& copied_frame) {
   ImGuiContext* const previous = ImGui::GetCurrentContext();
   ImGuiContext* const context = ImGui::CreateContext();
   ImGui::SetCurrentContext(context);
   Configure(ImGui::GetIO());
+  ImGui::GetPlatformIO().Platform_ClipboardUserData = &copied_frame;
   ImGui::GetPlatformIO().Platform_GetClipboardTextFn = &OwnClipboardText;
   ImGui::GetPlatformIO().Platform_SetClipboardTextFn = &SetOwnClipboardText;
   context->ErrorCallback = &ReportRecoverableError;
@@ -72,7 +74,12 @@ CurrentContextGuard::~CurrentContextGuard() {
   ImGui::SetCurrentContext(previous_);
 }
 
-ImGuiContextScope::ImGuiContextScope(LogCapture& logs) : context_(CreateConfiguredContext(logs)) {}
+ImGuiContextScope::ImGuiContextScope(LogCapture& logs)
+    : context_(CreateConfiguredContext(logs, copied_frame_)) {}
+
+const char* ImGuiContextScope::CopiedText() const noexcept {
+  return copied_frame_ == context_->FrameCount ? OwnClipboardText(context_) : nullptr;
+}
 
 ImGuiContextScope::~ImGuiContextScope() {
   ImGui::DestroyContext(context_);  // restores the current context unless it was this one

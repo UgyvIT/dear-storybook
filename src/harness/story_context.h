@@ -37,6 +37,8 @@ class StoryContext {
   /// Whether a text field of the story had the keyboard in the frame just drawn.
   [[nodiscard]] bool WantsTextInput() const noexcept;
 
+  [[nodiscard]] const char* CopiedText() const noexcept { return scope_.CopiedText(); }
+
   /// Cursor requested by the last frame, independent of keyboard focus.
   [[nodiscard]] ImGuiMouseCursor MouseCursor() const noexcept;
 
