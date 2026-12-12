@@ -1,7 +1,6 @@
 #include "dsb/harness/story_session.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <format>
 #include <memory>
@@ -12,7 +11,6 @@
 
 #include "dsb/describe/json_codec.h"
 #include "dsb/harness/default_host_adapter.h"
-#include "dsb/image/ops.h"
 
 #include "background.h"
 #include "canvas_layout.h"
@@ -21,6 +19,7 @@
 #include "ctx_sink.h"
 #include "frame_driver.h"
 #include "imgui_assert_trap.h"
+#include "session_capture.h"
 #include "story_context.h"
 
 namespace dsb::harness {
@@ -83,13 +82,15 @@ class StorySession::Impl {
       captured_ = true;
       showing_ = Recapture();
     }
-    return showing_ ? capture_ : no_target_;
+    return showing_ ? capture_.Picture() : no_target_;
   }
 
   [[nodiscard]] std::uint64_t CaptureVersion() const noexcept {
-    return showing_ ? capture_version_ : 0;
+    return showing_ ? capture_.Version() : 0;
   }
-  [[nodiscard]] const render::RenderStats& CaptureStats() const noexcept { return capture_stats_; }
+  [[nodiscard]] const render::RenderStats& CaptureStats() const noexcept {
+    return capture_.Stats();
+  }
   [[nodiscard]] Rect ContentRect() const noexcept { return content_; }
   [[nodiscard]] Rect Canvas() const noexcept {
     return {.x = 0, .y = 0, .width = layout_.width, .height = layout_.height};
@@ -111,11 +112,7 @@ class StorySession::Impl {
   }
 
   // A new context has new textures: no later frame may reuse the capture.
-  void ForgetCapture() {
-    capture_ = {};
-    capture_key_.Clear();
-    capture_stats_ = {};
-  }
+  void ForgetCapture() { capture_.Forget(); }
 
   [[nodiscard]] bool Recapture();
 
@@ -136,11 +133,7 @@ class StorySession::Impl {
   Rgba8 background_{};     // the frame's, under its picture
   bool captured_ = false;  // Capture() has looked at the current frame
   bool showing_ = false;   // and found a picture: capture_
-  Image capture_;
-  CaptureKey capture_key_;  // what capture_ was rasterized from
-  CaptureKey next_key_;     // the current frame's, kept to reuse its memory
-  std::uint64_t capture_version_ = 0;
-  render::RenderStats capture_stats_;
+  SessionCapture capture_;
   Image no_target_;  // an empty image: rendering into it only acknowledges texture requests
 };
 
@@ -202,23 +195,7 @@ bool StorySession::Impl::Recapture() {
   view.DisplayPos = ImVec2(static_cast<float>(content_.x), static_cast<float>(content_.y));
   view.DisplaySize =
       ImVec2(static_cast<float>(content_.width), static_cast<float>(content_.height));
-  const Rgba8 background = background_;
-  const bool transparent = IsTransparentZone(layout_.background);
-  next_key_.Assign(view, background, transparent, context_->Renderer().TextureGeneration());
-  if (next_key_ == capture_key_) {
-    return true;  // the same picture as before
-  }
-  // The frame's pixel density: the renderer maps positions through FramebufferScale.
-  const float density = view.FramebufferScale.x;
-  capture_ = Image(static_cast<int>(std::lround(static_cast<float>(content_.width) * density)),
-                   static_cast<int>(std::lround(static_cast<float>(content_.height) * density)),
-                   background);
-  context_->Renderer().Render(view, capture_, &capture_stats_);
-  if (transparent) {
-    Unpremultiply(capture_);  // blending onto transparent black leaves premultiplied colour
-  }
-  std::swap(capture_key_, next_key_);
-  capture_version_ = NextCaptureVersion();
+  capture_.Update(context_->Renderer(), view, background_, IsTransparentZone(layout_.background));
   return true;
 }
 

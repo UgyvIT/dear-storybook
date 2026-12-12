@@ -44,6 +44,8 @@ dsb_add_library(dsb_harness DETERMINISTIC
         imgui_context_scope.h
         log_capture.cpp
         render_story.cpp
+        session_capture.cpp
+        session_capture.h
         story_context.cpp
         story_context.h
         story_metrics.cpp
