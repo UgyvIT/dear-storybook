@@ -2,6 +2,7 @@
 # them, and the MCP server end to end, in process, against the committed baselines.
 dsb_add_test(demo_integration_tests
     SOURCES
+        demo_capture_damage_test.cpp
         demo_mcp_test.cpp
         demo_registry_test.cpp
         demo_session_test.cpp

@@ -37,6 +37,13 @@ namespace dsb::harness {
 ///
 /// Sessions belong to the thread that creates them: ImGui and the assertion hook are not
 /// thread-safe.
+/// How one capture differs from an earlier one (StorySession::CaptureDamage).
+struct CaptureChange {
+  std::uint64_t since = 0;  ///< The capture version the rest of the picture is the same as.
+  Rect rect{};              ///< Where it differs, in capture pixels.
+  bool operator==(const CaptureChange&) const = default;
+};
+
 class StorySession {
  public:
   /// Fails when the story cannot make args or the mode is not one the host supports.
@@ -69,15 +76,22 @@ class StorySession {
 
   /// The last frame as an image (see the class comment for its extent); empty before the first
   /// successful frame. Rasterized on first use after a frame, unless that frame would rasterize
-  /// exactly as the one before: then the previous image is kept (see CaptureVersion).
+  /// exactly as the one before: then the previous image is kept (see CaptureVersion). A frame
+  /// that differs only in part is redrawn in the same image, only there (CaptureDamage), so the
+  /// reference stays valid and changes with the next Capture().
   [[nodiscard]] const Image& Capture();
   /// Names the picture Capture() returned for the current frame: unique across sessions in the
   /// process, and new each time the session rasterizes. The same version means the same pixels,
   /// so a caller can skip copying or uploading it again. 0 when there is none: before the
   /// frame's Capture(), and when it returned an empty image.
   [[nodiscard]] std::uint64_t CaptureVersion() const;
-  /// What the software renderer counted while rasterizing the current capture.
+  /// What the software renderer counted while rasterizing the current capture: only its
+  /// changed part, when that was all it redrew (CaptureDamage).
   [[nodiscard]] const render::RenderStats& CaptureStats() const;
+  /// Where the current capture differs from the one CaptureChange::since names (ADR 0005): a
+  /// caller that shows that one can copy just `rect`. `since` is 0 when the capture was
+  /// rasterized whole; `rect` is then all of it.
+  [[nodiscard]] CaptureChange CaptureDamage() const;
   /// The part of the canvas Capture() covers, in canvas pixels. Capture() has this size times
   /// the frame's FrameInput::pixel_density.
   [[nodiscard]] Rect ContentRect() const;

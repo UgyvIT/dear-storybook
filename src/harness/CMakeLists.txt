@@ -43,6 +43,8 @@ dsb_add_library(dsb_harness DETERMINISTIC
         imgui_context_scope.cpp
         imgui_context_scope.h
         log_capture.cpp
+        primitive_log.cpp
+        primitive_log.h
         render_story.cpp
         session_capture.cpp
         session_capture.h

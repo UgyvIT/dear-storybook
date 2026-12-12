@@ -35,6 +35,9 @@ struct SessionConfig {
   int max_canvas_height = 800;
   /// Seeds Ctx::Rng() whenever the story (re)starts.
   std::uint64_t seed = Random::kDefaultSeed;
+  /// Redraws only the part of a capture that changed (ADR 0005). False rasterizes every changed
+  /// frame whole: the same pixels, for tests that check exactly that.
+  bool incremental_capture = true;
 };
 
 /// How a story is stepped before it is captured (StorySession::Settle, RenderStory).

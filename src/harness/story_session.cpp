@@ -91,6 +91,9 @@ class StorySession::Impl {
   [[nodiscard]] const render::RenderStats& CaptureStats() const noexcept {
     return capture_.Stats();
   }
+  [[nodiscard]] CaptureChange CaptureDamage() const noexcept {
+    return showing_ ? capture_.Change() : CaptureChange{};
+  }
   [[nodiscard]] Rect ContentRect() const noexcept { return content_; }
   [[nodiscard]] Rect Canvas() const noexcept {
     return {.x = 0, .y = 0, .width = layout_.width, .height = layout_.height};
@@ -133,7 +136,7 @@ class StorySession::Impl {
   Rgba8 background_{};     // the frame's, under its picture
   bool captured_ = false;  // Capture() has looked at the current frame
   bool showing_ = false;   // and found a picture: capture_
-  SessionCapture capture_;
+  SessionCapture capture_{config_.incremental_capture};
   Image no_target_;  // an empty image: rendering into it only acknowledges texture requests
 };
 
@@ -253,6 +256,9 @@ std::uint64_t StorySession::CaptureVersion() const {
 }
 const render::RenderStats& StorySession::CaptureStats() const {
   return impl_->CaptureStats();
+}
+CaptureChange StorySession::CaptureDamage() const {
+  return impl_->CaptureDamage();
 }
 Rect StorySession::ContentRect() const {
   return impl_->ContentRect();
