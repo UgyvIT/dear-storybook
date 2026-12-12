@@ -279,11 +279,14 @@ resources and the skill: [mcp.md](mcp.md).
    field of the story wants them (`StorySession::WantsTextInput`), the canvas asks for it right
    after the story's frame, as a field of the workbench would.
 4. `CanvasTexture` copies the capture into a user `ImTextureData` of the workbench's context and
-   queues a whole-rectangle upload. The canvas panel draws it with `ImGui::Image`; the OpenGL 3
-   backend uploads and draws it with the rest of the workbench. The workbench draws at the
-   display's rate while a story is open, but a frame that draws exactly what the last one drew
-   (same draw data, background and textures, compared byte for byte) keeps the capture: the
-   session does not rasterize it again, and the texture is not copied or uploaded again.
+   queues its upload. The canvas panel draws it with `ImGui::Image`; the OpenGL 3 backend uploads
+   and draws it with the rest of the workbench. The workbench draws at the display's rate while a
+   story is open, but a frame that draws exactly what the last one drew (same draw data,
+   background and textures, compared byte for byte) keeps the capture: the session does not
+   rasterize it again, and the texture is not copied or uploaded again. A frame that differs only
+   in part is redrawn only there: the session compares the two frames' triangles and rasterizes
+   the rectangle where they differ into the previous capture, and the texture copies and uploads
+   only that rectangle (`StorySession::CaptureDamage`, [ADR 0005](adr/0005-incremental-canvas-raster.md)).
 
 The GUI uses the service for discovery (`Stories`, `Modes`), for the Docs panel (`GetStory`,
 `Schema`, and `Render` for story thumbnails) and for the save-as-story dialog (`SaveStory`).

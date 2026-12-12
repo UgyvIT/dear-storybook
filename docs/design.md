@@ -12,7 +12,8 @@ Related pages:
 - Decision records: [0001 software rasterizer](adr/0001-software-rasterizer.md),
   [0002 runtime field tree](adr/0002-runtime-field-tree.md),
   [0003 MCP supervisor](adr/0003-mcp-supervisor.md),
-  [0004 story context isolation](adr/0004-story-context-isolation.md).
+  [0004 story context isolation](adr/0004-story-context-isolation.md),
+  [0005 incremental canvas raster](adr/0005-incremental-canvas-raster.md).
 - User guides: [writing components](writing-components.md), [writing stories](writing-stories.md),
   [modes and the host adapter](modes-and-host-adapter.md), [visual testing](visual-testing.md),
   [command line](cli.md), [MCP server](mcp.md), [integration](integration.md),
@@ -82,6 +83,7 @@ Non-goals:
 | D11 | Baselines are plain PNG files in git, marked binary in `.gitattributes`. | Content-fitted images are small; no extra tooling. | git LFS (still possible later). |
 | D12 | Viewport `auto` crops the image to the visible story windows (popups and tooltips included) plus padding. A fixed viewport gives exactly `W x H` logical pixels times the scale. Scale enlarges content, not the canvas. | Small baselines that show only the component. | Always a full-screen capture. |
 | D13 | `WorkbenchService` is the one facade with the logic. Front ends parse, call one method, and present the result. | The same question gets the same answer in CLI, MCP and GUI. | Logic in each front end. |
+| D14 | A session redraws a changed frame only inside the rectangle where its triangles differ from the captured frame's (`PrimitiveLog`, `SoftwareRenderer::RenderWithin`), and the canvas texture uploads only that rectangle (`StorySession::CaptureDamage`). | Hover and animations re-rasterized and uploaded the whole canvas: 10–17 ms per frame at density 2 in Debug; a test holds that the pixels equal a whole rasterization. | A GPU path for the GUI canvas (its pixels would differ from the tests'); an image diff after a whole raster; a raster thread. [ADR 0005](adr/0005-incremental-canvas-raster.md) |
 
 Notes on how the code realizes some of these:
 

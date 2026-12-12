@@ -74,6 +74,9 @@ The GUI canvas shows such a session:
   lands in the first frame, which is why the reported render time is the median over the frames.
 - At zoom levels above 100% or on high-density displays the canvas renders at a higher density
   than the baselines, so its pixels differ from them while the layout does not.
+- Rasterizing the whole canvas for every changed frame made hover and animations slow, at high
+  density above all; [ADR 0005](0005-incremental-canvas-raster.md) redraws only the changed part,
+  with the same pixels.
 - Adapters must tolerate `ApplyMode` being called again for the same context and contexts coming
   and going. Global state they keep must be derivable from `ApplyMode` alone.
 - ImGui's current context and the assert hook are process-wide. Sessions belong to one thread
