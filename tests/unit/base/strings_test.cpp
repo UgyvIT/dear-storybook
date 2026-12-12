@@ -43,6 +43,21 @@ TEST(Join, InsertsSeparatorBetweenElements) {
   EXPECT_EQ(Join(std::vector<std::string_view>{"one"}, ", "), "one");
 }
 
+TEST(AsciiClasses, OnlyAsciiLettersAndDigitsCount) {
+  EXPECT_TRUE(IsAsciiAlnum('a') && IsAsciiAlnum('Z') && IsAsciiAlnum('7'));
+  EXPECT_FALSE(IsAsciiAlnum('_') || IsAsciiAlnum('-') || IsAsciiAlnum('\xC3'));
+  EXPECT_TRUE(IsAsciiDigit('0') && IsAsciiDigit('9'));
+  EXPECT_FALSE(IsAsciiDigit('a') || IsAsciiDigit('\xB2'));
+}
+
+TEST(UpperAscii, MapsOnlyAsciiLetters) {
+  // 'i' becomes 'I' in every locale, Turkish too (where std::toupper leaves it).
+  EXPECT_EQ(UpperAscii('i'), 'I');
+  EXPECT_EQ(UpperAscii('Q'), 'Q');
+  EXPECT_EQ(UpperAscii('5'), '5');
+  EXPECT_EQ(UpperAscii('\xE9'), '\xE9');
+}
+
 TEST(ToLowerAscii, LeavesNonAsciiBytesUntouched) {
   EXPECT_EQ(ToLowerAscii("Kijelzők/ÁLLAPOT"), "kijelzők/Állapot");
 }

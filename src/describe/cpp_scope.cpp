@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <cstddef>
 #include <format>
 #include <ranges>
@@ -23,11 +22,10 @@ bool IsAnonymous(std::string_view segment) {
 }
 
 bool IsIdentifier(std::string_view segment) {
-  if (segment.empty() || std::isdigit(static_cast<unsigned char>(segment.front())) != 0) {
+  if (segment.empty() || IsAsciiDigit(segment.front())) {
     return false;
   }
-  return std::ranges::all_of(
-      segment, [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; });
+  return std::ranges::all_of(segment, [](char c) { return IsAsciiAlnum(c) || c == '_'; });
 }
 
 Unexpected<Error> Unsupported(std::string_view qualified, std::string_view reason) {

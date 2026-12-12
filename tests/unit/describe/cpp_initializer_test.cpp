@@ -88,6 +88,12 @@ TEST(PascalCaseName, CapitalizesEachRunOfLettersAndDigits) {
   EXPECT_EQ(PascalCaseName("maxWidth"), "MaxWidth");
 }
 
+TEST(PascalCaseName, CapitalizesInAsciiWhateverTheLocale) {
+  EXPECT_EQ(PascalCaseName("id-index"), "IdIndex");
+  // Bytes of other characters part words, as before: only ASCII letters and digits name code.
+  EXPECT_EQ(PascalCaseName("item-\xC3\xA1r"), "ItemR");
+}
+
 TEST(PascalCaseName, IsEmptyWithoutLettersOrDigits) {
   EXPECT_EQ(PascalCaseName(""), "");
   EXPECT_EQ(PascalCaseName("/-/"), "");

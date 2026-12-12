@@ -1,7 +1,6 @@
 #include "dsb/describe/schema.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <format>
@@ -14,6 +13,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "dsb/base/strings.h"
 #include "dsb/describe/control_hint.h"
 #include "dsb/describe/enum_traits.h"
 #include "dsb/describe/json_codec.h"
@@ -238,8 +238,7 @@ std::string SchemaWriter::DefinitionName(Prototype prototype, std::string_view c
     }
   }
   std::string base(cpp_type);
-  std::ranges::replace_if(
-      base, [](char c) { return !std::isalnum(static_cast<unsigned char>(c)) && c != '_'; }, '_');
+  std::ranges::replace_if(base, [](char c) { return !IsAsciiAlnum(c) && c != '_'; }, '_');
   std::string name = base;
   const auto taken = [this](const std::string& candidate) {
     return std::ranges::any_of(names_,

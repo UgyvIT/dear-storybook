@@ -29,6 +29,19 @@ template <class Range>
   return joined;
 }
 
+/// `c` upper-cased if it is an ASCII letter, else as it is. Unlike std::toupper it does not depend
+/// on the C locale, which the GUI sets from the environment (in Turkish 'i' stays 'i').
+[[nodiscard]] constexpr char UpperAscii(char c) noexcept {
+  return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c;
+}
+/// Whether `c` is an ASCII digit, whatever the C locale.
+[[nodiscard]] constexpr bool IsAsciiDigit(char c) noexcept {
+  return c >= '0' && c <= '9';
+}
+/// Whether `c` is an ASCII letter or digit, whatever the C locale.
+[[nodiscard]] constexpr bool IsAsciiAlnum(char c) noexcept {
+  return IsAsciiDigit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
 /// `c` lower-cased if it is an ASCII letter, else as it is.
 [[nodiscard]] constexpr char LowerAscii(char c) noexcept {
   return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;

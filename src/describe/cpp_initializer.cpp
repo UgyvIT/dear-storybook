@@ -1,6 +1,5 @@
 #include "dsb/describe/cpp_initializer.h"
 
-#include <cctype>
 #include <cstddef>
 #include <format>
 #include <set>
@@ -122,11 +121,11 @@ std::string PascalCaseName(std::string_view text) {
   std::string name;
   bool start_of_word = true;
   for (const char c : text) {
-    if (std::isalnum(static_cast<unsigned char>(c)) == 0) {
+    if (!IsAsciiAlnum(c)) {
       start_of_word = true;
       continue;
     }
-    name += start_of_word ? static_cast<char>(std::toupper(static_cast<unsigned char>(c))) : c;
+    name += start_of_word ? UpperAscii(c) : c;
     start_of_word = false;
   }
   return name;
