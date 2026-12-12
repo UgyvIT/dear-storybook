@@ -1,5 +1,6 @@
 #include <array>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -164,6 +165,16 @@ void DrawScroller(FieldProps& /*props*/, Ctx& ctx) {
   ImGui::EndChild();
 }
 
+// Asks for the hand cursor, takes the keyboard, copies "secret" and then fails.
+void DrawFailing(FieldProps& /*props*/, Ctx& /*ctx*/) {
+  ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+  static std::array<char, 8> text{};
+  ImGui::SetKeyboardFocusHere();
+  ImGui::InputText("##field", text.data(), text.size());
+  ImGui::SetClipboardText("secret");
+  throw std::runtime_error("fails after asking");
+}
+
 // The stories above, in a registry of their own.
 class StorySessionInputTest : public StorySessionEventsTest {
  protected:
@@ -171,6 +182,7 @@ class StorySessionInputTest : public StorySessionEventsTest {
     const ScopedRegistrationTarget target(registry_);
     const Component<FieldProps> field{.title = "Test/Field", .render = DrawField};
     const Component<FieldProps> scroller{.title = "Test/Scroller", .render = DrawScroller};
+    const Component<FieldProps> failing{.title = "Test/Failing", .render = DrawFailing};
   }
 
   [[nodiscard]] std::unique_ptr<StorySession> Session(std::string_view id) const {
@@ -190,6 +202,17 @@ TEST_F(StorySessionInputTest, ReportsThePrivateCursorUntilRestart) {
   EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Hand);
   session->Restart();
   EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
+}
+
+TEST_F(StorySessionInputTest, AFailedFrameAsksForNothing) {
+  const auto session = Session("test-failing--default");
+  ASSERT_NE(session, nullptr);
+  for (int frame = 0; frame < 2; ++frame) {  // the keyboard request shows a frame later
+    EXPECT_FALSE(session->Frame());
+    EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
+    EXPECT_EQ(session->CopiedText(), nullptr);
+    EXPECT_FALSE(session->WantsTextInput());
+  }
 }
 
 TEST_F(StorySessionInputTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {

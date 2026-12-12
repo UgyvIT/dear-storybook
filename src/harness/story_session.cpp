@@ -105,11 +105,11 @@ class StorySession::Impl {
     return has_frame_ && context_ ? context_->CopiedText() : nullptr;
   }
   [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept {
-    return context_ ? context_->RequestedCursor() : ImGuiMouseCursor_Arrow;
+    return has_frame_ && context_ ? context_->RequestedCursor() : ImGuiMouseCursor_Arrow;
   }
 
   [[nodiscard]] bool WantsTextInput() const noexcept {
-    return context_ && context_->WantsTextInput();  // none after a failed frame or a restart
+    return has_frame_ && context_ && context_->WantsTextInput();
   }
 
  private:
@@ -138,6 +138,8 @@ class StorySession::Impl {
   ForcedStates forced_{config_.forced};
   SessionSink sink_{actions_, logs_, forced_, state_};
   std::unique_ptr<StoryContext> context_;  // made by the next frame after a (re)start or failure
+  // The last frame succeeded: only then do its picture, copy, cursor and keyboard request count.
+  // A story that throws fails its frame but keeps the context, so the context alone does not say.
   bool has_frame_ = false;
   Rect content_{};
   Rgba8 background_{};     // the frame's, under its picture
@@ -179,7 +181,7 @@ Expected<FrameMetrics> StorySession::Impl::Frame(const FrameInput& input) {
     ForgetCapture();
     return Unexpected(trapped.error());
   }
-  has_frame_ = true;
+  has_frame_ = metrics.has_value();
   const int frame = state_.frame++;
   state_.time += static_cast<double>(FrameDeltaTime(input));
   if (metrics) {
@@ -290,7 +292,7 @@ ImGuiMouseCursor StorySession::RequestedCursor() const noexcept {
   return impl_->RequestedCursor();
 }
 
-bool StorySession::WantsTextInput() const {
+bool StorySession::WantsTextInput() const noexcept {
   return impl_->WantsTextInput();
 }
 

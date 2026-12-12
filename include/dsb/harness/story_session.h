@@ -103,15 +103,20 @@ class StorySession {
   [[nodiscard]] const ActionLog& Actions() const;
   [[nodiscard]] const LogCapture& Logs() const;
   [[nodiscard]] const Mode& CurrentMode() const;
+  // The three below describe the last frame, and only one that succeeded: before the first frame,
+  // after a failed one and after Restart() they say no, null and Arrow.
+
   /// Whether a text field of the story has the keyboard after the last frame. A front end that
   /// passes typing on (FrameInput::text) has the platform deliver it then, as for a field of its
   /// own: SDL sends typed text only while asked to, and a phone shows its keyboard only then.
-  [[nodiscard]] bool WantsTextInput() const;
+  [[nodiscard]] bool WantsTextInput() const noexcept;
 
-  /// Text copied this frame, or null. Valid until the next frame or restart.
+  /// The text the story copied or cut in the last frame, or null. Valid until the next frame
+  /// or restart.
   [[nodiscard]] const char* CopiedText() const noexcept;
 
-  /// Cursor requested by the last frame, independent of keyboard focus.
+  /// The mouse cursor the last frame asked for, independent of keyboard focus. Unchecked: the
+  /// story may have set any ImGuiMouseCursor value.
   [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept;
 
  private:
