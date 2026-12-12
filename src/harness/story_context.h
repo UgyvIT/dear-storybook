@@ -40,7 +40,7 @@ class StoryContext {
   [[nodiscard]] const char* CopiedText() const noexcept { return scope_.CopiedText(); }
 
   /// Cursor requested by the last frame, independent of keyboard focus.
-  [[nodiscard]] ImGuiMouseCursor MouseCursor() const noexcept;
+  [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept;
 
  private:
   ImGuiContextScope scope_;  // destroyed last

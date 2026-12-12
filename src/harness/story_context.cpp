@@ -51,7 +51,7 @@ void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
   ModeOwner() = scope_.Get();
 }
 
-ImGuiMouseCursor StoryContext::MouseCursor() const noexcept {
+ImGuiMouseCursor StoryContext::RequestedCursor() const noexcept {
   return scope_.Get()->MouseCursor;
 }
 

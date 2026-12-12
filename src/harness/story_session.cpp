@@ -105,7 +105,7 @@ class StorySession::Impl {
     return has_frame_ && context_ ? context_->CopiedText() : nullptr;
   }
   [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept {
-    return context_ ? context_->MouseCursor() : ImGuiMouseCursor_Arrow;
+    return context_ ? context_->RequestedCursor() : ImGuiMouseCursor_Arrow;
   }
 
   [[nodiscard]] bool WantsTextInput() const noexcept {
