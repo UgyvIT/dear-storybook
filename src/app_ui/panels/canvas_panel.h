@@ -40,11 +40,14 @@ class CanvasPanel final : public Panel {
   /// The story's input for this frame, then forgets it. When the canvas took no input (it was
   /// not drawn, or had no picture), only the releases of the keys the story still holds.
   [[nodiscard]] harness::FrameInput TakeInput();
-  /// Forward the cursor over the picture even before the first click.
-  /// After the story's frame, before the workbench's ends: while the story has the keys and a
-  /// text field of it wants typing, asks the platform for typing as a field of the workbench
-  /// does, in the same frame. SDL sends no typed text otherwise, and a phone opens its keyboard
-  /// only for a tap that leaves a field waiting.
+  /// After the story's frame, before the workbench's ends, passes on what a story that did not
+  /// fail asked of the platform in it:
+  /// - over its picture, the mouse cursor it set (a value out of range shows Arrow), before
+  ///   the first click too;
+  /// - while it has the keys, the text it copied or cut, on a copy or cut chord;
+  /// - while it has the keys and a text field of it wants typing, typing, as a field of the
+  ///   workbench asks for it, in the same frame. SDL sends no typed text otherwise, and a phone
+  ///   opens its keyboard only for a tap that leaves a field waiting.
   static void ApplyStoryRequests(const AppContext& app);
 
   /// The zoom actions of the toolbar, the shortcuts and the palette. They start from the zoom
@@ -107,5 +110,9 @@ class CanvasPanel final : public Panel {
 
 /// The toolbar's zoom text: "Fit · 50%" while fitting, "125%" otherwise.
 [[nodiscard]] std::string ZoomLabel(bool fit, float zoom);
+
+/// A story's cursor as the platform backend can show it: the SDL backend indexes its cursors by
+/// the value, so one out of range becomes Arrow.
+[[nodiscard]] ImGuiMouseCursor ShowableCursor(ImGuiMouseCursor cursor) noexcept;
 
 }  // namespace dsb::app_ui

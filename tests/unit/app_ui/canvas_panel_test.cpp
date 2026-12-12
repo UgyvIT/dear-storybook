@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -55,9 +56,49 @@ TEST_F(CanvasPanelTest, ForwardsTheCursorOnlyOverThePictureWithoutTakingKeys) {
   Open({.story = "display-status-badge--warning"});
   input_.MoveMouse(ImVec2(240.0F, 176.0F));
   EXPECT_FALSE(state_.canvas_has_input);
+  EXPECT_TRUE(state_.over_story);
   EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
-  input_.MoveMouse(ImVec2(20.0F, 300.0F));
+  input_.MoveMouse(ImVec2(20.0F, 300.0F));  // on the canvas, beside the picture
+  EXPECT_TRUE(ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow));
+  EXPECT_FALSE(state_.over_story);
   EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Arrow);
+}
+
+TEST(ShowableCursor, KeepsTheBackendsCursorsAndTurnsTheRestIntoArrow) {
+  EXPECT_EQ(ShowableCursor(ImGuiMouseCursor_None), ImGuiMouseCursor_None);
+  EXPECT_EQ(ShowableCursor(ImGuiMouseCursor_Hand), ImGuiMouseCursor_Hand);
+  EXPECT_EQ(ShowableCursor(ImGuiMouseCursor_COUNT - 1), ImGuiMouseCursor_COUNT - 1);
+  EXPECT_EQ(ShowableCursor(ImGuiMouseCursor_COUNT), ImGuiMouseCursor_Arrow);
+  EXPECT_EQ(ShowableCursor(ImGuiMouseCursor_None - 1), ImGuiMouseCursor_Arrow);
+}
+
+// A story that asks for `cursor` over all of its picture and then, when `fail`, throws.
+void AddCursorStory(Registry& registry, const char* title, ImGuiMouseCursor cursor, bool fail) {
+  const ScopedRegistrationTarget target(registry);
+  const Component<sample::BadgeProps> story{
+      .title = title, .render = [cursor, fail](sample::BadgeProps&, Ctx&) {
+        ImGui::Dummy(ImVec2(200.0F, 120.0F));
+        ImGui::SetMouseCursor(cursor);
+        if (fail) {
+          throw std::runtime_error("fails after asking for a cursor");
+        }
+      }};
+}
+
+TEST_F(CanvasPanelTest, ShowsArrowForACursorOutOfRange) {
+  AddCursorStory(stories_.Edit(), "Test/Out of range", ImGuiMouseCursor_COUNT + 7, false);
+  Open({.story = "test-out-of-range--default"});
+  input_.MoveMouse(ImVec2(240.0F, 176.0F));
+  ASSERT_TRUE(state_.over_story);
+  EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Arrow);
+}
+
+TEST_F(CanvasPanelTest, ForwardsNoCursorFromAFailedStory) {
+  AddCursorStory(stories_.Edit(), "Test/Failing", ImGuiMouseCursor_Hand, true);
+  Open({.story = "test-failing--default"});
+  ASSERT_TRUE(host_.Failure().has_value());
+  input_.MoveMouse(ImVec2(240.0F, 176.0F));
+  EXPECT_NE(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
 }
 
 TEST_F(CanvasPanelTest, AClickOnTheStoryTakesTheInputAndEscapeReleasesIt) {

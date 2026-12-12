@@ -244,18 +244,25 @@ bool CopyShortcut() {
 }
 }  // namespace
 
+ImGuiMouseCursor ShowableCursor(ImGuiMouseCursor cursor) noexcept {
+  return cursor >= ImGuiMouseCursor_None && cursor < ImGuiMouseCursor_COUNT
+             ? cursor
+             : ImGuiMouseCursor_Arrow;
+}
+
 void CanvasPanel::ApplyStoryRequests(const AppContext& app) {
   const harness::StorySession* session = app.story->Session();
-  if (app.state->over_story && session != nullptr && !app.story->Failure()) {
-    ImGui::SetMouseCursor(session->RequestedCursor());
-  }
-  if (!app.state->canvas_has_input || session == nullptr || app.story->Failure()) {
+  if (session == nullptr || app.story->Failure()) {
     return;
   }
-  if (CopyShortcut()) {
-    if (const char* text = session->CopiedText()) {
-      ImGui::SetClipboardText(text);
-    }
+  if (app.state->over_story) {
+    ImGui::SetMouseCursor(ShowableCursor(session->RequestedCursor()));
+  }
+  if (!app.state->canvas_has_input) {
+    return;
+  }
+  if (const char* text = session->CopiedText(); text != nullptr && CopyShortcut()) {
+    ImGui::SetClipboardText(text);
   }
   if (session->WantsTextInput()) {
     ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
