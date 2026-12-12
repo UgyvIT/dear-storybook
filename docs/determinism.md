@@ -91,9 +91,10 @@ with a new font atlas, so nothing leaks from one story into the next:
 - keyboard navigation is enabled, so focus states can be forced;
 - a link (`ImGui::TextLinkOpenURL`) opens nothing, on the workbench's canvas too: Dear ImGui's
   default handler would start a program (`xdg-open`, `open`) in the middle of a test run;
-- each story has a private clipboard. The live workbench forwards a fresh copy or cut to the
-  platform only on a copy or cut shortcut while the canvas has the keyboard. Stories never
-  read the system clipboard through this channel. Headless runs leave it untouched;
+- each story has a private clipboard, on the workbench's canvas too: Dear ImGui's default on
+  Windows is the system's, through which a story would paste what another story, or another
+  program, left there. The live canvas passes a story's copy or cut on to the system only when
+  the user asked for it (see ADR 0004); headless runs never touch the system's clipboard;
 - Dear ImGui's error recovery is on, with its tooltips, debug log and assertions off. A usage
   error it recovers from (such as a missing `End()`) becomes a warning in the story's log, which
   fails the smoke test.

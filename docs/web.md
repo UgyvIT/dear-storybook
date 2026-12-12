@@ -97,8 +97,10 @@ which the browser accepts because it is tapped. Ctrl+V (Cmd+V on a Mac) in a tex
 workbench, or of the story on the canvas, pastes what the system's clipboard holds: the page has
 the browser paste into the same invisible input and forwards the text. Line breaks stay in a
 field of the workbench that takes several lines. Anywhere else they become spaces: in a one-line
-field, as in the native workbench, and in a story's field of several lines as well. What a story
-copies stays in the story's own clipboard (see [Determinism](determinism.md)).
+field, as in the native workbench, and in a story's field of several lines as well. What a
+story copies or cuts while it has the keyboard reaches the system's clipboard when the user asked for it, with a copy or cut shortcut or with a
+click, Enter or Space on the story's own Copy button (see
+[ADR 0004](adr/0004-story-context-isolation.md)).
 
 In Docs, a table keeps the width its cells need: no word breaks, and a cell's text wraps only
 past 320 pixels. A table wider than the screen scrolls sideways on its own, under a thin

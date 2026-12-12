@@ -44,7 +44,8 @@ class CanvasPanel final : public Panel {
   /// fail asked of the platform in it:
   /// - over its picture, the mouse cursor it set (a value out of range shows Arrow), before
   ///   the first click too;
-  /// - while it has the keys, the text it copied or cut, on a copy or cut chord;
+  /// - while it has the keys, the text it copied or cut, in a frame with a user activation (a
+  ///   click, Enter, Space, or a copy or cut chord): a story never writes the clipboard by itself;
   /// - while it has the keys and a text field of it wants typing, typing, as a field of the
   ///   workbench asks for it, in the same frame. SDL sends no typed text otherwise, and a phone
   ///   opens its keyboard only for a tap that leaves a field waiting.

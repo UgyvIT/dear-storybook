@@ -1,5 +1,6 @@
 #include "panels/canvas_panel.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <stdexcept>
@@ -32,24 +33,116 @@ TEST(ZoomLabel, SaysWhenTheImageIsFitted) {
   EXPECT_EQ(ZoomLabel(false, 1.25F), "125%");
 }
 
+// Stories that copy: "nag" on every frame; "from the button" when their button, which fills
+// the picture, is pressed; and from a field holding "12345,67", editable, read-only or masked.
+void AddClipboardStories(Registry& registry) {
+  const ScopedRegistrationTarget target(registry);
+  const Component<sample::BadgeProps> nagger{.title = "Test/Nagger",
+                                             .render = [](sample::BadgeProps&, Ctx&) {
+                                               ImGui::Dummy(ImVec2(200.0F, 120.0F));
+                                               ImGui::SetClipboardText("nag");
+                                             }};
+  const Component<sample::BadgeProps> button{.title = "Test/Copy button",
+                                             .render = [](sample::BadgeProps&, Ctx&) {
+                                               if (ImGui::Button("Copy", ImVec2(200.0F, 120.0F))) {
+                                                 ImGui::SetClipboardText("from the button");
+                                               }
+                                             }};
+  const auto field = [](ImGuiInputTextFlags flags) {
+    return [flags](sample::BadgeProps&, Ctx&) {
+      static std::array<char, 16> value{};
+      if (ImGui::IsWindowAppearing()) {
+        value = {};
+        std::ranges::copy(std::string_view("12345,67"), value.begin());
+      }
+      ImGui::InputText("##amount", value.data(), value.size(), flags);
+    };
+  };
+  const Component<sample::BadgeProps> editable{.title = "Test/Editable",
+                                               .render = field(ImGuiInputTextFlags_None)};
+  const Component<sample::BadgeProps> read_only{.title = "Test/Amount",
+                                                .render = field(ImGuiInputTextFlags_ReadOnly)};
+  const Component<sample::BadgeProps> masked{.title = "Test/Masked",
+                                             .render = field(ImGuiInputTextFlags_Password)};
+}
+
+constexpr ImVec2 kPictureCentre(240.0F, 176.0F);  // the centre of the canvas, under the toolbar
+
 TEST_F(CanvasPanelTest, CopiesASelectedValueOutOfTheFocusedCanvas) {
-  {
-    const ScopedRegistrationTarget target(stories_.Edit());
-    const Component<sample::BadgeProps> field{
-        .title = "Test/Amount", .render = [](sample::BadgeProps&, Ctx&) {
-          auto value = std::to_array("12345,67");
-          ImGui::InputText("##amount", value.data(), value.size(), ImGuiInputTextFlags_ReadOnly);
-        }};
-  }
+  AddClipboardStories(stories_.Edit());
   Open({.story = "test-amount--default"});
   ImGui::SetClipboardText("before");
   input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
   EXPECT_STREQ(ImGui::GetClipboardText(), "before");
-  input_.Click(ImVec2(240.0F, 176.0F));
+  input_.Click(kPictureCentre);
   ASSERT_TRUE(state_.canvas_has_input);
   input_.Press(dsb::testing::WithCtrl(ImGuiKey_A));
   input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
   EXPECT_STREQ(ImGui::GetClipboardText(), "12345,67");
+  ImGui::SetClipboardText("other");
+  input_.Press(ImGuiKey_Enter);  // an activation in which the story copied nothing
+  EXPECT_STREQ(ImGui::GetClipboardText(), "other");
+}
+
+TEST_F(CanvasPanelTest, ExportsEveryCopyAndCutChord) {
+  AddClipboardStories(stories_.Edit());
+  for (const ImGuiKeyChord chord :
+       {dsb::testing::WithCtrl(ImGuiKey_C), dsb::testing::WithCtrl(ImGuiKey_X),
+        dsb::testing::WithCtrl(ImGuiKey_Insert), dsb::testing::WithShift(ImGuiKey_Delete)}) {
+    SCOPED_TRACE(chord);
+    Open({.story = "test-editable--default"});
+    ImGui::SetClipboardText("before");
+    input_.Click(kPictureCentre);
+    ASSERT_TRUE(state_.canvas_has_input);
+    input_.Press(dsb::testing::WithCtrl(ImGuiKey_A));
+    input_.Press(chord);
+    EXPECT_STREQ(ImGui::GetClipboardText(), "12345,67");
+  }
+}
+
+TEST_F(CanvasPanelTest, ExportsNothingFromAMaskedField) {
+  AddClipboardStories(stories_.Edit());
+  Open({.story = "test-masked--default"});
+  ImGui::SetClipboardText("before");
+  input_.Click(kPictureCentre);
+  ASSERT_TRUE(state_.canvas_has_input);
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_A));
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_X));
+  EXPECT_STREQ(ImGui::GetClipboardText(), "before");
+}
+
+TEST_F(CanvasPanelTest, ExportsNoCopyWhileTheCanvasHasNoKeys) {
+  AddClipboardStories(stories_.Edit());
+  Open({.story = "test-nagger--default"});
+  ImGui::SetClipboardText("before");
+  input_.MoveMouse(kPictureCentre);
+  input_.Press(dsb::testing::WithCtrl(ImGuiKey_C));
+  input_.Press(ImGuiKey_Enter);
+  ASSERT_FALSE(state_.canvas_has_input);
+  EXPECT_STREQ(ImGui::GetClipboardText(), "before");
+}
+
+TEST_F(CanvasPanelTest, ExportsAStorysCopyOnlyInAFrameTheUserActivated) {
+  AddClipboardStories(stories_.Edit());
+  Open({.story = "test-nagger--default"});
+  input_.Click(kPictureCentre);
+  ASSERT_TRUE(state_.canvas_has_input);
+  ImGui::SetClipboardText("other");
+  input_.Frames(3);
+  input_.MoveMouse(ImVec2(250.0F, 180.0F));
+  EXPECT_STREQ(ImGui::GetClipboardText(), "other") << "the story copies on every frame";
+  input_.Press(ImGuiKey_Space);
+  EXPECT_STREQ(ImGui::GetClipboardText(), "nag");
+}
+
+TEST_F(CanvasPanelTest, ExportsTheCopyOfTheStorysOwnButton) {
+  AddClipboardStories(stories_.Edit());
+  Open({.story = "test-copy-button--default"});
+  ImGui::SetClipboardText("before");
+  input_.Click(kPictureCentre);  // takes the input
+  input_.Click(kPictureCentre);
+  EXPECT_STREQ(ImGui::GetClipboardText(), "from the button");
 }
 
 TEST_F(CanvasPanelTest, ForwardsTheCursorOnlyOverThePictureWithoutTakingKeys) {

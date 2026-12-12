@@ -64,6 +64,12 @@ The GUI canvas shows such a session:
 
 - The workbench and the story never share style, fonts, scale or IDs. Switching the story's theme
   leaves the workbench alone, and the workbench's theme never reaches a story.
+- The story's clipboard, mouse cursor and wish for typing stay in its context too. The live
+  canvas passes on only what the user asks for, after a frame that did not fail: the cursor over
+  the picture (one the platform cannot show becomes the arrow); while the story has the keys, a
+  text it copied or cut in a frame with a user activation (a click, Enter, Space, or a copy or
+  cut chord), so a story never writes the system's clipboard by itself; and typing for a field
+  of it that waits. A story never reads the system's clipboard; headless runs pass on nothing.
 - The canvas uses the snapshot renderer. At density 1 it shows the same pixels as `shot` and
   `test`; exact viewport sizes and pixel zoom come for free.
 - In the GUI, a failed `IM_ASSERT` in a story shows an error card instead of ending the program.

@@ -235,12 +235,17 @@ void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
 }
 
 namespace {
-bool CopyShortcut() {
+// What browsers call a user activation, in the workbench's frame: a click let go, Enter or Space,
+// or a copy or cut chord of a text field (Ctrl+C, Ctrl+X, Ctrl+Insert, Shift+Delete). A story's
+// copy reaches the platform's clipboard only in such a frame, so a story copies when the user
+// asks it to (a chord, its own Copy button) and never by itself.
+bool UserActivation() {
   const ImGuiIO& io = ImGui::GetIO();
-  return (io.KeyCtrl
-          && (ImGui::IsKeyPressed(ImGuiKey_C, false) || ImGui::IsKeyPressed(ImGuiKey_X, false)
-              || ImGui::IsKeyPressed(ImGuiKey_Insert, false)))
-         || (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Delete, false));
+  const auto pressed = [](ImGuiKey key) { return ImGui::IsKeyPressed(key, false); };
+  return ImGui::IsMouseReleased(ImGuiMouseButton_Left) || pressed(ImGuiKey_Enter)
+         || pressed(ImGuiKey_KeypadEnter) || pressed(ImGuiKey_Space)
+         || (io.KeyCtrl && (pressed(ImGuiKey_C) || pressed(ImGuiKey_X) || pressed(ImGuiKey_Insert)))
+         || (io.KeyShift && pressed(ImGuiKey_Delete));
 }
 }  // namespace
 
@@ -261,7 +266,7 @@ void CanvasPanel::ApplyStoryRequests(const AppContext& app) {
   if (!app.state->canvas_has_input) {
     return;
   }
-  if (const char* text = session->CopiedText(); text != nullptr && CopyShortcut()) {
+  if (const char* text = session->CopiedText(); text != nullptr && UserActivation()) {
     ImGui::SetClipboardText(text);
   }
   if (session->WantsTextInput()) {
