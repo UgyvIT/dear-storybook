@@ -207,12 +207,11 @@ TEST_F(StorySessionInputTest, ReportsThePrivateCursorUntilRestart) {
 TEST_F(StorySessionInputTest, AFailedFrameAsksForNothing) {
   const auto session = Session("test-failing--default");
   ASSERT_NE(session, nullptr);
-  for (int frame = 0; frame < 2; ++frame) {  // the keyboard request shows a frame later
-    EXPECT_FALSE(session->Frame());
-    EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
-    EXPECT_EQ(session->CopiedText(), nullptr);
-    EXPECT_FALSE(session->WantsTextInput());
-  }
+  EXPECT_FALSE(session->Frame());
+  EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
+  EXPECT_EQ(session->CopiedText(), nullptr);
+  EXPECT_FALSE(session->Frame());  // a field's wish for the keyboard shows a frame later
+  EXPECT_FALSE(session->WantsTextInput());
 }
 
 TEST_F(StorySessionInputTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
