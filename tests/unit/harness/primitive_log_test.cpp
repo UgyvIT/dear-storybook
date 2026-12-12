@@ -3,6 +3,8 @@
 
 #include "primitive_log.h"
 
+#include <limits>
+
 #include <gtest/gtest.h>
 #include <imgui.h>
 
@@ -83,6 +85,24 @@ TEST(PrimitiveLog, ACutClipRectangleCutsTheDamage) {
   const Rect damage = LogOf(imgui, clipped(~0U)).DamageTo(LogOf(imgui, clipped(IM_COL32_BLACK)));
   EXPECT_LE(damage.Right(), 41);
   EXPECT_LE(damage.Bottom(), 41);
+}
+
+TEST(PrimitiveLog, AClipThatIsNotANumberDrawsNothingAndDamagesNothing) {
+  ImGuiFixture imgui(120, 80);
+  const auto broken = [](float edge) {
+    return [edge] {
+      ImDrawList* draw = ImGui::GetBackgroundDrawList();
+      draw->PushClipRect({0, 0}, {edge, 40});
+      draw->AddRectFilled({10, 10}, {30, 30}, ~0U);
+      draw->PopClipRect();
+    };
+  };
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  const float infinity = std::numeric_limits<float>::infinity();
+  EXPECT_TRUE(LogOf(imgui, broken(nan)).DamageTo(LogOf(imgui, [] {})).Empty());
+  // An infinite edge is clamped to the target, as the scissor does.
+  const Rect damage = LogOf(imgui, broken(infinity)).DamageTo(LogOf(imgui, [] {}));
+  EXPECT_TRUE(Covers(damage, {.x = 10, .y = 10, .width = 20, .height = 20}));
 }
 
 TEST(PrimitiveLog, ItCannotCompareAClearedLogOrAnotherTarget) {

@@ -1,7 +1,7 @@
 // ADR 0005: a capture redrawn only where it changed is the capture a whole rasterization gives,
 // byte for byte. Demo stories with hover states, an animation, a table and text are stepped with
-// the mouse sweeping their canvas, at pixel density 1 and 2, in two sessions fed the same input:
-// one incremental, one rasterizing every changed frame whole.
+// the mouse sweeping their canvas, at pixel density 1, 1.5 and 2, in two sessions fed the same
+// input: one incremental, one rasterizing every changed frame whole.
 
 #include <memory>
 #include <string>
@@ -99,9 +99,9 @@ Count Compare(StorySession& incremental, StorySession& whole, float density) {
 
 class DemoCaptureDamage : public ::testing::TestWithParam<std::string> {};
 
-TEST_P(DemoCaptureDamage, EqualsAWholeRasterizationAtDensityOneAndTwo) {
+TEST_P(DemoCaptureDamage, EqualsAWholeRasterizationAtEveryDensity) {
   const std::unique_ptr<dsb::HostAdapter> adapter = dsb::CreateHostAdapter();
-  for (const float density : {1.0F, 2.0F}) {
+  for (const float density : {1.0F, 1.5F, 2.0F}) {
     const auto incremental = Open(GetParam(), *adapter, true);
     const auto whole = Open(GetParam(), *adapter, false);
     ASSERT_TRUE(incremental && whole) << GetParam();

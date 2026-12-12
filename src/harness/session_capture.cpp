@@ -35,10 +35,11 @@ void SessionCapture::Update(render::SoftwareRenderer& renderer, const ImDrawData
 
 void SessionCapture::Redraw(render::SoftwareRenderer& renderer, const ImDrawData& view,
                             const Frame& frame) {
-  if (!incremental_) {
-    next_log_.Clear();
-  } else {
+  // A transparent picture is always drawn whole (below): no log to compare with.
+  if (incremental_ && !frame.transparent) {
     next_log_.Assign(view, frame.bounds);
+  } else {
+    next_log_.Clear();
   }
   // A transparent picture is unpremultiplied after drawing, so it cannot be drawn over again.
   const bool partial = incremental_ && !frame.transparent && frame == frame_ && !image_.Empty();

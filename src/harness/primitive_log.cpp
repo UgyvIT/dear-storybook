@@ -78,8 +78,14 @@ void PrimitiveLog::AddCommand(const ImDrawData& view, const ImDrawList& list,
   const auto px = [&](float x) { return (x - origin.x) * scale.x; };
   const auto py = [&](float y) { return (y - origin.y) * scale.y; };
   const ImVec4& clip_rect = command.ClipRect;
-  const Rect clip =
-      Intersect(Box(px(clip_rect.x), py(clip_rect.y), px(clip_rect.z), py(clip_rect.w)), bounds_);
+  const float clip_x0 = px(clip_rect.x);
+  const float clip_y0 = py(clip_rect.y);
+  const float clip_x1 = px(clip_rect.z);
+  const float clip_y1 = py(clip_rect.w);
+  if (std::isnan(clip_x0) || std::isnan(clip_y0) || std::isnan(clip_x1) || std::isnan(clip_y1)) {
+    return;  // the scissor of a clip that is not a number is empty: the renderer draws nothing
+  }
+  const Rect clip = Intersect(Box(clip_x0, clip_y0, clip_x1, clip_y1), bounds_);
   for (std::size_t i = 0; i + 2 < indices.size(); i += 3) {
     Primitive primitive{
         .vertices = {vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]},
