@@ -13,6 +13,7 @@
 #include "dsb/core/args_instance.h"
 #include "dsb/core/budget.h"
 #include "dsb/core/decorators.h"
+#include "dsb/core/forced_state.h"
 #include "dsb/core/play.h"
 #include "dsb/core/snapshot_options.h"
 
@@ -34,6 +35,7 @@ struct StoryEntry {
   bool has_custom_render = false;
   std::function<void(Play&)> play{};
   std::function<std::unique_ptr<ArgsInstance>()> make_args{};
+  ForcedState forced{};  ///< Initial state when the session supplies no forced flags.
 
   /// "Display/Status badge/Long text": what title globs match.
   [[nodiscard]] std::string Path() const;

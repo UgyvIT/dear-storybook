@@ -86,6 +86,7 @@ template <class Props>
   entry.budget = story.budget;
   entry.decorators = MergeDecorators(model->decorators, story.decorators);
   entry.snapshot = story.snapshot;
+  entry.forced = story.forced;
   entry.has_custom_render = static_cast<bool>(story.render);
   entry.play = story.play;
   entry.make_args = [model, index] {

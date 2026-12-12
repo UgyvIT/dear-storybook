@@ -160,6 +160,11 @@ A component without stories gets an implicit `Default` story.
 | `budget` | `Budget` | Performance limits; see below. |
 | `decorators` | `Decorators` | Applied over the component's decorators. |
 | `snapshot` | `SnapshotOptions` | Snapshot tolerance or skipping. |
+| `forced` | `ForcedState` | Initial interaction flags, such as `.forced = {.hover = true}`. |
+
+The harness uses the story's initial flags when the session has no forced flags. A nonempty
+selection replaces the entire set. Clearing it (`none`) restores the story's defaults. Mark the
+target with `ctx.MarkTarget()` as usual. The same flags drive the pointer and `ctx.Forced()`.
 
 Every story needs something to draw: the component's `render` or its own.
 

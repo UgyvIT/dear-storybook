@@ -28,13 +28,20 @@ namespace {
 // The time step of the settling frame: long enough for any UI animation to finish.
 constexpr float kSettleDeltaTime = 10.0F;
 
+SessionConfig ResolveConfig(const StoryEntry& story, SessionConfig config) {
+  if (!config.forced.Any()) {
+    config.forced = story.forced;
+  }
+  return config;
+}
+
 }  // namespace
 
 class StorySession::Impl {
  public:
   Impl(const StoryEntry& story, const SessionConfig& config, std::unique_ptr<HostAdapter> owned,
        HostAdapter& adapter, std::unique_ptr<ArgsInstance> args)
-      : config_(config),
+      : config_(ResolveConfig(story, config)),
         owned_adapter_(std::move(owned)),
         adapter_(&adapter),
         args_(std::move(args)),

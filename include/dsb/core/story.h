@@ -7,6 +7,7 @@
 #include "dsb/core/budget.h"
 #include "dsb/core/ctx.h"
 #include "dsb/core/decorators.h"
+#include "dsb/core/forced_state.h"
 #include "dsb/core/play.h"
 #include "dsb/core/snapshot_options.h"
 
@@ -25,6 +26,7 @@ struct Story {
   Budget budget{};
   Decorators decorators{};
   SnapshotOptions snapshot{};
+  ForcedState forced{};  ///< Initial state when the session supplies no forced flags.
 };
 
 }  // namespace dsb

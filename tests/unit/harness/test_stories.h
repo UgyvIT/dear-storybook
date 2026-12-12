@@ -25,6 +25,7 @@ namespace dsb::testing {
 /// - test-label--throwing: throws std::runtime_error("bad text") when `text` is "throw".
 /// - test-label--unbalanced: leaves an ID pushed.
 /// - test-label--tooltip: opens a tooltip at canvas position (300, 200).
+/// - test-label--hovered: a button with hover forced by the story. Reports the resolved flags.
 /// - test-label--marked: a "First" button marked as the target, then a button labelled `text`.
 /// - test-label--hint: a button labelled `text` with a tooltip.
 /// - test-label--modifiers: takes on ImGui's Mac behaviour when `text` is "mac", and reports the

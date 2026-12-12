@@ -136,6 +136,12 @@ void FadeIn(const LabelProps& props, Ctx& ctx) {
 // A custom draw callback: the software renderer cannot run it and counts it as skipped.
 void CustomDraw(const ImDrawList* /*list*/, const ImDrawCmd* /*command*/) {}
 
+void HoveredButton(const LabelProps& props, Ctx& ctx) {
+  ImGui::Button(props.text.c_str());
+  ctx.MarkTarget();
+  ctx.Action("forced", FormatForcedState(ctx.Forced()));
+}
+
 void RegisterStories() {
   const Component<LabelProps> label{
       .title = "Test/Label",
@@ -149,6 +155,7 @@ void RegisterStories() {
                    ctx.Action("clicked");
                  }
                }},
+          {.name = "Hovered", .render = HoveredButton, .forced = {.hover = true}},
           {.name = "Reporter",
            .render =
                [](LabelProps& props, Ctx& ctx) {

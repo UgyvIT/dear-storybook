@@ -77,6 +77,21 @@ TEST_F(ForcedStateTest, HoversTheTarget) {
   EXPECT_EQ(Capture("test-label--button", "hover").At(kInsideX, kInsideY), kButtonHovered);
 }
 
+TEST_F(ForcedStateTest, StoryDefaultMovesThePointerAndSurvivesRestart) {
+  const auto session = Settled("test-label--hovered", "none");
+  EXPECT_EQ(session->Capture().At(kInsideX, kInsideY), kButtonHovered);
+  EXPECT_EQ(testing::LastActionPayload(*session), "hover");
+  session->Restart();
+  ASSERT_TRUE(session->Settle());
+  EXPECT_EQ(session->Capture().At(kInsideX, kInsideY), kButtonHovered);
+}
+
+TEST_F(ForcedStateTest, SessionFlagsReplaceTheWholeStoryDefault) {
+  const auto session = Settled("test-label--hovered", "error");
+  EXPECT_EQ(session->Capture().At(kInsideX, kInsideY), kButton);
+  EXPECT_EQ(testing::LastActionPayload(*session), "error");
+}
+
 TEST_F(ForcedStateTest, PressesTheTarget) {
   const Rgba8 pressed = Capture("test-label--button", "pressed").At(kInsideX, kInsideY);
   EXPECT_NE(pressed, kButton);
