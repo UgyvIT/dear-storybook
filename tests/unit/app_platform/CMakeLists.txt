@@ -4,6 +4,7 @@
 dsb_add_test(dsb_app_platform_tests
     SOURCES
         frame_pacer_test.cpp
+        text_locale_test.cpp
     LIBRARIES
         dsb_app_platform_internals)
 

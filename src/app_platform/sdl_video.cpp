@@ -6,12 +6,15 @@
 #include <SDL3/SDL_video.h>
 
 #include "sdl_error.h"
+#include "text_locale.h"
 #include "touch_input.h"
 
 namespace dsb::app_platform {
 
 Expected<std::unique_ptr<SdlVideo>> SdlVideo::Start() {
   ReportTouchesAsTouchesOnly();  // the main loop hands fingers to the client
+  // A title stays readable without it, only not on every window manager: no reason to stop.
+  (void)UseUtf8TextLocale();
   if (!SDL_Init(SDL_INIT_VIDEO)) {
     return Unexpected(SdlError(ErrorCode::kUnsupported, "Could not start SDL video"));
   }

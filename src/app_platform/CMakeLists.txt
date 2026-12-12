@@ -25,6 +25,8 @@ dsb_add_library(dsb_app_platform
         sdl_window.h
         shell.cpp
         shell.h
+        text_locale.cpp
+        text_locale.h
         touch_fallback.cpp
         touch_fallback.h
         touch_input.cpp
