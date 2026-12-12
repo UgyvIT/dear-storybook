@@ -65,6 +65,8 @@ struct AppState {
   /// The canvas forwards keyboard and mouse to the story, so workbench shortcuts that would
   /// steal the story's keys stay quiet.
   bool canvas_has_input = false;
+  /// The pointer is over the story's picture in this frame: the canvas sets it when it draws, the
+  /// workbench clears it before. The story's cursor shows only then; not saved.
   bool over_story = false;
   /// The story pixel under the pointer while it is over the story, for the status bar; not
   /// saved.

@@ -30,6 +30,7 @@ class CanvasPanelTest : public ::testing::TestWithParam<ChromeTheme> {
       host_.Tick(taken_);
       return;
     }
+    state_.over_story = false;  // as the workbench clears it before the canvas draws
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2());
     testing::UiHarness::InPanel([this] {
       AppContext app{.state = &state_,

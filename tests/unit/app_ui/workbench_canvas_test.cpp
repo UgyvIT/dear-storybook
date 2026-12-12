@@ -57,6 +57,20 @@ TEST_F(WorkbenchUiTest, DropsThePixelReadoutWhenTheCanvasIsHidden) {
   EXPECT_FALSE(workbench_.State().probe.has_value());
 }
 
+// The default story asks for the hand cursor over its picture. Out of sight, the picture is under
+// the pointer no longer: the story's cursor must not stay.
+TEST_F(WorkbenchUiTest, DropsTheStorysCursorWhenTheCanvasIsHidden) {
+  input_.Frames(3);
+  input_.MoveMouse(kStory);
+  input_.Frames(2);
+  ASSERT_TRUE(workbench_.State().over_story);
+  ASSERT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
+  input_.Press(ImGuiKey_2);  // Docs
+  input_.Frames(3);
+  EXPECT_FALSE(workbench_.State().over_story);
+  EXPECT_NE(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
+}
+
 // The platform sends typed text only while asked to: a text field of the story that has the keys
 // must ask, as one of the workbench does, or nothing typed reaches the story.
 TEST_F(WorkbenchUiTest, AsksForTypingWhileAFieldOfTheStoryHasTheKeys) {
