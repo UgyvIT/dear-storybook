@@ -181,7 +181,8 @@ void CanvasPanel::Interact(AppContext& app, const CanvasArea& area, const Canvas
   }
   Navigate(*app.state, area, layout, hovered);
   app.state->probe = hovered ? Probe(*app.story, layout, io.MousePos) : std::nullopt;
-  pending_ = input_.Collect(layout.transform, hovered && layout.Contains(io.MousePos), focused);
+  app.state->over_story = hovered && layout.Contains(io.MousePos);
+  pending_ = input_.Collect(layout.transform, app.state->over_story, focused);
   collected_ = true;
   // The next frame is drawn at the density this zoom shows it at, so it stays sharp.
   pending_.pixel_density = StoryPixelDensity(layout.transform.zoom, io.DisplayFramebufferScale.x,
@@ -233,8 +234,11 @@ void CanvasPanel::Pan(CanvasOptions& options, ImVec2 by) const {
   options.pan = ImVec2(options.pan.x + by.x, options.pan.y + by.y);
 }
 
-void CanvasPanel::AskForTyping(const AppContext& app) {
+void CanvasPanel::ApplyStoryRequests(const AppContext& app) {
   const harness::StorySession* session = app.story->Session();
+  if (app.state->over_story && session != nullptr && !app.story->Failure()) {
+    ImGui::SetMouseCursor(session->RequestedCursor());
+  }
   if (app.state->canvas_has_input && session != nullptr && session->WantsTextInput()) {
     ImGui::GetCurrentContext()->PlatformImeData.WantTextInput = true;
   }

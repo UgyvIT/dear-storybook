@@ -1,5 +1,7 @@
 #pragma once
 
+#include <imgui.h>
+
 #include "dsb/core/host_adapter.h"
 #include "dsb/core/mode.h"
 #include "dsb/harness/log_capture.h"
@@ -34,6 +36,9 @@ class StoryContext {
   [[nodiscard]] render::SoftwareRenderer& Renderer() noexcept { return renderer_; }
   /// Whether a text field of the story had the keyboard in the frame just drawn.
   [[nodiscard]] bool WantsTextInput() const noexcept;
+
+  /// Cursor requested by the last frame, independent of keyboard focus.
+  [[nodiscard]] ImGuiMouseCursor MouseCursor() const noexcept;
 
  private:
   ImGuiContextScope scope_;  // destroyed last

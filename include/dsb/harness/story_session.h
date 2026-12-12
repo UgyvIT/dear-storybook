@@ -4,6 +4,8 @@
 #include <memory>
 #include <vector>
 
+#include <imgui.h>
+
 #include "dsb/base/expected.h"
 #include "dsb/base/json.h"
 #include "dsb/core/args_instance.h"
@@ -105,6 +107,9 @@ class StorySession {
   /// passes typing on (FrameInput::text) has the platform deliver it then, as for a field of its
   /// own: SDL sends typed text only while asked to, and a phone shows its keyboard only then.
   [[nodiscard]] bool WantsTextInput() const;
+
+  /// Cursor requested by the last frame, independent of keyboard focus.
+  [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept;
 
  private:
   class Impl;

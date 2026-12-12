@@ -15,6 +15,7 @@ namespace dsb::testing {
 namespace {
 
 void DrawBadge(const sample::BadgeProps& props) {
+  ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);  // observable only over the picture
   const std::string text(props.text);
   ImGui::TextUnformatted(text.c_str());
 }

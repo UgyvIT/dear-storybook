@@ -51,6 +51,10 @@ void StoryContext::ReclaimMode(HostAdapter& adapter, const Mode& mode) const {
   ModeOwner() = scope_.Get();
 }
 
+ImGuiMouseCursor StoryContext::MouseCursor() const noexcept {
+  return scope_.Get()->MouseCursor;
+}
+
 bool StoryContext::WantsTextInput() const noexcept {
   // As of the frame just drawn: io.WantTextInput follows a frame later.
   return scope_.Get()->WantTextInputNextFrame == 1;

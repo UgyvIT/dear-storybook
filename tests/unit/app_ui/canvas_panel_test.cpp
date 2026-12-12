@@ -27,6 +27,15 @@ TEST(ZoomLabel, SaysWhenTheImageIsFitted) {
   EXPECT_EQ(ZoomLabel(false, 1.25F), "125%");
 }
 
+TEST_F(CanvasPanelTest, ForwardsTheCursorOnlyOverThePictureWithoutTakingKeys) {
+  Open({.story = "display-status-badge--warning"});
+  input_.MoveMouse(ImVec2(240.0F, 176.0F));
+  EXPECT_FALSE(state_.canvas_has_input);
+  EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Hand);
+  input_.MoveMouse(ImVec2(20.0F, 300.0F));
+  EXPECT_EQ(ImGui::GetMouseCursor(), ImGuiMouseCursor_Arrow);
+}
+
 TEST_F(CanvasPanelTest, AClickOnTheStoryTakesTheInputAndEscapeReleasesIt) {
   Open({.story = "display-status-badge--warning"});
   input_.Click(ImVec2(240.0F, 176.0F));  // the centre of the canvas, under the toolbar

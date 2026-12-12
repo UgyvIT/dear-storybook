@@ -42,6 +42,7 @@ class CanvasPanelTest : public ::testing::TestWithParam<ChromeTheme> {
     ImGui::PopStyleVar();
     taken_ = panel_.TakeInput();
     host_.Tick(taken_);
+    CanvasPanel::ApplyStoryRequests(AppContext{.state = &state_, .story = &host_});
   }
 
   // Whether the last frame handed the story `key` going down (or up).

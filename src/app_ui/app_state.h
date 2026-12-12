@@ -65,6 +65,7 @@ struct AppState {
   /// The canvas forwards keyboard and mouse to the story, so workbench shortcuts that would
   /// steal the story's keys stay quiet.
   bool canvas_has_input = false;
+  bool over_story = false;
   /// The story pixel under the pointer while it is over the story, for the status bar; not
   /// saved.
   std::optional<CanvasProbe> probe{};

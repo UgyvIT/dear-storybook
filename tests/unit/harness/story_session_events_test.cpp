@@ -157,6 +157,7 @@ void DrawField(FieldProps& /*props*/, Ctx& ctx) {
 // A list 400 px tall in a child window 100 px tall, at the 16 px padding; reports how far it is
 // scrolled as "scrolled", every frame.
 void DrawScroller(FieldProps& /*props*/, Ctx& ctx) {
+  ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
   ImGui::BeginChild("list", ImVec2(160.0F, 100.0F));
   ImGui::Dummy(ImVec2(140.0F, 400.0F));
   ctx.Action("scrolled", std::to_string(static_cast<int>(ImGui::GetScrollY())));
@@ -180,6 +181,16 @@ class StorySessionInputTest : public StorySessionEventsTest {
 
   Registry registry_;
 };
+
+TEST_F(StorySessionInputTest, ReportsThePrivateCursorUntilRestart) {
+  const auto session = Session("test-scroller--default");
+  ASSERT_NE(session, nullptr);
+  EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
+  ASSERT_TRUE(session->Frame());
+  EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Hand);
+  session->Restart();
+  EXPECT_EQ(session->RequestedCursor(), ImGuiMouseCursor_Arrow);
+}
 
 TEST_F(StorySessionInputTest, SaysWhetherAFieldOfTheStoryHasTheKeyboard) {
   const std::unique_ptr<StorySession> label = stories_.Session("test-label--default");

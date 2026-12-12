@@ -101,6 +101,10 @@ class StorySession::Impl {
   [[nodiscard]] const ActionLog& Actions() const noexcept { return actions_; }
   [[nodiscard]] const LogCapture& Logs() const noexcept { return logs_; }
   [[nodiscard]] const Mode& CurrentMode() const noexcept { return config_.mode; }
+  [[nodiscard]] ImGuiMouseCursor RequestedCursor() const noexcept {
+    return context_ ? context_->MouseCursor() : ImGuiMouseCursor_Arrow;
+  }
+
   [[nodiscard]] bool WantsTextInput() const noexcept {
     return context_ && context_->WantsTextInput();  // none after a failed frame or a restart
   }
@@ -275,6 +279,10 @@ const LogCapture& StorySession::Logs() const {
 const Mode& StorySession::CurrentMode() const {
   return impl_->CurrentMode();
 }
+ImGuiMouseCursor StorySession::RequestedCursor() const noexcept {
+  return impl_->RequestedCursor();
+}
+
 bool StorySession::WantsTextInput() const {
   return impl_->WantsTextInput();
 }

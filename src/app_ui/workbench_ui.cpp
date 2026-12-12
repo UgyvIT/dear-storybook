@@ -159,6 +159,7 @@ void WorkbenchUi::Frame() {
                             || (state_.layout == LayoutClass::kCompact && compact_.SheetOpen());
   DrawBars();
   state_.probe.reset();  // the canvas probes again if it draws; hidden, it shows no pixel
+  state_.over_story = false;
   DrawPanels(DrawBanner());
   if (!canvas_.Shown()) {
     // Out of sight however it went, a compact view or a tab picked without a click on it: the
@@ -176,7 +177,7 @@ void WorkbenchUi::Frame() {
   }
   SyncStory();
   story_.Tick(canvas_.TakeInput());
-  CanvasPanel::AskForTyping(app_);
+  CanvasPanel::ApplyStoryRequests(app_);
   FollowPointer();  // after the frame: its widgets answered the input at the size it was aimed at
 }
 
