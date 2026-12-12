@@ -73,10 +73,15 @@ bool Measure(dsb::harness::StorySession& session, const Options& options, float 
       version = session.CaptureVersion();
       continue;
     }
+    // What the canvas texture takes: the changed rectangle when the capture names the picture
+    // it changed from, the whole image otherwise (ADR 0005).
+    const dsb::harness::CaptureChange change = session.CaptureDamage();
+    const dsb::Rect uploaded =
+        change.since != 0 && change.since == version ? change.rect : image.Bounds();
     version = session.CaptureVersion();
     ++result.recaptured;
     result.capture_ms.push_back(ms);
-    result.uploaded_pixels += static_cast<std::int64_t>(image.Width()) * image.Height();
+    result.uploaded_pixels += static_cast<std::int64_t>(uploaded.width) * uploaded.height;
   }
   return true;
 }
