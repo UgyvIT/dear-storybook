@@ -69,7 +69,7 @@ void StoryHost::Tick(const harness::FrameInput& input) {
     const Rect content = session_->ContentRect();
     picture_size_ = ImVec2(static_cast<float>(content.width), static_cast<float>(content.height));
   }
-  texture_.Update(capture, session_->CaptureVersion());
+  texture_.Update(capture, session_->CaptureVersion(), session_->CaptureDamage());
 }
 
 void StoryHost::Restart() {

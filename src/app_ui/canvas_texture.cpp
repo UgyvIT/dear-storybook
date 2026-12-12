@@ -25,20 +25,38 @@ CanvasTexture::~CanvasTexture() {
   Release();
 }
 
-void CanvasTexture::Update(const Image& image, std::uint64_t version) {
+void CanvasTexture::Update(const Image& image, std::uint64_t version,
+                           harness::CaptureChange change) {
   FreeRetired();
   if (image.Empty() || (current_ && version != 0 && version == version_)) {
     return;
   }
+  Rect rect = image.Bounds();
   if (!current_ || current_->Width != image.Width() || current_->Height != image.Height()) {
     Replace(image.Width(), image.Height());
+  } else if (version_ != 0 && change.since == version_) {
+    rect = Intersect(change.rect, rect);  // the rest is the picture shown
   }
   version_ = version;
+  if (!rect.Empty()) {
+    Copy(image, rect);
+  }
+}
+
+void CanvasTexture::Copy(const Image& image, const Rect& rect) {
+  constexpr std::size_t kPixel = 4;  // RGBA32, as Image
   const std::span<const std::uint8_t> bytes = image.Bytes();
-  std::memcpy(current_->GetPixels(), bytes.data(), bytes.size());
+  auto* pixels = static_cast<std::uint8_t*>(current_->GetPixels());
+  const auto stride = static_cast<std::size_t>(image.Width()) * kPixel;
+  const auto row = static_cast<std::size_t>(rect.width) * kPixel;
+  for (int y = rect.y; y < rect.Bottom(); ++y) {
+    const std::size_t at =
+        (static_cast<std::size_t>(y) * stride) + (static_cast<std::size_t>(rect.x) * kPixel);
+    std::memcpy(pixels + at, bytes.subspan(at, row).data(), row);
+  }
   // A texture the backend has not created yet is uploaded whole anyway.
   if (current_->Status != ImTextureStatus_WantCreate) {
-    ImTextureDataQueueUpload(current_.get(), 0, 0, image.Width(), image.Height());
+    ImTextureDataQueueUpload(current_.get(), rect.x, rect.y, rect.width, rect.height);
   }
 }
 

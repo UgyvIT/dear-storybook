@@ -97,6 +97,39 @@ TEST_F(CanvasTextureTest, SkipsAPictureItShowsAlready) {
   EXPECT_EQ(PixelAt(at), kGreen);
 }
 
+TEST_F(CanvasTextureTest, CopiesOnlyWhatChangedSinceThePictureItShows) {
+  constexpr std::uint64_t kVersion = 7;
+  ui_.Frames([&] { texture_.Update(Image(8, 6, kRed), kVersion); }, 1);
+  // The change names the picture shown: only its rectangle is taken from the new image.
+  ImVec2 at;
+  ui_.Frames(
+      [&] {
+        texture_.Update(Image(8, 6, kGreen), kVersion + 1,
+                        {.since = kVersion, .rect = {.x = 4, .y = 0, .width = 4, .height = 6}});
+        at = ImGui::GetCursorScreenPos();
+        ImGui::Image(texture_.Ref(), texture_.Size());
+      },
+      2);
+  EXPECT_EQ(PixelAt(at), kRed);
+  EXPECT_EQ(PixelAt({at.x + 5, at.y + 4}), kGreen);
+}
+
+TEST_F(CanvasTextureTest, CopiesAllOfAPictureChangedFromAnotherOne) {
+  constexpr std::uint64_t kVersion = 7;
+  ui_.Frames([&] { texture_.Update(Image(8, 6, kRed), kVersion); }, 1);
+  // A change since a picture it never showed (another session's, a skipped one) says nothing.
+  ImVec2 at;
+  ui_.Frames(
+      [&] {
+        texture_.Update(Image(8, 6, kGreen), kVersion + 2,
+                        {.since = kVersion + 1, .rect = {.x = 4, .y = 0, .width = 4, .height = 6}});
+        at = ImGui::GetCursorScreenPos();
+        ImGui::Image(texture_.Ref(), texture_.Size());
+      },
+      2);
+  EXPECT_EQ(PixelAt(at), kGreen);
+}
+
 TEST_F(CanvasTextureTest, ReleasesItsTextures) {
   static_cast<void>(Show(Image(8, 6, kRed)));
   static_cast<void>(Show(Image(12, 4, kGreen), 1));  // the old one is still retiring
