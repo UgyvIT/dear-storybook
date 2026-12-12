@@ -77,9 +77,11 @@ instance and applies that JSON. Enums are reflected through magic_enum by defaul
 - Only the built-in kinds are supported: `bool`; signed and unsigned integers; `float` and
   `double`; enums; `std::string`, `std::string_view` and `const char*`; structs with float members
   `x, y, z, w` (colours) or `x, y` (2D vectors); nested structs with their own `Describe`;
-  `std::optional<T>`; `std::vector<T>` and `std::span<const T>`. Any other type fails with a
-  `static_assert`; `std::vector<bool>` is rejected with an explanation. There is no extension
-  point for custom value types yet.
+  `std::optional<T>`; `std::vector<T>` and `std::span<const T>`. An unmapped type fails with a
+  `static_assert`; `std::vector<bool>` is rejected with an explanation. A `TextCodec<T>` specialization
+  maps an owned application value to the string kind. Its field operations parse before assigning
+  the member and generate a typed C++ expression from the escaped literal. The single-line
+  control defers assignment until commit so normalization cannot destroy an unfinished edit.
 - Colours and 2D vectors are recognized by shape, so `ImVec4` and `ImVec2` work without
   `dsb_describe` including ImGui, and any struct of the same shape is treated the same way.
 - Enum reflection inherits magic_enum's limits: values in [-128, 127] unless

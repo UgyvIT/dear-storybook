@@ -55,6 +55,17 @@ bool DrawText(const describe::Field& field, describe::ArgBuffers& buffers,
   const describe::FieldValue value = field.Get();
   const auto* held = std::get_if<std::string>(&value);
   std::string text = held != nullptr ? *held : std::string();
+  if (field.ops != nullptr && field.ops->text_expression != nullptr) {
+    // ImGui owns the live draft. Writing canonical text on each keystroke would turn
+    // incomplete input into a different value and make some decimal fractions unreachable.
+    const std::string before = text;
+    const bool enter = ImGui::InputText(kValueId, &text, ImGuiInputTextFlags_EnterReturnsTrue);
+    if ((!enter && !ImGui::IsItemDeactivatedAfterEdit()) || text == before) {
+      return false;
+    }
+    return ApplyValue(field, describe::FieldValue(std::in_place_type<std::string>, std::move(text)),
+                      buffers);
+  }
   bool edited = false;
   switch (hint) {
     case describe::ControlHint::kMultiline:

@@ -20,8 +20,9 @@ const Field& TypePrototype();
 
 /// Types held in a single editable value.
 template <class T>
-concept ReflectableScalar = Boolean<T> || SignedInteger<T> || UnsignedInteger<T> || Floating<T>
-                            || Enumeration<T> || StringLike<T> || Vec4Like<T> || Vec2Like<T>;
+concept ReflectableScalar =
+    Boolean<T> || SignedInteger<T> || UnsignedInteger<T> || Floating<T> || Enumeration<T>
+    || StringLike<T> || TextEncoded<T> || Vec4Like<T> || Vec2Like<T>;
 
 /// True for every C++ type the reflector can describe.
 template <class T>
@@ -40,7 +41,7 @@ template <class T>
     return FieldKind::kFloat;
   } else if constexpr (Enumeration<T>) {
     return FieldKind::kEnum;
-  } else if constexpr (StringLike<T>) {
+  } else if constexpr (StringLike<T> || TextEncoded<T>) {
     return FieldKind::kString;
   } else if constexpr (Vec4Like<T>) {
     return FieldKind::kColor;
@@ -57,7 +58,7 @@ template <class T>
                   "DearStorybook cannot describe this member type. Supported: bool, integers, "
                   "floating point, enums, std::string, std::string_view, const char*, colours "
                   "(x, y, z, w floats), 2D vectors (x, y floats), structs with Describe(), "
-                  "std::optional, std::vector and std::span of those.");
+                  "types with TextCodec, std::optional, std::vector and std::span of those.");
     return FieldKind::kBool;
   }
 }
@@ -91,6 +92,14 @@ template <class T>
         .resize = &detail::ResizeList<T>,
         .refresh_children = &detail::RefreshChildren<T>,
         .element_prototype = &detail::TypePrototype<detail::ContainerElement<T>>,
+    };
+    return kOps;
+  } else if constexpr (TextEncoded<T>) {
+    static constexpr FieldOps kOps{
+        .get = &detail::GetScalar<T>,
+        .set = &detail::SetScalar<T>,
+        .text_expression =
+            [](std::string_view literal) { return TextCodec<T>::Expression(literal); },
     };
     return kOps;
   } else if constexpr (SignedInteger<T> || UnsignedInteger<T>) {

@@ -44,6 +44,8 @@ struct FieldOps {
   /// uint64). Set refuses anything past them, so controls stop there.
   FieldValue (*lowest)() = nullptr;
   FieldValue (*highest)() = nullptr;
+  /// A custom string field wraps the escaped literal in an expression of its own type.
+  std::string (*text_expression)(std::string_view literal) = nullptr;
 };
 
 /// One reflected props field: its description and a typed handle to the live member.

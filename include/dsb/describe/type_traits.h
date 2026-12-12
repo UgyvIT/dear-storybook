@@ -5,6 +5,7 @@
 #include <string_view>
 #include <type_traits>
 
+#include "dsb/base/expected.h"
 #include "dsb/base/type_name.h"
 #include "dsb/describe/detail/container_traits.h"
 
@@ -63,6 +64,20 @@ class Reflector;
 /// and nested groups. The component library writes it without depending on DearStorybook.
 template <class T>
 concept HasDescribe = requires(T& value, Reflector& visitor) { Describe(value, visitor); };
+
+/// Specialize for an owned application value with a reversible, single-line representation.
+/// Expression receives an escaped C++ literal. See docs/writing-components.md.
+template <class T>
+struct TextCodec;
+
+template <class T>
+concept TextEncoded =
+    std::is_class_v<T> && !StringLike<T> && !OptionalType<T> && !ListType<T> && !HasDescribe<T>
+    && !Vec2Like<T> && !Vec4Like<T> && requires(const T& value, std::string_view text) {
+         { TextCodec<T>::Print(value) } -> std::same_as<std::string>;
+         { TextCodec<T>::Parse(text) } -> std::same_as<Expected<T>>;
+         { TextCodec<T>::Expression(text) } -> std::same_as<std::string>;
+       };
 
 namespace detail {
 

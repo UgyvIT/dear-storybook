@@ -139,6 +139,9 @@ std::string CppScalarLiteral(const Field& field) {
       // A literal makes a std::string or std::string_view up to its first NUL, where it would
       // end the text; given its length, it makes all of it. A const char* holds no NUL.
       const auto& text = std::get<std::string>(value);
+      if (field.ops != nullptr && field.ops->text_expression != nullptr) {
+        return field.ops->text_expression(CppStringLiteral(text));
+      }
       const bool sized = field.cpp_type == "std::string" || field.cpp_type == "std::string_view";
       if (sized && text.find('\0') != std::string::npos) {
         return std::format("{}({}, {})", field.cpp_type, CppStringLiteral(text), text.size());

@@ -10,6 +10,7 @@ dsb_add_test(dsb_controls_tests
         controls_scalar_test.cpp
         controls_text_test.cpp
         number_format_test.cpp
+        text_codec_test.cpp
         structural_edit_test.cpp
     LIBRARIES
         dsb_controls_internals

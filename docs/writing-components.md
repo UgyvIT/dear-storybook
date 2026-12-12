@@ -125,13 +125,42 @@ unsigned field at 0, and a type narrower than `int` (`std::uint8_t`) at its own 
 `char` and the other character types (`char8_t`, `char16_t`, `char32_t`, `wchar_t`) are text,
 not numbers, and are not described; `signed char` and `unsigned char` count as integers. Any
 other member type stops the build with a `static_assert` that lists the supported types, and so
-does `std::vector<bool>`, whose elements are not addressable (use `std::span<const bool>`). There
-is no extension point for custom value types (money, dates, your own colour type) yet: declare
-such props members with one of the supported types.
+does `std::vector<bool>`, whose elements are not addressable (use `std::span<const bool>`). For owned values such as exact decimals, see Text codecs below.
 
 View members (`std::string_view`, `const char*`, `std::span`) need storage when the controls or
 JSON args change them. The workbench owns that storage, so a props struct of views works
 unchanged; there is nothing to do in the component.
+
+### Text codecs
+
+A story adapter can specialize `dsb::describe::TextCodec<T>` for a value class that has no
+built-in mapping or `Describe`. Include the specialization before reflecting the type in every
+translation unit. Keep application headers independent of DearStorybook.
+
+```cpp
+namespace dsb::describe {
+template <>
+struct TextCodec<app::Amount> {
+  static std::string Print(const app::Amount& value) { return value.ToString(); }
+  static Expected<app::Amount> Parse(std::string_view text) {
+    if (auto amount = app::Amount::Parse(text)) {
+      return *amount;
+    }
+    return MakeError(ErrorCode::kInvalidArgument, "Invalid amount");
+  }
+  static std::string Expression(std::string_view literal) {
+    return "app::Amount::Parse(" + std::string(literal) + ").value()";
+  }
+};
+}
+```
+
+Print a reversible single-line string without embedded NULs. Parse the entire string and return
+a typed error for invalid input. The field tree holds the actual member. Controls keep the
+draft until Enter or focus loss, and Escape discards it. A rejected edit leaves the member intact.
+JSON uses a string, including inside an engaged optional. The C++ writer supplies an escaped
+literal to `Expression` for snippets and saved stories. Use that literal unchanged in an
+expression which constructs the original type.
 
 ### Enums
 

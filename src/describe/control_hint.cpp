@@ -49,6 +49,9 @@ ControlHint ChooseControl(const Field& field) noexcept {
     case FieldKind::kEnum:
       return ControlHint::kCombo;
     case FieldKind::kString:
+      if (field.ops != nullptr && field.ops->text_expression != nullptr) {
+        return ControlHint::kText;
+      }
       return StringControl(field.meta);
     case FieldKind::kColor:
       return ControlHint::kColor;

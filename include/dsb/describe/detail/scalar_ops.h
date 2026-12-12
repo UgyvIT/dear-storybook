@@ -89,6 +89,8 @@ template <class T>
     return static_cast<std::int64_t>(static_cast<std::underlying_type_t<T>>(value));
   } else if constexpr (std::same_as<T, const char*>) {
     return std::string(value == nullptr ? "" : value);
+  } else if constexpr (TextEncoded<T>) {
+    return TextCodec<T>::Print(value);
   } else {
     static_assert(StringLike<T>);
     return std::string(value);
@@ -158,6 +160,17 @@ template <class T>
       target = static_cast<T>(raw);
       return {};
     });
+  } else if constexpr (TextEncoded<T>) {
+    return WithAlternative<std::string>(field, value,
+                                        [&](const std::string& text) -> Expected<void> {
+                                          auto parsed = TextCodec<T>::Parse(text);
+                                          if (!parsed) {
+                                            auto error = std::move(parsed).error();
+                                            error.context = field.path;
+                                            return Unexpected(std::move(error));
+                                          }
+                                          return store(std::move(*parsed));
+                                        });
   } else if constexpr (std::same_as<T, std::string>) {
     return WithAlternative<std::string>(field, value, store);
   } else if constexpr (std::same_as<T, std::string_view>) {

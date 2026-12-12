@@ -292,9 +292,8 @@ workflow is in [visual-testing.md](visual-testing.md).
   OpenGL texture ID passed to `ImGui::Image`) draw nothing and are counted. The GUI renders the
   canvas at most 4 image pixels per canvas pixel and within 8 million pixels; beyond that it
   magnifies.
-- **No custom field types.** The plan's `FieldTraits<T>` extension point for custom value types
-  (money, dates, own colour types) does not exist. Props fields must use the built-in kinds
-  listed in [writing components](writing-components.md).
+- **Application values.** A custom `TextCodec<T>` maps an owned value to the built-in string
+  kind. See [writing components](writing-components.md#text-codecs).
 - **One thread.** Story sessions, ImGui and the assert hook belong to one thread. Tests run
   serially within one process.
 - **Not implemented from the plan's later phases:** the matrix and changes tabs in the GUI,
