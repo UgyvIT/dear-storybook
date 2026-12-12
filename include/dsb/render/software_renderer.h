@@ -45,6 +45,13 @@ class SoftwareRenderer {
   /// FramebufferScale.
   void Render(const ImDrawData& draw_data, Image& target, RenderStats* stats = nullptr);
 
+  /// As Render, but draws only inside `limit` (target pixels): every command's scissor is cut to
+  /// it, and the pixels outside it keep what `target` had. Inside `limit` the pixels are those a
+  /// full Render over the same target gives, so a caller that knows where a frame differs from
+  /// the one `target` shows can reset that rectangle and draw only it (ADR 0005).
+  void RenderWithin(const ImDrawData& draw_data, Image& target, const Rect& limit,
+                    RenderStats* stats = nullptr);
+
   /// Changes whenever Render acknowledges a texture request (a texture created, updated or
   /// destroyed). While it stays the same, the same ImDrawData draws the same pixels, so a caller
   /// may keep the image it rendered last.

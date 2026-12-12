@@ -49,8 +49,9 @@ std::uint8_t Channel(ImU32 colour, unsigned shift) {
 // Draws the commands of one ImDrawData into one target.
 class FrameRenderer {
  public:
-  FrameRenderer(const ImDrawData& draw_data, const TextureRegistry& textures, Image& target)
-      : draw_data_(&draw_data), textures_(&textures), target_(&target) {}
+  FrameRenderer(const ImDrawData& draw_data, const TextureRegistry& textures, Image& target,
+                const Rect& limit)
+      : draw_data_(&draw_data), textures_(&textures), target_(&target), limit_(limit) {}
 
   void Draw(const ImDrawList& list) {
     const std::span<const ImDrawVert> vertices(list.VtxBuffer.Data,
@@ -97,6 +98,11 @@ class FrameRenderer {
       ++stats_.unknown_textures;
       return;
     }
+    // After the checks above, so that a limit changes what is drawn, never what is counted.
+    const Rect limited = Intersect(clip, limit_);
+    if (limited.Empty()) {
+      return;
+    }
     const auto vertex = [&](std::size_t i) { return ToRaster(vertices[indices[i]]); };
     std::size_t i = 0;
     while (i + 2 < indices.size()) {
@@ -105,12 +111,12 @@ class FrameRenderer {
         const std::optional<QuadSetup> quad =
             SetupQuad({triangle[0], triangle[1], triangle[2], vertex(i + 5)});
         if (quad) {
-          RasterizeQuad(*quad, *texture, clip, *target_, raster_);
+          RasterizeQuad(*quad, *texture, limited, *target_, raster_);
           i += 6;
           continue;
         }
       }
-      RasterizeTriangle(triangle, *texture, clip, *target_, raster_);
+      RasterizeTriangle(triangle, *texture, limited, *target_, raster_);
       i += 3;
     }
   }
@@ -130,6 +136,7 @@ class FrameRenderer {
   const ImDrawData* draw_data_;
   const TextureRegistry* textures_;
   Image* target_;
+  Rect limit_;  // drawing stops at it: the target's bounds, or less (RenderWithin)
   RasterStats raster_;
   RenderStats stats_;
 };
@@ -163,8 +170,13 @@ void SoftwareRenderer::SetupBackend(ImGuiIO& io, ImGuiPlatformIO& platform_io) {
 }
 
 void SoftwareRenderer::Render(const ImDrawData& draw_data, Image& target, RenderStats* stats) {
+  RenderWithin(draw_data, target, target.Bounds(), stats);
+}
+
+void SoftwareRenderer::RenderWithin(const ImDrawData& draw_data, Image& target, const Rect& limit,
+                                    RenderStats* stats) {
   impl_->textures.Process(draw_data.Textures);
-  FrameRenderer frame(draw_data, impl_->textures, target);
+  FrameRenderer frame(draw_data, impl_->textures, target, Intersect(limit, target.Bounds()));
   if (draw_data.Valid && !target.Empty()) {
     for (const ImDrawList* list : draw_data.CmdLists) {
       frame.Draw(*list);

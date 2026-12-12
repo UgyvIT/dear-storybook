@@ -8,6 +8,7 @@ dsb_add_test(dsb_render_tests
         scissor_test.cpp
         software_renderer_golden_test.cpp
         software_renderer_test.cpp
+        software_renderer_within_test.cpp
         texture_registry_test.cpp
         triangle_raster_test.cpp
     LIBRARIES
