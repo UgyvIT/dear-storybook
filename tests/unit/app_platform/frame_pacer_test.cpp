@@ -65,6 +65,28 @@ TEST(FramePacerTest, LeavesPacingToVsyncWhenItIsOn) {
   EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), nanoseconds::zero());
 }
 
+TEST(FramePacerTest, ScrollBudgetExpiresEvenWithContinuousRendering) {
+  FramePacer pacer(false);
+  (void)FramesUntilIdle(pacer);
+  pacer.OnScroll();
+  EXPECT_LT(FramePacer::kScrollFrameTime, std::chrono::duration<double>(1.0 / 144.0));
+  for (int i = 0; i < FramePacer::kFramesAfterActivity; ++i) {
+    EXPECT_EQ(pacer.EventWait(false), milliseconds::zero());
+    EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), FramePacer::kScrollFrameTime - kFastFrame);
+  }
+  EXPECT_EQ(pacer.EventWait(false), FramePacer::kIdleHeartbeat);
+  EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), FramePacer::kMinFrameTime - kFastFrame);
+}
+
+TEST(FramePacerTest, ScrollingNeverSleepsAfterASlowFrameOrASynchronizedSwap) {
+  FramePacer fallback(false);
+  fallback.OnScroll();
+  EXPECT_EQ(fallback.OnFrameRendered(FramePacer::kScrollFrameTime), nanoseconds::zero());
+  FramePacer synced(true);
+  synced.OnScroll();
+  EXPECT_EQ(synced.OnFrameRendered(kFastFrame), nanoseconds::zero());
+}
+
 TEST(FramePacerTest, CapsTheFrameRateWithoutVsync) {
   FramePacer pacer(/*vsync=*/false);
   EXPECT_EQ(pacer.OnFrameRendered(kFastFrame), FramePacer::kMinFrameTime - kFastFrame);

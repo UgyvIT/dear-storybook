@@ -36,7 +36,8 @@ Expected<void> OpenShell(Shell& shell, const WindowOptions& options) {
   }
   shell.vsync = GlContext::EnableVsync();
   if (!shell.vsync) {
-    LogInfo("gui", "vsync is unavailable; frames are capped at 60 per second instead");
+    LogInfo("gui",
+            "vsync is unavailable; fallback limit is 165 fps while scrolling, 60 fps otherwise");
   }
   if (!Take(ImGuiBackends::Create(*shell.window, *shell.gl_context->Get()), shell.imgui, error)) {
     return Unexpected(std::move(error));

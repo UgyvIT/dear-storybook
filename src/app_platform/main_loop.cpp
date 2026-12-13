@@ -7,6 +7,7 @@
 #include <imgui.h>
 
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <imgui_impl_sdl3.h>
@@ -84,7 +85,12 @@ void MainLoop::PollEvents() {
 }
 
 void MainLoop::HandleEvent(const SDL_Event& event) {
-  pacer_.OnActivity();
+  if (event.type == SDL_EVENT_MOUSE_WHEEL
+      || (event.type == SDL_EVENT_MOUSE_MOTION && (event.motion.state & SDL_BUTTON_LMASK) != 0)) {
+    pacer_.OnScroll();
+  } else {
+    pacer_.OnActivity();
+  }
   // Fingers go to the client, not to the SDL backend, which knows only mice.
   if (const std::optional<TouchEvent> touch = ToTouchEvent(event, *window_)) {
     if (!client_->Touch(*touch)) {

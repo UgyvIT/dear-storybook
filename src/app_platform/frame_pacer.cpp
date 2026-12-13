@@ -15,10 +15,14 @@ std::chrono::nanoseconds FramePacer::OnFrameRendered(std::chrono::nanoseconds fr
   if (frames_after_activity_ > 0) {
     --frames_after_activity_;
   }
-  if (vsync_ || frame_time >= kMinFrameTime) {
+  const auto budget = scroll_frames_ > 0 ? kScrollFrameTime : kMinFrameTime;
+  if (scroll_frames_ > 0) {
+    --scroll_frames_;
+  }
+  if (vsync_ || frame_time >= budget) {
     return std::chrono::nanoseconds::zero();
   }
-  return kMinFrameTime - frame_time;
+  return budget - frame_time;
 }
 
 }  // namespace dsb::app_platform

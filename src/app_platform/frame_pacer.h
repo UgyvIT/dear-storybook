@@ -18,8 +18,11 @@ class FramePacer {
   static constexpr int kFramesAfterActivity = 3;
   /// Longest wait for input while idle.
   static constexpr std::chrono::milliseconds kIdleHeartbeat{250};
-  /// Shortest frame when vsync is off: 60 frames per second.
+  /// Without vsync, keep the normal 60 Hz budget except during scroll input.
   static constexpr std::chrono::nanoseconds kMinFrameTime{16'666'667};
+
+  // Leave scheduling headroom above 144 Hz on systems without swap pacing.
+  static constexpr auto kScrollFrameTime = std::chrono::nanoseconds{1'000'000'000 / 165};
 
   explicit FramePacer(bool vsync) noexcept : vsync_(vsync) {}
 
@@ -39,12 +42,19 @@ class FramePacer {
   /// An event arrived: render the next kFramesAfterActivity frames.
   void OnActivity() noexcept { frames_after_activity_ = kFramesAfterActivity; }
 
+  /// Wheel ticks and scrollbar drags use the short budget through the settling frames.
+  void OnScroll() noexcept {
+    OnActivity();
+    scroll_frames_ = kFramesAfterActivity;
+  }
+
   /// A frame was rendered in `frame_time`; returns how long to sleep before the next one.
   [[nodiscard]] std::chrono::nanoseconds OnFrameRendered(
       std::chrono::nanoseconds frame_time) noexcept;
 
  private:
   bool vsync_;
+  int scroll_frames_ = 0;
   int frames_after_activity_ = kFramesAfterActivity;  // the first frames settle the layout too
 };
 
